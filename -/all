@@ -1,237 +1,237 @@
 {
  "_updated": 0,
  "appsflyer-unity-plugin": {
-  "name": "appsflyer-unity-plugin",
-  "version": "7.0.42",
   "date": "2026-11-26T01:57:15.000Z",
-  "description": "AppsFlyer Unity plugin"
+  "description": "AppsFlyer Unity plugin",
+  "name": "appsflyer-unity-plugin",
+  "version": "7.0.42"
  },
  "com.google.firebase.analytics": {
-  "name": "com.google.firebase.analytics",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:38.000Z",
-  "description": "Get free and unlimited game and player analytics\n\nGoogle Analytics helps you understand and engage your players by revealing what actions they're taking inside your game, where they spend the most time, and why they churn. From acquisition to app usage, Google Analytics will give you insights to make better decisions about your game. You can even combine your analytics data with Google Ads to make sure you're running campaigns that deliver you high-quality players."
+  "description": "Get free and unlimited game and player analytics\n\nGoogle Analytics helps you understand and engage your players by revealing what actions they're taking inside your game, where they spend the most time, and why they churn. From acquisition to app usage, Google Analytics will give you insights to make better decisions about your game. You can even combine your analytics data with Google Ads to make sure you're running campaigns that deliver you high-quality players.",
+  "name": "com.google.firebase.analytics",
+  "version": "14.2.0"
  },
  "com.google.firebase.app": {
-  "name": "com.google.firebase.app",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:37.000Z",
-  "description": "Firebase App is the core library every Firebase package depends on."
+  "description": "Firebase App is the core library every Firebase package depends on.",
+  "name": "com.google.firebase.app",
+  "version": "14.2.0"
  },
  "com.google.firebase.app-check": {
-  "name": "com.google.firebase.app-check",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:40.000Z",
-  "description": "App Check helps protect your API resources from abuse by preventing unauthorized clients from accessing your backend resources. It works with both Firebase services, Google Cloud services, and your own APIs to keep your resources safe."
+  "description": "App Check helps protect your API resources from abuse by preventing unauthorized clients from accessing your backend resources. It works with both Firebase services, Google Cloud services, and your own APIs to keep your resources safe.",
+  "name": "com.google.firebase.app-check",
+  "version": "14.2.0"
  },
  "com.google.firebase.auth": {
-  "name": "com.google.firebase.auth",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:41.000Z",
-  "description": "Easily sign-in and authenticate players.\n\nSign-in players using any identity provider with Firebase Authentication. It supports email and password, phone authentication, Facebook, Google, Twitter, and more. Out-of-the-box, you get a secure, end-to-end identity solution."
+  "description": "Easily sign-in and authenticate players.\n\nSign-in players using any identity provider with Firebase Authentication. It supports email and password, phone authentication, Facebook, Google, Twitter, and more. Out-of-the-box, you get a secure, end-to-end identity solution.",
+  "name": "com.google.firebase.auth",
+  "version": "14.2.0"
  },
  "com.google.firebase.crashlytics": {
-  "name": "com.google.firebase.crashlytics",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:42.000Z",
-  "description": "Prioritize and fix stability issues faster.\n\nFirebase Crashlytics helps you track, prioritize, and fix stability issues that erode game quality, in realtime. Spend less time triaging and troubleshooting crashes and more time building game content and features that delight players.\n\nCrashlytics also sends realtime alerts for new issues, regressed issues, and burgeoning issues that might require immediate attention to ensure you never miss a critical crash no matter where you are."
+  "description": "Prioritize and fix stability issues faster.\n\nFirebase Crashlytics helps you track, prioritize, and fix stability issues that erode game quality, in realtime. Spend less time triaging and troubleshooting crashes and more time building game content and features that delight players.\n\nCrashlytics also sends realtime alerts for new issues, regressed issues, and burgeoning issues that might require immediate attention to ensure you never miss a critical crash no matter where you are.",
+  "name": "com.google.firebase.crashlytics",
+  "version": "14.2.0"
  },
  "com.google.firebase.database": {
-  "name": "com.google.firebase.database",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:44.000Z",
-  "description": "Store and sync data in near-realtime.\n\nRealtime Database is a cloud-hosted NoSQL database that lets you store and sync JSON data in near-realtime. It's optimized for very rapid syncing of small amounts of data.\n\nWhen your players go offline, the Realtime Database SDKs use local cache on the device to serve and store changes. When the device comes online, the local data is automatically synchronized so people can keep playing your game from where they left off."
+  "description": "Store and sync data in near-realtime.\n\nRealtime Database is a cloud-hosted NoSQL database that lets you store and sync JSON data in near-realtime. It's optimized for very rapid syncing of small amounts of data.\n\nWhen your players go offline, the Realtime Database SDKs use local cache on the device to serve and store changes. When the device comes online, the local data is automatically synchronized so people can keep playing your game from where they left off.",
+  "name": "com.google.firebase.database",
+  "version": "14.2.0"
  },
  "com.google.firebase.firebaseai": {
-  "name": "com.google.firebase.firebaseai",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:45.000Z",
-  "description": "Build AI-powered mobile and web apps and features with the Gemini API using Firebase AI."
+  "description": "Build AI-powered mobile and web apps and features with the Gemini API using Firebase AI.",
+  "name": "com.google.firebase.firebaseai",
+  "version": "14.2.0"
  },
  "com.google.firebase.firestore": {
-  "name": "com.google.firebase.firestore",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:47.000Z",
-  "description": "Store and sync game data at global scale.\n\nCloud Firestore is a flexible NoSQL document database that lets you easily store, sync, and query data for your games - at global scale.\n\nFirestore supports a million players connected simultaneously with a guaranteed uptime of 5 nines for multi-region instances. That's less than 5 minutes of downtime a year!\n\nWith Cloud Firestore, your players can access and make changes to their data at any time, even when they're offline."
+  "description": "Store and sync game data at global scale.\n\nCloud Firestore is a flexible NoSQL document database that lets you easily store, sync, and query data for your games - at global scale.\n\nFirestore supports a million players connected simultaneously with a guaranteed uptime of 5 nines for multi-region instances. That's less than 5 minutes of downtime a year!\n\nWith Cloud Firestore, your players can access and make changes to their data at any time, even when they're offline.",
+  "name": "com.google.firebase.firestore",
+  "version": "14.2.0"
  },
  "com.google.firebase.functions": {
-  "name": "com.google.firebase.functions",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:49.000Z",
-  "description": "Run your mobile backend code without managing servers.\n\nWith Cloud Functions, you can write and deploy code to our servers that automatically responds (i.e. executes) to events in your game.\n\nThis way, your game logic is fully insulated from the client so you can be sure its functions are private and can't be reverse engineered. Cloud Functions also automatically scales up computing resources to match the usage patterns of your game."
+  "description": "Run your mobile backend code without managing servers.\n\nWith Cloud Functions, you can write and deploy code to our servers that automatically responds (i.e. executes) to events in your game.\n\nThis way, your game logic is fully insulated from the client so you can be sure its functions are private and can't be reverse engineered. Cloud Functions also automatically scales up computing resources to match the usage patterns of your game.",
+  "name": "com.google.firebase.functions",
+  "version": "14.2.0"
  },
  "com.google.firebase.installations": {
-  "name": "com.google.firebase.installations",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:50.000Z",
-  "description": "The Firebase installations service (FIS) provides a Firebase installation ID (FID) for each installed instance of a Firebase app. The Firebase installation ID is used internally by Firebase services such as In-App Messaging or Remote Config without requiring developers to interact directly with the FIS API. Using this API, a developer can delete a Firebase installation and the data tied to it, target specific app installations, and retrieve installation auth tokens."
+  "description": "The Firebase installations service (FIS) provides a Firebase installation ID (FID) for each installed instance of a Firebase app. The Firebase installation ID is used internally by Firebase services such as In-App Messaging or Remote Config without requiring developers to interact directly with the FIS API. Using this API, a developer can delete a Firebase installation and the data tied to it, target specific app installations, and retrieve installation auth tokens.",
+  "name": "com.google.firebase.installations",
+  "version": "14.2.0"
  },
  "com.google.firebase.messaging": {
-  "name": "com.google.firebase.messaging",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:51.000Z",
-  "description": "Send targeted messages and notifications.\n\nCloud Messaging gives you a reliable and battery-efficient way to send messages and notifications across platforms. You can target your messages to certain segments of players and customize them to suit your game's brand. You can also gauge their effectiveness with statistics like click rate, open rate, and the downstream effect on conversions."
+  "description": "Send targeted messages and notifications.\n\nCloud Messaging gives you a reliable and battery-efficient way to send messages and notifications across platforms. You can target your messages to certain segments of players and customize them to suit your game's brand. You can also gauge their effectiveness with statistics like click rate, open rate, and the downstream effect on conversions.",
+  "name": "com.google.firebase.messaging",
+  "version": "14.2.0"
  },
  "com.google.firebase.remote-config": {
-  "name": "com.google.firebase.remote-config",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:52.000Z",
-  "description": "Customize your game on the fly.\n\nRemote Config lets you dynamically change the behavior and appearance of your game right from the Firebase console so you can deliver personalized experiences to players - without waiting for app store approval."
+  "description": "Customize your game on the fly.\n\nRemote Config lets you dynamically change the behavior and appearance of your game right from the Firebase console so you can deliver personalized experiences to players - without waiting for app store approval.",
+  "name": "com.google.firebase.remote-config",
+  "version": "14.2.0"
  },
  "com.google.firebase.storage": {
-  "name": "com.google.firebase.storage",
-  "version": "14.2.0",
   "date": "2026-11-20T01:55:53.000Z",
-  "description": "Store and serve game content with ease.\n\nWith Cloud Storage, you can easily store and serve large binary objects, such as screenshots, replays, or game assets, and effortlessly grow from prototype to production.\n\nThrough an integration with Firebase Authentication, you can use our declarative security model to control access and keep data safe."
+  "description": "Store and serve game content with ease.\n\nWith Cloud Storage, you can easily store and serve large binary objects, such as screenshots, replays, or game assets, and effortlessly grow from prototype to production.\n\nThrough an integration with Firebase Authentication, you can use our declarative security model to control access and keep data safe.",
+  "name": "com.google.firebase.storage",
+  "version": "14.2.0"
  },
  "com.riseon.adimpression": {
-  "name": "com.riseon.adimpression",
-  "version": "1.0.3",
   "date": "2026-11-16T07:13:14.000Z",
-  "description": "Unified ad impression revenue data with adapters for AppLovin MAX, AdMob, NativeAdMob and AppsFlyer"
+  "description": "Unified ad impression revenue data with adapters for AppLovin MAX, AdMob, NativeAdMob and AppsFlyer",
+  "name": "com.riseon.adimpression",
+  "version": "1.0.3"
  },
  "com.riseon.ads": {
-  "name": "com.riseon.ads",
-  "version": "4.1.0",
   "date": "2026-11-28T18:28:07.000Z",
-  "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains"
+  "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains",
+  "name": "com.riseon.ads",
+  "version": "4.1.0"
  },
  "com.riseon.ads.admob": {
-  "name": "com.riseon.ads.admob",
-  "version": "1.2.1",
   "date": "2026-11-28T18:28:08.000Z",
-  "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native"
+  "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
+  "name": "com.riseon.ads.admob",
+  "version": "1.2.1"
  },
  "com.riseon.ads.admob.native": {
-  "name": "com.riseon.ads.admob.native",
-  "version": "3.1.0",
   "date": "2026-11-28T18:28:09.000Z",
-  "description": "AdMob native ads for Unity in full-screen, half-screen (collapsible) and in-feed layouts"
+  "description": "AdMob native ads for Unity in full-screen, half-screen (collapsible) and in-feed layouts",
+  "name": "com.riseon.ads.admob.native",
+  "version": "3.1.0"
  },
  "com.riseon.ads.levelplay": {
-  "name": "com.riseon.ads.levelplay",
-  "version": "1.2.0",
   "date": "2026-11-27T13:48:50.000Z",
-  "description": "Unity LevelPlay provider for com.riseon.ads: banner, MRec, interstitial and rewarded"
+  "description": "Unity LevelPlay provider for com.riseon.ads: banner, MRec, interstitial and rewarded",
+  "name": "com.riseon.ads.levelplay",
+  "version": "1.2.0"
  },
  "com.riseon.ads.max": {
-  "name": "com.riseon.ads.max",
-  "version": "1.3.0",
   "date": "2026-11-28T18:28:08.000Z",
-  "description": "AppLovin MAX provider for com.riseon.ads: banner, MRec, interstitial, rewarded and app open"
+  "description": "AppLovin MAX provider for com.riseon.ads: banner, MRec, interstitial, rewarded and app open",
+  "name": "com.riseon.ads.max",
+  "version": "1.3.0"
  },
  "com.riseon.analytics": {
-  "name": "com.riseon.analytics",
-  "version": "2.1.0",
   "date": "2026-11-28T11:00:54.000Z",
-  "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it"
+  "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+  "name": "com.riseon.analytics",
+  "version": "2.1.0"
  },
  "com.riseon.analytics.appsflyer": {
-  "name": "com.riseon.analytics.appsflyer",
-  "version": "1.0.3",
   "date": "2026-11-26T16:31:57.000Z",
-  "description": "AppsFlyer as a com.riseon.analytics service: started after the consent flow with the TCF data the consent form wrote, the dev key and App Store id from the project settings, ad revenue and purchases in AppsFlyer's own shapes"
+  "description": "AppsFlyer as a com.riseon.analytics service: started after the consent flow with the TCF data the consent form wrote, the dev key and App Store id from the project settings, ad revenue and purchases in AppsFlyer's own shapes",
+  "name": "com.riseon.analytics.appsflyer",
+  "version": "1.0.3"
  },
  "com.riseon.analytics.firebase": {
-  "name": "com.riseon.analytics.firebase",
-  "version": "2.1.0",
   "date": "2026-11-28T11:01:23.000Z",
-  "description": "Firebase Analytics, which Google calls Google Analytics, as a com.riseon.analytics service: events checked against Firebase's rules in the Editor, ad revenue as ad_impression, App Store purchases logged the way StoreKit 2 needs"
+  "description": "Firebase Analytics, which Google calls Google Analytics, as a com.riseon.analytics service: events checked against Firebase's rules in the Editor, ad revenue as ad_impression, App Store purchases logged the way StoreKit 2 needs",
+  "name": "com.riseon.analytics.firebase",
+  "version": "2.1.0"
  },
  "com.riseon.consent": {
-  "name": "com.riseon.consent",
-  "version": "2.1.0",
   "date": "2026-11-28T10:57:26.000Z",
-  "description": "The consent flow every SDK waits for: Google's UMP for GDPR and US-state forms, then App Tracking Transparency on iOS, run on its own at launch"
+  "description": "The consent flow every SDK waits for: Google's UMP for GDPR and US-state forms, then App Tracking Transparency on iOS, run on its own at launch",
+  "name": "com.riseon.consent",
+  "version": "2.1.0"
  },
  "com.riseon.firebase": {
-  "name": "com.riseon.firebase",
-  "version": "2.0.0",
   "date": "2026-11-28T11:00:06.000Z",
-  "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game"
+  "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+  "name": "com.riseon.firebase",
+  "version": "2.0.0"
  },
  "com.riseon.firebase.remoteconfig": {
-  "name": "com.riseon.firebase.remoteconfig",
-  "version": "3.0.0",
   "date": "2026-11-28T11:00:32.000Z",
-  "description": "Remote Config declared in Project Settings: typed values with an enum per key, a launch fetch that hands any failure to one handler, live parameters, and pull and push with the Firebase console from the Editor"
+  "description": "Remote Config declared in Project Settings: typed values with an enum per key, a launch fetch that hands any failure to one handler, live parameters, and pull and push with the Firebase console from the Editor",
+  "name": "com.riseon.firebase.remoteconfig",
+  "version": "3.0.0"
  },
  "com.riseon.iap": {
-  "name": "com.riseon.iap",
-  "version": "3.0.0",
   "date": "2026-11-26T16:32:03.000Z",
-  "description": "Unity IAP started on its own at launch from a catalog in the project settings: Google Play receipts checked, consumables given by a granter per product before they are confirmed, and what the account owns kept by the store and read through IapSdk"
+  "description": "Unity IAP started on its own at launch from a catalog in the project settings: Google Play receipts checked, consumables given by a granter per product before they are confirmed, and what the account owns kept by the store and read through IapSdk",
+  "name": "com.riseon.iap",
+  "version": "3.0.0"
  },
  "com.riseon.nativeadmob": {
-  "name": "com.riseon.nativeadmob",
-  "version": "1.0.3",
   "date": "2026-11-16T07:13:22.000Z",
-  "description": "Native AdMob ads for Unity with full-screen, half-screen (collapsible) and in-feed layouts"
+  "description": "Native AdMob ads for Unity with full-screen, half-screen (collapsible) and in-feed layouts",
+  "name": "com.riseon.nativeadmob",
+  "version": "1.0.3"
  },
  "com.riseon.outline2d": {
-  "name": "com.riseon.outline2d",
-  "version": "2.0.2",
   "date": "2026-11-20T14:39:50.000Z",
-  "description": "Outline the merged silhouette of a group of renderers (sprites, meshes such as Spine skeletons) or UI Graphics, expanded exactly like Select > Modify > Expand, over an optional soft drop shadow, with a fixed texel budget and a performance profile: capture on demand or at an interval, exact on worker threads or fast on the GPU, asynchronous or in the same frame"
+  "description": "Outline the merged silhouette of a group of renderers (sprites, meshes such as Spine skeletons) or UI Graphics, expanded exactly like Select > Modify > Expand, over an optional soft drop shadow, with a fixed texel budget and a performance profile: capture on demand or at an interval, exact on worker threads or fast on the GPU, asynchronous or in the same frame",
+  "name": "com.riseon.outline2d",
+  "version": "2.0.2"
  },
  "com.riseon.propositions": {
-  "name": "com.riseon.propositions",
-  "version": "2.0.1",
   "date": "2026-11-20T14:39:52.000Z",
-  "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources"
+  "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
+  "name": "com.riseon.propositions",
+  "version": "2.0.1"
  },
  "com.riseon.serializables": {
-  "name": "com.riseon.serializables",
-  "version": "1.0.6",
   "date": "2026-11-26T16:32:07.000Z",
-  "description": "Serializable wrappers with Odin drawers: EnumMap, SerObject (interface references to Unity objects), SerRef (managed references with type picker) and SerMoment (timestamps)"
+  "description": "Serializable wrappers with Odin drawers: EnumMap, SerObject (interface references to Unity objects), SerRef (managed references with type picker) and SerMoment (timestamps)",
+  "name": "com.riseon.serializables",
+  "version": "1.0.6"
  },
  "com.riseon.transitions": {
-  "name": "com.riseon.transitions",
-  "version": "0.2.1",
   "date": "2026-11-20T14:39:55.000Z",
-  "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator"
+  "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator",
+  "name": "com.riseon.transitions",
+  "version": "0.2.1"
  },
  "com.riseon.utils": {
-  "name": "com.riseon.utils",
-  "version": "2.1.0",
   "date": "2026-11-27T13:48:57.000Z",
-  "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows"
+  "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows",
+  "name": "com.riseon.utils",
+  "version": "2.1.0"
  },
  "com.riseon.utils.litmotion": {
-  "name": "com.riseon.utils.litmotion",
-  "version": "1.1.0",
   "date": "2026-12-01T09:10:54.000Z",
-  "description": "LitMotion utilities: EaseExt, an ease or a hand-drawn curve, drawn on one row in the Inspector"
+  "description": "LitMotion utilities: EaseExt, an ease or a hand-drawn curve, drawn on one row in the Inspector",
+  "name": "com.riseon.utils.litmotion",
+  "version": "1.1.0"
  },
  "com.riseon.utils.network": {
-  "name": "com.riseon.utils.network",
-  "version": "2.0.1",
   "date": "2026-11-20T14:40:06.000Z",
-  "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check"
+  "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
+  "name": "com.riseon.utils.network",
+  "version": "2.0.1"
  },
  "com.riseon.utils.renderers": {
-  "name": "com.riseon.utils.renderers",
-  "version": "1.0.5",
   "date": "2026-11-20T14:40:04.000Z",
-  "description": "Renderer utilities: RendererAnchorer, RendererExt, RenderOrder2DRaycaster, SpriteRenderer color utilities"
+  "description": "Renderer utilities: RendererAnchorer, RendererExt, RenderOrder2DRaycaster, SpriteRenderer color utilities",
+  "name": "com.riseon.utils.renderers",
+  "version": "1.0.5"
  },
  "com.riseon.utils.ui": {
-  "name": "com.riseon.utils.ui",
-  "version": "1.0.6",
   "date": "2026-11-20T14:40:03.000Z",
-  "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities"
+  "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
+  "name": "com.riseon.utils.ui",
+  "version": "1.0.6"
  },
  "com.riseon.vibration": {
-  "name": "com.riseon.vibration",
-  "version": "2.0.1",
   "date": "2026-11-20T14:39:57.000Z",
-  "description": "Short vibrations for Android and iOS through one static call: light, medium and heavy levels, or your own pulses and patterns"
+  "description": "Short vibrations for Android and iOS through one static call: light, medium and heavy levels, or your own pulses and patterns",
+  "name": "com.riseon.vibration",
+  "version": "2.0.1"
  },
  "com.riseon.wipe2d": {
-  "name": "com.riseon.wipe2d",
-  "version": "1.1.2",
   "date": "2026-11-20T14:39:58.000Z",
-  "description": "Wipe or reveal sprites and UI images with a brush, with GPU masks, progress tracking, auto-finish threshold and SpriteMask/Mask support"
+  "description": "Wipe or reveal sprites and UI images with a brush, with GPU masks, progress tracking, auto-finish threshold and SpriteMask/Mask support",
+  "name": "com.riseon.wipe2d",
+  "version": "1.1.2"
  }
 }
