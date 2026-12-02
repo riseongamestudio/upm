@@ -1,144 +1,462 @@
-"""Builds this repo's static UPM registry from the releases of the repos that publish packages.
+"""Build a staged registry snapshot; served metadata and release bytes are immutable.
 
-Each source repo publishes a package version as a GitHub release asset named "<package name>-<version>.tgz". This
-repo holds no package: the registry folder holds one packument per package, pointing at those assets, and the search
-files Unity's Package Manager reads. A version already in the registry is never read again, so an asset replaced
-after its version went up changes nothing.
-
-    python index.py <registry folder>      # needs GH_TOKEN, as the workflow sets it
+python index.py site --staging <new-folder> [--bootstrap]
+Data failures produce a partial snapshot. Infrastructure/ownership failures leave no output.
 """
-import base64, datetime, hashlib, io, json, os, re, sys, tarfile, urllib.error, urllib.request
+import argparse
+import base64
+import datetime
+import hashlib
+import http.client
+import json
+import os
+from pathlib import Path
+import re
+import sys
+import tarfile
+import tempfile
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from tools.riseon import config, semver
+from tools.riseon.validate import read_archive, valid_dependencies
 
 SITE = "https://upm.riseongamestudio.com"
-
-# The repos whose releases make the registry. A repo left out here is never published.
-SOURCES = [
-    # Third-party packages, mirrored as their makers publish them.
-    "riseongamestudio/FirebaseMirror",
-    "riseongamestudio/AppsFlyerMirror",
-    # RiseOn's packages, each released by its repo's Release workflow when a tag is pushed.
-    "riseongamestudio/AdImpression",
-    "riseongamestudio/Ads",
-    "riseongamestudio/Analytics",
-    "riseongamestudio/Consent",
-    "riseongamestudio/Firebase",
-    "riseongamestudio/IAP",
-    "riseongamestudio/NativeAdMob",
-    "riseongamestudio/Outline2D",
-    "riseongamestudio/Propositions",
-    "riseongamestudio/Serializables",
-    "riseongamestudio/Transitions",
-    "riseongamestudio/Utils",
-    "riseongamestudio/Vibration",
-    "riseongamestudio/Wipe2D",
-]
-
-# "<package name>-<version>.tgz", the version being numbers and an optional pre-release suffix such as "-preview.1".
-ASSET = re.compile(r"^(?P<name>[a-z0-9._-]+?)-(?P<version>\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)\.tgz$")
+ROOT = Path(__file__).resolve().parent
 
 
-def fetch(url, api=False):
-    headers = {"User-Agent": "riseon-upm-index"}
-    if api:
-        headers["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
-        headers["Accept"] = "application/vnd.github+json"
-    with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=600) as response:
-        return response.read()
+class IndexFailure(ValueError):
+    def __init__(self, code, message, exit_code=5):
+        self.code, self.exit_code = code, exit_code
+        super().__init__(f"{code}: {message}")
 
 
-def version_order(text):
-    """Releases above their pre-releases; pre-releases of one release by their suffix."""
-    core, _, suffix = text.partition("-")
-    return tuple(int(part) for part in core.split(".")), suffix == "", suffix
+def now():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 
 
-def assets(repo):
-    page = 1
-    while True:
-        releases = json.loads(fetch(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}", api=True))
-        if not releases:
-            return
-        for release in releases:
-            if release["draft"]:
-                continue
-            for asset in release["assets"]:
-                match = ASSET.match(asset["name"])
-                if match:
-                    yield match["name"], match["version"], asset
-        page += 1
-
-
-def read_manifest(data):
-    with tarfile.open(fileobj=io.BytesIO(data)) as tar:
-        return json.load(io.TextIOWrapper(tar.extractfile("package/package.json"), encoding="utf-8-sig"))
+def encoded(value):
+    return (json.dumps(value, ensure_ascii=False, sort_keys=True, indent=1) + "\n").encode("utf-8")
 
 
 def write_json(path, value):
-    with open(path, "w", encoding="utf-8") as file:
-        json.dump(value, file, indent=1, ensure_ascii=False)
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(encoded(value))
 
 
-def main(site):
-    documents = {}
-    for file in os.listdir(site):
-        path = os.path.join(site, file)
-        if os.path.isfile(path) and not file.startswith(".") and file != "README.md":
-            with open(path, encoding="utf-8") as stream:
-                documents[file] = json.load(stream)
-    skipped_path = os.path.join(site, "-", "skipped")
-    skipped = json.load(open(skipped_path, encoding="utf-8")) if os.path.exists(skipped_path) else {}
+def load_sources(path=ROOT / "sources.json"):
+    value = config.json_object(Path(path).read_bytes())
+    if value.get("schemaVersion") != 1 or not isinstance(value.get("sources"), list) or not value["sources"]:
+        raise IndexFailure("E_SOURCES", "Expected nonempty schemaVersion 1 sources", 3)
+    owners, repos = {}, set()
+    for source in value["sources"]:
+        if not isinstance(source, dict):
+            raise IndexFailure("E_SOURCES", "Source must be an object", 3)
+        repo, packs = source.get("repository"), source.get("packages")
+        if (not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo)
+                or repo.lower() in repos or source.get("kind") not in ("riseon", "mirror")
+                or not isinstance(packs, dict) or not packs):
+            raise IndexFailure("E_SOURCES", "Invalid or duplicate source repository", 3)
+        repos.add(repo.lower())
+        for name, folder in packs.items():
+            if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name):
+                raise IndexFailure("E_SOURCES", "Invalid package ID", 3)
+            config.package_path(folder)
+            if name in owners:
+                raise IndexFailure("E_OWNERSHIP", f"Duplicate owner for {name}", 3)
+            owners[name] = source
+    return value["sources"], owners
 
-    added = []
-    for repo in SOURCES:
-        for name, version, asset in assets(repo):
-            if version in documents.get(name, {}).get("versions", {}) or str(asset["id"]) in skipped:
-                continue
-            url = asset["browser_download_url"]
-            data = fetch(url)
-            manifest = read_manifest(data)
-            if (manifest.get("name"), manifest.get("version")) != (name, version):
-                # Read again only when the asset is replaced, which gives it a new id.
-                print(f"{url}: its package.json is {manifest.get('name')}@{manifest.get('version')}, not indexed")
-                skipped[str(asset["id"])] = url
-                continue
 
-            now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
-            doc = documents.setdefault(name, {"name": name, "versions": {}, "time": {}})
-            doc["versions"][version] = dict(manifest, dist={
-                "tarball": url,
-                "shasum": hashlib.sha1(data).hexdigest(),
-                "integrity": "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode(),
-            })
-            doc["time"][version] = doc["time"]["modified"] = now
-            releases = [each for each in doc["versions"] if "-" not in each] or list(doc["versions"])
-            doc["dist-tags"] = {"latest": max(releases, key=version_order)}
-            write_json(os.path.join(site, name), doc)
-            added.append(f"{name}@{version}")
-            print("indexed", added[-1], flush=True)
+class Http:
+    """Bounded GET only; credentials are sent solely to api.github.com."""
+    def __init__(self, opener=None, sleep=time.sleep):
+        self.opener, self.sleep = opener or urllib.request.build_opener(NoApiRedirect()).open, sleep
 
-    # Unity lists a registry's packages through its search endpoint; one static file answers every query.
-    latest = []
-    for name in sorted(documents):
-        doc = documents[name]
-        version = doc["dist-tags"]["latest"]
-        latest.append({"name": name, "version": version, "date": doc["time"][version],
-                       "description": doc["versions"][version].get("description", "")})
-    os.makedirs(os.path.join(site, "-", "v1"), exist_ok=True)
-    write_json(os.path.join(site, "-", "v1", "search"), {"objects": [{"package": p} for p in latest], "total": len(latest)})
-    write_json(os.path.join(site, "-", "all"), {"_updated": 0, **{p["name"]: p for p in latest}})
-    write_json(skipped_path, skipped)
+    def get(self, url, *, api=False, limit=config.MAX_ARCHIVE_BYTES):
+        parsed = urllib.parse.urlsplit(url)
+        if parsed.scheme != "https" or parsed.username or parsed.password or parsed.fragment:
+            raise IndexFailure("E_URL", "Expected credential-free HTTPS URL", 3)
+        headers = {"User-Agent": "riseon-upm-index", "Accept": "application/vnd.github+json" if api else "*/*"}
+        if api:
+            if parsed.netloc != "api.github.com":
+                raise IndexFailure("E_URL", "Unexpected API host", 3)
+            # Do not forward Authorization to a redirected host.
+            credential = os.environ.get("GH_TOKEN")
+            if credential:
+                headers["Authorization"] = "Bearer " + credential
+        for attempt in range(3):
+            try:
+                request = urllib.request.Request(url, headers=headers)
+                if api:
+                    request.add_header("X-GitHub-Api-Version", "2022-11-28")
+                with self.opener(request, timeout=30) as response:
+                    data = response.read(limit + 1)
+                if len(data) > limit:
+                    raise IndexFailure("E_BUDGET", "Response exceeds byte budget", 3)
+                return data
+            except urllib.error.HTTPError as error:
+                if error.code in (429, 500, 502, 503, 504) and attempt < 2:
+                    retry = error.headers.get("Retry-After") if error.headers else None
+                    remaining = error.headers.get("X-RateLimit-Remaining") if error.headers else None
+                    # A longer server cooldown is deferred to the next workflow, never shortened.
+                    delay = int(retry) if retry and retry.isdigit() else 2 ** attempt if error.code != 429 else None
+                    if delay is not None and delay <= 5 and remaining != "0":
+                        self.sleep(delay)
+                        continue
+                # Preserve status, never response bodies, headers or credential-bearing URLs.
+                raise IndexFailure(f"HTTP_{error.code}", f"GET {parsed.hostname} returned HTTP {error.code}") from error
+            except (OSError, TimeoutError, http.client.HTTPException) as error:
+                raise IndexFailure("E_TRANSPORT", f"GET {parsed.hostname}: {type(error).__name__}") from error
+        raise AssertionError("unreachable")
 
-    # Deploys whenever the site differs from what Pages serves, so a deploy that failed is made again on the next run.
-    with open(os.path.join(site, "-", "all"), "rb") as built:
+    def object(self, url, *, api=False):
         try:
-            stale = fetch(SITE + "/-/all") != built.read()
-        except urllib.error.URLError:
-            stale = True
+            return config.json_object(self.get(url, api=api, limit=config.MAX_FILE_BYTES))
+        except (ValueError, UnicodeError) as error:
+            if isinstance(error, IndexFailure):
+                raise
+            raise IndexFailure("E_RESPONSE", "Expected JSON object") from error
 
-    with open(os.environ.get("GITHUB_OUTPUT", os.devnull), "a") as output:
-        output.write(f"added={len(added)}\n")
-        output.write(f"deploy={'1' if added or stale else '0'}\n")
+
+class NoApiRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.has_header("Authorization"):
+            raise IndexFailure("E_REDIRECT", "Authenticated API redirect requires inspection")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def http_client():
+    return Http(urllib.request.build_opener(NoApiRedirect()).open)
+
+
+def releases(http, repo):
+    page = 1
+    while page <= 1000:
+        raw = http.get(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}", api=True,
+                       limit=config.MAX_FILE_BYTES)
+        try:
+            values = json.loads(raw)
+        except (ValueError, UnicodeError, RecursionError) as error:
+            raise IndexFailure("E_RESPONSE", "Invalid releases JSON") from error
+        if not isinstance(values, list):
+            raise IndexFailure("E_RESPONSE", "Releases must be an array")
+        if not values:
+            return
+        for release in values:
+            if (not isinstance(release, dict) or not isinstance(release.get("draft"), bool)
+                    or not isinstance(release.get("prerelease"), bool) or not isinstance(release.get("assets"), list)):
+                raise IndexFailure("E_RESPONSE", "Invalid release schema")
+            if not release["draft"]:
+                for asset in release["assets"]:
+                    if not isinstance(asset, dict) or not isinstance(asset.get("name"), str):
+                        raise IndexFailure("E_RESPONSE", "Invalid asset schema")
+                    if asset["name"].endswith(".tgz"):
+                        yield asset
+        page += 1
+    raise IndexFailure("E_BUDGET", "Release pagination budget exceeded")
+
+
+def asset_url(repo, asset):
+    url = asset.get("browser_download_url")
+    parsed = urllib.parse.urlsplit(url) if isinstance(url, str) else None
+    prefix = f"/{repo}/releases/download/"
+    if (not parsed or parsed.scheme != "https" or parsed.netloc != "github.com" or parsed.query
+            or parsed.fragment or not parsed.path.startswith(prefix) or parsed.username or parsed.password
+            or urllib.parse.unquote(parsed.path.rsplit("/", 1)[-1]) != asset["name"]):
+        raise IndexFailure("E_ASSET_URL", f"Invalid download URL for {repo}", 3)
+    return url
+
+
+def hashes(data):
+    return {"sha256": hashlib.sha256(data).hexdigest(), "shasum": hashlib.sha1(data).hexdigest(),
+            "integrity": "sha512-" + base64.b64encode(hashlib.sha512(data).digest()).decode()}
+
+
+def read_manifest(data):
+    with tempfile.TemporaryDirectory(prefix="riseon-index-archive-") as temp:
+        path = Path(temp) / "asset.tgz"
+        path.write_bytes(data)
+        files = read_archive(path)
+    manifest = config.json_object(files["package.json"])
+    semver.parse(manifest.get("version"))
+    if not valid_dependencies(manifest.get("dependencies", {})):
+        raise ValueError("Dependencies must map package IDs to exact UPM versions")
+    return manifest
+
+
+def inspect_asset(http, repo, asset, name, version):
+    url = asset_url(repo, asset)
+    size = asset.get("size")
+    if asset.get("state") != "uploaded" or type(size) is not int or size <= 0:
+        raise IndexFailure("ASSET_PENDING", "Asset upload is incomplete", 8)
+    if size > config.MAX_ARCHIVE_BYTES:
+        raise IndexFailure("E_BUDGET", "Asset exceeds compressed archive budget", 3)
+    data = http.get(url)
+    if len(data) != size:
+        raise IndexFailure("ASSET_PENDING", "Asset size differs from downloaded bytes", 8)
+    digest = hashes(data)
+    remote_digest = asset.get("digest")
+    if remote_digest is not None and remote_digest != "sha256:" + digest["sha256"]:
+        raise IndexFailure("E_DIGEST", "GitHub asset digest differs from bytes", 3)
+    try:
+        manifest = read_manifest(data)
+    except (ValueError, UnicodeError, EOFError, OSError, tarfile.TarError) as error:
+        raise IndexFailure("E_ARCHIVE", "Archive/manifest validation failed: " + type(error).__name__, 3) from error
+    if (manifest.get("name"), manifest.get("version")) != (name, version):
+        raise IndexFailure("E_IDENTITY", "Manifest differs from asset name/version", 3)
+    return manifest, dict(digest, url=url, assetId=asset["id"], size=size)
+
+
+def snapshot_files(site):
+    files = {}
+    for folder, dirs, leaves in os.walk(site, followlinks=False):
+        dirs[:] = [d for d in dirs if d != ".git"]
+        for name in dirs + leaves:
+            if (Path(folder) / name).is_symlink():
+                raise IndexFailure("E_SNAPSHOT", "Snapshot contains a symlink", 3)
+        for name in leaves:
+            if name == ".git":
+                continue
+            path = Path(folder) / name
+            rel = path.relative_to(site).as_posix()
+            if not config_safe(rel):
+                raise IndexFailure("E_SNAPSHOT", "Unsafe snapshot path", 3)
+            if path.stat().st_size > config.MAX_FILE_BYTES:
+                raise IndexFailure("E_BUDGET", "Snapshot file exceeds byte budget", 3)
+            files[rel] = path.read_bytes()
+    return files
+
+
+def config_safe(path):
+    from tools.riseon.validate import safe_path, secret_path
+    return safe_path(path) and not secret_path(path)
+
+
+def revision(files):
+    digest = hashlib.sha256()
+    for path in sorted(files):
+        if path in ("-/revision.json", "-/deployed.json"):
+            continue
+        digest.update(path.encode("utf-8") + b"\0" + hashlib.sha256(files[path]).digest())
+    return digest.hexdigest()
+
+
+def load_documents(files, owners):
+    docs = {}
+    for path, data in files.items():
+        if "/" in path or path.startswith(".") or path in ("README.md", "CNAME"):
+            continue
+        doc = config.json_object(data)
+        if path not in owners or doc.get("name") != path or not isinstance(doc.get("versions"), dict):
+            raise IndexFailure("E_SNAPSHOT", f"Invalid or unowned packument {path}", 3)
+        if not isinstance(doc.get("time"), dict) or not isinstance(doc.get("dist-tags"), dict):
+            raise IndexFailure("E_SNAPSHOT", f"Invalid packument structure {path}", 3)
+        for version, manifest in doc["versions"].items():
+            semver.parse(version)
+            if not isinstance(manifest, dict) or (manifest.get("name"), manifest.get("version")) != (path, version):
+                raise IndexFailure("E_SNAPSHOT", f"Invalid version metadata {path}@{version}", 3)
+            dist = manifest.get("dist")
+            if not isinstance(dist, dict) or not all(isinstance(dist.get(k), str) for k in ("tarball", "integrity", "shasum")):
+                raise IndexFailure("E_SNAPSHOT", f"Invalid dist {path}@{version}", 3)
+            parsed = urllib.parse.urlsplit(dist["tarball"])
+            repo = owners[path]["repository"]
+            if parsed.scheme != "https" or parsed.netloc != "github.com" or not parsed.path.startswith(f"/{repo}/releases/download/"):
+                raise IndexFailure("E_OWNERSHIP", f"Served dist is outside owner of {path}", 3)
+        docs[path] = doc
+    return docs
+
+
+def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=False):
+    site, staging = Path(site).resolve(), Path(staging).resolve()
+    if site == staging or site in staging.parents or staging in site.parents or staging.exists():
+        raise IndexFailure("E_STAGING", "Staging must be a new folder outside the source snapshot", 3)
+    if not site.is_dir():
+        raise IndexFailure("E_SNAPSHOT", "Source snapshot folder is missing", 3)
+    http = http or http_client()
+    entries, owners = load_sources(sources)
+    files = snapshot_files(site)
+    documents = load_documents(files, owners)
+    if not documents and not bootstrap:
+        raise IndexFailure("E_BOOTSTRAP", "Empty registry requires explicit --bootstrap", 3)
+    quarantine = config.json_object(files.get("-/quarantine.json", b"{}"))
+    ledger = config.json_object(files.get("-/assets.json", b"{}"))
+    for key, item in ledger.items():
+        if (not isinstance(item, dict) or type(item.get("assetId")) is not int
+                or not isinstance(item.get("url"), str) or type(item.get("size")) is not int
+                or not isinstance(item.get("sha256"), str) or not re.fullmatch("[0-9a-f]{64}", item["sha256"])):
+            raise IndexFailure("E_SNAPSHOT", "Invalid asset ledger", 3)
+    for identity, item in quarantine.items():
+        if (not isinstance(item, dict) or str(item.get("assetId")) != identity
+                or not isinstance(item.get("reason"), str) or type(item.get("retryable")) is not bool
+                or type(item.get("attempts")) is not int or not isinstance(item.get("firstSeen"), str)):
+            raise IndexFailure("E_SNAPSHOT", "Invalid quarantine entry", 3)
+    observed, issues, added, cached_issues = {}, [], [], []
+    # Finish all API enumeration and ownership checks before accepting any bytes.
+    for source in entries:
+        repo = source["repository"]
+        for asset in releases(http, repo):
+            if type(asset.get("id")) is not int or asset["id"] <= 0:
+                raise IndexFailure("E_RESPONSE", "Asset ID must be a positive integer")
+            try:
+                name, version = semver.asset_identity(asset["name"])
+            except ValueError:
+                previous = quarantine.get(str(asset["id"]))
+                if previous and not previous["retryable"]:
+                    cached_issues.append(previous)
+                else:
+                    issues.append((repo, asset, None, None, IndexFailure("E_VERSION", "Invalid asset identity", 3)))
+                continue
+            if name not in owners or owners[name]["repository"] != repo:
+                raise IndexFailure("E_OWNERSHIP", f"{repo} cannot publish {name}", 3)
+            key = name + "@" + version
+            if key in observed:
+                raise IndexFailure("E_COLLISION", f"Multiple assets for {key}", 3)
+            asset_url(repo, asset)
+            observed[key] = (repo, asset, name, version)
+    active = list(cached_issues)
+    for key, (repo, asset, name, version) in sorted(observed.items()):
+        identity = str(asset["id"])
+        existing = documents.get(name, {}).get("versions", {}).get(version)
+        previous = quarantine.get(identity)
+        if not isinstance(previous, (dict, type(None))):
+            raise IndexFailure("E_SNAPSHOT", "Invalid quarantine entry", 3)
+        if previous and not previous.get("retryable") and not existing:
+            active.append(previous)
+            continue
+        try:
+            if existing:
+                dist = existing["dist"]
+                if dist["tarball"] != asset_url(repo, asset):
+                    raise IndexFailure("E_SERVED_ASSET_CHANGED", "Served URL differs from observed asset", 3)
+                stored = ledger.get(key)
+                if stored:
+                    if any(stored.get(k) != dist[k] for k in ("shasum", "integrity")):
+                        raise IndexFailure("E_SNAPSHOT", "Ledger differs from immutable served checksums", 5)
+                    if (stored.get("assetId") != asset["id"] or stored.get("url") != dist["tarball"]
+                            or asset.get("state") != "uploaded" or asset.get("size") != stored.get("size")
+                            or (asset.get("digest") and asset["digest"] != "sha256:" + stored.get("sha256", ""))):
+                        raise IndexFailure("E_SERVED_ASSET_CHANGED", "Served asset identity/state/digest changed", 3)
+                    continue
+            manifest, digest = inspect_asset(http, repo, asset, name, version)
+            if existing:
+                if any(existing["dist"].get(k) != digest[k] for k in ("shasum", "integrity")):
+                    raise IndexFailure("E_SERVED_ASSET_CHANGED", "Served distribution checksum changed", 3)
+                if {k:v for k,v in existing.items() if k != "dist"} != manifest:
+                    raise IndexFailure("E_SERVED_ASSET_CHANGED", "Served metadata differs from archive", 3)
+            else:
+                timestamp = now()
+                doc = documents.setdefault(name, {"name":name, "versions":{}, "time":{}})
+                doc["versions"][version] = dict(manifest, dist={"tarball":digest["url"], "shasum":digest["shasum"], "integrity":digest["integrity"]})
+                doc["time"][version] = doc["time"]["modified"] = timestamp
+                stable = [v for v in doc["versions"] if not semver.parse(v).prerelease]
+                doc["dist-tags"] = {"latest":max(stable or list(doc["versions"]), key=semver.version_order)}
+                added.append(key)
+            ledger[key] = digest
+            if identity in quarantine:
+                quarantine[identity] = dict(quarantine[identity], resolvedAt=now())
+        except IndexFailure as error:
+            if error.exit_code == 5 and error.code != "HTTP_404":
+                raise
+            issues.append((repo, asset, name, version, error))
+    for repo, asset, name, version, error in issues:
+        identity = str(asset["id"])
+        old = quarantine.get(identity, {})
+        record = {"assetId":asset["id"], "repository":repo, "asset":asset["name"], "name":name, "version":version,
+                  "reason":error.code, "message":str(error), "firstSeen":old.get("firstSeen", now()),
+                  "lastChecked":now(), "attempts":old.get("attempts", 0)+1,
+                  "retryable":error.code in ("HTTP_404", "ASSET_PENDING")}
+        quarantine[identity] = record
+        active.append(record)
+    for name, doc in documents.items():
+        for version in doc["versions"]:
+            key = name + "@" + version
+            if key not in observed:
+                active.append({"reason":"E_SERVED_ASSET_MISSING", "name":name, "version":version,
+                               "repository":owners[name]["repository"], "message":"Served version has no visible release asset"})
+    if not documents:
+        raise IndexFailure("E_BOOTSTRAP", "Refusing to publish an empty registry", 3)
+    for name, doc in documents.items():
+        stable = [v for v in doc["versions"] if not semver.parse(v).prerelease]
+        if not doc["versions"]:
+            raise IndexFailure("E_SNAPSHOT", f"Empty packument {name}", 3)
+        doc["dist-tags"] = dict(doc["dist-tags"], latest=max(stable or list(doc["versions"]), key=semver.version_order))
+        # Preserve bytes of unchanged packuments, including all served version metadata.
+        if name not in files or config.json_object(files[name]) != doc:
+            files[name] = encoded(doc)
+    latest = []
+    for name, doc in sorted(documents.items()):
+        version = doc["dist-tags"].get("latest")
+        if version not in doc["versions"] or version not in doc["time"]:
+            raise IndexFailure("E_SNAPSHOT", f"Invalid latest/time for {name}", 3)
+        latest.append({"name":name, "version":version, "date":doc["time"][version],
+                       "description":doc["versions"][version].get("description", "")})
+    files["-/v1/search"] = encoded({"objects":[{"package":p} for p in latest], "total":len(latest)})
+    files["-/all"] = encoded({"_updated":0, **{p["name"]:p for p in latest}})
+    files["-/quarantine.json"] = encoded(quarantine)
+    files["-/assets.json"] = encoded(ledger)
+    rev = revision(files)
+    files["-/revision.json"] = encoded({"schemaVersion":1, "revision":rev})
+    receipt = config.json_object(files.get("-/deployed.json", b"{}"))
+    report = {"schemaVersion":1, "state":"PARTIAL" if active else "COMPLETE", "partial":bool(active),
+              "added":added, "revision":rev, "deploy":receipt.get("revision") != rev,
+              "issues":active, "exitCode":8 if active else 0}
+    staging.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix="riseon-snapshot-", dir=staging.parent) as temporary:
+        candidate = Path(temporary) / "snapshot"
+        for path, data in files.items():
+            output = candidate / path
+            output.parent.mkdir(parents=True, exist_ok=True)
+            output.write_bytes(data)
+        candidate.replace(staging)
+    return report
+
+
+def record_deployment(site, expected, run_url):
+    site = Path(site)
+    files = snapshot_files(site)
+    if revision(files) != expected or config.json_object(files["-/revision.json"]).get("revision") != expected:
+        raise IndexFailure("E_REVISION", "Deployment receipt revision differs from saved snapshot", 3)
+    write_json(site / "-" / "deployed.json", {"schemaVersion":1, "revision":expected, "servedAt":now(), "runUrl":run_url})
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("site", type=Path)
+    parser.add_argument("--staging", type=Path)
+    parser.add_argument("--sources", type=Path, default=ROOT / "sources.json")
+    parser.add_argument("--bootstrap", action="store_true")
+    parser.add_argument("--report", type=Path)
+    parser.add_argument("--record-deployed", metavar="REVISION")
+    parser.add_argument("--run-url", default="")
+    args = parser.parse_args(argv)
+    try:
+        if args.record_deployed:
+            record_deployment(args.site, args.record_deployed, args.run_url)
+            report = {"state":"DEPLOYED", "revision":args.record_deployed, "exitCode":0}
+        else:
+            if args.staging is None:
+                parser.error("--staging is required when building")
+            report = build(args.site, args.staging, sources=args.sources, bootstrap=args.bootstrap)
+        if args.report:
+            write_json(args.report, report)
+        if os.environ.get("GITHUB_OUTPUT") and not args.record_deployed:
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                output.write(f"added={len(report['added'])}\ndeploy={int(report['deploy'])}\npartial={int(report['partial'])}\nrevision={report['revision']}\n")
+        print(encoded(report).decode(), end="")
+        # Partial snapshots must be saved/deployed before the workflow returns exit 8.
+        return 0
+    except (IndexFailure, ValueError, OSError, KeyError) as error:
+        code = getattr(error, "exit_code", 3)
+        report = {"state":"FAILED", "exitCode":code, "error":str(error) if isinstance(error, IndexFailure) else type(error).__name__}
+        if args.report:
+            write_json(args.report, report)
+        print(encoded(report).decode(), end="")
+        return code
 
 
 if __name__ == "__main__":
-    main(sys.argv[1])
+    raise SystemExit(main())

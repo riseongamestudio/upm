@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "repository": "riseongamestudio/FirebaseMirror",
+      "kind": "mirror",
+      "packages": {
+        "com.google.firebase.app": ".",
+        "com.google.firebase.analytics": ".",
+        "com.google.firebase.app-check": ".",
+        "com.google.firebase.auth": ".",
+        "com.google.firebase.crashlytics": ".",
+        "com.google.firebase.database": ".",
+        "com.google.firebase.firebaseai": ".",
+        "com.google.firebase.firestore": ".",
+        "com.google.firebase.functions": ".",
+        "com.google.firebase.installations": ".",
+        "com.google.firebase.messaging": ".",
+        "com.google.firebase.remote-config": ".",
+        "com.google.firebase.storage": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/AppsFlyerMirror",
+      "kind": "mirror",
+      "packages": {
+        "appsflyer-unity-plugin": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/AdImpression",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.adimpression": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Ads",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.ads": "Core",
+        "com.riseon.ads.admob": "AdMob",
+        "com.riseon.ads.admob.native": "AdMob.Native",
+        "com.riseon.ads.max": "Max",
+        "com.riseon.ads.levelplay": "LevelPlay"
+      }
+    },
+    {
+      "repository": "riseongamestudio/Analytics",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.analytics": "Core",
+        "com.riseon.analytics.firebase": "Firebase",
+        "com.riseon.analytics.appsflyer": "AppsFlyer"
+      }
+    },
+    {
+      "repository": "riseongamestudio/Consent",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.consent": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Firebase",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.firebase": "Core",
+        "com.riseon.firebase.remoteconfig": "RemoteConfig"
+      }
+    },
+    {
+      "repository": "riseongamestudio/IAP",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.iap": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/NativeAdMob",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.nativeadmob": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Outline2D",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.outline2d": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Propositions",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.propositions": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Serializables",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.serializables": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Transitions",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.transitions": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Utils",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.utils": "Core",
+        "com.riseon.utils.litmotion": "LitMotion",
+        "com.riseon.utils.network": "Network",
+        "com.riseon.utils.renderers": "Renderers",
+        "com.riseon.utils.ui": "UI"
+      }
+    },
+    {
+      "repository": "riseongamestudio/Vibration",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.vibration": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Wipe2D",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.wipe2d": "."
+      }
+    }
+  ]
+}

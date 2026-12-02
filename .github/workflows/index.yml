@@ -1,63 +1,87 @@
 name: Index
-
 on:
   schedule:
-    # Every 5 minutes, GitHub's shortest, off the hour's start when its load delays or drops runs.
     - cron: "2-59/5 * * * *"
   workflow_dispatch:
-
 permissions:
   actions: write
   contents: write
   pages: write
   id-token: write
-
 concurrency:
   group: index
   cancel-in-progress: false
-
 jobs:
   index:
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/checkout@v4
         with:
           ref: registry
           path: site
-
-      - id: index
-        run: python3 index.py site
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned tooling dependencies
+        run: python -m pip install -r tools/riseon/requirements.txt
+      - name: Build an isolated snapshot
+        id: index
+        run: python index.py site --staging "$RUNNER_TEMP/registry-stage" --report "$RUNNER_TEMP/index-report.json"
         env:
           GH_TOKEN: ${{ github.token }}
-
-      - name: Save the registry
+      - name: Save the complete snapshot
         working-directory: site
+        env:
+          ADDED: ${{ steps.index.outputs.added }}
         run: |
-          git add -A
+          cp -a "$RUNNER_TEMP/registry-stage/." .
+          git add -- .
           if git diff --cached --quiet; then exit 0; fi
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Index ${{ steps.index.outputs.added }} package versions"
+            commit -q -m "Index $ADDED package versions"
           git push origin HEAD:registry
-
-      # GitHub turns off the schedule of a public repo without activity for 60 days; enabling it again restarts that count.
-      - name: Keep the schedule on
-        run: gh workflow enable index.yml -R "${{ github.repository }}"
-        env:
-          GH_TOKEN: ${{ github.token }}
-
       - if: steps.index.outputs.deploy == '1'
         uses: actions/configure-pages@v5
-
       - if: steps.index.outputs.deploy == '1'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
-
+          path: ${{ runner.temp }}/registry-stage
       - id: deploy
         if: steps.index.outputs.deploy == '1'
         uses: actions/deploy-pages@v4
+        timeout-minutes: 10
+        with:
+          timeout: 600000
+      - name: Record successful Pages deployment
+        if: steps.deploy.outcome == 'success'
+        env:
+          SNAPSHOT_REVISION: ${{ steps.index.outputs.revision }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python index.py site --record-deployed "$SNAPSHOT_REVISION" --run-url "$RUN_URL"
+          git -C site add -- -/deployed.json
+          if git -C site diff --cached --quiet; then exit 0; fi
+          git -C site -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Record served registry revision $SNAPSHOT_REVISION"
+          git -C site push origin HEAD:registry
+      # GitHub disables schedules on inactive public repositories.
+      - name: Keep the schedule on
+        run: gh workflow enable index.yml -R "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: index-report
+          path: ${{ runner.temp }}/index-report.json
+          if-no-files-found: ignore
+      - name: Report partial data failure after save and deploy
+        if: always() && steps.index.outputs.partial == '1'
+        run: |
+          echo "PARTIAL: inspect index-report and -/quarantine.json; valid data was staged for save/deploy."
+          exit 8
