@@ -5,6 +5,7 @@ import re
 import shutil
 import signal
 import subprocess
+import sys
 from pathlib import Path
 
 from . import config, semver
@@ -191,7 +192,7 @@ def resolved_inventory(project, state):
             assembly = asm.get("name")
             if not isinstance(assembly, str) or not assembly.startswith("RiseOn."):
                 raise ValueError(f"Invalid RiseOn assembly name: {path}")
-            for key in ("includePlatforms", "excludePlatforms"):
+            for key in ("includePlatforms", "excludePlatforms", "defineConstraints"):
                 if not isinstance(asm.get(key, []), list) or any(not isinstance(x, str) for x in asm.get(key, [])):
                     raise ValueError(f"Invalid {key}: {path}")
             if assembly.endswith(".Requirements"):
@@ -210,12 +211,36 @@ def resolved_inventory(project, state):
     return inventory
 
 
+def editor_target():
+    return {"win32": "win64", "darwin": "osxuniversal", "linux": "linux64"}[sys.platform]
+
+
 def required_assemblies(inventory, target):
-    # Feature-gated assemblies remain required: the chosen smoke profile must compile them.
-    platform = "Editor" if target == "Editor" else target
+    # Editor checks explicitly select the host Standalone target, independent of prior runs.
+    host = {"win32": "WIN", "darwin": "OSX", "linux": "LINUX"}[sys.platform]
+    platform_symbols = {"UNITY_EDITOR", "UNITY_EDITOR_WIN", "UNITY_EDITOR_OSX", "UNITY_EDITOR_LINUX",
+                        "UNITY_ANDROID", "UNITY_IOS", "UNITY_IPHONE", "UNITY_STANDALONE",
+                        "UNITY_STANDALONE_WIN", "UNITY_STANDALONE_OSX", "UNITY_STANDALONE_LINUX",
+                        "UNITY_WEBGL", "UNITY_WSA", "UNITY_TVOS", "UNITY_VISIONOS"}
+    enabled = {"UNITY_EDITOR", "UNITY_EDITOR_" + host, "UNITY_STANDALONE", "UNITY_STANDALONE_" + host} if target == "Editor" else (
+        {"UNITY_ANDROID"} if target == "Android" else {"UNITY_IOS", "UNITY_IPHONE"})
+
+    def possible(clause):
+        terms = clause.split("||")
+        if any(not re.fullmatch(r"!?[A-Za-z_][A-Za-z0-9_]*", term.strip()) for term in terms):
+            raise ValueError("Invalid resolved defineConstraints expression")
+        for term in terms:
+            term = term.strip()
+            symbol = term.removeprefix("!")
+            # Unknown feature symbols must be supplied by the profile, never silently skipped.
+            if symbol not in platform_symbols or ((symbol in enabled) != term.startswith("!")):
+                return True
+        return False
+
     return sorted({asm["name"] for package in inventory for asm in package["assemblies"]
-                   if (not asm.get("includePlatforms") or platform in asm["includePlatforms"])
-                   and platform not in asm.get("excludePlatforms", [])})
+                   if (not asm.get("includePlatforms") or target in asm["includePlatforms"])
+                   and target not in asm.get("excludePlatforms", [])
+                   and all(possible(clause) for clause in asm.get("defineConstraints", []))})
 
 
 def no_odin_errors(text, expected):
@@ -269,7 +294,7 @@ def check(args):
         results.append({"target": "no-odin", "ok": ok, "unityExitCode": status, "compilerErrors": errors, "inventory": inventory, "log": str(log)})
     else:
         import_log = project / "resolve.log"
-        status = run_unity(unity, ["-projectPath", str(project), "-quit"], import_log, args.timeout)
+        status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", editor_target(), "-standaloneBuildSubtarget", "Player", "-quit"], import_log, args.timeout)
         if status:
             raise ValueError(f"Unity resolve/Editor import failed ({status}); log: {import_log}")
         for target in targets:
@@ -279,8 +304,9 @@ def check(args):
                 result_path.unlink()
             arguments = ["-projectPath", str(project), "-executeMethod", "RiseOn.Sandbox.RiseOnPackChecks.Run", "-riseonTarget", target,
                          "-riseonResult", str(result_path), "-riseonExpected", str(project / "required-assemblies.json")]
-            if target != "Editor":
-                arguments += ["-buildTarget", target]
+            arguments += ["-buildTarget", editor_target() if target == "Editor" else target]
+            if target == "Editor":
+                arguments += ["-standaloneBuildSubtarget", "Player"]
             inventory = resolved_inventory(project, state)
             for package in inventory:
                 if package["name"] in {x["name"] for x in state["packages"]} and not required_assemblies([package], target):

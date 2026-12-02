@@ -16,6 +16,10 @@
 
 ### Sửa
 
+- Người kiểm sandbox xét constraint nền tảng đúng context Editor/Android/iOS, giữ assembly có feature constraint trong profile bắt buộc và chọn target Editor rõ ràng cho mỗi lượt chạy.
+- Người phát hành nhận E_ASMDEF khi versionDefines hoặc cờ boolean sai kiểu; Odin gate so chính xác identifier, giữ constraint bổ sung có tiền tố/hậu tố khác.
+- Người chạy CLI vẫn nhận JSON/annotation khi DEFLATE hỏng hoặc JSON lồng vượt khả năng parser; reviewer kiểm link/anchor thật bên ngoài fenced code và inline code Markdown.
+
 - Người kiểm sandbox nhận kết quả theo DLL RiseOn bắt buộc của từng target; inventory bao gồm dependency registry bắc cầu, đối chiếu Requirements theo đường dẫn và chặn lỗi Unity ngoài compiler.
 - Người chạy validator nhận diagnostic cho JSON sai kiểu/hằng không hợp lệ và gzip bị cắt cụt; tài liệu LF/CRLF và link thư mục được kiểm đúng nội dung.
 - Người phát hành kiểm meta archive độc lập với ngoại lệ source và kiểm module Unity theo inventory 6000.3.19f1; reusable lint đối chiếu identity với repo caller thực.

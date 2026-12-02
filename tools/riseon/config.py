@@ -74,7 +74,10 @@ def json_object(data):
         return result
     def invalid_constant(token):
         raise ValueError(f"Invalid JSON constant: {token}")
-    value = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique, parse_constant=invalid_constant)
+    try:
+        value = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique, parse_constant=invalid_constant)
+    except RecursionError as error:
+        raise ValueError("JSON nesting exceeds parser capacity") from error
     if not isinstance(value, dict):
         raise ValueError("Expected JSON object")
     return value

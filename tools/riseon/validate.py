@@ -10,6 +10,7 @@ import tarfile
 import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
 
@@ -141,8 +142,11 @@ def read_archive(path):
     if path.stat().st_size > config.MAX_ARCHIVE_BYTES:
         raise ValueError("Compressed archive budget exceeded")
     files, seen, total = {}, set(), 0
-    with gzip.open(path, "rb") as compressed:
-        uncompressed = compressed.read(config.MAX_TOTAL_BYTES + 1)
+    try:
+        with gzip.open(path, "rb") as compressed:
+            uncompressed = compressed.read(config.MAX_TOTAL_BYTES + 1)
+    except zlib.error as error:
+        raise ValueError("Invalid archive DEFLATE payload") from error
     if len(uncompressed) > config.MAX_TOTAL_BYTES:
         raise ValueError("Archive total decompression budget exceeded")
     with tarfile.open(fileobj=io.BytesIO(uncompressed), mode="r:") as archive:
@@ -247,7 +251,7 @@ def _gate(files, prefix, namespace, report):
                 report.add("E_REQUIREMENTS", folder, "Requirements may contain only OdinInspector.cs")
         else:
             positive = any(x.strip() == "ODIN_INSPECTOR" for x in constraints)
-            negative = any("!ODIN_INSPECTOR" in x.replace(" ", "") for x in constraints)
+            negative = any(term.strip() == "!ODIN_INSPECTOR" for clause in constraints for term in clause.split("||"))
             if not positive or negative:
                 report.add("E_ODIN_GATE", path, "Require an AND-positive ODIN_INSPECTOR clause; OR-only and negative gates are invalid",
                            line=_line(files, path, "defineConstraints"))
@@ -255,14 +259,17 @@ def _gate(files, prefix, namespace, report):
             values = asm.get(key, [])
             if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
                 report.add("E_ASMDEF", path, f"{key} must be an array of strings")
+        for key in ("allowUnsafeCode", "overrideReferences", "autoReferenced", "noEngineReferences"):
+            if key in asm and not isinstance(asm[key], bool):
+                report.add("E_ASMDEF", path, f"{key} must be a boolean")
         version_defines = asm.get("versionDefines", [])
         if not isinstance(version_defines, list):
             report.add("E_ASMDEF", path, "versionDefines must be an array")
         else:
             for define in version_defines:
                 symbol = define.get("define") if isinstance(define, dict) else None
-                if not isinstance(define, dict) or not isinstance(symbol, str):
-                    report.add("E_ASMDEF", path, "versionDefines entries must be objects with a string define")
+                if not isinstance(define, dict) or any(not isinstance(define.get(key), str) for key in ("name", "expression", "define")):
+                    report.add("E_ASMDEF", path, "versionDefines entries must contain string name, expression and define")
                 elif not re.fullmatch(r"[A-Z][A-Z0-9_]*_SUPPORT_[A-Z0-9_]+", symbol):
                     report.add("R_DEFINE", path, f"Review pack-owned define naming: {symbol!r}", "review")
     if not asmdefs:
@@ -335,6 +342,59 @@ def _changelog(files, path, version, release, report):
         report.add("E_CHANGELOG", path, "Version must match first release or have a pending section")
 
 
+def _markdown_visible(text, keep_code_text=False):
+    """Mask code regions; retain newlines/offsets for link diagnostics."""
+    def blank(value):
+        return "".join("\n" if char == "\n" else " " for char in value)
+
+    lines, boundaries, offset = [], [], 0
+    fence = None
+    for line in text.splitlines(keepends=True):
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*?)(?:\r?\n)?$", line)
+        # Block structure takes precedence over inline spans.
+        if fence or marker or not line.strip() or re.match(r"^ {0,3}#{1,6}(?:[ \t]|$)", line):
+            boundaries.extend([offset, offset + len(line)])
+        elif re.match(r"^ {0,3}(?:>|[-+*][ \t]|[0-9]+[.)][ \t])", line):
+            boundaries.append(offset)
+        offset += len(line)
+        if fence:
+            lines.append(blank(line))
+            if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
+                fence = None
+        elif marker and (marker[1][0] != "`" or "`" not in marker[2]):
+            fence = marker[1]
+            lines.append(blank(line))
+        else:
+            lines.append(line)
+    text = "".join(lines)
+    boundaries.append(len(text))
+    spans = list(re.finditer(r"`+", text))
+    result, offset, index = [], 0, 0
+    while index < len(spans):
+        opening = spans[index]
+        # Escaped backticks are ordinary text outside code spans.
+        escapes = len(text[:opening.start()]) - len(text[:opening.start()].rstrip("\\"))
+        if escapes % 2:
+            index += 1
+            continue
+        limit = next(boundary for boundary in boundaries if boundary > opening.start())
+        closing = next((j for j in range(index + 1, len(spans))
+                        if spans[j].start() < limit and spans[j][0] == opening[0]), None)
+        if closing is None:
+            index += 1
+            continue
+        end = spans[closing]
+        result.append(text[offset:opening.start()])
+        if keep_code_text:
+            result.append(" " * len(opening[0]) + text[opening.end():end.start()] + " " * len(end[0]))
+        else:
+            result.append(blank(text[opening.start():end.end()]))
+        offset = end.end()
+        index = closing + 1
+    result.append(text[offset:])
+    return "".join(result)
+
+
 def _docs(files, prefix, manifest, repository, folder, report):
     path = prefix + "README.md"
     text = _text(files, path, report)
@@ -390,7 +450,8 @@ def _docs(files, prefix, manifest, repository, folder, report):
         except UnicodeError:
             report.add("E_DOCS", doc_path, "Invalid UTF-8")
             continue
-        for match in re.finditer(r'!?\[[^\]\n]*\]\(([^\s)]+)(?:\s+"[^"\n]*")?\)', doc):
+        visible = _markdown_visible(doc)
+        for match in re.finditer(r'!?\[[^\]\n]*\]\(([^\s)]+)(?:\s+"[^"\n]*")?\)', visible):
             target = urllib.parse.unquote(match[1].strip("<>"))
             parts = urllib.parse.urlsplit(target)
             if parts.scheme or target.startswith("//"):
@@ -400,15 +461,22 @@ def _docs(files, prefix, manifest, repository, folder, report):
             if dest not in files and dest not in directories:
                 report.add("E_DOC_LINK", doc_path, f"Missing relative link: {target}", line=doc[:match.start()].count("\n") + 1)
             elif parts.fragment and dest in files and dest.endswith(".md"):
-                headings = re.findall(r"(?m)^#{1,6}\s+(.+?)\s*#*\s*$", files[dest].decode("utf-8-sig", errors="replace"))
+                destination = files[dest].decode("utf-8-sig", errors="replace")
+                visible_destination = _markdown_visible(destination)
+                content_destination = _markdown_visible(destination, keep_code_text=True)
+                headings = []
+                for heading in re.finditer(r"(?m)^ {0,3}#{1,6}(?=[ \t]|$)", visible_destination):
+                    end = content_destination.find("\n", heading.end())
+                    value = content_destination[heading.end():end if end >= 0 else len(content_destination)]
+                    headings.append(re.sub(r"[ \t]+#+[ \t]*$", "", value.rstrip("\r")))
                 slugs, counts = [], {}
                 for heading in headings:
-                    slug = re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+                    slug = re.sub(r"[^\w\- ]", "", re.sub(r" +", " ", heading.strip().lower())).replace(" ", "-")
                     count = counts.get(slug, 0)
                     counts[slug] = count + 1
                     slugs.append(slug + (f"-{count}" if count else ""))
-                if parts.fragment not in slugs and not re.search(r'(?:id|name)=["\x27]' + re.escape(parts.fragment) + r'["\x27]', files[dest].decode("utf-8-sig", errors="replace")):
-                    report.add("E_DOC_LINK", doc_path, f"Missing Markdown anchor: {target}")
+                if parts.fragment not in slugs and not re.search(r'(?:id|name)=["\x27]' + re.escape(parts.fragment) + r'["\x27]', _markdown_visible(destination)):
+                    report.add("E_DOC_LINK", doc_path, f"Missing Markdown anchor: {target}", line=doc[:match.start()].count("\n") + 1)
 
 
 class Registry:
