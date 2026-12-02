@@ -1,0 +1,40 @@
+# Kiểm và phát hành — revision 1
+
+Tác giả chuẩn bị thay đổi; reviewer duyệt API/data/semver và bằng chứng; người giữ quyền phát hành thực hiện remote action. Bộ lệnh `check` chỉ đọc nguồn và HTTP GET khi được yêu cầu. Người vận hành không coi việc chạy validator là quyền push/tag/upload/deploy.
+
+## Contract chung
+
+Một pack ở gốc dùng `v<version>`; monorepo một cấp dùng `<package-name>/<version>`. Asset là `<package-name>-<version>.tgz`, regular files dưới `package/`, manifest name/version trùng tag/asset. `documentationUrl` single là `https://github.com/<owner>/<repo>/blob/v<version>/README.md`; mono là `https://github.com/<owner>/<repo>/blob/<name>/<version>/<folder>/README.md`. Repository metadata là object `type: git`, URL HTTPS `.git`, thêm `directory` đúng folder cho mono. Registry tĩnh không có endpoint publish; không thêm publishConfig trỏ registry này.
+
+Module `tools/riseon/semver.py` là contract parser/comparator cho validator, publisher và index. Nó nhận ba số ASCII không leading zero; prerelease gồm identifier không rỗng, identifier số không leading zero, so theo số; stable lớn hơn prerelease cùng core. `+build` chưa thuộc subset UPM của contract này. Gọi `parse`, `version_order`, `asset_identity`; không giữ regex hoặc comparator thứ hai trong tầng gọi.
+
+Reviewer chọn major khi bỏ/đổi public API hoặc serialized contract không tương thích, kể cả pack 0.x theo luật studio; minor cho API thêm tương thích; patch cho bug/metadata/docs/bytes. Package lấy mức cao nhất của cả nhóm việc. Tooling UPM/template không có UPM package version. Người triển khai ghi đề xuất và `[Unreleased]`, không bump manifest hoặc đổi URL sang tag chưa tồn tại; người phát hành thực hiện cập nhật đồng bộ.
+
+## Lệnh bắt buộc trước upload
+
+Người bảo trì publisher truyền tag bằng argument/environment có quote, không nội suy expression vào shell. Kiểm cả raw tag và archive cuối bằng cùng revision code. Người chạy tạo thư mục báo cáo ngoài repo/package theo ví dụ PowerShell hoặc Bash trong [CONTRIBUTING](../../CONTRIBUTING.md), rồi thay `<absolute-temp-dir>` bằng đường dẫn đó:
+
+```text
+python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --ref <tag> --repository <owner/repo> --pack <id> --tag <tag> --release --json-output "<absolute-temp-dir>/tag.json"
+python <clone-upm>/tools/riseon/cli.py check --archive <id>-<version>.tgz --expected-name <id> --expected-version <version> --repository <owner/repo> --package-folder <folder-or-dot> --release --json-output "<absolute-temp-dir>/archive.json"
+```
+
+Người bảo trì dừng trước create/upload nếu một trong hai lệnh khác 0. `--release` kiểm exact version của toàn dependency closure bằng registry GET; 403/429/5xx/timeout/schema/mapping lỗi là chưa xác minh, không biến thành version hợp lệ. `com.unity.modules.*@1.0.0` chỉ được miễn HTTP khi tên nằm trong inventory BuiltInPackages đã kiểm của Unity 6000.3.19f1 (`config.UNITY_MODULES`); tên hoặc version không có trong contract bị chặn. Người hỗ trợ Editor khác phải kiểm manifest module và cập nhật contract bằng diff được review. `registries` trong riseon-pack.json có thể cung cấp mapping scope HTTPS cho vendor khác; mapping tùy chỉnh phải bao gồm mọi scope cần dùng. Worktree offline luôn báo `R_DEP_OFFLINE`, release không được chạy worktree thay raw ref/archive.
+
+Người bảo trì xuất loại bỏ `.git`, workflow, launcher và cấu hình tooling khỏi tgz bằng export-ignore; `.meta` phải có cho mọi Unity asset/folder được xuất. Validator nhận `source_kind` tường minh từ CLI, không suy từ tên đường dẫn. Validator miễn meta của `tools/`, CONTRIBUTING.md, riseon-pack.json và riseon-tooling.json khi kiểm source; người đóng gói phải loại các file đó khỏi archive hoặc sinh meta nếu cố ý xuất. SDK vendor được kiểm bằng `--profile vendor`, vẫn kiểm identity/version/dependency/archive safety; tên com.riseon không được miễn luật bằng profile vendor.
+
+## Kết quả và giới hạn
+
+CLI in JSON schemaVersion/toolingRevision/source/packages/networkChecked/diagnostics/exitCode. `E_*` là lỗi; mỗi diagnostic có path/line và byte_offset khi kiểm bytes. `R_*` là bằng chứng reviewer phải giải quyết, xuất warning annotation khi dùng GitHub. `--json-output`, `--annotations` ghi báo cáo vào đường dẫn người gọi chỉ định; lệnh không tự sửa source. Annotation escape newline/control syntax để dữ liệu PR không chèn workflow command.
+
+Exit 0: kiểm đã chạy đạt; 2: CLI input; 3: validation; 4: precondition (dành cho tầng mutation); 5: network/API; 6: cần resume (mutation); 7: Unity/test; 8: index partial quarantine. Validator hiện dùng 0/2/3/5; source đọc lỗi là 3. Người gọi không được diễn giải exit 0 offline là dependency đã online xác minh.
+
+Reviewer chạy fixture Windows/Linux, Unity no-Odin và có Odin Editor/Android/iOS trên bản copy. Người sửa UI cần ảnh/thao tác; người sửa native cần build/thiết bị, stripping/IL2CPP và SDK đúng floor. Static lint không thay các cổng này.
+
+## Bất biến và quyền
+
+Người phát hành không dời tag, ghi đè/xóa asset hoặc sửa metadata của version đã served. Metadata index giữ nguyên không bảo vệ bytes ở URL asset nếu người vận hành thay file. Sửa bằng version mới hoặc phục hồi đúng bytes có digest đã được phê duyệt; không tự retag. Dependency phải served thực trước dependent. Trạng thái hoàn tất là ASSET_PUBLISHED → INDEX_REQUESTED → INDEXED → SERVED_VERIFIED; tag hay HTTP 200 README không đủ.
+
+Người bảo trì pin launcher/tooling/reusable workflow cùng immutable SHA/digest. Lint PR/push chỉ read, không secret; remote release/deploy và secret access thuộc [vai trò được cấp](../access.md). Validator/harness trong repo không tự cài cổng vào publisher/index: người tích hợp phải chứng minh call site chạy trước mọi create/upload và dùng parser chung.
+
+Nguồn để reviewer đối chiếu: [SemVer 2.0.0](https://semver.org/), [CompilePlayerScripts](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Build.Player.PlayerBuildInterface.CompilePlayerScripts.html).

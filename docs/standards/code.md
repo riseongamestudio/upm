@@ -1,0 +1,40 @@
+# Code — revision 1
+
+Tác giả và reviewer áp luật này cho source do RiseOn sở hữu. Người bảo trì mirror giữ nguyên source/bytes của SDK hãng; profile vendor chỉ kiểm contract manifest/archive và không áp format studio lên SDK.
+
+## Bytes và assembly
+
+- Tác giả ghi mọi `.cs` bằng UTF-8 có BOM, CRLF, không newline cuối. Repo giữ `*.cs -text` trong `.gitattributes`; `.editorconfig` dùng `charset=utf-8-bom`, `end_of_line=crlf`, `insert_final_newline=false`. Reviewer kiểm worktree, raw Git blob và tgz; chỉ cấu hình checkout CRLF không bảo đảm blob đúng.
+- Tác giả gate mọi asmdef bằng một phần tử AND chính xác `ODIN_INSPECTOR`. `ODIN_INSPECTOR || OTHER` và `!ODIN_INSPECTOR` không thay thế gate này. Reviewer vẫn kiểm các constraint khác có ý nghĩa và references đúng code.
+- Mỗi pack có `Editor/Requirements/RiseOn.<Pack>.Requirements.asmdef`: name/rootNamespace trùng file, chỉ Editor, `noEngineReferences: true`, `autoReferenced: false`, không reference/DLL reference/constraint/versionDefine/overrideReferences. Thư mục chỉ chứa source `OdinInspector.cs`, có ba directive `#if !ODIN_INSPECTOR`, `#error RiseOn.<Pack> needs Odin Inspector...`, `#endif`; comment ngắn được phép. Không miễn gate chỉ vì tên file kết thúc Requirements.
+- Tác giả dùng name/rootNamespace cùng namespace đã cấu hình; runtime/editor/platform assemblies thêm hậu tố trong namespace đó. Feature define tự tạo có dạng `<PACK>_SUPPORT_<DEP>`; giữ symbol do Unity/SDK sở hữu như `ODIN_INSPECTOR`, `DOTWEEN`.
+
+## Tên và API
+
+Tác giả dùng const PascalCase; private/internal field lowerCamelCase không `_`, kể cả static readonly; public data field PascalCase. DTO JSON, Burst job và serialized field theo schema của chúng. Reviewer kiểm rename đồng bộ cả nhóm tên và consumer.
+
+Tác giả viết tắt hai chữ in hoa (`UI`, `IO`, ngoại lệ `IOS`); ba chữ trở lên như từ (`Json`, `Iap`, `Gui`); đầu camelCase viết thường. Giữ tên AdMob, AppLovin, LevelPlay, AppsFlyer, Unity và SDK. Lớp/namespace là danh từ; method là động từ ngắn. Tiện ích/extension dùng đuôi `Utils`, đặt trong `Utils/`; enum/type chỉ phục vụ một lớp đặt lồng vào lớp đó. Mẫu manager dùng `XManager`.
+
+Tác giả dùng một hàm nhận enum cho các biến thể cùng thao tác; wrapper của API quen thuộc giữ hình dạng API đó khi hữu ích. Reviewer giữ interface/base/hook có vai trò mở rộng thực; thu public implementation không có consumer về internal/private. Số hit 0 không chứng minh API mở rộng là thừa. Component/base được thiết kế kế thừa không sealed; data/result/settings/attribute có thể sealed.
+
+Tác giả dùng `is`/`is not` khi so enum member hoặc const có tên; null/literal dùng phép so phù hợp, không làm sai Unity-null. Helper chỉ một caller dùng static local function ở cuối hàm, truyền context, tránh closure; helper nhiều caller có thể là private method. Method `=>` đứng lẻ giữa block dùng block; cụm `=>` liên tiếp, property/indexer chỉ đọc được giữ.
+
+Tác giả dùng `nameof` cho member; field Editor cần đọc dùng internal + InternalsVisibleTo. Reviewer loại string tên member, reflection theo type/index để lách accessibility. Comment/XML doc C# dùng tiếng Anh Mỹ, ngắn, giải thích điều không suy từ code. Doc nhiều dòng mỗi câu một dòng, thêm `<br/>` cuối dòng trừ dòng cuối. Giữ spelling của API hãng.
+
+## Nền tảng và thất bại
+
+Tác giả ưu tiên kiểm `Application.platform` tường minh khi API compile được; chỉ `#if` khi API buộc compile guard. Không dùng `#else`; hàm trả giá trị Editor đặt nhánh mặc định sau `#endif` và pragma CS0162 khi cần. Reviewer chạy compile mọi target được hỗ trợ.
+
+Pack nhỏ có native code dùng core API + internal Install; Android và iOS mỗi assembly include cả Editor, tự đăng ký bằng runtime hook, kiểm runtime platform. Bootstrap assembly khai AlwaysLinkAssembly; trì hoãn JNI đến lần dùng. Reviewer kiểm stripped DLL/IL2CPP đầu ra riêng, không suy từ compile. Không xây thêm registry/interface/factory nếu nhu cầu nhỏ không cần.
+
+Tác giả liệt kê từng bước có thể lỗi × mã SDK × xử lý × bên đọc/ghi và kiểm đầu ra cuối. Nền tảng không hỗ trợ chặn build, giữ Editor preview hợp lệ. Không catch/timeout/fallback để giấu lỗi khởi động hay trả giá trị mặc định giả thành công. Timeout hữu hạn của CLI phải báo lỗi và dừng process do nó tạo.
+
+Tác giả không giữ Obsolete shim, alias, overload cũ, FormerlySerializedAs hay MovedFrom để giữ tương thích. Đổi API thì đổi thẳng, major và migration trong CHANGELOG; serialized rename được sửa ở consumer bằng type/GUID, YAML key và prefab override propertyPath. Reviewer kiểm giữ giá trị và chạy lại migration không đổi gì.
+
+Tool Editor chỉ làm tác động đã công bố cho nút; thay đổi code/data khác cần hành động riêng. Tính năng yêu cầu luôn có thì không thêm toggle. Settings của SDK đọc/ghi trực tiếp asset SDK; ngoại lệ AdMob App ID tại Consent cần đồng bộ/cảnh báo lệch/chặn build. Tác giả ghi nguồn vendor/community cho default theo use case, ghi rõ điều chưa đo.
+
+## Ranh giới validator
+
+Validator kiểm kiểu các trường asmdef đã hỗ trợ: mảng string, các cờ boolean và name/expression/define string trong mỗi versionDefines ([định dạng Unity](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/assembly-definition-files/file-format)). Người chạy nhận E_JSON/E_CONFIG đúng file khi độ lồng JSON vượt khả năng parser Python; validator không tăng recursion limit hay thay dữ liệu bằng object mặc định.
+
+Validator chặn JSON/schema, bytes, gate/Requirements, namespace, identity/URL, changelog, dependency, meta và archive chắc chắn sai. Các phép tìm public/attribute/timeout/#else/define là `review`: comment/string, symbol semantics, call graph và inheritance cần compiler/người duyệt. Reviewer phải kiểm cả phần máy không chứng minh; JSON `ok: true` chỉ xác nhận các kiểm tĩnh đã chạy không có error.

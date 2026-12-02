@@ -1,0 +1,4 @@
+*.cs -text whitespace=cr-at-eol
+*.py text eol=lf
+sandbox/sandbox.json text eol=lf
+tools/riseon/requirements.txt text eol=lf

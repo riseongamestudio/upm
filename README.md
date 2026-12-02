@@ -48,11 +48,14 @@ Phát hành một version: tăng `version` trong `package.json`, commit, push ta
 
 Mọi pack RiseOn đều cần Odin: mọi asmdef có `ODIN_INSPECTOR` trong `defineConstraints`, trừ assembly `*.Requirements` báo thiếu Odin. Trước khi push tag:
 
-1. Trong thư mục repo, lệnh sau (Git Bash) không được in ra gì; mỗi dòng nó in là một asmdef còn thiếu `ODIN_INSPECTOR`:
+1. Tác giả clone UPM ở revision đã pin và chạy validator Python 3.11+ trên cả worktree và raw Git tree. Người bảo trì khai `riseon-pack.json` theo [hướng dẫn đóng góp](CONTRIBUTING.md); validator kiểm cấu trúc gate/Requirements, bytes, docs, meta và metadata, trả lỗi khác 0 khi vi phạm:
 
-   ```bash
-   find . -name '*.asmdef' ! -name '*.Requirements.asmdef' -exec grep -L ODIN_INSPECTOR {} +
+   ```text
+   python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --worktree
+   python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --ref HEAD
    ```
+
+   Reviewer xử lý bằng chứng `R_*` theo [luật code](docs/standards/code.md), [UI](docs/standards/editor-ui.md), [tài liệu](docs/standards/documentation.md) và [phát hành](docs/standards/release.md); lint không thay compile/native/UI.
 
 2. Thử pack trong một project mới không có Odin, cài pack đó bằng `file:` và các gói RiseOn khác từ registry (gói chưa phát hành thì cũng bằng `file:`). Console chỉ được có các lỗi `... needs Odin Inspector` từ những assembly `*.Requirements`. Còn lỗi khác, thường là CS0246 không tìm thấy kiểu của Sirenix hay của một assembly RiseOn, nghĩa là còn asmdef thiếu `ODIN_INSPECTOR`.
 
@@ -72,7 +75,7 @@ Mọi pack RiseOn đều cần Odin: mọi asmdef có `ODIN_INSPECTOR` trong `de
    ```
 
    Rồi viết `displayName`, `description` trong `package.json` và các mục còn để trống (có ghi chú `<!-- -->`) trong `README.md`, `CHANGELOG.md`.
-3. Thêm `"com.riseon.<tên viết thường>": "file:D:/Unity/Projects/<tên repo>"` vào `Packages/manifest.json` của PackageSandbox rồi mở project đó: Unity sinh file `.meta` cho pack. Commit cả các file `.meta`. Template không chứa `.meta` để hai pack tạo từ nó không trùng GUID.
+3. Tác giả tạo project mới trong thư mục tạm theo [recipe sandbox](docs/sandbox.md), truyền root package bằng `--source`. Unity sinh `.meta` trong bản copy; tác giả so diff rồi chép đúng meta mới về clone và commit cùng source, giữ GUID hiện hữu. Template không chứa `.meta` để hai pack mới có GUID riêng. Người kiểm chạy cả profile không Odin và có Odin; không cần project riêng của máy tác giả.
 4. Thêm repo vào `SOURCES` trong `index.py`, rồi push lên repo này. Repo không có trong `SOURCES` thì không bao giờ lên registry. Workflow `Release` có sẵn trong template.
 5. Phát hành như mục trên.
 
@@ -83,7 +86,7 @@ Template tạo repo một pack ở gốc. Repo chứa nhiều pack (như Firebas
 1. `git mv` `package.json`, `Runtime`, `Editor`, `README.md`, `CHANGELOG.md`, `LICENSE.md` vào một thư mục ngay dưới gốc, ví dụ `Core`. Thư mục sâu hơn một cấp thì workflow `Release` không tìm thấy pack.
 2. Mỗi pack sau của repo là một thư mục ngay dưới gốc như vậy: chép bộ file trên của template vào, rồi đổi tên như bước 2 theo tên pack đó.
 3. Ở gốc, viết `README.md` mới liệt kê các pack của repo và thêm `LICENSE.md`, như repo Firebase.
-4. Đường dẫn `file:` ở bước 3 (PackageSandbox) trỏ vào thư mục của từng pack: `file:D:/Unity/Projects/<tên repo>/Core`.
+4. Tác giả truyền thư mục từng pack cho recipe sandbox bằng `--source D:/clones/<tên repo>/Core`; nhiều pack local dùng nhiều `--source`. CLI chép pack vào project tạm và tạo dependency `file:` cho bản copy.
 5. Phát hành mỗi pack bằng tag `<tên gói>/<version>`.
 
 Cả repo chỉ có một `release.yml` (có sẵn từ template) và một dòng trong `SOURCES`; không thêm cho từng pack.

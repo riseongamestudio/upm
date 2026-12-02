@@ -1,0 +1,82 @@
+﻿using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build.Player;
+using UnityEditor.Build;
+using UnityEditor.Compilation;
+using UnityEngine;
+
+namespace RiseOn.Sandbox {
+    internal static class RiseOnPackChecks {
+        public static void InstallOdinDefines() {
+            var odin = System.Reflection.Assembly.Load("Sirenix.OdinInspector.Attributes");
+            if (odin.GetType("Sirenix.OdinInspector.ShowInInspectorAttribute") == null) throw new InvalidOperationException("Licensed Odin attributes are unavailable.");
+            foreach (var target in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS }) {
+                var symbols = PlayerSettings.GetScriptingDefineSymbols(target).Split(';').Where(value => !string.IsNullOrEmpty(value)).ToList();
+                if (!symbols.Contains("ODIN_INSPECTOR")) symbols.Add("ODIN_INSPECTOR");
+                PlayerSettings.SetScriptingDefineSymbols(target, string.Join(";", symbols));
+            }
+            AssetDatabase.SaveAssets();
+            EditorApplication.Exit(0);
+        }
+
+        public static void Run() {
+            var args = Environment.GetCommandLineArgs();
+            var targetName = Value(args, "-riseonTarget");
+            var resultPath = Value(args, "-riseonResult");
+            var report = new Result { target = targetName };
+            var expected = JsonUtility.FromJson<Result>(File.ReadAllText(Value(args, "-riseonExpected"))).assemblies;
+            try {
+                if (EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Editor compilation failed.");
+                var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
+                if (!assemblies.Any(assembly => assembly.defines.Contains("ODIN_INSPECTOR"))) throw new InvalidOperationException("ODIN_INSPECTOR is absent; install licensed Odin before checking.");
+                report.assemblies = assemblies.Select(assembly => assembly.name).ToArray();
+                if (targetName == "Editor") {
+                    foreach (var name in expected) {
+                        var assembly = assemblies.SingleOrDefault(value => value.name == name);
+                        if (assembly == null || !File.Exists(assembly.outputPath) || !assembly.defines.Contains("ODIN_INSPECTOR")) throw new InvalidOperationException("Required Editor pack assembly is unavailable: " + name);
+                    }
+                }
+                if (targetName != "Editor") {
+                    var target = (BuildTarget)Enum.Parse(typeof(BuildTarget), targetName);
+                    var group = BuildPipeline.GetBuildTargetGroup(target);
+                    if (!BuildPipeline.IsBuildTargetSupported(group, target)) throw new InvalidOperationException("Required target module is unavailable: " + targetName);
+                    var settings = new ScriptCompilationSettings {
+                        target = target,
+                        group = group,
+                        options = ScriptCompilationOptions.None
+                    };
+                    var output = Path.Combine("Library", "RiseOnCompile", targetName);
+                    Directory.CreateDirectory(output);
+                    var compiled = PlayerBuildInterface.CompilePlayerScripts(settings, output);
+                    report.assemblies = compiled.assemblies?.ToArray() ?? Array.Empty<string>();
+                    foreach (var name in expected) {
+                        if (!report.assemblies.Any(path => Path.GetFileNameWithoutExtension(path) == name && File.Exists(Path.Combine(output, Path.GetFileName(path))))) throw new InvalidOperationException("Required player pack assembly is unavailable: " + name);
+                    }
+                }
+                report.ok = true;
+            }
+            catch (Exception error) {
+                report.error = error.ToString();
+                Debug.LogException(error);
+            }
+            File.WriteAllText(resultPath, JsonUtility.ToJson(report, true));
+            EditorApplication.Exit(report.ok ? 0 : 7);
+
+            static string Value(string[] arguments, string name) {
+                var index = Array.IndexOf(arguments, name);
+                if (index < 0 || index + 1 >= arguments.Length) throw new ArgumentException("Missing argument: " + name);
+                return arguments[index + 1];
+            }
+        }
+
+        [Serializable]
+        private sealed class Result {
+            public bool ok;
+            public string target;
+            public string error;
+            public string[] assemblies = Array.Empty<string>();
+        }
+    }
+}

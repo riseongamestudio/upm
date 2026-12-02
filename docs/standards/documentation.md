@@ -1,0 +1,29 @@
+# Tài liệu — revision 1
+
+Tác giả viết README/CHANGELOG tiếng Việt, code/comment tiếng Anh Mỹ. Reviewer kiểm mỗi câu có người đọc và việc cần làm; README chỉ mô tả code hiện tại, dùng ví dụ tích hợp chung. Lịch sử đổi hành vi/migration nằm trong CHANGELOG, không nằm trong README hay tooltip. README con chỉ giữ contract/bẫy/quyết định không suy được từ code, có link về README chính; không nhắc tên game, prefab, class hay commit riêng của game.
+
+Mỗi package có README với mục lục, Yêu cầu, Cài đặt, Tổng quan, Hướng dẫn nhanh, Thành phần (bảng có link), Lịch sử thay đổi và Giấy phép. Bảng Yêu cầu ghi mọi dependency theo `Phụ thuộc | Cách có | Dùng cho`; phân biệt tự cài qua package.json, cài tay có license, và adapter tùy chọn. Odin luôn có hàng dù pack không trực tiếp dùng Odin. Mỗi package có CHANGELOG.md theo Keep a Changelog và LICENSE.md MIT, RiseOn Game Studio.
+
+Người cài pack được cung cấp đủ registry, Git và local. Scope RiseOn là `com.riseon`, `com.google.firebase`, `appsflyer-unity-plugin`; OpenUPM dùng scope rộng phù hợp `com.cysharp`, `com.annulusgames`, `com.google`. Unity chọn scope dài nhất. Người ghi ví dụ không dùng scope hẹp cho từng module và không thêm com.riseon vào OpenUPM. Dependency closure ngoài các scope mặc định cần mapping rõ trong cấu hình tooling và manifest game.
+
+Tác giả đặt đúng một block self-install để validator/release CLI chỉ đổi version của chính package:
+
+```text
+<!-- riseon:self-install -->
+"com.riseon.example": "1.0.0"
+<!-- /riseon:self-install -->
+```
+
+Trong README thật, người bảo trì thay ID/version mẫu bằng identity hiện tại và bao block trong ví dụ JSON phù hợp. Ví dụ API phải compile với version chỉ dẫn. Người bảo trì không thay tất cả số version trong tài liệu một cách mù quáng.
+
+Git URL cài đặt không ghim version tag; nhánh được chỉ định như #upm được phép. Monorepo dùng `https://github.com/<owner>/<repo>.git?path=/Core`; local dùng `file:D:/path/to/<repo>/Core`. Repo name và package leaf là hai dữ liệu riêng. `documentationUrl` phải trỏ README ở đúng tag theo [contract phát hành](release.md).
+
+Tác giả ghi đổi mới trong `[Unreleased]`. Parser cũng đọc heading `[x.y.z] - Chưa phát hành` đang có; người phát hành chuyển nội dung đã duyệt sang version/ngày thật. Không rewrite lịch sử chỉ để đổi nhãn mục. Reviewer kiểm link/anchor tương đối, `.meta`, bảng thành phần, ngữ nghĩa ví dụ, dependency optional và instruction cài SDK. Máy kiểm mục/URL/marker không chứng minh chất lượng nội dung hay sample compile.
+
+Người chạy validator kiểm link/ảnh tương đối bằng token của [markdown-it-py](https://github.com/executablebooks/markdown-it-py) với preset CommonMark, thêm table và strikethrough. Parser xử lý inline/reference link, heading ATX/Setext, emphasis, ảnh trong link, escape/entity, code block/span và lazy continuation; diagnostic giữ số dòng mở link/ảnh. Người viết dùng URL percent-encoded cho ký tự đặc biệt trong tên file; validator tách component URI trước khi giải mã path và fragment riêng một lần.
+
+Người bảo trì cài version trong [requirements](../../tools/riseon/requirements.txt): markdown-it-py 4.3.0 (MIT), github-slugger 0.0.3 (ISC) và mdurl 0.1.2 (MIT).
+
+Tác giả tạo section link theo [quy tắc GitHub](https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/basic-writing-and-formatting-syntax#section-links). Validator lấy text từ token heading, giữ nội dung emphasis/link/code và alt ảnh, rồi gọi [github-slugger bản Python](https://github.com/martinheidegger/github_slugger), port của [github-slugger](https://github.com/Flet/github-slugger/blob/master/index.js). Thư viện xử lý chữ thường, ký tự Unicode/dấu câu, dấu cách và suffix tránh trùng trên từng tài liệu; validator không có thuật toán slug regex riêng. HTMLParser đọc custom anchor `id`/`a name` từ token HTML thật, bỏ qua comment và code.
+
+Reviewer kiểm thêm link nằm trong HTML, extension GFM khác, nội dung ví dụ và ngữ nghĩa tài liệu; validator không thay renderer GitHub đầy đủ. Người chạy không tải URL ngoài để kiểm link HTTP trong bước này.
