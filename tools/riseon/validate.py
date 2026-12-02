@@ -1,12 +1,15 @@
 """Read-only validation of worktrees, raw Git trees and bounded npm archives."""
 import datetime
 import gzip
+import html
 import io
 import json
 import os
 import re
 import subprocess
+import string
 import tarfile
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -398,7 +401,14 @@ def _markdown_blocks(text):
     fence, paragraph, indented = None, False, False
     for line in text.splitlines(keepends=True):
         content, current, opened = _markdown_containers(line.rstrip("\r\n"), containers, bool(fence))
-        if current != containers or opened:
+        # A missing container prefix can continue an existing paragraph.
+        interrupt = re.match(r"^ {0,3}(?:#{1,6}(?:[ \t]+|$)|`{3,}|~{3,}|>|"
+                             r"(?:[-+*]|1[.)])[ \t]+\S|(?:[-*_][ \t]*){3,}$)", content)
+        lazy = (paragraph and not fence and not opened and current != containers
+                and content.strip() and not interrupt)
+        if lazy:
+            current = containers
+        elif current != containers or opened:
             fence, paragraph, indented = None, False, False
             boundaries.add(offset)
         containers = current
@@ -431,33 +441,207 @@ def _markdown_blocks(text):
     return "".join(lines), sorted(boundaries), headings
 
 
-def _markdown_inline(text, boundaries, keep_code_text=False):
+def _markdown_code_spans(text, boundaries):
+    """Index candidates; only spans reached by the inline parser are consumed."""
     spans = list(re.finditer(r"`+", text))
-    result, offset, index = [], 0, 0
-    while index < len(spans):
-        opening = spans[index]
-        if _markdown_escaped(text, opening.start()):
-            index += 1
-            continue
-        limit = next(boundary for boundary in boundaries if boundary > opening.start())
-        closing = next((j for j in range(index + 1, len(spans))
-                        if spans[j].start() < limit and spans[j][0] == opening[0]), None)
-        if closing is None:
-            index += 1
-            continue
-        end = spans[closing]
-        result.append(text[offset:opening.start()])
-        if keep_code_text:
+    result, index = {}, 0
+    for limit in boundaries:
+        while index < len(spans) and spans[index].start() < limit:
+            opening = spans[index]
+            if _markdown_escaped(text, opening.start()):
+                index += 1
+                continue
+            closing = next((j for j in range(index + 1, len(spans))
+                            if spans[j].start() < limit and spans[j][0] == opening[0]), None)
+            if closing is None:
+                index += 1
+                continue
+            end = spans[closing]
             code = text[opening.end():end.start()].replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
             if code.startswith(" ") and code.endswith(" ") and code.strip(" "):
                 code = code[1:-1]
-            result.append(code)
-        else:
-            result.append(_markdown_blank(text[opening.start():end.end()]))
-        offset = end.end()
-        index = closing + 1
+            result[opening.start()] = (end.end(), code)
+            index += 1
+    return result
+
+
+def _markdown_inline(text, boundaries):
+    result, offset = [], 0
+    for start, (end, _) in _markdown_code_spans(text, boundaries).items():
+        if start < offset:
+            continue
+        result.extend([text[offset:start], _markdown_blank(text[start:end])])
+        offset = end
     result.append(text[offset:])
     return "".join(result)
+
+
+def _markdown_unescape(value):
+    return html.unescape(re.sub(r"\\([" + re.escape(string.punctuation) + r"])", r"\1", value))
+
+
+def _markdown_destination(text, position):
+    """Read an inline destination/title after its opening parenthesis."""
+    position += 1
+    while position < len(text) and text[position].isspace():
+        position += 1
+    start, depth = position, 0
+    if position < len(text) and text[position] == "<":
+        position += 1
+        start = position
+        while position < len(text):
+            char = text[position]
+            if char == "\\" and position + 1 < len(text) and text[position + 1] in string.punctuation:
+                position += 2
+                continue
+            if char in "<\r\n":
+                return None
+            if char == ">":
+                break
+            position += 1
+        if position == len(text):
+            return None
+        destination = text[start:position]
+        position += 1
+    else:
+        while position < len(text):
+            char = text[position]
+            if char == "\\" and position + 1 < len(text) and text[position + 1] in string.punctuation:
+                position += 2
+                continue
+            if char.isspace() or ord(char) < 32 or (char == ")" and depth == 0):
+                break
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+            position += 1
+        if depth:
+            return None
+        destination = text[start:position]
+    end = position
+    while position < len(text) and text[position].isspace():
+        position += 1
+    if position < len(text) and text[position] == ")":
+        return position + 1, _markdown_unescape(destination)
+    if position == end or position == len(text) or text[position] not in "\"'(":
+        return None
+    closing = ")" if text[position] == "(" else text[position]
+    position += 1
+    while position < len(text):
+        char = text[position]
+        if char == "\\" and position + 1 < len(text) and text[position + 1] in string.punctuation:
+            position += 2
+            continue
+        if char == closing:
+            break
+        if closing == ")" and char == "(":
+            return None
+        position += 1
+    if position == len(text):
+        return None
+    position += 1
+    while position < len(text) and text[position].isspace():
+        position += 1
+    if position < len(text) and text[position] == ")":
+        return position + 1, _markdown_unescape(destination)
+    return None
+
+
+def _markdown_flanking(text, start, end, marker):
+    before, after = text[start - 1:start], text[end:end + 1]
+    before_space, after_space = not before or before.isspace(), not after or after.isspace()
+    before_punct = bool(before) and (before in string.punctuation or unicodedata.category(before)[0] in "PS")
+    after_punct = bool(after) and (after in string.punctuation or unicodedata.category(after)[0] in "PS")
+    left = not after_space and (not after_punct or before_space or before_punct)
+    right = not before_space and (not before_punct or after_space or after_punct)
+    if marker == "_":
+        return left and (not right or before_punct), right and (not left or after_punct)
+    return left, right
+
+
+def _markdown_emphasis(tokens):
+    stack = []
+    for index, token in enumerate(tokens):
+        if token[0] != "delimiter":
+            continue
+        _, marker, _, can_open, can_close = token
+        if can_close:
+            while token[2]:
+                found = next((i for i in range(len(stack) - 1, -1, -1)
+                              if tokens[stack[i]][1] == marker
+                              and not ((can_open or tokens[stack[i]][4])
+                                       and (tokens[stack[i]][2] + token[2]) % 3 == 0
+                                       and (tokens[stack[i]][2] % 3 or token[2] % 3))), None)
+                if found is None:
+                    break
+                opener = tokens[stack[found]]
+                used = 2 if min(opener[2], token[2]) >= 2 else 1
+                opener[2] -= used
+                token[2] -= used
+                del stack[found + int(bool(opener[2])):]
+        if can_open and token[2]:
+            stack.append(index)
+    return "".join(token[1] * token[2] if token[0] == "delimiter" else token[1] for token in tokens)
+
+
+def _markdown_parse(text, boundaries):
+    """Return rendered inline text and link destinations with source offsets."""
+    code = _markdown_code_spans(text, boundaries)
+    tokens, brackets, links, rendered = [], [], [], []
+    position, block_start = 0, 0
+    for limit in boundaries:
+        while position < limit:
+            char = text[position]
+            if position in code:
+                end, value = code[position]
+                tokens.append(["text", value])
+                position = end
+                continue
+            if char == "\\" and position + 1 < limit and text[position + 1] in string.punctuation:
+                tokens.append(["text", text[position + 1]])
+                position += 2
+                continue
+            if char == "&":
+                entity = re.match(r"&(?:#[xX][0-9a-fA-F]{1,6}|#[0-9]{1,7}|[A-Za-z][A-Za-z0-9]{1,31});", text[position:limit])
+                if entity:
+                    tokens.append(["text", html.unescape(entity[0])])
+                    position += len(entity[0])
+                    continue
+            if char in "*_":
+                end = position + 1
+                while end < limit and text[end] == char:
+                    end += 1
+                can_open, can_close = _markdown_flanking(text[block_start:limit], position - block_start, end - block_start, char)
+                tokens.append(["delimiter", char, end - position, can_open, can_close])
+                position = end
+                continue
+            image = char == "!" and text[position + 1:position + 2] == "["
+            if char == "[" or image:
+                brackets.append((len(tokens), position, image, True))
+                tokens.append(["text", "![" if image else "["])
+                position += 2 if image else 1
+                continue
+            if char == "]" and brackets:
+                token_index, start, image, active = brackets.pop()
+                destination = (_markdown_destination(text[:limit], position + 1)
+                               if active and text[position + 1:position + 2] == "(" else None)
+                if destination:
+                    end, target = destination
+                    # Emphasis inside a label cannot pair with delimiters outside it.
+                    label = _markdown_emphasis(tokens[token_index + 1:])
+                    tokens[token_index:] = [["text", label]]
+                    links.append((start, target))
+                    if not image:
+                        brackets = [(i, s, img, enabled and img) for i, s, img, enabled in brackets]
+                    position = end
+                    continue
+            tokens.append(["text", char])
+            position += 1
+        rendered.append(_markdown_emphasis(tokens))
+        tokens, brackets = [], []
+        block_start = limit
+    return "".join(rendered), sorted(links)
 
 
 def _markdown_visible(text):
@@ -470,7 +654,7 @@ def _markdown_anchors(text):
     _, _, headings = _markdown_blocks(text)
     counts = {}
     for heading in headings:
-        content = _markdown_inline(heading, [len(heading)], keep_code_text=True)
+        content = _markdown_parse(heading, [len(heading)])[0]
         base = re.sub(r"[^\w\- ]", "", content.strip().lower()).replace(" ", "-")
         slug = base
         while slug in counts:
@@ -535,23 +719,22 @@ def _docs(files, prefix, manifest, repository, folder, report):
         except UnicodeError:
             report.add("E_DOCS", doc_path, "Invalid UTF-8")
             continue
-        visible = _markdown_visible(doc)
-        for match in re.finditer(r'!?\[[^\]\n]*\]\(([^\s)]+)(?:\s+"[^"\n]*")?\)', visible):
-            bracket = match.start() + int(match[0].startswith("!"))
-            if _markdown_escaped(visible, bracket):
-                continue
-            target = urllib.parse.unquote(match[1].strip("<>"))
+        visible, boundaries, _ = _markdown_blocks(doc)
+        _, links = _markdown_parse(visible, boundaries)
+        for offset, target in links:
             parts = urllib.parse.urlsplit(target)
-            if parts.scheme or target.startswith("//"):
+            if parts.scheme or parts.netloc or target.startswith("//"):
                 continue
-            dest = str(PurePosixPath(doc_path).parent / parts.path) if parts.path else doc_path
+            relative, fragment = urllib.parse.unquote(parts.path), urllib.parse.unquote(parts.fragment)
+            display = urllib.parse.unquote(target)
+            dest = str(PurePosixPath(doc_path).parent / relative) if relative else doc_path
             dest = os.path.normpath(dest).replace("\\", "/")
             if dest not in files and dest not in directories:
-                report.add("E_DOC_LINK", doc_path, f"Missing relative link: {target}", line=doc[:match.start()].count("\n") + 1)
-            elif parts.fragment and dest in files and dest.endswith(".md"):
+                report.add("E_DOC_LINK", doc_path, f"Missing relative link: {display}", line=doc[:offset].count("\n") + 1)
+            elif fragment and dest in files and dest.endswith(".md"):
                 destination = files[dest].decode("utf-8-sig", errors="replace")
-                if parts.fragment not in _markdown_anchors(destination) and not re.search(r'(?:id|name)=["\x27]' + re.escape(parts.fragment) + r'["\x27]', _markdown_visible(destination)):
-                    report.add("E_DOC_LINK", doc_path, f"Missing Markdown anchor: {target}", line=doc[:match.start()].count("\n") + 1)
+                if fragment not in _markdown_anchors(destination) and not re.search(r'(?:id|name)=["\x27]' + re.escape(fragment) + r'["\x27]', _markdown_visible(destination)):
+                    report.add("E_DOC_LINK", doc_path, f"Missing Markdown anchor: {display}", line=doc[:offset].count("\n") + 1)
 
 
 class Registry:

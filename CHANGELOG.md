@@ -16,6 +16,8 @@
 
 ### Sửa
 
+- Người phát hành kiểm heading có emphasis/link theo text hiển thị; validator nhận destination/title Markdown và link bao ảnh, giữ đúng component URI percent-encoded và bỏ qua code span trong lazy continuation của blockquote/list.
+
 - Người phát hành kiểm đúng anchor của heading có inline code liền chữ và slug trùng; validator bỏ qua link mẫu trong fenced/indented code ở blockquote/list, xét chẵn/lẻ backslash trước dấu mở link và giữ đúng dòng diagnostic.
 
 - Người kiểm sandbox xét constraint nền tảng đúng context Editor/Android/iOS, giữ assembly có feature constraint trong profile bắt buộc và chọn target Editor rõ ràng cho mỗi lượt chạy.
