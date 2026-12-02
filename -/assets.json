@@ -8367,6 +8367,14 @@
   "size": 334584,
   "url": "https://github.com/riseongamestudio/NativeAdMob/releases/download/v1.0.3/com.riseon.nativeadmob-1.0.3.tgz"
  },
+ "com.riseon.nativeadmob@2.0.0": {
+  "assetId": 823443068,
+  "integrity": "sha512-LMwWnPrjiJoXA+3olRuO5r7fimIRtaOf3Hw8kdXDOpn69mCJrROJ7ogBng57uP6L+UxDd9+RmHKmdiZjCyh0aw==",
+  "sha256": "8cba58e3cab4f7b6b92a469cf911af94b8fac3421c7073e255df5be1517027d3",
+  "shasum": "7bfe5f27c1103f3115631dbff628401525c7ab73",
+  "size": 290193,
+  "url": "https://github.com/riseongamestudio/NativeAdMob/releases/download/v2.0.0/com.riseon.nativeadmob-2.0.0.tgz"
+ },
  "com.riseon.outline2d@1.0.0": {
   "assetId": 799506889,
   "integrity": "sha512-2Ysup6n/XtrHo1F/eGikpqBIeR8Nm33t3DzO6C3vKPrbT2wkUx9Nr4OmvjHMZAUsVb+esg9slxCSdtlddoRkmA==",
