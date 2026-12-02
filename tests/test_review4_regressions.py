@@ -76,6 +76,31 @@ def cases():
     yield 'fence-ends-with-quote', '> ```\n> [example](missing.md)\n[bad](missing-real.md)\n', {}, [('relative', 'missing-real.md', '[bad]')]
 
 
+    # Additional migration fixtures exercise the CommonMark token stream.
+    for heading, slug in [('Cafe\u0301', 'cafe\u0301'), ('你好，世界', '你好世界'),
+                          ('😄 emoji', '-emoji'), ('<em>Hello</em>', 'hello'),
+                          ('~~Hello~~', 'hello')]:
+        yield 'heading-library-' + slug, f'## {heading}\n[ok](#{slug})\n', {}, []
+        yield 'heading-library-bad-' + slug, f'## {heading}\n[bad](#missing-slug)\n', {}, [('anchor', '#missing-slug', '[bad]')]
+    yield 'heading-setext', 'Hello *world*\n---\n[ok](#hello-world)\n', {}, []
+    yield 'heading-code-is-not-heading', '```\n## Fake\n```\n[bad](#fake)\n', {}, [('anchor', '#fake', '[bad]')]
+    for label in ['[bad][ref]', '[ref][]', '[ref]', '![ref]']:
+        for exists in [True, False]:
+            snippet = '> paragraph\n> ' + label + "\n\n[ref]: <Guide space.md> 'title'\n"
+            yield 'destination-reference-' + label + str(exists), snippet, {'Guide space.md': b'# Guide\n'} if exists else {}, [] if exists else [('relative', 'Guide space.md', label)]
+    yield 'destination-autolink', '<https://example.com> <test@example.com>\n[bad](missing.md)\n', {}, [('relative', 'missing.md', '[bad]')]
+    yield 'destination-reference-unused', '[ref]: missing.md\n', {}, []
+    yield 'destination-multiline-nested', '> [outer\n> ![alt](missing-image.png)](missing.md)\n', {}, [('relative', 'missing.md', '[outer'), ('relative', 'missing-image.png', '![alt]')]
+    yield 'destination-table', '| A | B |\n|---|---|\n| [bad](missing.md) | x |\n', {}, [('relative', 'missing.md', '[bad]')]
+    yield 'destination-html-comment', '<!--\n[example](missing.md)\n-->\n[bad](missing-real.md)\n', {}, [('relative', 'missing-real.md', '[bad]')]
+    yield 'destination-html-anchor', "<a\n name = 'target&amp;one'></a>\n[ok](#target%26one)\n", {}, []
+    yield 'destination-fake-html-anchor', '<!-- <a id="fake"></a> -->\n`<a id="fake"></a>`\n[bad](#fake)\n', {}, [('anchor', '#fake', '[bad]')]
+    yield 'encoded-entity', '[ok](Guide&amp;part.md)\n', {'Guide&part.md': b'# Guide\n'}, []
+    yield 'encoded-percent-entity', '[ok](Guide%2526part.md)\n', {'Guide%26part.md': b'# Guide\n'}, []
+    yield 'encoded-reference', '[ok][ref]\n\n[ref]: Guide%23part.md\n', {'Guide#part.md': b'# Guide\n'}, []
+    yield 'lazy-reference', '> `literal\n[example][ref]`\n\n[ref]: missing.md\n[bad][ref]\n', {}, [('relative', 'missing.md', '[bad]')]
+
+
 def fixture(snippet, extra, path='README.md', crlf=False):
     files = good()
     for name, data in extra.items():

@@ -114,7 +114,7 @@ class BytesTests(unittest.TestCase):
     def test_harness_format_and_bundle_pairing(self):
         import re
         root = Path(__file__).resolve().parents[1]
-        paths = sorted((root / "tools/riseon").glob("*.py")) + sorted((root / "sandbox").rglob("*.cs")) + [root / "sandbox/sandbox.json"]
+        paths = sorted((root / "tools/riseon").glob("*.py")) + sorted((root / "sandbox").rglob("*.cs")) + [root / "sandbox/sandbox.json", root / "tools/riseon/requirements.txt"]
         digest = hashlib.sha256()
         for path in paths:
             digest.update(path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")

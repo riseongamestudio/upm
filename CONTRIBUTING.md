@@ -5,7 +5,7 @@ Tài liệu này dành cho tác giả pack, reviewer và người bảo trì too
 ## Trước khi gửi thay đổi
 
 1. Tác giả đọc [code](docs/standards/code.md), [Editor UI](docs/standards/editor-ui.md), [tài liệu](docs/standards/documentation.md), [phát hành](docs/standards/release.md) và [quyền](docs/access.md).
-2. Tác giả dùng Python 3.11+ và clone UPM tại revision đã pin. Tooling chỉ dùng thư viện chuẩn. Người dùng Windows gọi Python trực tiếp trong PowerShell; người dùng Linux gọi cùng CLI bằng `python3`.
+2. Tác giả dùng Python 3.11+ và clone UPM tại revision đã pin. Người chạy cài dependency đã ghim bằng `python -m pip install -r <clone-upm>/tools/riseon/requirements.txt` trước khi gọi CLI; trên Linux dùng `python3 -m pip`. Người dùng Windows gọi Python trực tiếp trong PowerShell; người dùng Linux gọi cùng CLI bằng `python3`.
 3. Tác giả khai `riseon-pack.json` trong repo pack. Repo một pack dùng `path: "."`; monorepo chỉ hỗ trợ thư mục một cấp. Cấu hình phải khớp `package.json`, tree và namespace thực tế:
 
 ```json
@@ -47,6 +47,6 @@ Người chạy kiểm giữ report ngoài mọi repo/package; không thêm meta
 
 ## Kiểm tooling
 
-Người sửa tooling chạy `python -m unittest discover -s tests -v`. CI chạy fixture trên Windows và Linux, Python 3.11. Người dùng pack gọi reusable `pack-lint.yml` tại SHA của tooling đã duyệt; workflow nhận `tooling-sha` trùng SHA đó, kiểm checkout đúng pin và fingerprint source/harness đã ghi trong workflow. Reviewer kiểm `uses: ...@<SHA>` và `tooling-sha` dùng cùng SHA trong caller. PR/push lint chỉ có `contents: read`, không nhận secret và không dùng `pull_request_target`.
+Người sửa tooling cài `python -m pip install -r tools/riseon/requirements.txt`, rồi chạy `python -m unittest discover -s tests -v`. CI chạy fixture trên Windows và Linux, Python 3.11. Người dùng pack gọi reusable `pack-lint.yml` tại SHA của tooling đã duyệt; workflow nhận `tooling-sha` trùng SHA đó, kiểm checkout đúng pin và fingerprint source/harness/requirements đã ghi trong workflow. Reviewer kiểm `uses: ...@<SHA>` và `tooling-sha` dùng cùng SHA trong caller. PR/push lint chỉ có `contents: read`, không nhận secret và không dùng `pull_request_target`.
 
 Bộ tooling cung cấp validator/harness. Người bảo trì publisher gọi cùng validator cho **raw tag và tgz cuối trước create/upload**; người bảo trì index nhập `semver.parse`, `semver.version_order`, `semver.asset_identity` từ module chung. Hai chỗ tích hợp này phải được kiểm trong diff publisher/index trước khi coi release pipeline hoàn chỉnh.

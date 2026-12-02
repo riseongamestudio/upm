@@ -1,0 +1,4 @@
+# CommonMark parser (MIT), GitHub slugger port (ISC), URI dependency (MIT).
+markdown-it-py==4.3.0
+github-slugger==0.0.3
+mdurl==0.1.2

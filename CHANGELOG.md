@@ -12,6 +12,8 @@
 
 ### Đổi
 
+- Người chạy validator cài requirements đã ghim trước khi gọi CLI. Bộ kiểm link dùng markdown-it-py CommonMark và github-slugger thay parser/slug regex tự viết; hai workflow cài dependency trước khi chạy, fingerprint bao gồm requirements. Reviewer kiểm thêm reference link, heading Setext, table và custom anchor HTML bằng fixture.
+
 - Người đọc README dùng validator cấu trúc để kiểm Odin và recipe sandbox công khai để sinh meta/compile.
 
 ### Sửa
