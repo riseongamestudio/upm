@@ -122,6 +122,24 @@ class IndexTests(FixtureBase, unittest.TestCase):
                 self.assertEqual(index.snapshot_files(self.site), before)
                 self.assertFalse((self.root/f"stage-{self.sequence}").exists())
 
+    def test_truncated_download_stops_mixed_build_before_staging(self):
+        first, second = asset(), asset("1.0.1", 2)
+        http = FakeHttp([first, second])
+        original_get = http.get
+        before = index.snapshot_files(self.site)
+        raw = b"HTTP/1.1 200 OK\r\nContent-Length: " + str(len(second[1])).encode() + b"\r\n\r\n" + second[1][:-5]
+        def get(url, **kwargs):
+            if url == second[0]["browser_download_url"]:
+                response = HttpTests.response(raw)
+                return index.Http(lambda request, timeout: response).get(url)
+            return original_get(url, **kwargs)
+        with patch.object(http, "get", side_effect=get):
+            with self.assertRaisesRegex(index.IndexFailure, "E_TRANSPORT"):
+                self.build(http)
+        self.assertIn(first[0]["browser_download_url"], http.calls)
+        self.assertEqual(index.snapshot_files(self.site), before)
+        self.assertFalse((self.root / f"stage-{self.sequence}").exists())
+
     def test_api_404_is_fatal_not_asset_quarantine(self):
         http = FakeHttp([asset()])
         http.errors[f"https://api.github.com/repos/{REPO}/releases?per_page=100&page=1"] = index.IndexFailure("HTTP_404", "missing repo")
@@ -276,6 +294,31 @@ class IndexTests(FixtureBase, unittest.TestCase):
 
 
 class HttpTests(unittest.TestCase):
+    @staticmethod
+    def response(raw):
+        import http.client
+        class Socket:
+            def makefile(self, *args):
+                return io.BytesIO(raw)
+        response = http.client.HTTPResponse(Socket())
+        response.begin()
+        return response
+
+    def test_content_length_truncation_is_transport_failure(self):
+        response = self.response(b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\n\r\nabc")
+        http = index.Http(lambda request, timeout: response)
+        with self.assertRaisesRegex(index.IndexFailure, "E_TRANSPORT"):
+            http.get("https://example.test/truncated")
+
+    def test_complete_content_length_chunked_and_close_delimited_bodies(self):
+        responses = [b"HTTP/1.1 200 OK\r\nContent-Length: 3\r\n\r\nabc",
+                     b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n3\r\nabc\r\n0\r\n\r\n",
+                     b"HTTP/1.1 200 OK\r\n\r\nabc"]
+        for raw in responses:
+            with self.subTest(raw=raw):
+                response = self.response(raw)
+                self.assertEqual(index.Http(lambda request, timeout: response).get("https://example.test"), b"abc")
+
     def test_status_retry_budgets_and_no_bodies_in_error(self):
         for status, attempts in ((404,1),(403,1),(429,3),(500,3),(503,3)):
             calls=[]

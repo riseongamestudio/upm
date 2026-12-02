@@ -7,7 +7,7 @@
 - Registry maintainer dùng sources.json để duyệt một owner cho từng package, staging toàn snapshot, quarantine theo asset ID và receipt chỉ ghi sau Pages thành công. Người vận hành dùng doctor chỉ đọc và runbook phân vai để kiểm tag/run/asset/packument/dist/client scope.
 - Tác giả và reviewer pack dùng bộ luật công khai revision 1, cấu hình repo, checklist UI/tài liệu/quyền và lệnh kiểm Python 3.11+.
 - Người bảo trì kiểm worktree, Git blob và tgz bằng validator chung; báo cáo JSON/annotation phân biệt lỗi chắc chắn với bằng chứng cần review, kiểm exact dependency closure khi release.
-- Người bảo trì dùng parser SemVer chung để kiểm version/asset và so prerelease theo số; publisher dùng parser này; người bảo trì index nhập cùng module khi tích hợp.
+- Người bảo trì dùng parser SemVer chung để kiểm version/asset và so prerelease theo số; publisher và Index dùng cùng module.
 - Tác giả tạo sandbox Unity 6000.3.19f1 mới từ source đã chỉ định, có timeout, profile không Odin và profile Odin được cung cấp hợp lệ; harness kiểm Editor và CompilePlayerScripts Android/iOS.
 - Người bảo trì chạy reusable lint chỉ đọc và fixture Windows/Linux; workflow kiểm immutable tooling pin/fingerprint và source C# được giữ đúng bytes trong Git.
 
@@ -30,6 +30,7 @@
 
 ### Sửa
 
+- Người vận hành Index nhận lỗi hạ tầng khi HTTP body thiếu byte so với Content-Length; Index dừng trước staging thay vì coi dữ liệu tải dở là asset pending hoặc archive hỏng.
 - Người vận hành Index vẫn lưu/deploy dữ liệu hợp lệ khi asset khác hỏng rồi nhận exit 8 rõ ràng; lỗi quyền/hạ tầng/ownership dừng trước staging. Lần chạy sau thử lại revision chưa deploy cả khi chỉ backfill version cũ. Index dùng parser/comparator SemVer chung và giữ nguyên metadata đã served.
 - Tác giả chạy lại init trên checkout Windows giữ nguyên GUID và bytes hiện có khi file text chỉ đổi LF/CRLF; thay đổi nội dung hoặc bytes C# vẫn bị chặn. Người phát hành dùng dry-run/release/resume với Git attributes và clean/smudge filter; journal kiểm hash worktree trước ghi, còn index/commit được đối chiếu với bytes Git đã lập kế hoạch.
 

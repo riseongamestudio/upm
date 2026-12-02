@@ -97,6 +97,14 @@ class Http:
                     data = response.read(limit + 1)
                 if len(data) > limit:
                     raise IndexFailure("E_BUDGET", "Response exceeds byte budget", 3)
+                length = response.headers.get("Content-Length")
+                if length is not None:
+                    try:
+                        expected = int(length)
+                    except ValueError as error:
+                        raise IndexFailure("E_TRANSPORT", "Invalid response Content-Length") from error
+                    if expected != len(data):
+                        raise IndexFailure("E_TRANSPORT", "Response body differs from Content-Length")
                 return data
             except urllib.error.HTTPError as error:
                 if error.code in (429, 500, 502, 503, 504) and attempt < 2:
