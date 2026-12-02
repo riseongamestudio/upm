@@ -1,0 +1,38 @@
+# Đóng góp cho RiseOn
+
+Tài liệu này dành cho tác giả pack, reviewer và người bảo trì tooling. Bộ luật công khai có **revision 1**, đi cùng `tools/riseon/__init__.py`; khi tích hợp, người bảo trì pin URL tài liệu, reusable workflow và tooling vào cùng **commit SHA đầy đủ**. Revision mô tả contract; SHA xác định chính xác code được chạy. Người bảo trì chỉ cập nhật pin bằng diff được review.
+
+## Trước khi gửi thay đổi
+
+1. Tác giả đọc [code](docs/standards/code.md), [Editor UI](docs/standards/editor-ui.md), [tài liệu](docs/standards/documentation.md), [phát hành](docs/standards/release.md) và [quyền](docs/access.md).
+2. Tác giả dùng Python 3.11+ và clone UPM tại revision đã pin. Tooling chỉ dùng thư viện chuẩn. Người dùng Windows gọi Python trực tiếp trong PowerShell; người dùng Linux gọi cùng CLI bằng `python3`.
+3. Tác giả khai `riseon-pack.json` trong repo pack. Repo một pack dùng `path: "."`; monorepo chỉ hỗ trợ thư mục một cấp. Cấu hình phải khớp `package.json`, tree và namespace thực tế:
+
+```json
+{
+  "schemaVersion": 1,
+  "repository": "riseongamestudio/Firebase",
+  "packages": [
+    {"name": "com.riseon.firebase", "path": "Core", "namespace": "RiseOn.Firebase"},
+    {"name": "com.riseon.firebase.remoteconfig", "path": "RemoteConfig", "namespace": "RiseOn.Firebase.RemoteConfig"}
+  ]
+}
+```
+
+4. Tác giả kiểm worktree và bytes Git độc lập:
+
+```text
+python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --worktree --json-output worktree.json --annotations worktree.annotations
+python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --ref HEAD --json-output blobs.json
+```
+
+5. Tác giả tạo [sandbox mới](docs/sandbox.md), kiểm không Odin và có Odin. Người sửa UI bổ sung ảnh/thao tác theo checklist; người sửa native bổ sung build/thiết bị đúng mục tiêu. Reviewer không suy từ lint hoặc compile sang kết luận UI/native đã đạt.
+6. Tác giả ghi thay đổi trong `[Unreleased]` của CHANGELOG tiếng Việt. Người đổi public API hay serialized data ghi cách nâng cấp, type/GUID, field key và prefab override `propertyPath`; mức version lấy cao nhất trong package. Người sửa bytes không tăng version tại bước triển khai.
+7. Reviewer kiểm public/protected API theo consumer và hợp đồng mở rộng, bảng điểm lỗi/mã SDK, bên đọc/ghi dữ liệu, migration giữ giá trị và idempotence. `R_*` là bằng chứng cần review, không phải máy đã chứng minh vi phạm.
+8. Người tạo commit stage chính xác file thuộc nhóm việc, dùng `+Add`, `-Remove` hoặc `~` theo repo và đúng tên sản phẩm. Mỗi package một commit, gồm file sinh cần thiết; không rewrite lịch sử của người khác. Yêu cầu attribution cụ thể của tác vụ có ưu tiên hơn quy ước message chung.
+
+## Kiểm tooling
+
+Người sửa tooling chạy `python -m unittest discover -s tests -v`. CI chạy fixture trên Windows và Linux, Python 3.11. Người dùng pack gọi reusable `pack-lint.yml` tại SHA của tooling đã duyệt; workflow nhận `tooling-sha` trùng SHA đó, kiểm checkout đúng pin và fingerprint source/harness đã ghi trong workflow. Reviewer kiểm `uses: ...@<SHA>` và `tooling-sha` dùng cùng SHA trong caller. PR/push lint chỉ có `contents: read`, không nhận secret và không dùng `pull_request_target`.
+
+Bộ tooling cung cấp validator/harness. Người bảo trì publisher gọi cùng validator cho **raw tag và tgz cuối trước create/upload**; người bảo trì index nhập `semver.parse`, `semver.version_order`, `semver.asset_identity` từ module chung. Hai chỗ tích hợp này phải được kiểm trong diff publisher/index trước khi coi release pipeline hoàn chỉnh.

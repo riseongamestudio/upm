@@ -1,0 +1,16 @@
+# Editor UI — revision 1
+
+Tác giả và reviewer trang Project Settings, Inspector và tool Editor áp checklist này cho người dùng là developer. Người viết pack cân nhắc Project Settings > RiseOn > <Pack> và menu RiseOn/<Pack> cho setup/validate/sync; tác động tới dịch vụ cần nút rõ ràng và quyền phù hợp.
+
+- Đặt điều quan trọng, hay chỉnh lên trước; mục hiếm dùng thu gọn. Không lộ Script hay dùng tên field kỹ thuật làm tiêu đề. Tự đọc cấu hình pack khác khi có nguồn thật, không yêu cầu nhập trùng.
+- Dùng Utils: SettingsSection, SectionRows, ChoiceFieldUtils, ChoiceSearchWindow, IconButton, HelpBoxUtils. Mỗi section một viền; không khung lồng bọc một phần tử, không field lạc nhóm. Nội dung tự có khung dùng padded:false; mọi TabGroup liên quan dùng Paddingless.
+- Đưa mọi lỗi/cảnh báo lên đầu trang, có nút tới chỗ sửa; lỗi của mục con cũng ở đầu. Chọn giá trị dùng ChoiceSearchWindow, không popup mặc định/GenericMenu/hộp thoại hệ điều hành. DisplayDialog được dùng cho xác nhận có/không.
+- Vẽ control trên bar trước khi đọc Open/fade. Dùng SectionRows.MarkFirstRow để hàng khi mở/đóng thẳng pixel. Mọi foldout Alt+click lan con, kể cả SessionState/tự vẽ. Mục đang tắt vẫn fold/edit nếu control còn có tác dụng; ẩn control vô tác dụng. Field phụ thuộc thụt dưới toggle/enum.
+- Chỉnh asset ghi trực tiếp, Ctrl+Z đúng; DeferredSave.Request khi hết gõ, AssetFindUtils.Paths có cache. Không save/find asset trên mỗi draw/phím.
+- List dùng thanh chung, +/- trên bar, không chrome Odin/ReorderableList dư. Item mới giữ cùng kiểu; + chỉ liệt kê thứ còn thiếu. Xóa mục đang dùng hỏi xác nhận và liệt kê ảnh hưởng. Kéo thả có animation, một Undo cho cả thao tác. Chip lặp lại cùng kích thước, empty list bố cục đúng.
+- Layout dùng point nguyên; snap pixel lúc vẽ. Group wrap có margin dọc phù hợp. Rect đã indent dùng GUI.Label/Toggle hoặc indentLevel=0 để không indent hai lần. IconButton căn tâm, nét SDF rõ; bo góc theo Unity token radius 3.
+- Hover dùng token Unity `--unity-colors-highlight-background-hover`/overlay có nguồn, trắng 15/255 dark và đen light; nền sọc theo Odin. Reviewer ưu tiên spec này khi gặp hướng dẫn hover nền đặc khác revision.
+- Popup cách field standardVerticalSpacing, animation mở/đóng kể cả bấm lại. Menu/nút không hậu tố `...` hay `…`; ellipsis cắt label trên UI hẹp vẫn được. Tick/radio phải nói rõ đang chọn gì; icon platform chỉ dùng khi Android/iOS là cặp cạnh nhau. File/asset vẽ object field: icon+tên, click ping, double-click mở, không picker giả.
+- Ở 300–360px không ẩn field/label theo ngưỡng width: label ellipsis, field co được; giữ thông tin nhận diện. Reviewer chụp thêm khoảng 700px để so.
+
+Reviewer lưu ảnh gốc, DPI/theme/Unity version, đo cột/padding và open-close. Thử dark/light, DPI hỗ trợ, empty list, +/-/drag/Undo, popup open/close/outside click, gõ và trạng thái lỗi. Nếu chưa chụp/thao tác thì báo chỉ soát tĩnh. Lint và CompilePlayerScripts không xác nhận UX.
