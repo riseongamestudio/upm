@@ -85,10 +85,10 @@
   "version": "14.2.0"
  },
  "com.riseon.adimpression": {
-  "date": "2026-11-16T07:13:14.000Z",
+  "date": "2026-12-02T18:07:46+00:00",
   "description": "Unified ad impression revenue data with adapters for AppLovin MAX, AdMob, NativeAdMob and AppsFlyer",
   "name": "com.riseon.adimpression",
-  "version": "1.0.3"
+  "version": "2.0.0"
  },
  "com.riseon.ads": {
   "date": "2026-11-28T18:28:07.000Z",
