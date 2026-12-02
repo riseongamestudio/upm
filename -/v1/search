@@ -282,10 +282,10 @@
   },
   {
    "package": {
-    "date": "2026-11-20T14:40:04.000Z",
+    "date": "2026-12-02T17:05:06+00:00",
     "description": "Renderer utilities: RendererAnchorer, RendererExt, RenderOrder2DRaycaster, SpriteRenderer color utilities",
     "name": "com.riseon.utils.renderers",
-    "version": "1.0.5"
+    "version": "1.1.0"
    }
   },
   {
