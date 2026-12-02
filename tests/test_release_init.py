@@ -407,6 +407,55 @@ class InitTests(TemporaryFixture):
         self.assertEqual(init_pack.initialize(self.args())["state"], "ALREADY_INITIALIZED")
         self.assertEqual(meta.read_bytes(), b"unique-guid")
 
+    def git_checkout(self):
+        subprocess.run(["git", "init", "-b", "main", str(self.root)], capture_output=True, check=True)
+        for key, value in [("user.name", "Fixture"), ("user.email", "fixture@example.invalid"), ("core.autocrlf", "true")]:
+            release.git(self.root, "config", key, value)
+        files = [p for p in self.root.rglob("*") if p.is_file() and ".git" not in p.parts and ".riseon-state" not in p.parts]
+        for path in files:
+            if path.suffix != ".cs":
+                path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+        release.git(self.root, "add", "--", *[p.relative_to(self.root).as_posix() for p in files])
+        release.git(self.root, "commit", "-m", "Initialized checkout")
+        self.assertFalse(release.git(self.root, "status", "--porcelain").stdout)
+
+    def test_init_autocrlf_rerun_preserves_all_bytes_and_guids(self):
+        init_pack.initialize(self.args())
+        (self.root / "Runtime.meta").write_bytes(b"guid: unique-guid\r\n")
+        self.git_checkout()
+        before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file() and ".git" not in p.parts}
+        for dry_run in (True, False):
+            state = init_pack.initialize(self.args(dry_run=dry_run))
+            self.assertFalse(state["files"])
+            self.assertEqual(state["state"], "DRY_RUN" if dry_run else "ALREADY_INITIALIZED")
+        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertFalse(release.git(self.root, "status", "--porcelain").stdout)
+
+    def test_init_autocrlf_add_package_preserves_existing_guids(self):
+        init_pack.initialize(self.args(path="Core"))
+        meta = self.root / "Core/Runtime.meta"
+        meta.write_bytes(b"guid: core-unique-guid\r\n")
+        self.git_checkout()
+        init_pack.initialize(self.args(path="RemoteConfig", package="com.riseon.remoteconfig",
+            namespace="RiseOn.RemoteConfig", add_package=True))
+        self.assertEqual(meta.read_bytes(), b"guid: core-unique-guid\r\n")
+        self.assertIn(b"RemoteConfig", (self.root / "README.md").read_bytes())
+        self.assertEqual(init_pack.initialize(self.args(path="Core"))["state"], "ALREADY_INITIALIZED")
+
+    def test_init_eol_equivalence_keeps_content_and_csharp_collisions(self):
+        init_pack.initialize(self.args())
+        self.git_checkout()
+        for relative in ("README.md", "package.json", "Editor/Requirements/OdinInspector.cs"):
+            with self.subTest(path=relative):
+                path = self.root / relative
+                original = path.read_bytes()
+                changed = original.replace(b"\r\n", b"\n") if relative.endswith(".cs") else original + b"custom"
+                path.write_bytes(changed)
+                with self.assertRaisesRegex(release.ReleaseError, "E_INIT_COLLISION"):
+                    init_pack.initialize(self.args())
+                self.assertEqual(path.read_bytes(), changed)
+                path.write_bytes(original)
+
     def test_core_remoteconfig_repo_and_package_independent(self):
         init_pack.initialize(self.args(path="Core", package="com.riseon.firebase", namespace="RiseOn.Firebase"))
         init_pack.initialize(self.args(path="RemoteConfig", package="com.riseon.firebase.remoteconfig",
@@ -488,7 +537,7 @@ class ReleaseFlowTests(TemporaryFixture):
         self.remote = {"refs/heads/main": self.base}
         self.tags = {}
         self.commands = []
-        self.fail = None
+        self.failure_phase = None
         self.protected = False
         self.status = {"state": "ASSET_PUBLISHED", "indexState": "INDEXED", "servedState": "SERVED_VERIFIED"}
         self.real_git = release.git
@@ -522,12 +571,12 @@ class ReleaseFlowTests(TemporaryFixture):
         raise AssertionError(endpoint)
 
     def fake_atomic(self, path, data):
-        if self.fail == "metadata" and Path(path) == self.root / "README.md":
+        if self.failure_phase == "metadata" and Path(path) == self.root / "README.md":
             raise PermissionError("fixture interrupted metadata")
         result = self.real_atomic(path, data)
-        if self.fail and Path(path).suffix == ".json" and "releases" in Path(path).parts:
+        if self.failure_phase and Path(path).suffix == ".json" and "releases" in Path(path).parts:
             state = json.loads(data)
-            if state["state"] == self.fail:
+            if state["state"] == self.failure_phase:
                 raise PermissionError("fixture interrupted after durable journal")
         return result
 
@@ -539,25 +588,25 @@ class ReleaseFlowTests(TemporaryFixture):
             ref = args[-1].removesuffix("^{commit}")
             return completed((self.tags[ref] + "\n").encode()) if ref in self.tags else completed(code=1)
         if args[0] == "tag":
-            if self.fail == "tag":
+            if self.failure_phase == "tag":
                 raise release.ReleaseError("E_COMMAND", "fixture tag failed", 5)
             self.tags["refs/tags/" + args[1]] = args[2]
-            if self.fail == "after-tag":
+            if self.failure_phase == "after-tag":
                 raise release.ReleaseError("E_COMMAND", "lost completion after tag", 5)
             return completed()
         if args[0] == "push":
             source, target = args[-1].split(":")
             phase = "branch" if target.startswith("refs/heads/") else "push-tag"
-            if self.fail == phase:
+            if self.failure_phase == phase:
                 raise release.ReleaseError("E_COMMAND", "fixture push failed", 5)
             self.remote[target] = self.tags.get(source, source)
-            if self.fail == "after-" + phase:
+            if self.failure_phase == "after-" + phase:
                 raise release.ReleaseError("E_COMMAND", "lost push completion", 5)
             return completed()
-        if args[0] == "commit" and self.fail == "commit":
+        if args[0] == "commit" and self.failure_phase == "commit":
             raise release.ReleaseError("E_COMMAND", "fixture commit failed", 5)
         result = self.real_git(root, *args, **kwargs)
-        if args[0] == "commit" and self.fail == "after-commit":
+        if args[0] == "commit" and self.failure_phase == "after-commit":
             raise release.ReleaseError("E_COMMAND", "lost commit completion", 5)
         return result
 
@@ -575,6 +624,140 @@ class ReleaseFlowTests(TemporaryFixture):
         self.assertTrue(all(len(value) == 64 for value in state["changes"].values()))
         self.assertIn(("v1.0.1", True), self.validation)
         self.assertFalse(self.real_git(self.root, "status", "--porcelain").stdout)
+
+    def checkout_metadata(self, attributes=None, raw_crlf=False, filter_command=None):
+        manifest = self.root / "package.json"
+        manifest.write_bytes((json.dumps(json.loads(manifest.read_bytes()), indent=2) + "\n").encode())
+        self.real_git(self.root, "add", "--", "package.json")
+        self.real_git(self.root, "commit", "-m", "Formatted manifest")
+        if raw_crlf:
+            for name in ("package.json", "README.md", "CHANGELOG.md"):
+                path = self.root / name
+                path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
+            self.real_git(self.root, "add", "--", "package.json", "README.md", "CHANGELOG.md")
+            self.real_git(self.root, "commit", "-m", "Raw CRLF metadata")
+        self.real_git(self.root, "config", "core.autocrlf", "true")
+        if filter_command:
+            self.real_git(self.root, "config", "filter.fixture.clean", filter_command + " clean")
+            self.real_git(self.root, "config", "filter.fixture.smudge", filter_command + " smudge")
+            self.real_git(self.root, "config", "filter.fixture.required", "true")
+        if attributes:
+            path = self.root / ".gitattributes"
+            path.write_bytes(path.read_bytes() + attributes)
+            self.real_git(self.root, "add", "--", ".gitattributes")
+        self.real_git(self.root, "add", "--renormalize", "--", "package.json", "README.md", "CHANGELOG.md")
+        if self.real_git(self.root, "diff", "--cached", "--quiet", check=False).returncode:
+            self.real_git(self.root, "commit", "-m", "Checkout policy")
+        # Remove only fixture metadata so checkout-index applies the current conversion policy.
+        for name in ("package.json", "README.md", "CHANGELOG.md"):
+            (self.root / name).unlink()
+        self.real_git(self.root, "checkout-index", "--force", "--all")
+        self.real_git(self.root, "add", "--", "package.json", "README.md", "CHANGELOG.md")
+        self.base = release.current(self.root)
+        self.remote["refs/heads/main"] = self.base
+        self.assertFalse(self.real_git(self.root, "status", "--porcelain").stdout)
+
+    def check_converted_release(self):
+        before = {p: (self.root / p).read_bytes() for p in ("package.json", "README.md", "CHANGELOG.md")}
+        gitdir = Path(self.real_git(self.root, "rev-parse", "--absolute-git-dir").stdout.decode().strip())
+        objects = set((gitdir / "objects").rglob("*"))
+        index = (gitdir / "index").read_bytes()
+        planned = release.release_command(self.args(dry_run=True))
+        self.assertEqual(planned["before"], {p: release.sha(data) for p, data in before.items()})
+        self.assertEqual(index, (gitdir / "index").read_bytes())
+        self.assertEqual(objects, set((gitdir / "objects").rglob("*")))
+        self.assertFalse(release.journal_path(self.root, NAME, "1.0.1").exists())
+        self.assertEqual(before, {p: (self.root / p).read_bytes() for p in before})
+        self.failure_phase = "after-commit"
+        with self.assertRaisesRegex(release.ReleaseError, "E_COMMIT"):
+            release.release_command(self.args())
+        self.failure_phase = None
+        self.assertEqual(release.release_command(self.args(resume=True))["servedState"], "SERVED_VERIFIED")
+        self.assertFalse(self.real_git(self.root, "status", "--porcelain").stdout)
+        committed = read_ref(self.root, "HEAD")
+        self.assertEqual(planned["changes"], {p: release.sha(committed[p]) for p in planned["changes"]})
+        self.assertEqual(self.real_git(self.root, "rev-list", "--count", self.base + "..HEAD").stdout.strip(), b"1")
+
+    def test_release_autocrlf_dry_run_release_resume(self):
+        self.checkout_metadata()
+        self.assertNotIn(b"\r\n", read_ref(self.root, "HEAD")["CHANGELOG.md"])
+        self.assertIn(b"\r\n", (self.root / "CHANGELOG.md").read_bytes())
+        self.check_converted_release()
+
+    def test_release_raw_crlf_clean_conversion(self):
+        self.checkout_metadata(raw_crlf=True)
+        self.check_converted_release()
+
+    def test_release_attributes_override_autocrlf(self):
+        self.checkout_metadata(b"*.md text eol=lf\n*.json text eol=crlf\n")
+        self.assertNotIn(b"\r\n", (self.root / "CHANGELOG.md").read_bytes())
+        self.assertIn(b"\r\n", (self.root / "package.json").read_bytes())
+        self.check_converted_release()
+
+    def test_release_required_clean_smudge_filter(self):
+        script = Path(self.temp.name) / "metadata-filter.py"
+        script.write_bytes(b"import sys\ndata=sys.stdin.buffer.read()\nsys.stdout.buffer.write(data.replace(b'developers', b'maintainers') if sys.argv[1]=='clean' else data.replace(b'maintainers', b'developers'))\n")
+        command = '"' + Path(sys.executable).as_posix() + '" "' + script.as_posix() + '"'
+        self.checkout_metadata(b"*.md text filter=fixture\n", filter_command=command)
+        self.assertIn(b"maintainers", read_ref(self.root, "HEAD")["CHANGELOG.md"])
+        self.assertIn(b"developers", (self.root / "CHANGELOG.md").read_bytes())
+        self.check_converted_release()
+
+    def test_required_filter_failure_stops_before_journal_or_effects(self):
+        script = Path(self.temp.name) / "metadata-filter.py"
+        script.write_bytes(b"import sys\nsys.stdout.buffer.write(sys.stdin.buffer.read())\n")
+        command = '"' + Path(sys.executable).as_posix() + '" "' + script.as_posix() + '"'
+        self.checkout_metadata(b"*.md text filter=fixture\n", filter_command=command)
+        self.real_git(self.root, "config", "filter.fixture.smudge", "git riseon-nonexistent-filter")
+        with self.assertRaisesRegex(release.ReleaseError, "E_COMMAND"):
+            release.release_command(self.args(dry_run=True))
+        self.assertFalse(release.journal_path(self.root, NAME, "1.0.1").exists())
+        self.assertEqual(release.current(self.root), self.base)
+        self.assertFalse(self.tags)
+
+    def test_autocrlf_resume_after_partial_metadata_write(self):
+        self.checkout_metadata()
+        self.failure_phase = "metadata"
+        with self.assertRaises(release.ReleaseError):
+            release.release_command(self.args())
+        self.failure_phase = None
+        self.assertEqual(release.release_command(self.args(resume=True))["servedState"], "SERVED_VERIFIED")
+        self.assertFalse(self.real_git(self.root, "status", "--porcelain").stdout)
+        self.assertEqual(self.real_git(self.root, "rev-list", "--count", self.base + "..HEAD").stdout.strip(), b"1")
+
+    def test_resume_refuses_changed_checkout_policy_and_legacy_journal(self):
+        self.checkout_metadata()
+        self.failure_phase = "METADATA_WRITTEN"
+        with self.assertRaises(release.ReleaseError):
+            release.release_command(self.args())
+        self.failure_phase = None
+        self.real_git(self.root, "config", "core.autocrlf", "false")
+        with self.assertRaisesRegex(release.ReleaseError, "E_RESUME"):
+            release.release_command(self.args(resume=True))
+        path = release.journal_path(self.root, NAME, "1.0.1")
+        state = json.loads(path.read_bytes())
+        state["schemaVersion"] = 1
+        path.write_bytes(release.dump(state))
+        with self.assertRaisesRegex(release.ReleaseError, "E_RESUME.*predates"):
+            release.release_command(self.args(resume=True))
+        self.assertEqual(release.current(self.root), self.base)
+        self.assertFalse(self.tags)
+
+    def test_autocrlf_resume_refuses_real_content_edit(self):
+        self.checkout_metadata()
+        self.failure_phase = "METADATA_WRITTEN"
+        with self.assertRaises(release.ReleaseError):
+            release.release_command(self.args())
+        self.failure_phase = None
+        path = self.root / "README.md"
+        custom = path.read_bytes() + b"custom"
+        path.write_bytes(custom)
+        with self.assertRaisesRegex(release.ReleaseError, "E_METADATA_DIFF"):
+            release.release_command(self.args(resume=True))
+        self.assertEqual(path.read_bytes(), custom)
+        self.assertEqual(release.current(self.root), self.base)
+        self.assertFalse(self.tags)
+        self.assertFalse(any(c[0] in ("commit", "tag", "push") for c in self.commands))
 
     def test_dry_run_does_not_change_head_index_files_or_journal(self):
         before = read_ref(self.root, "HEAD")
@@ -627,10 +810,10 @@ class ReleaseFlowTests(TemporaryFixture):
         self.assertFalse(any(c[0] in ("commit", "tag", "push") for c in self.commands[len(before):]))
 
     def test_remote_tag_conflict_stops_without_force(self):
-        self.fail = "push-tag"
+        self.failure_phase = "push-tag"
         with self.assertRaisesRegex(release.ReleaseError, "E_PUSH_TAG"):
             release.release_command(self.args())
-        self.fail = None
+        self.failure_phase = None
         self.remote["refs/tags/v1.0.1"] = "f" * 40
         with self.assertRaisesRegex(release.ReleaseError, "E_REMOTE_CONFLICT"):
             release.release_command(self.args(resume=True))
@@ -688,10 +871,10 @@ class ReleaseFlowTests(TemporaryFixture):
 # Each phase gets an isolated real Git fixture. Tags/pushes/GitHub stay fake.
 def resume_case(phase):
     def test(self):
-        self.fail = phase
+        self.failure_phase = phase
         with self.assertRaises((release.ReleaseError, PermissionError)):
             release.release_command(self.args())
-        self.fail = None
+        self.failure_phase = None
         result = release.release_command(self.args(resume=True))
         self.assertEqual(result["servedState"], "SERVED_VERIFIED")
         self.assertEqual(self.real_git(self.root, "rev-list", "--count", self.base + "..HEAD").stdout.strip(), b"1")

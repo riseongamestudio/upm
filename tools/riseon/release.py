@@ -35,9 +35,9 @@ def redact(message):
     return re.sub(r"(https?://)[^/\s@]+@", r"\1[REDACTED]@", text)
 
 
-def run(command, *, root=None, check=True, env=None):
+def run(command, *, root=None, check=True, env=None, input=None):
     try:
-        result = subprocess.run(command, cwd=root, env=env, capture_output=True, timeout=120)
+        result = subprocess.run(command, cwd=root, env=env, input=input, capture_output=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ReleaseError("E_COMMAND", f"{command[0]}: {type(error).__name__}", 5) from error
     if check and result.returncode:
@@ -48,6 +48,32 @@ def run(command, *, root=None, check=True, env=None):
 
 def git(root, *args, check=True):
     return run(["git", "-C", str(root), *args], check=check)
+
+
+def filter_bytes(root, files, *, to_worktree):
+    """Use Git's path attributes without adding objects to the repository."""
+    objects = git(root, "rev-parse", "--path-format=absolute", "--git-path", "objects").stdout.decode().strip()
+    with tempfile.TemporaryDirectory(prefix="riseon-filters-") as temporary:
+        alternates = objects
+        if os.environ.get("GIT_ALTERNATE_OBJECT_DIRECTORIES"):
+            alternates += os.pathsep + os.environ["GIT_ALTERNATE_OBJECT_DIRECTORIES"]
+        env = dict(os.environ, GIT_OBJECT_DIRECTORY=temporary, GIT_ALTERNATE_OBJECT_DIRECTORIES=alternates)
+        output = {}
+        for path, data in files.items():
+            args = ["--no-filters"] if to_worktree else ["--path=" + path]
+            oid = run(["git", "-C", str(root), "hash-object", "-w", *args, "--stdin"],
+                      env=env, input=data).stdout.decode().strip()
+            args = ["--filters", "--path=" + path] if to_worktree else ["blob"]
+            output[path] = run(["git", "-C", str(root), "cat-file", *args, oid], env=env).stdout
+        return output
+
+
+def prepare_metadata(root, files, repository, name, version, date):
+    folder, candidates = prepare(files, repository, name, version, date)
+    worktree = filter_bytes(root, candidates, to_worktree=True)
+    committed = filter_bytes(root, worktree, to_worktree=False)
+    committed = {p: data for p, data in committed.items() if data != files[p]}
+    return folder, committed, {p: worktree[p] for p in committed}
 
 
 def atomic(path, data):
@@ -508,6 +534,8 @@ def _release_command(args):
         if not journal.is_file():
             raise ReleaseError("E_RESUME", "No release journal exists")
         state = config.json_object(journal.read_bytes())
+        if state.get("schemaVersion") != 2:
+            raise ReleaseError("E_RESUME", "Journal predates Git/worktree byte separation; inspect it before starting a new release")
         if (state["repository"], state["branch"], state["tag"]) != (repository, branch, tag):
             raise ReleaseError("E_RESUME", "Journal identity differs from current repository/branch/tag")
     else:
@@ -531,30 +559,32 @@ def _release_command(args):
                 raise ReleaseError("E_REMOTE_CONFLICT", "--merge-sha must equal clean HEAD and remote branch tip")
             if manifest["version"] != args.version:
                 raise ReleaseError("E_VERSION", "Merged metadata version must match target")
-            changed = {}
+            changed, worktree_changes = {}, {}
         else:
-            folder, changed = prepare(files, repository, args.name, args.version, args.date)
+            folder, changed, worktree_changes = prepare_metadata(root, files, repository, args.name, args.version, args.date)
         projected = dict(files, **changed)
         validate(projected, repository, folder, args.name, args.version, tag, registry=registry)
         with tempfile.TemporaryDirectory(prefix="riseon-plan-") as temporary:
             path = Path(temporary) / "package.tgz"
             path.write_bytes(archive_bytes(export_package(root, head, projected, folder)))
             validate(read_archive(path), repository, folder, args.name, args.version, tag, archive=True, registry=registry)
-        state = {"schemaVersion": 1, "repository": repository, "name": args.name, "version": args.version,
+        state = {"schemaVersion": 2, "repository": repository, "name": args.name, "version": args.version,
                  "branch": branch, "base": head, "remoteBase": remote, "tag": tag, "folder": folder,
                  "state": "PLANNED", "preparePr": args.prepare_pr, "mergeSha": args.merge_sha,
                  "date": args.date, "changes": {p: sha(data) for p, data in changed.items()},
-                 "before": {p: sha(files[p]) for p in changed}, "effects":
+                 "worktreeChanges": {p: sha(data) for p, data in worktree_changes.items()},
+                 "before": {p: sha((root / p).read_bytes()) for p in changed}, "effects":
                  ["write listed metadata", "validate", "commit allowlist"] + ([] if args.prepare_pr else ["tag checked commit", "push branch", "push one tag", "verify asset/index/served"])}
         if args.dry_run:
             return state
         atomic(journal, dump(state))
 
     if state["mergeSha"]:
-        changes = {}
+        changes, worktree_changes = {}, {}
     else:
-        _, changes = prepare(read_ref(root, state["base"]), repository, args.name, args.version, state["date"])
-    if {p: sha(data) for p, data in changes.items()} != state["changes"]:
+        _, changes, worktree_changes = prepare_metadata(root, read_ref(root, state["base"]), repository, args.name, args.version, state["date"])
+    if ({p: sha(data) for p, data in changes.items()} != state["changes"] or
+            {p: sha(data) for p, data in worktree_changes.items()} != state["worktreeChanges"]):
         raise ReleaseError("E_RESUME", "Rebuilt metadata differs from journal hashes")
     expected_head = state.get("commit", state["base"])
     if current(root) != expected_head:
@@ -567,13 +597,15 @@ def _release_command(args):
         atomic(journal, dump(state))
     clean(root, changes if "commit" not in state else ())
     if "commit" not in state:
-        for path, data in changes.items():
+        for path, data in worktree_changes.items():
+            if (root / path).is_symlink():
+                raise ReleaseError("E_METADATA_DIFF", f"Symlink metadata is not allowed: {path}")
             if not (root / path).resolve().is_relative_to(root):
                 raise ReleaseError("E_METADATA_DIFF", f"Metadata escapes repository: {path}")
             existing = (root / path).read_bytes()
             if existing != data and sha(existing) != state["before"][path]:
                 raise ReleaseError("E_METADATA_DIFF", f"Metadata differs from journal: {path}")
-        for path, data in changes.items():
+        for path, data in worktree_changes.items():
             if (root / path).is_symlink():
                 raise ReleaseError("E_METADATA_DIFF", f"Symlink metadata is not allowed: {path}")
             atomic(root / path, data)
@@ -586,6 +618,8 @@ def _release_command(args):
             staged = git(root, "diff", "--cached", "--name-only", "-z").stdout.split(b"\0")
             if {x.decode() for x in staged if x} != set(changes):
                 raise ReleaseError("E_METADATA_DIFF", "Index differs from release allowlist")
+            if any(git(root, "show", ":" + p).stdout != data for p, data in changes.items()):
+                raise ReleaseError("E_METADATA_DIFF", "Staged bytes differ from the release plan")
             mutate_git(root, "E_COMMIT", "commit", "-m", f"~Release {args.name} {args.version}")
         state["commit"], state["state"] = current(root), "COMMITTED"
         atomic(journal, dump(state))

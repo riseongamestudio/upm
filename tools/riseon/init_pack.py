@@ -110,6 +110,14 @@ def root_readme(settings):
     return text.encode()
 
 
+def same_generated_text(path, previous, expected):
+    if previous is None:
+        return False
+    if path.endswith(".cs"):
+        return previous == expected
+    return previous.replace(b"\r\n", b"\n") == expected.replace(b"\r\n", b"\n")
+
+
 def initialize(args):
     settings, output, normalized = build(args)
     if args.root.is_symlink():
@@ -134,7 +142,7 @@ def initialize(args):
             editable.add("riseon-pack.json")
             if args.path != ".":
                 expected = root_readme(old_settings)
-                if not (root / "README.md").is_file() or (root / "README.md").read_bytes() != expected:
+                if not (root / "README.md").is_file() or not same_generated_text("README.md", (root / "README.md").read_bytes(), expected):
                     raise ReleaseError("E_INIT_COLLISION", "Root README has custom content; merge the package table manually")
                 editable.add("README.md")
         else:
@@ -164,7 +172,7 @@ def initialize(args):
         previous = destination.read_bytes() if destination.is_file() else None
         if destination.exists() and not destination.is_file():
             raise ReleaseError("E_INIT_COLLISION", f"Not a regular file: {relative}")
-        if previous == data:
+        if same_generated_text(relative, previous, data):
             continue
         if previous is not None and relative not in editable:
             raise ReleaseError("E_INIT_COLLISION", f"Refusing to overwrite {relative}")
