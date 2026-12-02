@@ -4,6 +4,9 @@
 
 ### Sửa
 
+- Người chạy sandbox và fixture Windows dùng đường dẫn canonical để nhận cả alias thư mục và tên ngắn Windows; fixture vẫn kiểm lỗi ghi/resume thực sự.
+- Registry maintainer chỉ validate asset mới, kết thúc quarantine lịch sử của version đã phục vụ và giữ nguyên bytes packument. Validator nhận thư viện Firebase lớn bằng budget archive có nguồn, đồng thời kiểm đủ gzip CRC và tar bị cắt.
+
 - Người bảo trì pack Android chạy validator với ranh giới `.androidlib`: kiểm meta/GUID ở plugin root, giữ kiểm asset Unity lân cận và kiểm an toàn toàn bộ payload native.
 
 ### Thêm
