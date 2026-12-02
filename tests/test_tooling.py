@@ -241,7 +241,7 @@ class SourceTests(unittest.TestCase):
                 with self.subTest(size=len(data)), self.assertRaises((ValueError, OSError, tarfile.TarError)):
                     read_archive(path)
             path.write_bytes(tgz({"package/package.json": b"{}"}))
-            with patch.object(config, "MAX_FILE_BYTES", 1), self.assertRaises(ValueError):
+            with patch.object(config, "MAX_ARCHIVE_FILE_BYTES", 1), self.assertRaises(ValueError):
                 read_archive(path)
 
     def test_annotation_escaping(self):

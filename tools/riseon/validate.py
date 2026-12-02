@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import tarfile
+import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -142,37 +143,46 @@ def read_archive(path):
     if path.stat().st_size > config.MAX_ARCHIVE_BYTES:
         raise ValueError("Compressed archive budget exceeded")
     files, seen, total = {}, set(), 0
-    try:
-        with gzip.open(path, "rb") as compressed:
-            uncompressed = compressed.read(config.MAX_TOTAL_BYTES + 1)
-    except zlib.error as error:
-        raise ValueError("Invalid archive DEFLATE payload") from error
-    if len(uncompressed) > config.MAX_TOTAL_BYTES:
-        raise ValueError("Archive total decompression budget exceeded")
-    with tarfile.open(fileobj=io.BytesIO(uncompressed), mode="r:") as archive:
-        for count, member in enumerate(archive, 1):
-            if count > config.MAX_FILES:
-                raise ValueError("Archive member count exceeded")
-            name = member.name.rstrip("/") if member.isdir() else member.name
-            if not safe_path(name) or name in seen:
-                raise ValueError(f"Unsafe or duplicate archive member: {name}")
-            seen.add(name)
-            if name != "package" and not name.startswith("package/"):
-                raise ValueError(f"Expected package/ root: {name}")
-            if member.isdir():
-                continue
-            if not member.isfile() or member.issparse() or name == "package":
-                raise ValueError(f"Only regular files/directories are allowed: {name}")
-            total += member.size
-            if member.size < 0 or member.size > config.MAX_FILE_BYTES or total > config.MAX_TOTAL_BYTES:
-                raise ValueError("Archive decompression budget exceeded")
-            rel = name[len("package/"):]
-            if secret_path(rel):
-                raise ValueError(f"Credential-like archive member: {rel}")
-            content = archive.extractfile(member).read(config.MAX_FILE_BYTES + 1)
-            if len(content) != member.size:
-                raise ValueError(f"Truncated archive member: {name}")
-            files[rel] = content
+    with tempfile.TemporaryFile() as uncompressed:
+        try:
+            with gzip.open(path, "rb") as compressed:
+                expanded = 0
+                while chunk := compressed.read(1024 * 1024):
+                    expanded += len(chunk)
+                    if expanded > config.MAX_ARCHIVE_TOTAL_BYTES:
+                        raise ValueError("Archive total decompression budget exceeded")
+                    uncompressed.write(chunk)
+        except zlib.error as error:
+            raise ValueError("Invalid archive DEFLATE payload") from error
+        if expanded % tarfile.BLOCKSIZE:
+            raise ValueError("Truncated tar block")
+        uncompressed.seek(0)
+        with tarfile.open(fileobj=uncompressed, mode="r:") as archive:
+            for count, member in enumerate(archive, 1):
+                if count > config.MAX_FILES:
+                    raise ValueError("Archive member count exceeded")
+                name = member.name.rstrip("/") if member.isdir() else member.name
+                while name.startswith("./"):
+                    name = name[2:]
+                if not safe_path(name) or name in seen:
+                    raise ValueError(f"Unsafe or duplicate archive member: {name}")
+                seen.add(name)
+                if name != "package" and not name.startswith("package/"):
+                    raise ValueError(f"Expected package/ root: {name}")
+                if member.isdir():
+                    continue
+                if not member.isfile() or member.issparse() or name == "package":
+                    raise ValueError(f"Only regular files/directories are allowed: {name}")
+                total += member.size
+                if member.size < 0 or member.size > config.MAX_ARCHIVE_FILE_BYTES or total > config.MAX_ARCHIVE_TOTAL_BYTES:
+                    raise ValueError("Archive decompression budget exceeded")
+                rel = name[len("package/"):]
+                if secret_path(rel):
+                    raise ValueError(f"Credential-like archive member: {rel}")
+                content = archive.extractfile(member).read(config.MAX_ARCHIVE_FILE_BYTES + 1)
+                if len(content) != member.size:
+                    raise ValueError(f"Truncated archive member: {name}")
+                files[rel] = content
     if "package.json" not in files:
         raise ValueError("Missing package/package.json")
     for name in files:

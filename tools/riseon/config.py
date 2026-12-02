@@ -7,7 +7,15 @@ SCHEMA_VERSION = 1
 MAX_FILES = 20000
 MAX_FILE_BYTES = 32 * 1024 * 1024
 MAX_TOTAL_BYTES = 256 * 1024 * 1024
-MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
+# Vendor inventory, 2026-12-02: FirebaseMirror release 6.16.0, asset 799984629:
+# https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.0/com.google.firebase.app-6.16.0.tgz
+# Largest tgz: 270,762,969 B; tar: 959,139,840 B; largest native .so: 891,556,344 B.
+# Round up with headroom; source/JSON budgets above remain independent.
+# GitHub requires each release file < 2 GiB:
+# https://docs.github.com/en/repositories/releasing-projects-on-github/about-releases#storage-and-bandwidth-quotas
+MAX_ARCHIVE_BYTES = 384 * 1024 * 1024
+MAX_ARCHIVE_FILE_BYTES = 1024 * 1024 * 1024
+MAX_ARCHIVE_TOTAL_BYTES = 1280 * 1024 * 1024
 REGISTRIES = {
     "com.riseon": "https://upm.riseongamestudio.com",
     "com.google.firebase": "https://upm.riseongamestudio.com",

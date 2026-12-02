@@ -213,7 +213,7 @@ def inspect_asset(http, repo, asset, name, version):
     try:
         manifest = read_manifest(data)
     except (ValueError, UnicodeError, EOFError, OSError, tarfile.TarError) as error:
-        raise IndexFailure("E_ARCHIVE", "Archive/manifest validation failed: " + type(error).__name__, 3) from error
+        raise IndexFailure("E_ARCHIVE", "Archive/manifest validation failed: " + type(error).__name__ + ": " + str(error), 3) from error
     if (manifest.get("name"), manifest.get("version")) != (name, version):
         raise IndexFailure("E_IDENTITY", "Manifest differs from asset name/version", 3)
     return manifest, dict(digest, url=url, assetId=asset["id"], size=size)
@@ -302,6 +302,11 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
                 or not isinstance(item.get("reason"), str) or type(item.get("retryable")) is not bool
                 or type(item.get("attempts")) is not int or not isinstance(item.get("firstSeen"), str)):
             raise IndexFailure("E_SNAPSHOT", "Invalid quarantine entry", 3)
+    # Retire historical validation failures for versions already served. Preserve
+    # the audit record and its first resolution time across subsequent runs.
+    for identity, item in list(quarantine.items()):
+        if item.get("version") in documents.get(item.get("name"), {}).get("versions", {}) and "resolvedAt" not in item:
+            quarantine[identity] = dict(item, resolvedAt=now(), resolution="SERVED_IMMUTABLE")
     observed, issues, added, cached_issues = {}, [], [], []
     # Finish all API enumeration and ownership checks before accepting any bytes.
     for source in entries:
@@ -323,7 +328,8 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
             key = name + "@" + version
             if key in observed:
                 raise IndexFailure("E_COLLISION", f"Multiple assets for {key}", 3)
-            asset_url(repo, asset)
+            if version not in documents.get(name, {}).get("versions", {}):
+                asset_url(repo, asset)
             observed[key] = (repo, asset, name, version)
     active = list(cached_issues)
     for key, (repo, asset, name, version) in sorted(observed.items()):
@@ -335,34 +341,19 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
         if previous and not previous.get("retryable") and not existing:
             active.append(previous)
             continue
+        # The packument is the authority for served versions, including snapshots
+        # predating the ledger. Only new assets pass download/archive validation.
+        if existing:
+            continue
         try:
-            if existing:
-                dist = existing["dist"]
-                if dist["tarball"] != asset_url(repo, asset):
-                    raise IndexFailure("E_SERVED_ASSET_CHANGED", "Served URL differs from observed asset", 3)
-                stored = ledger.get(key)
-                if stored:
-                    if any(stored.get(k) != dist[k] for k in ("shasum", "integrity")):
-                        raise IndexFailure("E_SNAPSHOT", "Ledger differs from immutable served checksums", 5)
-                    if (stored.get("assetId") != asset["id"] or stored.get("url") != dist["tarball"]
-                            or asset.get("state") != "uploaded" or asset.get("size") != stored.get("size")
-                            or (asset.get("digest") and asset["digest"] != "sha256:" + stored.get("sha256", ""))):
-                        raise IndexFailure("E_SERVED_ASSET_CHANGED", "Served asset identity/state/digest changed", 3)
-                    continue
             manifest, digest = inspect_asset(http, repo, asset, name, version)
-            if existing:
-                if any(existing["dist"].get(k) != digest[k] for k in ("shasum", "integrity")):
-                    raise IndexFailure("E_SERVED_ASSET_CHANGED", "Served distribution checksum changed", 3)
-                if {k:v for k,v in existing.items() if k != "dist"} != manifest:
-                    raise IndexFailure("E_SERVED_ASSET_CHANGED", "Served metadata differs from archive", 3)
-            else:
-                timestamp = now()
-                doc = documents.setdefault(name, {"name":name, "versions":{}, "time":{}})
-                doc["versions"][version] = dict(manifest, dist={"tarball":digest["url"], "shasum":digest["shasum"], "integrity":digest["integrity"]})
-                doc["time"][version] = doc["time"]["modified"] = timestamp
-                stable = [v for v in doc["versions"] if not semver.parse(v).prerelease]
-                doc["dist-tags"] = {"latest":max(stable or list(doc["versions"]), key=semver.version_order)}
-                added.append(key)
+            timestamp = now()
+            doc = documents.setdefault(name, {"name":name, "versions":{}, "time":{}})
+            doc["versions"][version] = dict(manifest, dist={"tarball":digest["url"], "shasum":digest["shasum"], "integrity":digest["integrity"]})
+            doc["time"][version] = doc["time"]["modified"] = timestamp
+            stable = [v for v in doc["versions"] if not semver.parse(v).prerelease]
+            doc["dist-tags"] = {"latest":max(stable or list(doc["versions"]), key=semver.version_order)}
+            added.append(key)
             ledger[key] = digest
             if identity in quarantine:
                 quarantine[identity] = dict(quarantine[identity], resolvedAt=now())
@@ -379,12 +370,6 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
                   "retryable":error.code in ("HTTP_404", "ASSET_PENDING")}
         quarantine[identity] = record
         active.append(record)
-    for name, doc in documents.items():
-        for version in doc["versions"]:
-            key = name + "@" + version
-            if key not in observed:
-                active.append({"reason":"E_SERVED_ASSET_MISSING", "name":name, "version":version,
-                               "repository":owners[name]["repository"], "message":"Served version has no visible release asset"})
     if not documents:
         raise IndexFailure("E_BOOTSTRAP", "Refusing to publish an empty registry", 3)
     for name, doc in documents.items():

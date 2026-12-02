@@ -227,30 +227,42 @@ class IndexTests(FixtureBase, unittest.TestCase):
         with self.assertRaises(index.IndexFailure):
             index.record_deployment(deployed,"f"*64,"bad")
 
-    def test_replaced_deleted_served_asset_preserves_metadata(self):
-        http, _, stage = self.seed(("1.0.0",))
-        before = (stage/NAME).read_bytes()
-        http.assets[0]["id"] = 999
-        report, replaced = self.build(http,source=stage)
-        self.assertEqual(report["issues"][0]["reason"],"E_SERVED_ASSET_CHANGED")
-        self.assertEqual(before,(replaced/NAME).read_bytes())
-        http.assets=[]
-        report, deleted = self.build(http,source=stage)
-        self.assertEqual(report["issues"][0]["reason"],"E_SERVED_ASSET_MISSING")
-        self.assertEqual(before,(deleted/NAME).read_bytes())
+    def test_served_versions_skip_validation_with_or_without_ledger(self):
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy):
+                http, _, stage = self.seed(("1.0.0",))
+                if legacy:
+                    (stage/"-/assets.json").write_bytes(b"{}")
+                before = (stage/NAME).read_bytes()
+                # Even a replaced, oversized, incomplete or now corrupt old asset
+                # cannot rewrite the immutable packument or trigger revalidation.
+                http.assets[0].update(id=999, size=index.config.MAX_ARCHIVE_BYTES+1, state="starter", digest="sha256:changed")
+                http.data[http.assets[0]["browser_download_url"]] = b"corrupt"
+                with patch.object(index, "inspect_asset", side_effect=AssertionError("served asset validated")):
+                    report, saved = self.build(http, source=stage)
+                self.assertFalse(report["partial"])
+                self.assertEqual(before, (saved/NAME).read_bytes())
+                self.assertEqual(json.loads((stage/"-/assets.json").read_bytes()), json.loads((saved/"-/assets.json").read_bytes()))
+                http.assets = []
+                report, missing = self.build(http, source=saved)
+                self.assertFalse(report["partial"])
+                self.assertEqual(before, (missing/NAME).read_bytes())
 
-    def test_legacy_checksum_mismatch_is_not_bound_or_rewritten(self):
-        http,_,stage = self.seed(("1.0.0",))
+    def test_served_quarantine_retires_once_but_new_corruption_stays_partial(self):
+        http, _, stage = self.seed(("1.0.0",))
         (stage/"-/assets.json").write_bytes(b"{}")
-        before = (stage/NAME).read_bytes()
-        changed = archive(entries={"package/package.json":index.encoded({"name":NAME,"version":"1.0.0","dependencies":{}}),"package/extra":b"changed"})
-        changed_asset,data = asset(data=changed)
-        http.assets=[changed_asset]
-        http.data[changed_asset["browser_download_url"]]=data
-        report, saved = self.build(http,source=stage)
-        self.assertEqual(report["issues"][0]["reason"],"E_SERVED_ASSET_CHANGED")
-        self.assertEqual(before,(saved/NAME).read_bytes())
-        self.assertEqual(json.loads((saved/"-/assets.json").read_bytes()),{})
+        index.write_json(stage/"-/quarantine.json", {"1":dict(assetId=1, name=NAME, version="1.0.0", reason="E_ARCHIVE", retryable=False, attempts=1, firstSeen="old")})
+        report, saved = self.build(http, source=stage)
+        self.assertFalse(report["partial"])
+        self.assertEqual(json.loads((saved/"-/quarantine.json").read_bytes())["1"]["resolution"], "SERVED_IMMUTABLE")
+        again, unchanged = self.build(http, source=saved)
+        self.assertEqual(report["revision"], again["revision"])
+        bad, data = asset("1.0.1", 2, b"broken")
+        http.assets.append(bad); http.data[bad["browser_download_url"]] = data
+        partial, rejected = self.build(http, source=unchanged)
+        self.assertTrue(partial["partial"])
+        self.assertEqual(partial["issues"][0]["reason"], "E_ARCHIVE")
+        self.assertEqual(partial["issues"][0]["version"], "1.0.1")
 
     def test_existing_latest_is_repaired_without_rewriting_versions(self):
         http,_,stage=self.seed(("1.0.0-preview.9","1.0.0-preview.10"))
