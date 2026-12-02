@@ -104,6 +104,8 @@ Tác giả chạy lệnh thứ hai sau khi apply Core. Init tạo README gốc l
 
 ## Kiểm Index và phục hồi
 
+Người vận hành lưu ý danh sách Releases của GitHub có thể chưa thấy release đã công khai ở endpoint theo tag. Index đối chiếu thêm Git tags đúng quy ước của nguồn RiseOn và đọc release theo tag cho version chưa served; nguồn mirror vẫn dùng danh sách Releases. Index chỉ nhận asset qua kiểm owner, collision, archive và digest hiện hành. Release công khai thiếu asset mong đợi được đọc lại tối đa hai lần sau 2 và 4 giây, rồi báo `ASSET_PENDING` nếu vẫn thiếu; tag chưa có release và draft không được phát hành. Version đã served không bị tải hoặc kiểm lại qua đường discovery này.
+
 Người vận hành xem artifact `index-report` và [runbook](docs/troubleshooting.md) khi Index đỏ. Lỗi dữ liệu được cách ly theo asset ID trong `-/quarantine.json`; snapshot hợp lệ vẫn được lưu/deploy rồi job báo partial với exit 8. Lỗi quyền, mạng hoặc owner collision dừng trước khi có staging. Registry maintainer xem revision bao phủ toàn snapshot và receipt `-/deployed.json`; receipt chỉ được ghi sau Pages thành công, nên lần chạy sau thử lại revision chưa được xác nhận dù không có version mới.
 
 Người chẩn đoán dùng Python 3.11+ và requirements đã pin, chạy doctor chỉ đọc từ clone UPM ở SHA đã duyệt; `--release-receipt` là receipt tải từ workflow, không phải credential:

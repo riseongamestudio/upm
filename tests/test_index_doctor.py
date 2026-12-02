@@ -45,12 +45,15 @@ class FakeHttp:
         self.assets = [a for a, data in assets]
         self.data = {a["browser_download_url"]:data for a, data in assets}
         self.errors, self.calls = {}, []
+        self.sleep = lambda delay: None
         self.flags = release_flags or {"draft":False, "prerelease":False}
 
     def get(self, url, **kwargs):
         self.calls.append(url)
         if url in self.errors:
             raise self.errors[url]
+        if "/tags?" in url:
+            return b"[]"
         if "/releases?" in url:
             return index.encoded([dict(self.flags, assets=self.assets)]) if url.endswith("&page=1") else b"[]"
         if url not in self.data:

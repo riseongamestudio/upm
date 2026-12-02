@@ -141,31 +141,89 @@ def http_client():
     return Http(urllib.request.build_opener(NoApiRedirect()).open)
 
 
-def releases(http, repo):
-    page = 1
-    while page <= 1000:
-        raw = http.get(f"https://api.github.com/repos/{repo}/releases?per_page=100&page={page}", api=True,
+def api_pages(http, repo, resource):
+    for page in range(1, 1001):
+        raw = http.get(f"https://api.github.com/repos/{repo}/{resource}?per_page=100&page={page}", api=True,
                        limit=config.MAX_FILE_BYTES)
         try:
             values = json.loads(raw)
         except (ValueError, UnicodeError, RecursionError) as error:
-            raise IndexFailure("E_RESPONSE", "Invalid releases JSON") from error
+            raise IndexFailure("E_RESPONSE", f"Invalid {resource} JSON") from error
         if not isinstance(values, list):
-            raise IndexFailure("E_RESPONSE", "Releases must be an array")
+            raise IndexFailure("E_RESPONSE", f"{resource} must be an array")
         if not values:
             return
-        for release in values:
-            if (not isinstance(release, dict) or not isinstance(release.get("draft"), bool)
-                    or not isinstance(release.get("prerelease"), bool) or not isinstance(release.get("assets"), list)):
-                raise IndexFailure("E_RESPONSE", "Invalid release schema")
-            if not release["draft"]:
-                for asset in release["assets"]:
-                    if not isinstance(asset, dict) or not isinstance(asset.get("name"), str):
-                        raise IndexFailure("E_RESPONSE", "Invalid asset schema")
-                    if asset["name"].endswith(".tgz"):
-                        yield asset
-        page += 1
-    raise IndexFailure("E_BUDGET", "Release pagination budget exceeded")
+        yield from values
+    raise IndexFailure("E_BUDGET", f"{resource} pagination budget exceeded")
+
+
+def release_assets(release):
+    if (not isinstance(release, dict) or not isinstance(release.get("draft"), bool)
+            or not isinstance(release.get("prerelease"), bool) or not isinstance(release.get("assets"), list)):
+        raise IndexFailure("E_RESPONSE", "Invalid release schema")
+    if not release["draft"]:
+        for asset in release["assets"]:
+            if not isinstance(asset, dict) or not isinstance(asset.get("name"), str):
+                raise IndexFailure("E_RESPONSE", "Invalid asset schema")
+            if asset["name"].endswith(".tgz"):
+                yield asset
+
+
+def releases(http, repo, source, documents):
+    listed = set()
+    for release in api_pages(http, repo, "releases"):
+        assets = list(release_assets(release))
+        yield from assets
+        listed.update(a["name"] for a in assets)
+    if source["kind"] != "riseon":
+        return
+    # GitHub's releases collection can lag the tag endpoint after publication.
+    # Discover unserved canonical tags independently; never revalidate served versions.
+    checked = set()
+    for item in api_pages(http, repo, "tags"):
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str):
+            raise IndexFailure("E_RESPONSE", "Invalid tag schema")
+        tag = item["name"]
+        if tag in checked:
+            continue
+        checked.add(tag)
+        candidates = [(name, tag[1:]) for name, folder in source["packages"].items()
+                      if folder == "." and tag.startswith("v")]
+        candidates += [(name, tag[len(name)+1:]) for name, folder in source["packages"].items()
+                       if folder != "." and tag.startswith(name + "/")]
+        if len(candidates) != 1:
+            continue
+        name, version = candidates[0]
+        try:
+            semver.parse(version)
+        except ValueError:
+            continue
+        if f"{name}-{version}.tgz" in listed or version in documents.get(name, {}).get("versions", {}):
+            continue
+        endpoint = f"https://api.github.com/repos/{repo}/releases/tags/" + urllib.parse.quote(tag, safe="")
+        try:
+            release = http.object(endpoint, api=True)
+        except IndexFailure as error:
+            if error.code == "HTTP_404":
+                continue  # A Git tag alone is not a published release.
+            raise
+        if release.get("tag_name") != tag:
+            raise IndexFailure("E_RESPONSE", "Release tag differs from requested tag")
+        assets = list(release_assets(release))
+        if not release["draft"] and not any(a["name"] == f"{name}-{version}.tgz" for a in assets):
+            # A public release may become visible before its upload. Retry a bounded
+            # number of times, then fail visibly so the next Index can retry it.
+            for delay in (2, 4):
+                http.sleep(delay)
+                release = http.object(endpoint, api=True)
+                if release.get("tag_name") != tag:
+                    raise IndexFailure("E_RESPONSE", "Release tag differs from requested tag")
+                assets = list(release_assets(release))
+                if release["draft"] or any(a["name"] == f"{name}-{version}.tgz" for a in assets):
+                    break
+            else:
+                raise IndexFailure("ASSET_PENDING", f"Published release {repo}/{tag} has no package asset", 8)
+        yield from assets
 
 
 def asset_url(repo, asset):
@@ -311,7 +369,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     # Finish all API enumeration and ownership checks before accepting any bytes.
     for source in entries:
         repo = source["repository"]
-        for asset in releases(http, repo):
+        for asset in releases(http, repo, source, documents):
             if type(asset.get("id")) is not int or asset["id"] <= 0:
                 raise IndexFailure("E_RESPONSE", "Asset ID must be a positive integer")
             try:
