@@ -44,7 +44,21 @@ Mục OpenUPM là cho các gói mà pack RiseOn và Firebase phụ thuộc: UniT
 | Một pack, ở gốc repo | `v<version>`, ví dụ `v1.0.2` |
 | Nhiều pack, mỗi pack một thư mục | `<tên gói>/<version>`, ví dụ `com.riseon.utils/1.0.13` |
 
-Phát hành một version: tăng `version` trong `package.json`, commit, push tag. Workflow `Release` của repo pack (file `.github/workflows/release.yml`, gọi `pack-release.yml` của repo này) đóng gói thư mục của pack tại tag đó thành Release của repo pack. Xong, workflow đó gọi `Index` để đưa version lên registry. Push mỗi tag một lệnh `git push origin <tag>`: GitHub không tạo sự kiện nào khi một lần push có quá ba tag, nên workflow không chạy. Hai việc cần secret `UPM_INDEX_TOKEN` của tổ chức (fine-grained token, quyền Actions ghi trên repo này) và `secrets: inherit` trong `release.yml` của repo pack.
+Người phát hành dùng Python 3.11+, Git, GitHub CLI đã đăng nhập và tooling UPM ở SHA đã duyệt; cài requirements theo [CONTRIBUTING](CONTRIBUTING.md). Người bảo trì pin `uses: riseongamestudio/upm/.github/workflows/pack-release.yml@<SHA>` và input `tooling-sha: <SHA>` cùng một revision. Workflow kiểm fingerprint, raw tag và tgz trước tạo Release hoặc upload. Repo caller cấp `contents: write`; secret tổ chức `UPM_INDEX_TOKEN` cho quyền Actions ghi trên UPM được truyền bằng `secrets: inherit` khi cần yêu cầu Index.
+
+Người phát hành commit thay đổi code trước, viết ghi chú `[Unreleased]` và đặt đúng một cặp marker `<!-- riseon:self-install -->` / `<!-- /riseon:self-install -->` quanh đoạn cài registry trong README. CLI chuẩn bị đúng `package.json`, `CHANGELOG.md`, version của package trong marker; kiểm dependency đang served, commit allowlist, tạo một tag và push branch rồi một tag:
+
+```text
+python <clone-upm>/tools/riseon/cli.py release com.riseon.widget 1.0.1 --root <repo-pack> --dry-run
+python <clone-upm>/tools/riseon/cli.py release com.riseon.widget 1.0.1 --root <repo-pack>
+python <clone-upm>/tools/riseon/cli.py release-status com.riseon.widget 1.0.1 --root <repo-pack>
+```
+
+Người chạy xem `effects` và ba hash metadata trong dry-run trước khi chạy thật. CLI dừng nếu worktree/index có thay đổi chưa commit, kể cả untracked; người chạy tự xử lý thay đổi rồi thử lại. Branch bảo vệ dùng `--prepare-pr` để tạo commit local cho PR; sau khi reviewer duyệt và merge, người phát hành chạy từ HEAD sạch trùng remote branch bằng `--merge-sha <full-SHA>`. CLI không tạo PR hay bypass branch protection.
+
+Người phục hồi kiểm journal trong Git directory `riseon/releases/`, chạy `release-status`, rồi dùng cùng lệnh release với `--resume`. CLI giữ commit/tag đúng SHA và chỉ push ref còn thiếu; conflict SHA dừng để người bảo trì kiểm. Exit 6 báo cần tiếp tục kiểm hoặc resume, không phải lý do tăng version hay thay asset. Publisher tải asset để kiểm state uploaded, size, manifest, toàn bộ nội dung và digest; asset starter/hỏng cần người bảo trì xử lý đúng ID, không bị tự ghi đè.
+
+Người vận hành phân biệt `ASSET_PUBLISHED`, `INDEX_REQUESTED`, `INDEXED`, `SERVED_VERIFIED`. Workflow lưu receipt ngay khi asset đã xác minh; thiếu token hoặc dispatch lỗi vẫn giữ receipt và báo lỗi. Người phát hành chỉ nhận hoàn tất khi status đối chiếu packument, metadata, URL tải và SHA-1/SHA-512 của dist. Lệnh status đọc một lần; khi workflow/Index/Pages đang chờ, người chạy kiểm lại bằng status hoặc resume. [Chuẩn phát hành](docs/standards/release.md) mô tả cổng kiểm và quyền.
 
 Mọi pack RiseOn đều cần Odin: mọi asmdef có `ODIN_INSPECTOR` trong `defineConstraints`, trừ assembly `*.Requirements` báo thiếu Odin. Trước khi push tag:
 
@@ -65,31 +79,28 @@ Mọi pack RiseOn đều cần Odin: mọi asmdef có `ODIN_INSPECTOR` trong `de
 
 ## Tạo pack mới
 
-1. Trên GitHub, tạo repo từ template [`riseongamestudio/PackageTemplate`](https://github.com/riseongamestudio/PackageTemplate) (*Use this template*): owner `riseongamestudio`, **Public** (registry chỉ đọc được repo public), tên repo là tên pack, ví dụ `Wipe2D`.
-2. Clone về `D:\Unity\Projects\<tên repo>`, thay `PackageName` bằng tên repo và `packagename` bằng tên repo viết thường trong mọi file, đổi tên hai file asmdef (`Runtime/RiseOn.PackageName.asmdef`, `Editor/Requirements/RiseOn.PackageName.Requirements.asmdef`). Trong Git Bash, với repo `Wipe2D`:
+Tác giả tạo repo public trống trên GitHub rồi clone về máy; init chỉ ghi file local vào đích được chỉ định. Tác giả clone `riseongamestudio/PackageTemplate` riêng làm nguồn skeleton, chọn SHA đầy đủ của skeleton và SHA tooling đã duyệt. Init đọc Git blob tại SHA, dùng whitelist, giữ BOM/EOL/EOF của source và không sao chép `.meta`. Nguồn skeleton sai bytes bị chặn; tác giả chỉ dùng `--normalize-template` sau khi xem danh sách file cần chuẩn hóa trong dry-run.
 
-   ```bash
-   grep -rlI --exclude-dir=.git -e PackageName -e packagename . | xargs sed -i 's/PackageName/Wipe2D/g; s/packagename/wipe2d/g'
-   git mv Runtime/RiseOn.PackageName.asmdef Runtime/RiseOn.Wipe2D.asmdef
-   git mv Editor/Requirements/RiseOn.PackageName.Requirements.asmdef Editor/Requirements/RiseOn.Wipe2D.Requirements.asmdef
-   ```
+Tác giả repo một pack truyền riêng từng tên; tên repo có thể khác package/namespace:
 
-   Rồi viết `displayName`, `description` trong `package.json` và các mục còn để trống (có ghi chú `<!-- -->`) trong `README.md`, `CHANGELOG.md`.
-3. Tác giả tạo project mới trong thư mục tạm theo [recipe sandbox](docs/sandbox.md), truyền root package bằng `--source`. Unity sinh `.meta` trong bản copy; tác giả so diff rồi chép đúng meta mới về clone và commit cùng source, giữ GUID hiện hữu. Template không chứa `.meta` để hai pack mới có GUID riêng. Người kiểm chạy cả profile không Odin và có Odin; không cần project riêng của máy tác giả.
-4. Thêm repo vào `SOURCES` trong `index.py`, rồi push lên repo này. Repo không có trong `SOURCES` thì không bao giờ lên registry. Workflow `Release` có sẵn trong template.
-5. Phát hành như mục trên.
+```text
+python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/WidgetTools --package com.riseon.widget --namespace RiseOn.Widget --path . --version 1.0.0 --description "Công cụ widget cho dev Unity" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --dry-run
+```
+
+Tác giả đọc danh sách file/hash và checklist, rồi thay `--dry-run` bằng `--apply` để ghi. Init tạo metadata, README, CHANGELOG, hai asmdef, Requirements, config repo, quy tắc bytes và workflow lint/release pin cùng tooling SHA. Init từ chối đè file có nội dung khác; journal `.riseon-state/init.json` cho biết COMPLETE hoặc ROLLED_BACK. Nếu có lỗi quyền giữa lượt ghi, tác giả kiểm journal và file còn lại trước khi chạy lại. Repo đã có nội dung tùy chỉnh cần tác giả tự gộp file theo diff, không dùng init để ghi đè.
+
+Tác giả hoàn thiện mô tả/hướng dẫn trong README và `[Unreleased]`, dùng [sandbox mới](docs/sandbox.md) để Unity sinh `.meta` cho pack, rồi chép đúng meta từ bản copy và kiểm diff trước commit. Người kiểm chạy profile không Odin và có Odin; hai pack mới nhận GUID độc lập từ Unity. Init không tạo GitHub repo, commit, push, mở Unity hay tự đăng ký nguồn. Tác giả gửi thay đổi danh sách nguồn `SOURCES` ở `index.py` cho người bảo trì registry duyệt và cập nhật bảng nguồn README này trước khi phát hành.
 
 ### Repo nhiều pack
 
-Template tạo repo một pack ở gốc. Repo chứa nhiều pack (như Firebase, Analytics) thì làm thêm sau bước 2 (đổi tên):
+Tác giả monorepo tạo mỗi package trong một thư mục ngay dưới gốc. Ví dụ repo `FirebaseTools` có `Core` và `RemoteConfig`; mỗi dòng lệnh là một kế hoạch riêng, tác giả xem dry-run rồi thay bằng apply:
 
-1. `git mv` `package.json`, `Runtime`, `Editor`, `README.md`, `CHANGELOG.md`, `LICENSE.md` vào một thư mục ngay dưới gốc, ví dụ `Core`. Thư mục sâu hơn một cấp thì workflow `Release` không tìm thấy pack.
-2. Mỗi pack sau của repo là một thư mục ngay dưới gốc như vậy: chép bộ file trên của template vào, rồi đổi tên như bước 2 theo tên pack đó.
-3. Ở gốc, viết `README.md` mới liệt kê các pack của repo và thêm `LICENSE.md`, như repo Firebase.
-4. Tác giả truyền thư mục từng pack cho recipe sandbox bằng `--source D:/clones/<tên repo>/Core`; nhiều pack local dùng nhiều `--source`. CLI chép pack vào project tạm và tạo dependency `file:` cho bản copy.
-5. Phát hành mỗi pack bằng tag `<tên gói>/<version>`.
+```text
+python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/FirebaseTools --package com.riseon.firebase --namespace RiseOn.Firebase --path Core --version 1.0.0 --description "Khởi tạo Firebase cho dev Unity" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --dry-run
+python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/FirebaseTools --package com.riseon.firebase.remoteconfig --namespace RiseOn.Firebase.RemoteConfig --path RemoteConfig --version 1.0.0 --description "Remote Config cho dev Unity" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --add-package --dry-run
+```
 
-Cả repo chỉ có một `release.yml` (có sẵn từ template) và một dòng trong `SOURCES`; không thêm cho từng pack.
+Tác giả chạy lệnh thứ hai sau khi apply Core. Init tạo README gốc liệt kê package, license gốc/từng pack và một workflow release cho cả repo. README cài Git dùng `https://github.com/riseongamestudio/FirebaseTools.git?path=/Core` hoặc `?path=/RemoteConfig`; metadata repository giữ đúng repo và directory. Tag từng pack là `com.riseon.firebase/<version>` hoặc `com.riseon.firebase.remoteconfig/<version>`. Tác giả truyền từng thư mục package bằng `--source` cho recipe sandbox; thư mục sâu hơn một cấp bị chặn.
 
 ## Thêm repo mirror mới
 
