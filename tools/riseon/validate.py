@@ -276,6 +276,10 @@ def _gate(files, prefix, namespace, report):
         report.add("E_ASMDEF", prefix + "Runtime", "No assemblies found")
 
 
+def _androidlib_content(path):
+    return any(parent.name.endswith(".androidlib") for parent in PurePosixPath(path).parents)
+
+
 def _meta(files, prefix, report, source_kind):
     relevant = {p for p in files if p.startswith(prefix) and (source_kind == "archive" or (p[len(prefix):] not in ("riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md") and not p[len(prefix):].startswith("tools/"))) and not any(x.startswith((".", "~")) or x.endswith("~") for x in p[len(prefix):].split("/"))}
     guids = {}
@@ -284,6 +288,9 @@ def _meta(files, prefix, report, source_kind):
         rel = path[len(prefix):]
         dirs.update(prefix + str(x) for x in PurePosixPath(rel).parents if str(x) != ".")
     for path in sorted(relevant | dirs):
+        # Unity imports an Android library folder as one plugin asset.
+        if _androidlib_content(path):
+            continue
         if path.endswith(".meta"):
             base = path[:-5]
             if base not in relevant and base not in dirs:
@@ -625,7 +632,7 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
     # GUID uniqueness and assembly names must also hold across sibling packages.
     guid_paths, assembly_paths = {}, {}
     for path, data in files.items():
-        if path.endswith(".meta"):
+        if path.endswith(".meta") and not _androidlib_content(path):
             match = re.search(rb"(?m)^guid: ([0-9a-f]{32})\s*$", data)
             if match:
                 if match[1] in guid_paths:
