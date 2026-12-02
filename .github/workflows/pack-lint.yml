@@ -1,0 +1,56 @@
+name: Pack lint
+on:
+  workflow_call:
+    inputs:
+      tooling-sha:
+        description: Full immutable SHA used for both this workflow and tooling
+        type: string
+        required: true
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: riseongamestudio/upm
+          ref: ${{ inputs.tooling-sha }}
+          path: .upm
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify pinned workflow and tooling
+        env:
+          TOOLING_SHA: ${{ inputs.tooling-sha }}
+          TOOLING_DIGEST: 78833fdff1bc7e59afc859129e1bbc3d278043e2310adb6c65e7ec5cef639abf
+        run: |
+          python - <<'PY'
+          import hashlib, os, pathlib, re, subprocess
+          expected = os.environ['TOOLING_SHA']
+          assert re.fullmatch('[0-9a-f]{40}', expected), 'tooling-sha must be a full SHA'
+          actual = subprocess.check_output(['git', '-C', '.upm', 'rev-parse', 'HEAD'], text=True).strip()
+          assert actual == expected, 'tooling checkout differs from pin'
+          root = pathlib.Path('.upm')
+          files = sorted((root / 'tools/riseon').glob('*.py')) + sorted((root / 'sandbox').rglob('*.cs')) + [root / 'sandbox/sandbox.json']
+          digest = hashlib.sha256()
+          for path in files:
+              digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes() + b'\0')
+          assert digest.hexdigest() == os.environ['TOOLING_DIGEST'], 'workflow/tooling content revision mismatch'
+          PY
+      - name: Check raw committed bytes
+        run: python .upm/tools/riseon/cli.py check --all --ref HEAD --json-output "$RUNNER_TEMP/lint-ref.json" --github-annotations
+      - name: Check checked-out bytes
+        if: success() || failure()
+        run: python .upm/tools/riseon/cli.py check --all --worktree --json-output "$RUNNER_TEMP/lint-worktree.json" --github-annotations
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: package-lint-reports
+          path: ${{ runner.temp }}/lint-*.json

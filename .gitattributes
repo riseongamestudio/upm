@@ -1,0 +1,3 @@
+*.cs -text whitespace=cr-at-eol
+*.py text eol=lf
+sandbox/sandbox.json text eol=lf
