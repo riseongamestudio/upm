@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Sửa
+
+- Người bảo trì pack Android chạy validator với ranh giới `.androidlib`: kiểm meta/GUID ở plugin root, giữ kiểm asset Unity lân cận và kiểm an toàn toàn bộ payload native.
+
 ### Thêm
 
 - Registry maintainer dùng sources.json để duyệt một owner cho từng package, staging toàn snapshot, quarantine theo asset ID và receipt chỉ ghi sau Pages thành công. Người vận hành dùng doctor chỉ đọc và runbook phân vai để kiểm tag/run/asset/packument/dist/client scope.

@@ -38,3 +38,5 @@ Tool Editor chỉ làm tác động đã công bố cho nút; thay đổi code/d
 Validator kiểm kiểu các trường asmdef đã hỗ trợ: mảng string, các cờ boolean và name/expression/define string trong mỗi versionDefines ([định dạng Unity](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/assembly-definition-files/file-format)). Người chạy nhận E_JSON/E_CONFIG đúng file khi độ lồng JSON vượt khả năng parser Python; validator không tăng recursion limit hay thay dữ liệu bằng object mặc định.
 
 Validator chặn JSON/schema, bytes, gate/Requirements, namespace, identity/URL, changelog, dependency, meta và archive chắc chắn sai. Các phép tìm public/attribute/timeout/#else/define là `review`: comment/string, symbol semantics, call graph và inheritance cần compiler/người duyệt. Reviewer phải kiểm cả phần máy không chứng minh; JSON `ok: true` chỉ xác nhận các kiểm tĩnh đã chạy không có error.
+
+Người bảo trì kiểm `.meta` và GUID của thư mục plugin `.androidlib` như một asset Unity; validator không yêu cầu `.meta` cho nội dung native bên trong. Bộ đọc vẫn kiểm đường dẫn, symlink, giới hạn kích thước và giữ đầy đủ bytes nội dung plugin.
