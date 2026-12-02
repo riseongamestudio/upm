@@ -157,10 +157,10 @@
   "version": "4.0.0"
  },
  "com.riseon.iap": {
-  "date": "2026-11-26T16:32:03.000Z",
+  "date": "2026-12-02T17:54:33+00:00",
   "description": "Unity IAP started on its own at launch from a catalog in the project settings: Google Play receipts checked, consumables given by a granter per product before they are confirmed, and what the account owns kept by the store and read through IapSdk",
   "name": "com.riseon.iap",
-  "version": "3.0.0"
+  "version": "4.0.0"
  },
  "com.riseon.nativeadmob": {
   "date": "2026-11-16T07:13:22.000Z",
