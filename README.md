@@ -8,7 +8,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 13 gói `com.google.firebase.*`, mọi version Google còn cho tải | Một Release cho mỗi version Firebase |
 | [AppsFlyerMirror](https://github.com/riseongamestudio/AppsFlyerMirror) | `appsflyer-unity-plugin` | Một Release cho mỗi version |
 
-Workflow `Index` chạy ngay khi một repo pack hay repo mirror tạo Release, và theo lịch 5 phút một lần để chạy bù (GitHub thường chỉ chạy lịch này vài giờ một lần). Nó đọc Release của các repo trong `SOURCES` ở `index.py`, thêm version mới vào packument ở nhánh `registry`, rồi deploy GitHub Pages. Muốn có ngay thì chạy tay bằng Actions > Index > Run workflow.
+Người vận hành dùng Actions > Index > Run workflow hoặc chờ lịch Index khai mỗi 5 phút; GitHub có thể trì hoãn lịch. Workflow Release/Mirror yêu cầu Index sau khi phát hành khi repo được cấp `UPM_INDEX_TOKEN`; thiếu secret thì publisher ghi `INDEX_NOT_REQUESTED`. Người tạo Release ngoài workflow chạy Index tay hoặc chờ lịch, vì việc tạo Release không tự kích hoạt Index. Registry maintainer duyệt owner và từng package trong [sources.json](sources.json); Index chỉ nhận các nguồn được duyệt.
 
 ## Dùng trong project
 
@@ -75,7 +75,7 @@ Mọi pack RiseOn đều cần Odin: mọi asmdef có `ODIN_INSPECTOR` trong `de
 
 - Version gồm ba số, có thể kèm hậu tố pre-release, ví dụ `1.0.2` hoặc `1.1.0-preview.1`.
 - Workflow `Release` chỉ phát hành tag có `package.json` trùng tên gói và version, và version đúng dạng trên. Tag sai thì lượt chạy đó báo lỗi trong tab Actions của repo pack và không tạo Release.
-- Version đã lên registry thì không bao giờ bị ghi lại, kể cả khi tag bị dời hay file trong Release bị thay: sửa bản đã phát hành thì tăng version rồi đặt tag mới.
+- Người bảo trì giữ nguyên tag SHA, URL và bytes của asset đã phục vụ. Index giữ nguyên metadata của version đã có; thay hoặc xóa asset vẫn làm người cài gặp checksum sai hoặc 404. Người sửa lỗi phát hành version mới; việc khôi phục đúng bytes theo checksum cần maintainer duyệt riêng.
 
 ## Tạo pack mới
 
@@ -89,7 +89,7 @@ python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongame
 
 Tác giả đọc danh sách file/hash và checklist, rồi thay `--dry-run` bằng `--apply` để ghi. Init tạo metadata, README, CHANGELOG, hai asmdef, Requirements, config repo, quy tắc bytes và workflow lint/release pin cùng tooling SHA. Init từ chối đè file có nội dung khác; journal `.riseon-state/init.json` cho biết COMPLETE hoặc ROLLED_BACK. Nếu có lỗi quyền giữa lượt ghi, tác giả kiểm journal và file còn lại trước khi chạy lại. Repo đã có nội dung tùy chỉnh cần tác giả tự gộp file theo diff, không dùng init để ghi đè.
 
-Tác giả hoàn thiện mô tả/hướng dẫn trong README và `[Unreleased]`, dùng [sandbox mới](docs/sandbox.md) để Unity sinh `.meta` cho pack, rồi chép đúng meta từ bản copy và kiểm diff trước commit. Người kiểm chạy profile không Odin và có Odin; hai pack mới nhận GUID độc lập từ Unity. Init không tạo GitHub repo, commit, push, mở Unity hay tự đăng ký nguồn. Tác giả gửi thay đổi danh sách nguồn `SOURCES` ở `index.py` cho người bảo trì registry duyệt và cập nhật bảng nguồn README này trước khi phát hành.
+Tác giả hoàn thiện mô tả/hướng dẫn trong README và `[Unreleased]`, dùng [sandbox mới](docs/sandbox.md) để Unity sinh `.meta` cho pack, rồi chép đúng meta từ bản copy và kiểm diff trước commit. Người kiểm chạy profile không Odin và có Odin; hai pack mới nhận GUID độc lập từ Unity. Init không tạo GitHub repo, commit, push, mở Unity hay tự đăng ký nguồn. Tác giả gửi thay đổi owner/package trong `sources.json` cho người bảo trì registry duyệt và cập nhật bảng nguồn README này trước khi phát hành.
 
 ### Repo nhiều pack
 
@@ -102,8 +102,20 @@ python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongame
 
 Tác giả chạy lệnh thứ hai sau khi apply Core. Init tạo README gốc liệt kê package, license gốc/từng pack và một workflow release cho cả repo. README cài Git dùng `https://github.com/riseongamestudio/FirebaseTools.git?path=/Core` hoặc `?path=/RemoteConfig`; metadata repository giữ đúng repo và directory. Tag từng pack là `com.riseon.firebase/<version>` hoặc `com.riseon.firebase.remoteconfig/<version>`. Tác giả truyền từng thư mục package bằng `--source` cho recipe sandbox; thư mục sâu hơn một cấp bị chặn.
 
+## Kiểm Index và phục hồi
+
+Người vận hành xem artifact `index-report` và [runbook](docs/troubleshooting.md) khi Index đỏ. Lỗi dữ liệu được cách ly theo asset ID trong `-/quarantine.json`; snapshot hợp lệ vẫn được lưu/deploy rồi job báo partial với exit 8. Lỗi quyền, mạng hoặc owner collision dừng trước khi có staging. Registry maintainer xem revision bao phủ toàn snapshot và receipt `-/deployed.json`; receipt chỉ được ghi sau Pages thành công, nên lần chạy sau thử lại revision chưa được xác nhận dù không có version mới.
+
+Người chẩn đoán dùng Python 3.11+ và requirements đã pin, chạy doctor chỉ đọc từ clone UPM ở SHA đã duyệt; `--release-receipt` là receipt tải từ workflow, không phải credential:
+
+```text
+python <clone-upm>/tools/riseon/doctor.py com.riseon.utils 2.1.0 --client-manifest <project>/Packages/manifest.json --release-receipt <report>/release-receipt.json
+```
+
+Người kiểm có thể bỏ hai tùy chọn khi chưa có project/receipt. Doctor kiểm remote tag SHA/run, asset, packument và SHA-1/SHA-512 của dist; `--expected-sha` đối chiếu SHA đã duyệt và `--snapshot` đối chiếu toàn snapshot local với revision đang served. Doctor không ghi Git, asset, registry hoặc project; `--output` chỉ ghi report local theo đường dẫn người chạy chọn. Người vận hành dùng [bảng vai trò/quyền](docs/access.md) để chuyển lỗi đúng người.
+
 ## Thêm repo mirror mới
 
-Mirror là repo đưa gói của hãng khác lên registry này, như FirebaseMirror. Tạo repo từ template [`riseongamestudio/MirrorTemplate`](https://github.com/riseongamestudio/MirrorTemplate) rồi làm theo README của template: workflow, bước gọi `Index` và phần tạo Release có sẵn, chỉ còn viết phần lấy danh sách version của hãng, rồi thêm repo vào `SOURCES` trong `index.py`.
+Mirror là repo đưa gói của hãng khác lên registry này, như FirebaseMirror. Tạo repo từ template [`riseongamestudio/MirrorTemplate`](https://github.com/riseongamestudio/MirrorTemplate) rồi làm theo README của template: workflow, bước gọi `Index` và phần tạo Release có sẵn, chỉ còn viết phần lấy danh sách version của hãng, rồi gửi mapping repo/package trong `sources.json` để registry maintainer duyệt theo [hợp đồng mirror](docs/mirrors.md).
 
 Thêm repo vào bảng nguồn ở đầu README này. Gói của hãng mới có scope mới (như `appsflyer-unity-plugin`) thì thêm scope đó vào `scopes` của registry RiseOn ở mục [Dùng trong project](#dùng-trong-project), và vào `Packages/manifest.json` của mọi game dùng gói; thiếu scope thì Unity không tìm gói ở registry này.
