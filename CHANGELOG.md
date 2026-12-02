@@ -4,6 +4,8 @@
 
 ### Sửa
 
+- Người phát hành kiểm uGUI, URP và các package cố định đi kèm Unity 6000.3.19f1 bằng inventory version/dependency của Editor; closure vẫn kiểm dependency bên ngoài qua registry, và dependency bắc cầu tới builtin dùng version Editor khi đạt minimum đã khai.
+
 - Người chạy sandbox và fixture Windows dùng đường dẫn canonical để nhận cả alias thư mục và tên ngắn Windows; fixture vẫn kiểm lỗi ghi/resume thực sự.
 - Registry maintainer chỉ validate asset mới, kết thúc quarantine lịch sử của version đã phục vụ và giữ nguyên bytes packument. Validator nhận thư viện Firebase lớn bằng budget archive có nguồn, đồng thời kiểm đủ gzip CRC và tar bị cắt.
 

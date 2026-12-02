@@ -453,7 +453,7 @@ class Registry:
             raise ValueError("Packument budget exceeded")
         return config.json_object(raw)
 
-    def check(self, dependencies, report, path, seen=None):
+    def check(self, dependencies, report, path, seen=None, *, builtin_minimum=False):
         seen = set() if seen is None else seen
         for name, version in dependencies.items():
             if (name, version) in seen:
@@ -465,6 +465,13 @@ class Registry:
             if name.startswith("com.unity.modules."):
                 if name not in config.UNITY_MODULES or version != "1.0.0":
                     report.add("E_DEP_MISSING", path, f"Unknown Unity {config.UNITY_VERSION} module/version: {name}@{version}")
+                continue
+            builtin = config.UNITY_BUILTIN_PACKAGES.get(name)
+            if builtin and (version == builtin["version"] or
+                            (builtin_minimum and semver.parse(version) <= semver.parse(builtin["version"]))):
+                # Engine-shipped packages resolve their minimum dependencies to
+                # the engine's builtin version (for example URP config -> Core).
+                self.check(builtin["dependencies"], report, path, seen, builtin_minimum=True)
                 continue
             try:
                 base = config.registry_for(name, self.registries)
@@ -483,7 +490,7 @@ class Registry:
                 nested = item.get("dependencies", {})
                 if not valid_dependencies(nested):
                     raise ValueError("Dependency manifest has invalid exact-version dependencies")
-                self.check(nested, report, path, seen)
+                self.check(nested, report, path, seen, builtin_minimum=True)
             except urllib.error.HTTPError as error:
                 report.add("E_DEP_MISSING" if error.code == 404 else "E_DEP_FETCH", path, f"{name}@{version}: HTTP {error.code}")
             except (OSError, ValueError, TypeError, KeyError, RecursionError):

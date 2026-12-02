@@ -72,6 +72,175 @@ UNITY_MODULES = frozenset({
     'com.unity.modules.xr',
 })
 
+# Fixed-version packages shipped in Unity 6000.3.19f1 BuiltInPackages.
+# Feature sets with "default" dependencies are not exact package contracts.
+UNITY_BUILTIN_PACKAGES = {
+    "com.unity.2d.sprite": {
+        "version": "1.0.0",
+        "dependencies": {}
+    },
+    "com.unity.2d.tilemap": {
+        "version": "1.0.0",
+        "dependencies": {
+            "com.unity.modules.tilemap": "1.0.0",
+            "com.unity.modules.uielements": "1.0.0"
+        }
+    },
+    "com.unity.adaptiveperformance": {
+        "version": "6.0.0",
+        "dependencies": {
+            "com.unity.modules.adaptiveperformance": "1.0.0"
+        }
+    },
+    "com.unity.adaptiveperformance.google.android": {
+        "version": "6.0.0",
+        "dependencies": {
+            "com.unity.modules.adaptiveperformance": "1.0.0",
+            "com.unity.modules.androidjni": "1.0.0"
+        }
+    },
+    "com.unity.ext.nunit": {
+        "version": "2.0.5",
+        "dependencies": {}
+    },
+    "com.unity.multiplayer.center": {
+        "version": "1.0.1",
+        "dependencies": {
+            "com.unity.modules.uielements": "1.0.0"
+        }
+    },
+    "com.unity.package-manager-ui": {
+        "version": "2.2.0",
+        "dependencies": {}
+    },
+    "com.unity.path-tracing": {
+        "version": "1.0.0",
+        "dependencies": {
+            "com.unity.collections": "1.2.4",
+            "com.unity.render-pipelines.core": "12.1.6",
+            "com.unity.mathematics": "1.2.6",
+            "com.unity.burst": "1.7.4",
+            "com.unity.rendering.denoising": "1.0.4",
+            "com.unity.modules.imageconversion": "1.0.0"
+        }
+    },
+    "com.unity.render-pipelines.core": {
+        "version": "17.3.0",
+        "dependencies": {
+            "com.unity.burst": "1.8.14",
+            "com.unity.mathematics": "1.3.2",
+            "com.unity.ugui": "2.0.0",
+            "com.unity.collections": "2.4.3",
+            "com.unity.modules.physics": "1.0.0",
+            "com.unity.modules.terrain": "1.0.0",
+            "com.unity.modules.jsonserialize": "1.0.0"
+        }
+    },
+    "com.unity.render-pipelines.high-definition": {
+        "version": "17.3.0",
+        "dependencies": {
+            "com.unity.modules.video": "1.0.0",
+            "com.unity.modules.animation": "1.0.0",
+            "com.unity.modules.imageconversion": "1.0.0",
+            "com.unity.render-pipelines.core": "17.3.0",
+            "com.unity.shadergraph": "17.3.0",
+            "com.unity.visualeffectgraph": "17.3.0",
+            "com.unity.render-pipelines.high-definition-config": "17.3.0"
+        }
+    },
+    "com.unity.render-pipelines.high-definition-config": {
+        "version": "17.3.0",
+        "dependencies": {
+            "com.unity.render-pipelines.core": "17.3.0"
+        }
+    },
+    "com.unity.render-pipelines.universal": {
+        "version": "17.3.0",
+        "dependencies": {
+            "com.unity.render-pipelines.core": "17.3.0",
+            "com.unity.shadergraph": "17.3.0",
+            "com.unity.render-pipelines.universal-config": "17.0.3"
+        }
+    },
+    "com.unity.render-pipelines.universal-config": {
+        "version": "17.0.3",
+        "dependencies": {
+            "com.unity.render-pipelines.core": "17.0.3"
+        }
+    },
+    "com.unity.rendering.denoising": {
+        "version": "1.0.5",
+        "dependencies": {}
+    },
+    "com.unity.sentis": {
+        "version": "2.2.0",
+        "dependencies": {
+            "com.unity.ai.inference": "2.2.1"
+        }
+    },
+    "com.unity.shaderanalysis": {
+        "version": "1.0.0",
+        "dependencies": {}
+    },
+    "com.unity.shadergraph": {
+        "version": "17.3.0",
+        "dependencies": {
+            "com.unity.render-pipelines.core": "17.3.0",
+            "com.unity.searcher": "4.9.3"
+        }
+    },
+    "com.unity.test-framework": {
+        "version": "1.6.0",
+        "dependencies": {
+            "com.unity.ext.nunit": "2.0.3",
+            "com.unity.modules.imgui": "1.0.0",
+            "com.unity.modules.jsonserialize": "1.0.0"
+        }
+    },
+    "com.unity.textmeshpro": {
+        "version": "5.0.0",
+        "dependencies": {
+            "com.unity.ugui": "2.0.0"
+        }
+    },
+    "com.unity.ugui": {
+        "version": "2.0.0",
+        "dependencies": {
+            "com.unity.modules.ui": "1.0.0",
+            "com.unity.modules.imgui": "1.0.0"
+        }
+    },
+    "com.unity.ui": {
+        "version": "2.0.0",
+        "dependencies": {}
+    },
+    "com.unity.ui.builder": {
+        "version": "2.0.0",
+        "dependencies": {}
+    },
+    "com.unity.ui.test-framework": {
+        "version": "6.3.0",
+        "dependencies": {
+            "com.unity.ext.nunit": "2.0.3",
+            "com.unity.modules.imgui": "1.0.0",
+            "com.unity.modules.uielements": "1.0.0"
+        }
+    },
+    "com.unity.visualeffectgraph": {
+        "version": "17.3.0",
+        "dependencies": {
+            "com.unity.shadergraph": "17.3.0",
+            "com.unity.render-pipelines.core": "17.3.0"
+        }
+    },
+    "nuget.mono-cecil": {
+        "version": "1.0.0",
+        "dependencies": {
+            "com.unity.nuget.mono-cecil": "1.10.1"
+        }
+    }
+}
+
 def json_object(data):
     def unique(pairs):
         result = {}
