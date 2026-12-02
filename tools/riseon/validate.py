@@ -11,6 +11,7 @@ import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
@@ -446,12 +447,47 @@ class Registry:
 
     @staticmethod
     def _fetch(url):
-        request = urllib.request.Request(url, headers={"User-Agent": "riseon-check/1"})
+        request = urllib.request.Request(url, headers={"User-Agent": "riseon-check/1", "Cache-Control": "no-cache"})
         with urllib.request.urlopen(request, timeout=30) as response:
             raw = response.read(8 * 1024 * 1024 + 1)
         if len(raw) > 8 * 1024 * 1024:
             raise ValueError("Packument budget exceeded")
         return config.json_object(raw)
+
+    def lookup(self, name, version):
+        """Read an exact version; revalidate one stale Pages miss before failing."""
+        base = config.registry_for(name, self.registries).rstrip("/")
+        key = base, name
+        url = base + "/" + urllib.parse.quote(name, safe="")
+        owned = base == "https://upm.riseongamestudio.com"
+        if key not in self.cache:
+            try:
+                self.cache[key] = self.fetch(url)
+            except urllib.error.HTTPError as error:
+                if not owned or error.code != 404:
+                    raise
+                self.cache[key] = None
+        doc = self.cache[key]
+        def validate(value):
+            if not isinstance(value, dict) or value.get("name") != name or not isinstance(value.get("versions"), dict):
+                raise ValueError("Malformed packument")
+            item = value["versions"].get(version)
+            if item is not None and (not isinstance(item, dict) or item.get("name") != name or item.get("version") != version):
+                raise ValueError("Dependency manifest identity mismatch")
+            return item
+        item = validate(doc) if doc is not None else None
+        if item is None and owned:
+            # Pages edges cache packuments for 600 seconds. A publisher in another
+            # region must revalidate a missing version independently of that URL.
+            try:
+                doc = self.fetch(url + "?riseon-refresh=" + uuid.uuid4().hex)
+            except urllib.error.HTTPError as error:
+                if error.code == 404:
+                    return None
+                raise
+            item = validate(doc)
+            self.cache[key] = doc
+        return item
 
     def check(self, dependencies, report, path, seen=None, *, builtin_minimum=False):
         seen = set() if seen is None else seen
@@ -474,19 +510,10 @@ class Registry:
                 self.check(builtin["dependencies"], report, path, seen, builtin_minimum=True)
                 continue
             try:
-                base = config.registry_for(name, self.registries)
-                key = base, name
-                if key not in self.cache:
-                    self.cache[key] = self.fetch(base.rstrip("/") + "/" + urllib.parse.quote(name, safe=""))
-                doc = self.cache[key]
-                if not isinstance(doc, dict) or doc.get("name") != name or not isinstance(doc.get("versions"), dict):
-                    raise ValueError("Malformed packument")
-                item = doc["versions"].get(version)
+                item = self.lookup(name, version)
                 if item is None:
                     report.add("E_DEP_MISSING", path, f"Registry has no {name}@{version}")
                     continue
-                if not isinstance(item, dict) or item.get("name") != name or item.get("version") != version:
-                    raise ValueError("Dependency manifest identity mismatch")
                 nested = item.get("dependencies", {})
                 if not valid_dependencies(nested):
                     raise ValueError("Dependency manifest has invalid exact-version dependencies")

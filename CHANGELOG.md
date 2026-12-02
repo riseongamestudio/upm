@@ -4,6 +4,8 @@
 
 ### Sửa
 
+- Người phát hành revalidate một lần bằng URL mới khi edge Pages chưa thấy package/version RiseOn; validator và release-status dùng cùng lookup, vẫn kiểm schema/identity/digest và báo lỗi khi bản đó còn thiếu.
+
 - Người phát hành kiểm uGUI, URP và các package cố định đi kèm Unity 6000.3.19f1 bằng inventory version/dependency của Editor; closure vẫn kiểm dependency bên ngoài qua registry, và dependency bắc cầu tới builtin dùng version Editor khi đạt minimum đã khai.
 
 - Người chạy sandbox và fixture Windows dùng đường dẫn canonical để nhận cả alias thư mục và tên ngắn Windows; fixture vẫn kiểm lỗi ghi/resume thực sự.

@@ -122,19 +122,8 @@ def api(repository, endpoint, *, absent=False, binary=False, env=None):
 
 
 def registry_version(name, version):
-    url = "https://upm.riseongamestudio.com/" + urllib.parse.quote(name, safe="")
     try:
-        with urllib.request.urlopen(url, timeout=30) as response:
-            data = response.read(config.MAX_FILE_BYTES + 1)
-        if len(data) > config.MAX_FILE_BYTES:
-            raise ValueError("Registry response exceeds budget")
-        versions = config.json_object(data).get("versions")
-        if not isinstance(versions, dict):
-            raise ValueError("Registry versions must be an object")
-        value = versions.get(version)
-        if value is not None and not isinstance(value, dict):
-            raise ValueError("Invalid registry version")
-        return value
+        return Registry().lookup(name, version)
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
