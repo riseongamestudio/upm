@@ -1,143 +1,170 @@
 {
- "name": "com.riseon.firebase",
- "versions": {
-  "1.0.0": {
-   "name": "com.riseon.firebase",
-   "version": "1.0.0",
-   "displayName": "RiseOn Firebase",
-   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
-   "unity": "6000.0",
-   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.0/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.google.firebase.app": "13.17.0",
-    "com.riseon.utils": "1.0.15",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.0/com.riseon.firebase-1.0.0.tgz",
-    "shasum": "099fc7f2229d89b27a73ab40a223ffd197a6d6b0",
-    "integrity": "sha512-mjhKtTM/XVJCa24kYeOjCtCmn4rEz3LZATIchM8CtrS7Rv0z8SkdrWy+PTDrP+LNo2HM02Pj2cxAdUgPQwPmiw=="
-   }
-  },
-  "1.0.1": {
-   "name": "com.riseon.firebase",
-   "version": "1.0.1",
-   "displayName": "RiseOn Firebase",
-   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
-   "unity": "6000.0",
-   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.1/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.google.firebase.app": "13.17.0",
-    "com.riseon.utils": "1.0.15",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.1/com.riseon.firebase-1.0.1.tgz",
-    "shasum": "fbe448f57695bd73d950a4acabca00f85002efe7",
-    "integrity": "sha512-2KcssUkv/IUoN1z0PyShhiBJQURNYwRuQrvn/lwBxubvBFDzNY8nPu1re1i5s5D6SY859KWwiaV7TIQ6pxHP/Q=="
-   }
-  },
-  "1.0.2": {
-   "name": "com.riseon.firebase",
-   "version": "1.0.2",
-   "displayName": "RiseOn Firebase",
-   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.2/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.google.firebase.app": "13.17.0",
-    "com.riseon.utils": "1.0.18",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.2/com.riseon.firebase-1.0.2.tgz",
-    "shasum": "1b4c0e21946d43c15c2ea9f37140bec6a1c2be1a",
-    "integrity": "sha512-gRb2C7PHi4wV6rrUQOSVumM5LEdgmo1Ebz74Xq/vbjlMAEiEPVBxub5O68Cgv2P9RMxqMu8EXmGUQmQKCkAP3Q=="
-   }
-  },
-  "1.0.3": {
-   "name": "com.riseon.firebase",
-   "version": "1.0.3",
-   "displayName": "RiseOn Firebase",
-   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.3/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.google.firebase.app": "13.17.0",
-    "com.riseon.utils": "2.0.0",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.3/com.riseon.firebase-1.0.3.tgz",
-    "shasum": "d79bf6f28e3f8498bff3053e9088f464941e6e88",
-    "integrity": "sha512-zMOjvpdfFOBuk64FX52ghsvbTsjzOWyOdS/2TGV2biE/N9uJv/XTQtprgA8yh8XO/0GxJmP1F93Wx8sTJcSrmQ=="
-   }
-  },
-  "1.0.4": {
-   "name": "com.riseon.firebase",
-   "version": "1.0.4",
-   "displayName": "RiseOn Firebase",
-   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.3/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.google.firebase.app": "13.17.0",
-    "com.riseon.utils": "2.1.0",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.4/com.riseon.firebase-1.0.4.tgz",
-    "shasum": "bd75c73369bfed53ada3b79eb94e6b5548839d5e",
-    "integrity": "sha512-ZjCe8jxdLfKOACe7IsXRj6Tq16+jBNc6lFY1Zji/bpb6ahzDJO6ioucDoq6RJknHNCrvxR46UDen6L/OpRHaNw=="
-   }
-  },
-  "2.0.0": {
-   "name": "com.riseon.firebase",
-   "version": "2.0.0",
-   "displayName": "RiseOn Firebase",
-   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.3/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.google.firebase.app": "13.17.0",
-    "com.riseon.utils": "2.1.0",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/2.0.0/com.riseon.firebase-2.0.0.tgz",
-    "shasum": "bd2661e609ba251d23805124f0ab1e6616271d55",
-    "integrity": "sha512-cF68RqgoDTUnYd1QCmlkO8MkMlRflbhV6SaTdd67p/kh56BdRRTEQelCFy/vkxyqcCH9zhLoU+7kWzy8xQArpQ=="
-   }
-  }
+ "dist-tags": {
+  "latest": "3.0.0"
  },
+ "name": "com.riseon.firebase",
  "time": {
   "1.0.0": "2026-11-20T12:25:51.000Z",
-  "modified": "2026-11-28T11:00:06.000Z",
   "1.0.1": "2026-11-20T13:00:36.000Z",
   "1.0.2": "2026-11-20T14:39:45.000Z",
   "1.0.3": "2026-11-26T16:32:01.000Z",
   "1.0.4": "2026-11-27T13:48:53.000Z",
-  "2.0.0": "2026-11-28T11:00:06.000Z"
+  "2.0.0": "2026-11-28T11:00:06.000Z",
+  "3.0.0": "2026-12-02T17:43:00+00:00",
+  "modified": "2026-12-02T17:43:00+00:00"
  },
- "dist-tags": {
-  "latest": "2.0.0"
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.utils": "1.0.15"
+   },
+   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-mjhKtTM/XVJCa24kYeOjCtCmn4rEz3LZATIchM8CtrS7Rv0z8SkdrWy+PTDrP+LNo2HM02Pj2cxAdUgPQwPmiw==",
+    "shasum": "099fc7f2229d89b27a73ab40a223ffd197a6d6b0",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.0/com.riseon.firebase-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.0/Core/README.md",
+   "name": "com.riseon.firebase",
+   "unity": "6000.0",
+   "version": "1.0.0"
+  },
+  "1.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.utils": "1.0.15"
+   },
+   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-2KcssUkv/IUoN1z0PyShhiBJQURNYwRuQrvn/lwBxubvBFDzNY8nPu1re1i5s5D6SY859KWwiaV7TIQ6pxHP/Q==",
+    "shasum": "fbe448f57695bd73d950a4acabca00f85002efe7",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.1/com.riseon.firebase-1.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.1/Core/README.md",
+   "name": "com.riseon.firebase",
+   "unity": "6000.0",
+   "version": "1.0.1"
+  },
+  "1.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.utils": "1.0.18"
+   },
+   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-gRb2C7PHi4wV6rrUQOSVumM5LEdgmo1Ebz74Xq/vbjlMAEiEPVBxub5O68Cgv2P9RMxqMu8EXmGUQmQKCkAP3Q==",
+    "shasum": "1b4c0e21946d43c15c2ea9f37140bec6a1c2be1a",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.2/com.riseon.firebase-1.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.2/Core/README.md",
+   "name": "com.riseon.firebase",
+   "unity": "6000.3",
+   "version": "1.0.2"
+  },
+  "1.0.3": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.utils": "2.0.0"
+   },
+   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-zMOjvpdfFOBuk64FX52ghsvbTsjzOWyOdS/2TGV2biE/N9uJv/XTQtprgA8yh8XO/0GxJmP1F93Wx8sTJcSrmQ==",
+    "shasum": "d79bf6f28e3f8498bff3053e9088f464941e6e88",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.3/com.riseon.firebase-1.0.3.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.3/Core/README.md",
+   "name": "com.riseon.firebase",
+   "unity": "6000.3",
+   "version": "1.0.3"
+  },
+  "1.0.4": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.utils": "2.1.0"
+   },
+   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-ZjCe8jxdLfKOACe7IsXRj6Tq16+jBNc6lFY1Zji/bpb6ahzDJO6ioucDoq6RJknHNCrvxR46UDen6L/OpRHaNw==",
+    "shasum": "bd75c73369bfed53ada3b79eb94e6b5548839d5e",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.4/com.riseon.firebase-1.0.4.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.3/Core/README.md",
+   "name": "com.riseon.firebase",
+   "unity": "6000.3",
+   "version": "1.0.4"
+  },
+  "2.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.utils": "2.1.0"
+   },
+   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-cF68RqgoDTUnYd1QCmlkO8MkMlRflbhV6SaTdd67p/kh56BdRRTEQelCFy/vkxyqcCH9zhLoU+7kWzy8xQArpQ==",
+    "shasum": "bd2661e609ba251d23805124f0ab1e6616271d55",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/2.0.0/com.riseon.firebase-2.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/1.0.3/Core/README.md",
+   "name": "com.riseon.firebase",
+   "unity": "6000.3",
+   "version": "2.0.0"
+  },
+  "3.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.utils": "3.0.0"
+   },
+   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-VmXUcyQMgTZs8UVotjYJbldqoyD4qCU1z2YY/F0QUZF+ioePA756BfOM1456CS/RnqXBasrSGbvE6a1okNdORg==",
+    "shasum": "e83de079ef14e2d84e80b018186cf4b583a2e590",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/3.0.0/com.riseon.firebase-3.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/3.0.0/Core/README.md",
+   "name": "com.riseon.firebase",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Firebase.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.0"
+  }
  }
 }
