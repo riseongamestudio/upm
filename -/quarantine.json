@@ -9,6 +9,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.17.0"
  },
@@ -22,6 +24,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.17.1"
  },
@@ -35,6 +39,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "14.0.0"
  },
@@ -48,6 +54,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "14.1.0"
  },
@@ -61,6 +69,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "14.2.0"
  },
@@ -74,6 +84,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "6.13.0"
  },
@@ -87,6 +99,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "6.14.0"
  },
@@ -100,6 +114,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "6.14.1"
  },
@@ -113,6 +129,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "6.15.0"
  },
@@ -126,6 +144,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "6.15.1"
  },
@@ -139,6 +159,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "6.15.2"
  },
@@ -152,6 +174,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "6.16.0"
  },
@@ -165,6 +189,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "6.16.1"
  },
@@ -178,6 +204,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "7.0.0"
  },
@@ -191,6 +219,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "7.0.1"
  },
@@ -204,6 +234,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "7.0.2"
  },
@@ -217,6 +249,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "7.1.0"
  },
@@ -230,6 +264,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "7.2.0"
  },
@@ -243,6 +279,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.0.0"
  },
@@ -256,6 +294,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.1.0"
  },
@@ -269,6 +309,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.2.0"
  },
@@ -282,6 +324,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.3.0"
  },
@@ -295,6 +339,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.4.0"
  },
@@ -308,6 +354,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.5.0"
  },
@@ -321,6 +369,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.6.0"
  },
@@ -334,6 +384,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.6.1"
  },
@@ -347,6 +399,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.6.2"
  },
@@ -360,6 +414,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.7.0"
  },
@@ -373,6 +429,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.8.0"
  },
@@ -386,6 +444,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.9.0"
  },
@@ -399,6 +459,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.10.0"
  },
@@ -412,6 +474,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.10.0"
  },
@@ -425,6 +489,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.10.1"
  },
@@ -438,6 +504,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "8.10.1"
  },
@@ -451,6 +519,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.0.0"
  },
@@ -464,6 +534,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.0.0"
  },
@@ -477,6 +549,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.1.0"
  },
@@ -490,6 +564,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.1.0"
  },
@@ -503,6 +579,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.2.0"
  },
@@ -516,6 +594,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.2.0"
  },
@@ -529,6 +609,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.3.0"
  },
@@ -542,6 +624,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.3.0"
  },
@@ -555,6 +639,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.4.0"
  },
@@ -568,6 +654,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.4.0"
  },
@@ -581,6 +669,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.5.0"
  },
@@ -594,6 +684,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.5.0"
  },
@@ -607,6 +699,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.6.0"
  },
@@ -620,6 +714,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "9.6.0"
  },
@@ -633,6 +729,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.0.0"
  },
@@ -646,6 +744,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.0.0"
  },
@@ -659,6 +759,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.0.1"
  },
@@ -672,6 +774,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.0.1"
  },
@@ -685,6 +789,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.1.0"
  },
@@ -698,6 +804,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.1.0"
  },
@@ -711,6 +819,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.1.1"
  },
@@ -724,6 +834,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.1.1"
  },
@@ -737,6 +849,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.2.0"
  },
@@ -750,6 +864,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.2.0"
  },
@@ -763,6 +879,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.3.0"
  },
@@ -776,6 +894,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.3.0"
  },
@@ -789,6 +909,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.4.0"
  },
@@ -802,6 +924,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.4.0"
  },
@@ -815,6 +939,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.5.0"
  },
@@ -828,6 +954,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.5.0"
  },
@@ -841,6 +969,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.6.0"
  },
@@ -854,6 +984,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.6.0"
  },
@@ -867,6 +999,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.7.0"
  },
@@ -880,6 +1014,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "10.7.0"
  },
@@ -893,6 +1029,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.0.0"
  },
@@ -906,6 +1044,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.0.0"
  },
@@ -919,6 +1059,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.1.0"
  },
@@ -932,6 +1074,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.1.0"
  },
@@ -945,6 +1089,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.2.0"
  },
@@ -958,6 +1104,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.2.0"
  },
@@ -971,6 +1119,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.3.0"
  },
@@ -984,6 +1134,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.3.0"
  },
@@ -997,6 +1149,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.4.0"
  },
@@ -1010,6 +1164,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.4.0"
  },
@@ -1023,6 +1179,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.5.0"
  },
@@ -1036,6 +1194,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.5.0"
  },
@@ -1049,6 +1209,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.6.0"
  },
@@ -1062,6 +1224,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.6.0"
  },
@@ -1075,6 +1239,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.7.0"
  },
@@ -1088,6 +1254,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.7.0"
  },
@@ -1101,6 +1269,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.8.0"
  },
@@ -1114,6 +1284,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.8.0"
  },
@@ -1127,6 +1299,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.8.1"
  },
@@ -1140,6 +1314,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.8.1"
  },
@@ -1153,6 +1329,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.9.0"
  },
@@ -1166,6 +1344,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "11.9.0"
  },
@@ -1179,6 +1359,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.0.0"
  },
@@ -1192,6 +1374,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.0.0"
  },
@@ -1205,6 +1389,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.1.0"
  },
@@ -1218,6 +1404,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.1.0"
  },
@@ -1231,6 +1419,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.2.0"
  },
@@ -1244,6 +1434,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.2.0"
  },
@@ -1257,6 +1449,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.2.1"
  },
@@ -1270,6 +1464,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.2.1"
  },
@@ -1283,6 +1479,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.3.0"
  },
@@ -1296,6 +1494,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.3.0"
  },
@@ -1309,6 +1509,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.4.0"
  },
@@ -1322,6 +1524,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.4.0"
  },
@@ -1335,6 +1539,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.4.1"
  },
@@ -1348,6 +1554,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.4.1"
  },
@@ -1361,6 +1569,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.5.0"
  },
@@ -1374,6 +1584,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.5.0"
  },
@@ -1387,6 +1599,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.6.0"
  },
@@ -1400,6 +1614,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.6.0"
  },
@@ -1413,6 +1629,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.7.0"
  },
@@ -1426,6 +1644,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.7.0"
  },
@@ -1439,6 +1659,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.8.0"
  },
@@ -1452,6 +1674,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.8.0"
  },
@@ -1465,6 +1689,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.9.0"
  },
@@ -1478,6 +1704,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.9.0"
  },
@@ -1491,6 +1719,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.10.0"
  },
@@ -1504,6 +1734,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.10.0"
  },
@@ -1517,6 +1749,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.10.1"
  },
@@ -1530,6 +1764,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "12.10.1"
  },
@@ -1543,6 +1779,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.0.0"
  },
@@ -1556,6 +1794,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.0.0"
  },
@@ -1569,6 +1809,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.1.0"
  },
@@ -1582,6 +1824,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.1.0"
  },
@@ -1595,6 +1839,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.2.0"
  },
@@ -1608,6 +1854,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.2.0"
  },
@@ -1621,6 +1869,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.3.0"
  },
@@ -1634,6 +1884,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.3.0"
  },
@@ -1647,6 +1899,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.4.0"
  },
@@ -1660,6 +1914,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.4.0"
  },
@@ -1673,6 +1929,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.5.0"
  },
@@ -1686,6 +1944,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.5.0"
  },
@@ -1699,6 +1959,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.6.0"
  },
@@ -1712,6 +1974,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.6.0"
  },
@@ -1725,6 +1989,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.7.0"
  },
@@ -1738,6 +2004,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.7.0"
  },
@@ -1751,6 +2019,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.8.0"
  },
@@ -1764,6 +2034,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.8.0"
  },
@@ -1777,6 +2049,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.9.0"
  },
@@ -1790,6 +2064,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.9.0"
  },
@@ -1803,6 +2079,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_BUDGET",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.10.0"
  },
@@ -1816,6 +2094,8 @@
   "name": "com.google.firebase.firestore",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.10.0"
  },
@@ -1829,6 +2109,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.11.0"
  },
@@ -1842,6 +2124,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.12.0"
  },
@@ -1855,6 +2139,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.13.0"
  },
@@ -1868,6 +2154,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.14.0"
  },
@@ -1881,6 +2169,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.15.0"
  },
@@ -1894,6 +2184,8 @@
   "name": "com.google.firebase.app",
   "reason": "E_ARCHIVE",
   "repository": "riseongamestudio/FirebaseMirror",
+  "resolution": "SERVED_IMMUTABLE",
+  "resolvedAt": "2026-12-02T15:57:47+00:00",
   "retryable": false,
   "version": "13.16.0"
  }
