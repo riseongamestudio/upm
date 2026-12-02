@@ -342,39 +342,101 @@ def _changelog(files, path, version, release, report):
         report.add("E_CHANGELOG", path, "Version must match first release or have a pending section")
 
 
-def _markdown_visible(text, keep_code_text=False):
-    """Mask code regions; retain newlines/offsets for link diagnostics."""
-    def blank(value):
-        return "".join("\n" if char == "\n" else " " for char in value)
+def _markdown_escaped(text, position):
+    return (position - len(text[:position].rstrip("\\"))) % 2 == 1
 
-    lines, boundaries, offset = [], [], 0
-    fence = None
+
+def _markdown_blank(value):
+    return "".join("\n" if char == "\n" else " " for char in value)
+
+
+def _markdown_containers(content, containers, fenced):
+    kept = []
+    for kind, width in containers:
+        if kind == "quote":
+            marker = re.match(r"^ {0,3}>[ \t]?", content)
+            if not marker:
+                break
+            content = content[marker.end():]
+        elif content.strip():
+            whitespace = re.match(r"[ \t]*", content)[0]
+            columns, length = 0, 0
+            while columns < width and length < len(whitespace):
+                columns += 4 - columns % 4 if whitespace[length] == "\t" else 1
+                length += 1
+            if columns < width:
+                break
+            # A tab can straddle the container/code boundary.
+            content = " " * (columns - width) + content[length:]
+        kept.append((kind, width))
+    opened = False
+    if not fenced or kept != containers:
+        while True:
+            quote = re.match(r"^ {0,3}>[ \t]?", content)
+            item = re.match(r"^( {0,3}(?:[-+*]|[0-9]{1,9}[.)]))([ \t]+)(?=\S)", content)
+            if quote:
+                content = content[quote.end():]
+                kept.append(("quote", 0))
+            elif item:
+                width = len(item[0].expandtabs(4))
+                padding = width - len(item[1])
+                content = content[item.end():]
+                if padding > 4:
+                    width -= padding - 1
+                    content = " " * (padding - 1) + content
+                kept.append(("list", width))
+            else:
+                break
+            opened = True
+    return content, kept, opened
+
+
+def _markdown_blocks(text):
+    """Classify code after quote/list containers, preserving source offsets."""
+    lines, boundaries, headings = [], {len(text)}, []
+    offset, containers = 0, []
+    fence, paragraph, indented = None, False, False
     for line in text.splitlines(keepends=True):
-        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*?)(?:\r?\n)?$", line)
-        # Block structure takes precedence over inline spans.
-        if fence or marker or not line.strip() or re.match(r"^ {0,3}#{1,6}(?:[ \t]|$)", line):
-            boundaries.extend([offset, offset + len(line)])
-        elif re.match(r"^ {0,3}(?:>|[-+*][ \t]|[0-9]+[.)][ \t])", line):
-            boundaries.append(offset)
-        offset += len(line)
+        content, current, opened = _markdown_containers(line.rstrip("\r\n"), containers, bool(fence))
+        if current != containers or opened:
+            fence, paragraph, indented = None, False, False
+            boundaries.add(offset)
+        containers = current
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", content)
+        heading = re.match(r"^ {0,3}#{1,6}(?:[ \t]+|$)", content)
+        indentation = len(re.match(r"[ \t]*", content)[0].expandtabs(4))
+        code = bool(fence) or (indentation >= 4 and (indented or not paragraph))
         if fence:
-            lines.append(blank(line))
             if marker and marker[1][0] == fence[0] and len(marker[1]) >= len(fence) and not marker[2].strip():
                 fence = None
-        elif marker and (marker[1][0] != "`" or "`" not in marker[2]):
-            fence = marker[1]
-            lines.append(blank(line))
+        elif not code and marker and (marker[1][0] != "`" or "`" not in marker[2]):
+            fence, code = marker[1], True
+        if code:
+            lines.append(_markdown_blank(line))
+            boundaries.update([offset, offset + len(line)])
+            indented = indentation >= 4 and not marker and not fence
+            paragraph = False
         else:
             lines.append(line)
-    text = "".join(lines)
-    boundaries.append(len(text))
+            if heading:
+                value = content[heading.end():]
+                headings.append(re.sub(r"[ \t]+#+[ \t]*$", "", value))
+            if not content.strip() or heading:
+                boundaries.update([offset, offset + len(line)])
+                paragraph = False
+            else:
+                paragraph = True
+            indented = False
+        offset += len(line)
+    return "".join(lines), sorted(boundaries), headings
+
+
+def _markdown_inline(text, boundaries, keep_code_text=False):
     spans = list(re.finditer(r"`+", text))
     result, offset, index = [], 0, 0
     while index < len(spans):
         opening = spans[index]
-        # Escaped backticks are ordinary text outside code spans.
-        escapes = len(text[:opening.start()]) - len(text[:opening.start()].rstrip("\\"))
-        if escapes % 2:
+        if _markdown_escaped(text, opening.start()):
             index += 1
             continue
         limit = next(boundary for boundary in boundaries if boundary > opening.start())
@@ -386,13 +448,36 @@ def _markdown_visible(text, keep_code_text=False):
         end = spans[closing]
         result.append(text[offset:opening.start()])
         if keep_code_text:
-            result.append(" " * len(opening[0]) + text[opening.end():end.start()] + " " * len(end[0]))
+            code = text[opening.end():end.start()].replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+            if code.startswith(" ") and code.endswith(" ") and code.strip(" "):
+                code = code[1:-1]
+            result.append(code)
         else:
-            result.append(blank(text[opening.start():end.end()]))
+            result.append(_markdown_blank(text[opening.start():end.end()]))
         offset = end.end()
         index = closing + 1
     result.append(text[offset:])
     return "".join(result)
+
+
+def _markdown_visible(text):
+    """Mask code regions; retain newlines/offsets for link diagnostics."""
+    visible, boundaries, _ = _markdown_blocks(text)
+    return _markdown_inline(visible, boundaries)
+
+
+def _markdown_anchors(text):
+    _, _, headings = _markdown_blocks(text)
+    counts = {}
+    for heading in headings:
+        content = _markdown_inline(heading, [len(heading)], keep_code_text=True)
+        base = re.sub(r"[^\w\- ]", "", content.strip().lower()).replace(" ", "-")
+        slug = base
+        while slug in counts:
+            counts[base] += 1
+            slug = f"{base}-{counts[base]}"
+        counts[slug] = 0
+    return counts
 
 
 def _docs(files, prefix, manifest, repository, folder, report):
@@ -452,6 +537,9 @@ def _docs(files, prefix, manifest, repository, folder, report):
             continue
         visible = _markdown_visible(doc)
         for match in re.finditer(r'!?\[[^\]\n]*\]\(([^\s)]+)(?:\s+"[^"\n]*")?\)', visible):
+            bracket = match.start() + int(match[0].startswith("!"))
+            if _markdown_escaped(visible, bracket):
+                continue
             target = urllib.parse.unquote(match[1].strip("<>"))
             parts = urllib.parse.urlsplit(target)
             if parts.scheme or target.startswith("//"):
@@ -462,20 +550,7 @@ def _docs(files, prefix, manifest, repository, folder, report):
                 report.add("E_DOC_LINK", doc_path, f"Missing relative link: {target}", line=doc[:match.start()].count("\n") + 1)
             elif parts.fragment and dest in files and dest.endswith(".md"):
                 destination = files[dest].decode("utf-8-sig", errors="replace")
-                visible_destination = _markdown_visible(destination)
-                content_destination = _markdown_visible(destination, keep_code_text=True)
-                headings = []
-                for heading in re.finditer(r"(?m)^ {0,3}#{1,6}(?=[ \t]|$)", visible_destination):
-                    end = content_destination.find("\n", heading.end())
-                    value = content_destination[heading.end():end if end >= 0 else len(content_destination)]
-                    headings.append(re.sub(r"[ \t]+#+[ \t]*$", "", value.rstrip("\r")))
-                slugs, counts = [], {}
-                for heading in headings:
-                    slug = re.sub(r"[^\w\- ]", "", re.sub(r" +", " ", heading.strip().lower())).replace(" ", "-")
-                    count = counts.get(slug, 0)
-                    counts[slug] = count + 1
-                    slugs.append(slug + (f"-{count}" if count else ""))
-                if parts.fragment not in slugs and not re.search(r'(?:id|name)=["\x27]' + re.escape(parts.fragment) + r'["\x27]', _markdown_visible(destination)):
+                if parts.fragment not in _markdown_anchors(destination) and not re.search(r'(?:id|name)=["\x27]' + re.escape(parts.fragment) + r'["\x27]', _markdown_visible(destination)):
                     report.add("E_DOC_LINK", doc_path, f"Missing Markdown anchor: {target}", line=doc[:match.start()].count("\n") + 1)
 
 

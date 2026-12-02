@@ -16,6 +16,8 @@
 
 ### Sửa
 
+- Người phát hành kiểm đúng anchor của heading có inline code liền chữ và slug trùng; validator bỏ qua link mẫu trong fenced/indented code ở blockquote/list, xét chẵn/lẻ backslash trước dấu mở link và giữ đúng dòng diagnostic.
+
 - Người kiểm sandbox xét constraint nền tảng đúng context Editor/Android/iOS, giữ assembly có feature constraint trong profile bắt buộc và chọn target Editor rõ ràng cho mỗi lượt chạy.
 - Người phát hành nhận E_ASMDEF khi versionDefines hoặc cờ boolean sai kiểu; Odin gate so chính xác identifier, giữ constraint bổ sung có tiền tố/hậu tố khác.
 - Người chạy CLI vẫn nhận JSON/annotation khi DEFLATE hỏng hoặc JSON lồng vượt khả năng parser; reviewer kiểm link/anchor thật bên ngoài fenced code và inline code Markdown.
