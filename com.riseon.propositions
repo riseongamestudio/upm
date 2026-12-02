@@ -1,126 +1,150 @@
 {
+ "dist-tags": {
+  "latest": "2.0.2"
+ },
  "name": "com.riseon.propositions",
+ "time": {
+  "1.0.0": "2026-11-16T07:13:52.000Z",
+  "1.0.1": "2026-11-16T07:13:51.000Z",
+  "1.0.2": "2026-11-16T07:13:49.000Z",
+  "1.0.3": "2026-11-16T07:13:48.000Z",
+  "2.0.0": "2026-11-20T13:00:43.000Z",
+  "2.0.1": "2026-11-20T14:39:52.000Z",
+  "2.0.2": "2026-12-02T17:38:47+00:00",
+  "modified": "2026-12-02T17:38:47+00:00"
+ },
  "versions": {
-  "1.0.3": {
-   "name": "com.riseon.propositions",
-   "version": "1.0.3",
-   "displayName": "Propositions",
-   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
-   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v1.0.3/README.md",
+  "1.0.0": {
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
-    "com.riseon.serializables": "1.0.1"
+    "com.riseon.serializables": "1.0.0"
    },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v1.0.3/com.riseon.propositions-1.0.3.tgz",
-    "shasum": "407774761fd156f63858b77184a45d4e68ec1c88",
-    "integrity": "sha512-X3xQqRR/Sp/oxZ8+0NV+7awNBZBV4ZEzE5nvU14+nrvCtx7PqxnyemPbC8TL/dyRQdOXbtQNHlRAPGy6nnqFAg=="
-   }
-  },
-  "1.0.2": {
-   "name": "com.riseon.propositions",
-   "version": "1.0.2",
-   "displayName": "Propositions",
    "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
-   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v1.0.2/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.serializables": "1.0.1"
-   },
+   "displayName": "Propositions",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v1.0.2/com.riseon.propositions-1.0.2.tgz",
-    "shasum": "589e16125ca5d8b9e2933dd40ecb872b1e84d7e1",
-    "integrity": "sha512-AjelUYX26UU8Aw871OPB0TRLE+KCV1+KiNppScNgPLJWBLc9KZM/iUoWFA4K7ewgJRim/wECK+wmXUOcdFJizg=="
-   }
+    "integrity": "sha512-2XjQLy28WnDzQ3T893t3pq5CdR3uIhYDkHUHoESl+h1ojGCZWQ8pnpBCausDYksMXI4AQPSNxN+/l6yRo3cj7g==",
+    "shasum": "2fd68119423b99e0ead2eaaf4e2bef9ab394baff",
+    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v1.0.0/com.riseon.propositions-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v1.0.0/README.md",
+   "name": "com.riseon.propositions",
+   "version": "1.0.0"
   },
   "1.0.1": {
-   "name": "com.riseon.propositions",
-   "version": "1.0.1",
-   "displayName": "Propositions",
-   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
-   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v1.0.1/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
     "com.riseon.serializables": "1.0.0"
    },
+   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
+   "displayName": "Propositions",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v1.0.1/com.riseon.propositions-1.0.1.tgz",
+    "integrity": "sha512-6kXtHv1QS+NRIhh/vmj58XwK4rEudAr+bsITbwOc1qslDD98B6CsQCktM8Quo8QxHtirgENhNUxRRDOyBnYh9w==",
     "shasum": "2e64fc4f981144094d9fb37b0aefe39345b30ba6",
-    "integrity": "sha512-6kXtHv1QS+NRIhh/vmj58XwK4rEudAr+bsITbwOc1qslDD98B6CsQCktM8Quo8QxHtirgENhNUxRRDOyBnYh9w=="
-   }
-  },
-  "1.0.0": {
-   "name": "com.riseon.propositions",
-   "version": "1.0.0",
-   "displayName": "Propositions",
-   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
-   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v1.0.0/README.md",
-   "author": {
-    "name": "RiseOn"
+    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v1.0.1/com.riseon.propositions-1.0.1.tgz"
    },
-   "dependencies": {
-    "com.riseon.serializables": "1.0.0"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v1.0.0/com.riseon.propositions-1.0.0.tgz",
-    "shasum": "2fd68119423b99e0ead2eaaf4e2bef9ab394baff",
-    "integrity": "sha512-2XjQLy28WnDzQ3T893t3pq5CdR3uIhYDkHUHoESl+h1ojGCZWQ8pnpBCausDYksMXI4AQPSNxN+/l6yRo3cj7g=="
-   }
-  },
-  "2.0.0": {
+   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v1.0.1/README.md",
    "name": "com.riseon.propositions",
-   "version": "2.0.0",
-   "displayName": "Propositions",
-   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
-   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v2.0.0/README.md",
+   "version": "1.0.1"
+  },
+  "1.0.2": {
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
     "com.riseon.serializables": "1.0.1"
    },
+   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
+   "displayName": "Propositions",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v2.0.0/com.riseon.propositions-2.0.0.tgz",
+    "integrity": "sha512-AjelUYX26UU8Aw871OPB0TRLE+KCV1+KiNppScNgPLJWBLc9KZM/iUoWFA4K7ewgJRim/wECK+wmXUOcdFJizg==",
+    "shasum": "589e16125ca5d8b9e2933dd40ecb872b1e84d7e1",
+    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v1.0.2/com.riseon.propositions-1.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v1.0.2/README.md",
+   "name": "com.riseon.propositions",
+   "version": "1.0.2"
+  },
+  "1.0.3": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.serializables": "1.0.1"
+   },
+   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
+   "displayName": "Propositions",
+   "dist": {
+    "integrity": "sha512-X3xQqRR/Sp/oxZ8+0NV+7awNBZBV4ZEzE5nvU14+nrvCtx7PqxnyemPbC8TL/dyRQdOXbtQNHlRAPGy6nnqFAg==",
+    "shasum": "407774761fd156f63858b77184a45d4e68ec1c88",
+    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v1.0.3/com.riseon.propositions-1.0.3.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v1.0.3/README.md",
+   "name": "com.riseon.propositions",
+   "version": "1.0.3"
+  },
+  "2.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.serializables": "1.0.1"
+   },
+   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
+   "displayName": "Propositions",
+   "dist": {
+    "integrity": "sha512-myV9SuYTDsmLH4GpQ6LOgoLBD0JxePflMQVaEFqY5wIVjQlVBhDGGr6jhNkj+VpNPT63fx4TDug06LbyqYkQ4g==",
     "shasum": "a625d12079ffc5a103ffb19d3ca1ba6e6e04f519",
-    "integrity": "sha512-myV9SuYTDsmLH4GpQ6LOgoLBD0JxePflMQVaEFqY5wIVjQlVBhDGGr6jhNkj+VpNPT63fx4TDug06LbyqYkQ4g=="
-   }
+    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v2.0.0/com.riseon.propositions-2.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v2.0.0/README.md",
+   "name": "com.riseon.propositions",
+   "version": "2.0.0"
   },
   "2.0.1": {
-   "name": "com.riseon.propositions",
-   "version": "2.0.1",
-   "displayName": "RiseOn Propositions",
-   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v2.0.1/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
     "com.riseon.serializables": "1.0.5"
    },
+   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
+   "displayName": "RiseOn Propositions",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v2.0.1/com.riseon.propositions-2.0.1.tgz",
+    "integrity": "sha512-2oEZyJiP3Vcsm9II2uhp1XKHttvNEA/J76Po19LqsoHYUw6OYPwlJIPlS8Znx0hhZO3fdgcf/rg3LhSKFMDt+g==",
     "shasum": "202c3a9527fe0972452ff592babf6c4bbdf8bce1",
-    "integrity": "sha512-2oEZyJiP3Vcsm9II2uhp1XKHttvNEA/J76Po19LqsoHYUw6OYPwlJIPlS8Znx0hhZO3fdgcf/rg3LhSKFMDt+g=="
-   }
+    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v2.0.1/com.riseon.propositions-2.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v2.0.1/README.md",
+   "name": "com.riseon.propositions",
+   "unity": "6000.3",
+   "version": "2.0.1"
+  },
+  "2.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.serializables": "2.0.0"
+   },
+   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
+   "displayName": "RiseOn Propositions",
+   "dist": {
+    "integrity": "sha512-JvJarKE/k/uKFuwDqYhDO3MR8kbagAepgzIMpl+LSc1C1heHnyO3GVb52MEryFsXnhp/6DnBN0VmP246lP3Igw==",
+    "shasum": "88b58aa6bd07422136aa5de3d461c7fe364f2e89",
+    "tarball": "https://github.com/riseongamestudio/Propositions/releases/download/v2.0.2/com.riseon.propositions-2.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Propositions/blob/v2.0.2/README.md",
+   "name": "com.riseon.propositions",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Propositions.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.2"
   }
- },
- "time": {
-  "1.0.3": "2026-11-16T07:13:48.000Z",
-  "modified": "2026-11-20T14:39:52.000Z",
-  "1.0.2": "2026-11-16T07:13:49.000Z",
-  "1.0.1": "2026-11-16T07:13:51.000Z",
-  "1.0.0": "2026-11-16T07:13:52.000Z",
-  "2.0.0": "2026-11-20T13:00:43.000Z",
-  "2.0.1": "2026-11-20T14:39:52.000Z"
- },
- "dist-tags": {
-  "latest": "2.0.1"
  }
 }

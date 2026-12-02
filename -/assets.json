@@ -8447,6 +8447,14 @@
   "size": 10521,
   "url": "https://github.com/riseongamestudio/Propositions/releases/download/v2.0.1/com.riseon.propositions-2.0.1.tgz"
  },
+ "com.riseon.propositions@2.0.2": {
+  "assetId": 823349539,
+  "integrity": "sha512-JvJarKE/k/uKFuwDqYhDO3MR8kbagAepgzIMpl+LSc1C1heHnyO3GVb52MEryFsXnhp/6DnBN0VmP246lP3Igw==",
+  "sha256": "2a0a09f8f9764c7633f63a41206be01c792554f25e7ddb75cd9c5126a607121c",
+  "shasum": "88b58aa6bd07422136aa5de3d461c7fe364f2e89",
+  "size": 9869,
+  "url": "https://github.com/riseongamestudio/Propositions/releases/download/v2.0.2/com.riseon.propositions-2.0.2.tgz"
+ },
  "com.riseon.serializables@1.0.0": {
   "assetId": 799511060,
   "integrity": "sha512-lI4uHpsoloU1IFDlrgtErz7n1fckyKcLeuetabOIZGUH4RXQivEJ4KVRkbR6qTVYwQtZqF9abyl3TB8QQjzPjg==",
