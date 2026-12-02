@@ -4,6 +4,7 @@
 
 ### Thêm
 
+- Registry maintainer dùng sources.json để duyệt một owner cho từng package, staging toàn snapshot, quarantine theo asset ID và receipt chỉ ghi sau Pages thành công. Người vận hành dùng doctor chỉ đọc và runbook phân vai để kiểm tag/run/asset/packument/dist/client scope.
 - Tác giả và reviewer pack dùng bộ luật công khai revision 1, cấu hình repo, checklist UI/tài liệu/quyền và lệnh kiểm Python 3.11+.
 - Người bảo trì kiểm worktree, Git blob và tgz bằng validator chung; báo cáo JSON/annotation phân biệt lỗi chắc chắn với bằng chứng cần review, kiểm exact dependency closure khi release.
 - Người bảo trì dùng parser SemVer chung để kiểm version/asset và so prerelease theo số; publisher dùng parser này; người bảo trì index nhập cùng module khi tích hợp.
@@ -22,12 +23,14 @@
 
 ### Nâng cấp
 
+- Registry maintainer chuyển nguồn từ SOURCES sang sources.json, dùng Python 3.11+ cùng requirements đã pin và gọi index.py với --staging ngoài snapshot. Người tích hợp local đọc partial/exitCode trong report; build trả 0 để workflow save/deploy trước bước fail 8. Tooling dùng SHA mới và fingerprint mới; không thay version package hoặc metadata served.
 - Người bảo trì caller đặt `uses: riseongamestudio/upm/.github/workflows/pack-release.yml@<SHA-đã-duyệt>` và input bắt buộc `with.tooling-sha: <cùng-SHA>`; cập nhật workflow và tooling đồng bộ theo một commit SHA đầy đủ đã duyệt. Người bảo trì lint dùng cùng quy tắc pin cho `pack-lint.yml`.
 - Người gọi CLI trực tiếp dùng cùng clone tooling đã pin và cài `tools/riseon/requirements.txt` đã ghim trước khi chạy. Người phát hành commit cấu hình `riseon-pack.json`, cặp marker `<!-- riseon:self-install -->` / `<!-- /riseon:self-install -->` trong README và nội dung CHANGELOG pending trước khi dùng release CLI.
 - Người tiếp tục release có journal schema 1 kiểm tra metadata, HEAD và các ref đã ghi trong journal trước khi lập giao dịch mới; release chỉ resume journal schema 2 có hash riêng cho Git blob và worktree.
 
 ### Sửa
 
+- Người vận hành Index vẫn lưu/deploy dữ liệu hợp lệ khi asset khác hỏng rồi nhận exit 8 rõ ràng; lỗi quyền/hạ tầng/ownership dừng trước staging. Lần chạy sau thử lại revision chưa deploy cả khi chỉ backfill version cũ. Index dùng parser/comparator SemVer chung và giữ nguyên metadata đã served.
 - Tác giả chạy lại init trên checkout Windows giữ nguyên GUID và bytes hiện có khi file text chỉ đổi LF/CRLF; thay đổi nội dung hoặc bytes C# vẫn bị chặn. Người phát hành dùng dry-run/release/resume với Git attributes và clean/smudge filter; journal kiểm hash worktree trước ghi, còn index/commit được đối chiếu với bytes Git đã lập kế hoạch.
 
 - Người phát hành kiểm heading có emphasis/link theo text hiển thị; validator nhận destination/title Markdown và link bao ảnh, giữ đúng component URI percent-encoded và bỏ qua code span trong lazy continuation của blockquote/list.
