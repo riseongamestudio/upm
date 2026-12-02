@@ -13,3 +13,10 @@
 ### Đổi
 
 - Người đọc README dùng validator cấu trúc để kiểm Odin và recipe sandbox công khai để sinh meta/compile.
+
+### Sửa
+
+- Người kiểm sandbox nhận kết quả theo DLL RiseOn bắt buộc của từng target; inventory bao gồm dependency registry bắc cầu, đối chiếu Requirements theo đường dẫn và chặn lỗi Unity ngoài compiler.
+- Người chạy validator nhận diagnostic cho JSON sai kiểu/hằng không hợp lệ và gzip bị cắt cụt; tài liệu LF/CRLF và link thư mục được kiểm đúng nội dung.
+- Người phát hành kiểm meta archive độc lập với ngoại lệ source và kiểm module Unity theo inventory 6000.3.19f1; reusable lint đối chiếu identity với repo caller thực.
+- Contributor ghi report vào thư mục tạm ngoài repo/package theo ví dụ PowerShell/Bash; người tích hợp Python truyền `source_kind="archive"` khi kiểm bytes archive bằng `validate_files`, CLI tự truyền đúng loại nguồn.

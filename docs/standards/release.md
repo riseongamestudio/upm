@@ -12,16 +12,16 @@ Reviewer chọn major khi bỏ/đổi public API hoặc serialized contract khô
 
 ## Lệnh bắt buộc trước upload
 
-Người bảo trì publisher truyền tag bằng argument/environment có quote, không nội suy expression vào shell. Kiểm cả raw tag và archive cuối bằng cùng revision code:
+Người bảo trì publisher truyền tag bằng argument/environment có quote, không nội suy expression vào shell. Kiểm cả raw tag và archive cuối bằng cùng revision code. Người chạy tạo thư mục báo cáo ngoài repo/package theo ví dụ PowerShell hoặc Bash trong [CONTRIBUTING](../../CONTRIBUTING.md), rồi thay `<absolute-temp-dir>` bằng đường dẫn đó:
 
 ```text
-python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --ref <tag> --pack <id> --tag <tag> --release --json-output tag.json
-python <clone-upm>/tools/riseon/cli.py check --archive <id>-<version>.tgz --expected-name <id> --expected-version <version> --repository <owner/repo> --package-folder <folder-or-dot> --release --json-output archive.json
+python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --ref <tag> --repository <owner/repo> --pack <id> --tag <tag> --release --json-output "<absolute-temp-dir>/tag.json"
+python <clone-upm>/tools/riseon/cli.py check --archive <id>-<version>.tgz --expected-name <id> --expected-version <version> --repository <owner/repo> --package-folder <folder-or-dot> --release --json-output "<absolute-temp-dir>/archive.json"
 ```
 
-Người bảo trì dừng trước create/upload nếu một trong hai lệnh khác 0. `--release` kiểm exact version của toàn dependency closure bằng registry GET; 403/429/5xx/timeout/schema/mapping lỗi là chưa xác minh, không biến thành version hợp lệ. `com.unity.modules.*@1.0.0` được cung cấp bởi Editor. `registries` trong riseon-pack.json có thể cung cấp mapping scope HTTPS cho vendor khác; mapping tùy chỉnh phải bao gồm mọi scope cần dùng. Worktree offline luôn báo `R_DEP_OFFLINE`, release không được chạy worktree thay raw ref/archive.
+Người bảo trì dừng trước create/upload nếu một trong hai lệnh khác 0. `--release` kiểm exact version của toàn dependency closure bằng registry GET; 403/429/5xx/timeout/schema/mapping lỗi là chưa xác minh, không biến thành version hợp lệ. `com.unity.modules.*@1.0.0` chỉ được miễn HTTP khi tên nằm trong inventory BuiltInPackages đã kiểm của Unity 6000.3.19f1 (`config.UNITY_MODULES`); tên hoặc version không có trong contract bị chặn. Người hỗ trợ Editor khác phải kiểm manifest module và cập nhật contract bằng diff được review. `registries` trong riseon-pack.json có thể cung cấp mapping scope HTTPS cho vendor khác; mapping tùy chỉnh phải bao gồm mọi scope cần dùng. Worktree offline luôn báo `R_DEP_OFFLINE`, release không được chạy worktree thay raw ref/archive.
 
-Người bảo trì xuất loại bỏ `.git`, workflow, launcher và cấu hình tooling khỏi tgz bằng export-ignore; `.meta` phải có cho mọi Unity asset/folder được xuất. Validator miễn meta của `tools/`, CONTRIBUTING.md, riseon-pack.json và riseon-tooling.json khi kiểm source; người đóng gói phải loại các file đó khỏi archive hoặc sinh meta nếu cố ý xuất. SDK vendor được kiểm bằng `--profile vendor`, vẫn kiểm identity/version/dependency/archive safety; tên com.riseon không được miễn luật bằng profile vendor.
+Người bảo trì xuất loại bỏ `.git`, workflow, launcher và cấu hình tooling khỏi tgz bằng export-ignore; `.meta` phải có cho mọi Unity asset/folder được xuất. Validator nhận `source_kind` tường minh từ CLI, không suy từ tên đường dẫn. Validator miễn meta của `tools/`, CONTRIBUTING.md, riseon-pack.json và riseon-tooling.json khi kiểm source; người đóng gói phải loại các file đó khỏi archive hoặc sinh meta nếu cố ý xuất. SDK vendor được kiểm bằng `--profile vendor`, vẫn kiểm identity/version/dependency/archive safety; tên com.riseon không được miễn luật bằng profile vendor.
 
 ## Kết quả và giới hạn
 

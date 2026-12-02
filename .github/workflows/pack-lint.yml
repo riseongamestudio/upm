@@ -29,7 +29,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: 78833fdff1bc7e59afc859129e1bbc3d278043e2310adb6c65e7ec5cef639abf
+          TOOLING_DIGEST: df6fdf9c265daead8ec59345329035657ac7628ee6363f10369b123344227d5a
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -45,10 +45,10 @@ jobs:
           assert digest.hexdigest() == os.environ['TOOLING_DIGEST'], 'workflow/tooling content revision mismatch'
           PY
       - name: Check raw committed bytes
-        run: python .upm/tools/riseon/cli.py check --all --ref HEAD --json-output "$RUNNER_TEMP/lint-ref.json" --github-annotations
+        run: python .upm/tools/riseon/cli.py check --all --repository "$GITHUB_REPOSITORY" --ref HEAD --json-output "$RUNNER_TEMP/lint-ref.json" --github-annotations
       - name: Check checked-out bytes
         if: success() || failure()
-        run: python .upm/tools/riseon/cli.py check --all --worktree --json-output "$RUNNER_TEMP/lint-worktree.json" --github-annotations
+        run: python .upm/tools/riseon/cli.py check --all --repository "$GITHUB_REPOSITORY" --worktree --json-output "$RUNNER_TEMP/lint-worktree.json" --github-annotations
       - uses: actions/upload-artifact@v4
         if: always()
         with:

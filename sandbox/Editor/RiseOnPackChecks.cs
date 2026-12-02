@@ -26,10 +26,18 @@ namespace RiseOn.Sandbox {
             var targetName = Value(args, "-riseonTarget");
             var resultPath = Value(args, "-riseonResult");
             var report = new Result { target = targetName };
+            var expected = JsonUtility.FromJson<Result>(File.ReadAllText(Value(args, "-riseonExpected"))).assemblies;
             try {
                 if (EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Editor compilation failed.");
                 var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
                 if (!assemblies.Any(assembly => assembly.defines.Contains("ODIN_INSPECTOR"))) throw new InvalidOperationException("ODIN_INSPECTOR is absent; install licensed Odin before checking.");
+                report.assemblies = assemblies.Select(assembly => assembly.name).ToArray();
+                if (targetName == "Editor") {
+                    foreach (var name in expected) {
+                        var assembly = assemblies.SingleOrDefault(value => value.name == name);
+                        if (assembly == null || !File.Exists(assembly.outputPath) || !assembly.defines.Contains("ODIN_INSPECTOR")) throw new InvalidOperationException("Required Editor pack assembly is unavailable: " + name);
+                    }
+                }
                 if (targetName != "Editor") {
                     var target = (BuildTarget)Enum.Parse(typeof(BuildTarget), targetName);
                     var group = BuildPipeline.GetBuildTargetGroup(target);
@@ -43,7 +51,9 @@ namespace RiseOn.Sandbox {
                     Directory.CreateDirectory(output);
                     var compiled = PlayerBuildInterface.CompilePlayerScripts(settings, output);
                     report.assemblies = compiled.assemblies?.ToArray() ?? Array.Empty<string>();
-                    if (report.assemblies.Length is 0) throw new InvalidOperationException("Player compilation produced no assemblies.");
+                    foreach (var name in expected) {
+                        if (!report.assemblies.Any(path => Path.GetFileNameWithoutExtension(path) == name && File.Exists(Path.Combine(output, Path.GetFileName(path))))) throw new InvalidOperationException("Required player pack assembly is unavailable: " + name);
+                    }
                 }
                 report.ok = true;
             }

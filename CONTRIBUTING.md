@@ -21,10 +21,24 @@ Tài liệu này dành cho tác giả pack, reviewer và người bảo trì too
 
 4. Tác giả kiểm worktree và bytes Git độc lập:
 
-```text
-python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --worktree --json-output worktree.json --annotations worktree.annotations
-python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --ref HEAD --json-output blobs.json
+Người dùng PowerShell tạo thư mục báo cáo ngoài repo bằng thư mục tạm của hệ thống:
+
+```powershell
+$reports = Join-Path ([IO.Path]::GetTempPath()) ("riseon-check-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $reports | Out-Null
+python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --worktree --repository <owner/repo> --json-output "$reports/worktree.json" --annotations "$reports/worktree.annotations"
+python <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --ref HEAD --repository <owner/repo> --json-output "$reports/blobs.json"
 ```
+
+Người dùng Bash tạo thư mục tạm ngoài repo rồi chạy cùng CLI:
+
+```bash
+reports=$(mktemp -d)
+python3 <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --worktree --repository <owner/repo> --json-output "$reports/worktree.json" --annotations "$reports/worktree.annotations"
+python3 <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --ref HEAD --repository <owner/repo> --json-output "$reports/blobs.json"
+```
+
+Người chạy kiểm giữ report ngoài mọi repo/package; không thêm meta hay đưa report vào archive.
 
 5. Tác giả tạo [sandbox mới](docs/sandbox.md), kiểm không Odin và có Odin. Người sửa UI bổ sung ảnh/thao tác theo checklist; người sửa native bổ sung build/thiết bị đúng mục tiêu. Reviewer không suy từ lint hoặc compile sang kết luận UI/native đã đạt.
 6. Tác giả ghi thay đổi trong `[Unreleased]` của CHANGELOG tiếng Việt. Người đổi public API hay serialized data ghi cách nâng cấp, type/GUID, field key và prefab override `propertyPath`; mức version lấy cao nhất trong package. Người sửa bytes không tăng version tại bước triển khai.

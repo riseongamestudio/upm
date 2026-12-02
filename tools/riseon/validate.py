@@ -187,7 +187,7 @@ def _json(files, path, report):
 
 def _text(files, path, report):
     try:
-        return files[path].decode("utf-8-sig", errors="strict")
+        return files[path].decode("utf-8-sig", errors="strict").replace("\r\n", "\n").replace("\r", "\n")
     except (KeyError, UnicodeError):
         report.add("E_DOCS", path, "Missing file or invalid UTF-8")
         return ""
@@ -251,20 +251,26 @@ def _gate(files, prefix, namespace, report):
             if not positive or negative:
                 report.add("E_ODIN_GATE", path, "Require an AND-positive ODIN_INSPECTOR clause; OR-only and negative gates are invalid",
                            line=_line(files, path, "defineConstraints"))
+        for key in ("includePlatforms", "excludePlatforms", "precompiledReferences"):
+            values = asm.get(key, [])
+            if not isinstance(values, list) or any(not isinstance(value, str) for value in values):
+                report.add("E_ASMDEF", path, f"{key} must be an array of strings")
         version_defines = asm.get("versionDefines", [])
         if not isinstance(version_defines, list):
             report.add("E_ASMDEF", path, "versionDefines must be an array")
         else:
             for define in version_defines:
-                symbol = define.get("define", "") if isinstance(define, dict) else ""
-                if not re.fullmatch(r"[A-Z][A-Z0-9_]*_SUPPORT_[A-Z0-9_]+", symbol):
+                symbol = define.get("define") if isinstance(define, dict) else None
+                if not isinstance(define, dict) or not isinstance(symbol, str):
+                    report.add("E_ASMDEF", path, "versionDefines entries must be objects with a string define")
+                elif not re.fullmatch(r"[A-Z][A-Z0-9_]*_SUPPORT_[A-Z0-9_]+", symbol):
                     report.add("R_DEFINE", path, f"Review pack-owned define naming: {symbol!r}", "review")
     if not asmdefs:
         report.add("E_ASMDEF", prefix + "Runtime", "No assemblies found")
 
 
-def _meta(files, prefix, report):
-    relevant = {p for p in files if p.startswith(prefix) and p[len(prefix):] not in ("riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md") and not p[len(prefix):].startswith("tools/") and not any(x.startswith((".", "~")) or x.endswith("~") for x in p[len(prefix):].split("/"))}
+def _meta(files, prefix, report, source_kind):
+    relevant = {p for p in files if p.startswith(prefix) and (source_kind == "archive" or (p[len(prefix):] not in ("riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md") and not p[len(prefix):].startswith("tools/"))) and not any(x.startswith((".", "~")) or x.endswith("~") for x in p[len(prefix):].split("/"))}
     guids = {}
     dirs = set()
     for path in relevant:
@@ -375,6 +381,7 @@ def _docs(files, prefix, manifest, repository, folder, report):
     license_text = _text(files, prefix + "LICENSE.md", report)
     if "MIT" not in license_text or "RiseOn Game Studio" not in license_text:
         report.add("E_LICENSE", prefix + "LICENSE.md", "Expected MIT license for RiseOn Game Studio")
+    directories = {str(parent) for name in files for parent in PurePosixPath(name).parents}
     for doc_path, data in files.items():
         if not doc_path.startswith(prefix) or not doc_path.endswith(".md"):
             continue
@@ -390,9 +397,9 @@ def _docs(files, prefix, manifest, repository, folder, report):
                 continue
             dest = str(PurePosixPath(doc_path).parent / parts.path) if parts.path else doc_path
             dest = os.path.normpath(dest).replace("\\", "/")
-            if dest not in files:
+            if dest not in files and dest not in directories:
                 report.add("E_DOC_LINK", doc_path, f"Missing relative link: {target}", line=doc[:match.start()].count("\n") + 1)
-            elif parts.fragment and dest.endswith(".md"):
+            elif parts.fragment and dest in files and dest.endswith(".md"):
                 headings = re.findall(r"(?m)^#{1,6}\s+(.+?)\s*#*\s*$", files[dest].decode("utf-8-sig", errors="replace"))
                 slugs, counts = [], {}
                 for heading in headings:
@@ -429,7 +436,9 @@ class Registry:
             if len(seen) > 512:
                 report.add("E_DEP_FETCH", path, "Dependency graph budget exceeded")
                 return
-            if name.startswith("com.unity.modules.") and version == "1.0.0":
+            if name.startswith("com.unity.modules."):
+                if name not in config.UNITY_MODULES or version != "1.0.0":
+                    report.add("E_DEP_MISSING", path, f"Unknown Unity {config.UNITY_VERSION} module/version: {name}@{version}")
                 continue
             try:
                 base = config.registry_for(name, self.registries)
@@ -470,7 +479,9 @@ def valid_dependencies(deps):
 
 def validate_files(files, *, source="memory", repository=None, release=False, pack=None,
                    expected_name=None, expected_version=None, package_folder=None,
-                   profile="riseon", network=False, registry=None, tag=None):
+                   profile="riseon", network=False, registry=None, tag=None, source_kind="worktree"):
+    if source_kind not in ("worktree", "ref", "archive"):
+        raise ValueError("Unknown source kind")
     report = Report(source)
     if repository and (not isinstance(repository, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)):
         report.add("E_CONFIG", "riseon-pack.json", "Invalid repository owner/repo")
@@ -504,7 +515,7 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
     if "package.json" in manifests and len(discovered) > 1:
         report.add("E_PACKAGE_LAYOUT", "package.json", "Cannot mix root and subpackages")
     if settings:
-        actual = {(str(PurePosixPath(p).parent), m.get("name")) for p, m in discovered if m}
+        actual = {(str(PurePosixPath(p).parent), m.get("name")) for p, m in discovered if m and isinstance(m.get("name"), str)}
         configured = {(x["path"], x["name"]) for x in settings["packages"]}
         if actual != configured:
             report.add("E_CONFIG", "riseon-pack.json", "Configured package paths/names differ from tree")
@@ -560,9 +571,15 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
             if settings:
                 namespace = next((x["namespace"] for x in settings["packages"] if x["name"] == name), None)
             if not namespace:
-                candidates = [m.get("name", "") for p, m in ((_p, _json(files, _p, report)) for _p in files if _p.startswith(prefix + "Editor/Requirements/") and _p.endswith(".Requirements.asmdef")) if m]
+                candidates = [(p, _json(files, p, report)) for p in files
+                              if p.startswith(prefix + "Editor/Requirements/") and p.endswith(".Requirements.asmdef")]
+                candidates = [(p, m.get("name")) for p, m in candidates if m is not None]
                 if len(candidates) == 1:
-                    namespace = candidates[0].removesuffix(".Requirements")
+                    path, candidate = candidates[0]
+                    if isinstance(candidate, str) and re.fullmatch(r"RiseOn(?:\.[A-Za-z_][A-Za-z0-9_]*)+\.Requirements", candidate):
+                        namespace = candidate.removesuffix(".Requirements")
+                    else:
+                        report.add("E_ASMDEF", path, "Requirements name must be a canonical RiseOn namespace string")
             if not namespace:
                 report.add("E_CONFIG", "riseon-pack.json", "Specify package namespace (or supply canonical Requirements)")
             else:
@@ -585,7 +602,7 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                     match = re.search(pattern, text)
                     if match:
                         report.add(code, path, message, "review", text[:match.start()].count("\n") + 1)
-            _meta(files, prefix, report)
+            _meta(files, prefix, report, source_kind)
             _changelog(files, prefix + "CHANGELOG.md", version, release, report)
             safe_manifest = dict(manifest, name=name, dependencies=deps)
             _docs(files, prefix, safe_manifest, repository, folder, report)

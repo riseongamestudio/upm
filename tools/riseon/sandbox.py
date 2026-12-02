@@ -8,9 +8,9 @@ import subprocess
 from pathlib import Path
 
 from . import config, semver
-from .validate import read_worktree, secret_path
+from .validate import read_worktree
 
-UNITY_VERSION = "6000.3.19f1"
+UNITY_VERSION = config.UNITY_VERSION
 HARNESS = Path(__file__).resolve().parents[2] / "sandbox/Editor/RiseOnPackChecks.cs"
 
 
@@ -59,7 +59,10 @@ def create(args):
         if not args.recipe:
             raise ValueError("--local-root requires --recipe with explicit package mappings")
         recipe = config.json_object(args.recipe.read_bytes())
-        for item in recipe.get("packages", []):
+        entries = recipe.get("packages")
+        if not isinstance(entries, list) or any(not isinstance(x, dict) or not isinstance(x.get("source"), str) for x in entries):
+            raise ValueError("Recipe packages must be objects with string source paths")
+        for item in entries:
             sources.append(args.local_root / item["source"])
     if not sources:
         raise ValueError("Provide --source paths or explicit --recipe/--local-root mappings")
@@ -77,7 +80,7 @@ def create(args):
             raise ValueError(f"Source is not a package: {source}")
         manifest = config.json_object(snapshot["package.json"])
         name = manifest.get("name", "")
-        if not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name) or name in names:
+        if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name) or name in names:
             raise ValueError("Invalid or duplicate local package name")
         names.add(name)
         packages.append((source, name, snapshot, manifest))
@@ -141,22 +144,115 @@ def create(args):
     return 0
 
 
-def no_odin_errors(text, expected_names):
-    errors = [line.strip() for line in text.splitlines() if re.search(r"\berror CS[0-9]+:", line)]
-    pattern = re.compile(r"(?:^|[/\\])Editor[/\\]Requirements[/\\]OdinInspector\.cs\(\d+,\d+\): error CS1029:.*?['\"]?(RiseOn\.[A-Za-z0-9_.]+) needs Odin Inspector")
-    found = set()
-    for line in errors:
+def resolved_inventory(project, state):
+    """Read the actual lock/cache, including transitive registry packages."""
+    lock = config.json_object((project / "Packages/packages-lock.json").read_bytes()).get("dependencies")
+    if not isinstance(lock, dict):
+        raise ValueError("Resolved dependency lock must contain an object")
+    packages = state.get("packages")
+    if not isinstance(packages, list) or not packages or any(not isinstance(x, dict) or not isinstance(x.get("name"), str) for x in packages):
+        raise ValueError("Sandbox packages must contain package names")
+    if any(x["name"] not in lock for x in packages):
+        raise ValueError("Local package is absent from Unity's resolved lock")
+    inventory = []
+    for name, item in lock.items():
+        if not name.startswith("com.riseon."):
+            continue
+        if not isinstance(item, dict) or not isinstance(item.get("version"), str):
+            raise ValueError("Invalid resolved RiseOn package entry")
+        version = item["version"]
+        if item.get("source") == "local" and version.startswith("file:"):
+            roots = [(project / "Packages" / version[5:]).resolve()]
+        elif item.get("source") == "registry":
+            roots = list((project / "Library/PackageCache").glob(name + "@*"))
+        else:
+            raise ValueError(f"Unsupported resolved RiseOn package source: {name}")
+        matches = []
+        for root in roots:
+            manifest_path = root / "package.json"
+            if manifest_path.is_file():
+                manifest = config.json_object(manifest_path.read_bytes())
+                if manifest.get("name") == name and (item.get("source") == "local" or manifest.get("version") == version):
+                    matches.append(root)
+        if len(matches) != 1:
+            raise ValueError(f"Expected one resolved package directory: {name}@{version}")
+        root = matches[0]
+        if not isinstance(item.get("dependencies", {}), dict):
+            raise ValueError(f"Invalid resolved dependency map: {name}")
+        for dep in item.get("dependencies", {}):
+            if dep.startswith("com.riseon.") and dep not in lock:
+                raise ValueError(f"Unresolved RiseOn dependency: {dep}")
+        assemblies = []
+        requirements = []
+        for path in sorted(root.rglob("*.asmdef")):
+            if any(x.startswith((".", "~")) or x.endswith("~") for x in path.relative_to(root).parts):
+                continue
+            asm = config.json_object(path.read_bytes())
+            assembly = asm.get("name")
+            if not isinstance(assembly, str) or not assembly.startswith("RiseOn."):
+                raise ValueError(f"Invalid RiseOn assembly name: {path}")
+            for key in ("includePlatforms", "excludePlatforms"):
+                if not isinstance(asm.get(key, []), list) or any(not isinstance(x, str) for x in asm.get(key, [])):
+                    raise ValueError(f"Invalid {key}: {path}")
+            if assembly.endswith(".Requirements"):
+                namespace = assembly.removesuffix(".Requirements")
+                source = path.parent / "OdinInspector.cs"
+                code = source.read_text(encoding="utf-8-sig")
+                if not re.search(r"(?m)^#error " + re.escape(namespace) + r" needs Odin Inspector", code):
+                    raise ValueError(f"Invalid resolved Requirements source: {source}")
+                aliases = [source.resolve().as_posix(), "Packages/" + name + "/" + source.relative_to(root).as_posix(), source.relative_to(project).as_posix()]
+                requirements.append({"namespace": namespace, "paths": aliases})
+            else:
+                assemblies.append(asm)
+        if not requirements or not assemblies:
+            raise ValueError(f"Missing resolved Requirements or pack assemblies: {name}")
+        inventory.append({"name": name, "root": str(root), "requirements": requirements, "assemblies": assemblies})
+    return inventory
+
+
+def required_assemblies(inventory, target):
+    # Feature-gated assemblies remain required: the chosen smoke profile must compile them.
+    platform = "Editor" if target == "Editor" else target
+    return sorted({asm["name"] for package in inventory for asm in package["assemblies"]
+                   if (not asm.get("includePlatforms") or platform in asm["includePlatforms"])
+                   and platform not in asm.get("excludePlatforms", [])})
+
+
+def no_odin_errors(text, expected):
+    pattern = re.compile(r"^(.*?)\(\d+,\d+\): error CS1029:.*?['\"]?(RiseOn\.[A-Za-z0-9_.]+) needs Odin Inspector")
+    errors, found = [], set()
+    # These exact compiler summaries carry no additional failure. Everything else fails closed.
+    summaries = [r"Scripts have compiler errors\.", r"## Script Compilation Error for: Csc .+", r"\*\*\* Tundra build failed \(.+", r"Exiting without the bug reporter\. Application will terminate with return code 1"]
+    advisories = {
+        "[Licensing::Module] LicensingClient has failed validation; ignoring",
+        "[Licensing::Module] Error: Access token is unavailable; failed to update",
+    }
+    licensed = "[Licensing::Client] Successfully updated license, isAsync: True" in text
+    lines = text.splitlines()
+    for line in lines:
+        line = line.strip()
         match = pattern.search(line)
-        if not match or match[1] not in expected_names:
-            return False, errors
-        found.add(match[1])
-    return bool(errors) and found == set(expected_names), errors
+        if match:
+            errors.append(line)
+            path = match[1].replace("\\", "/")
+            if not any(x["namespace"] == match[2] and path in x["paths"] for x in expected):
+                return False, errors
+            found.add(match[2])
+        elif re.search(r"(?i)(?<![\w-])(error[s]?|fail(?:ed|ure)?|fatal|exception|abort(?:ed|ing)?)(?![\w-])", line):
+            if (licensed and line in advisories) or any(re.fullmatch(p, line) for p in summaries):
+                continue
+            errors.append(line)
+    compiler_only = all(pattern.search(line) for line in errors)
+    return bool(errors) and compiler_only and found == {x["namespace"] for x in expected}, errors
 
 
 def check(args):
     project = args.project.resolve()
     state = config.json_object((project / "riseon-sandbox.json").read_bytes())
+    if state.get("schemaVersion") != 1 or state.get("profile") not in ("odin", "no-odin") or not isinstance(state.get("unity"), str):
+        raise ValueError("Invalid sandbox state")
     unity = Path(state["unity"])
+    (project / "Assets/Editor" / HARNESS.name).write_bytes(HARNESS.read_bytes())
     targets = args.targets.split(",")
     if any(t not in ("Android", "iOS", "Editor") for t in targets):
         raise ValueError("Supported targets: Editor,Android,iOS")
@@ -164,27 +260,41 @@ def check(args):
     if state["profile"] == "no-odin":
         log = project / "no-odin.log"
         status = run_unity(unity, ["-projectPath", str(project), "-quit"], log, args.timeout)
-        expected = []
-        for item in state["packages"]:
-            for asm in (project / "LocalPackages" / item["name"] / "Editor/Requirements").glob("*.Requirements.asmdef"):
-                expected.append(config.json_object(asm.read_bytes())["name"].removesuffix(".Requirements"))
-        text = log.read_bytes().decode("utf-8", errors="replace")
+        inventory = resolved_inventory(project, state)
+        expected = [r for package in inventory for r in package["requirements"]]
+        text = log.read_bytes().decode("utf-8", errors="strict")
         ok, errors = no_odin_errors(text, expected)
-        ok = ok and status != 0 and bool(expected)
-        results.append({"target": "no-odin", "ok": ok, "unityExitCode": status, "compilerErrors": errors, "log": str(log)})
+        termination = "Exiting without the bug reporter. Application will terminate with return code 1"
+        ok = ok and status == 1 and termination in text and bool(expected)
+        results.append({"target": "no-odin", "ok": ok, "unityExitCode": status, "compilerErrors": errors, "inventory": inventory, "log": str(log)})
     else:
+        import_log = project / "resolve.log"
+        status = run_unity(unity, ["-projectPath", str(project), "-quit"], import_log, args.timeout)
+        if status:
+            raise ValueError(f"Unity resolve/Editor import failed ({status}); log: {import_log}")
         for target in targets:
             log = project / (target + ".log")
             result_path = project / ("compile-" + target + ".json")
             if result_path.exists():
                 result_path.unlink()
             arguments = ["-projectPath", str(project), "-executeMethod", "RiseOn.Sandbox.RiseOnPackChecks.Run", "-riseonTarget", target,
-                         "-riseonResult", str(result_path)]
+                         "-riseonResult", str(result_path), "-riseonExpected", str(project / "required-assemblies.json")]
             if target != "Editor":
                 arguments += ["-buildTarget", target]
+            inventory = resolved_inventory(project, state)
+            for package in inventory:
+                if package["name"] in {x["name"] for x in state["packages"]} and not required_assemblies([package], target):
+                    raise ValueError(f"Local pack has no required assemblies for {target}: {package['name']}")
+            expected = required_assemblies(inventory, target)
+            if not expected:
+                raise ValueError(f"No required pack assemblies for target {target}")
+            _write(project / "required-assemblies.json", {"assemblies": expected})
             status = run_unity(unity, arguments, log, args.timeout)
             detail = config.json_object(result_path.read_bytes()) if result_path.exists() else {}
-            results.append({"target": target, "ok": status == 0 and detail.get("ok") is True,
+            actual = detail.get("assemblies")
+            complete = isinstance(actual, list) and all(isinstance(x, str) for x in actual) and set(expected).issubset({Path(x).name.removesuffix(".dll") for x in actual})
+            results.append({"target": target, "ok": status == 0 and detail.get("ok") is True and detail.get("target") == target and complete,
+                            "requiredAssemblies": expected,
                             "unityExitCode": status, "detail": detail, "log": str(log)})
     payload = {"ok": all(x["ok"] for x in results), "profile": state["profile"], "results": results}
     _write(project / "checks.json", payload)

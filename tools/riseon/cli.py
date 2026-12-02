@@ -25,12 +25,13 @@ def check(args):
             files = read_worktree(args.root)
         report = validate_files(files, source=source, repository=args.repository, release=args.release,
             pack=args.pack, expected_name=args.expected_name, expected_version=args.expected_version,
-            package_folder=args.package_folder, profile=args.profile, network=args.network, tag=args.tag)
+            package_folder=args.package_folder, profile=args.profile, network=args.network, tag=args.tag,
+            source_kind="archive" if args.archive else "ref" if args.ref else "worktree")
         if args.release and not args.archive and not args.ref:
             report.add("E_SOURCE", "", "Release requires --ref for immutable Git bytes or --archive for exact upload bytes")
         if args.release and args.archive and not (args.expected_name and args.expected_version):
             report.add("E_CONFIG", "", "Release archive requires --expected-name and --expected-version")
-    except (OSError, ValueError, UnicodeError, tarfile.TarError, subprocess.SubprocessError) as error:
+    except (OSError, EOFError, ValueError, UnicodeError, tarfile.TarError, subprocess.SubprocessError) as error:
         report = Report(source)
         # Do not print child stderr, credentials or network response bodies.
         message = str(error) if isinstance(error, ValueError) else type(error).__name__ + ": source could not be read"

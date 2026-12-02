@@ -19,6 +19,51 @@ REGISTRIES = {
 }
 
 
+# BuiltInPackages manifests verified in Unity 6000.3.19f1.
+UNITY_VERSION = "6000.3.19f1"
+UNITY_MODULES = frozenset({
+    'com.unity.modules.accessibility',
+    'com.unity.modules.adaptiveperformance',
+    'com.unity.modules.ai',
+    'com.unity.modules.amd',
+    'com.unity.modules.androidjni',
+    'com.unity.modules.animation',
+    'com.unity.modules.assetbundle',
+    'com.unity.modules.audio',
+    'com.unity.modules.cloth',
+    'com.unity.modules.director',
+    'com.unity.modules.hierarchy',
+    'com.unity.modules.hierarchycore',
+    'com.unity.modules.imageconversion',
+    'com.unity.modules.imgui',
+    'com.unity.modules.jsonserialize',
+    'com.unity.modules.nvidia',
+    'com.unity.modules.particlesystem',
+    'com.unity.modules.physics',
+    'com.unity.modules.physics2d',
+    'com.unity.modules.screencapture',
+    'com.unity.modules.subsystems',
+    'com.unity.modules.terrain',
+    'com.unity.modules.terrainphysics',
+    'com.unity.modules.tilemap',
+    'com.unity.modules.ui',
+    'com.unity.modules.uielements',
+    'com.unity.modules.uielementsnative',
+    'com.unity.modules.umbra',
+    'com.unity.modules.unityanalytics',
+    'com.unity.modules.unitywebrequest',
+    'com.unity.modules.unitywebrequestassetbundle',
+    'com.unity.modules.unitywebrequestaudio',
+    'com.unity.modules.unitywebrequesttexture',
+    'com.unity.modules.unitywebrequestwww',
+    'com.unity.modules.vectorgraphics',
+    'com.unity.modules.vehicles',
+    'com.unity.modules.video',
+    'com.unity.modules.vr',
+    'com.unity.modules.wind',
+    'com.unity.modules.xr',
+})
+
 def json_object(data):
     def unique(pairs):
         result = {}
@@ -27,7 +72,9 @@ def json_object(data):
                 raise ValueError(f"Duplicate JSON key: {key}")
             result[key] = value
         return result
-    value = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique)
+    def invalid_constant(token):
+        raise ValueError(f"Invalid JSON constant: {token}")
+    value = json.loads(data.decode("utf-8-sig"), object_pairs_hook=unique, parse_constant=invalid_constant)
     if not isinstance(value, dict):
         raise ValueError("Expected JSON object")
     return value
