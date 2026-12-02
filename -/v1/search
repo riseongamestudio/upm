@@ -202,10 +202,10 @@
   },
   {
    "package": {
-    "date": "2026-11-28T11:00:32.000Z",
+    "date": "2026-12-02T17:45:28+00:00",
     "description": "Remote Config declared in Project Settings: typed values with an enum per key, a launch fetch that hands any failure to one handler, live parameters, and pull and push with the Firebase console from the Editor",
     "name": "com.riseon.firebase.remoteconfig",
-    "version": "3.0.0"
+    "version": "4.0.0"
    }
   },
   {
