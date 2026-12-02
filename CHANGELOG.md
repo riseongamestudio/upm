@@ -6,9 +6,13 @@
 
 - Tác giả và reviewer pack dùng bộ luật công khai revision 1, cấu hình repo, checklist UI/tài liệu/quyền và lệnh kiểm Python 3.11+.
 - Người bảo trì kiểm worktree, Git blob và tgz bằng validator chung; báo cáo JSON/annotation phân biệt lỗi chắc chắn với bằng chứng cần review, kiểm exact dependency closure khi release.
-- Người bảo trì dùng parser SemVer chung để kiểm version/asset và so prerelease theo số; publisher/index nhập module này khi tích hợp.
+- Người bảo trì dùng parser SemVer chung để kiểm version/asset và so prerelease theo số; publisher dùng parser này; người bảo trì index nhập cùng module khi tích hợp.
 - Tác giả tạo sandbox Unity 6000.3.19f1 mới từ source đã chỉ định, có timeout, profile không Odin và profile Odin được cung cấp hợp lệ; harness kiểm Editor và CompilePlayerScripts Android/iOS.
 - Người bảo trì chạy reusable lint chỉ đọc và fixture Windows/Linux; workflow kiểm immutable tooling pin/fingerprint và source C# được giữ đúng bytes trong Git.
+
+- Tác giả dùng init theo skeleton SHA và whitelist, tách repo/package/namespace/path, xem dry-run, giữ bytes C# và tạo root/monorepo không sao chép GUID.
+- Người phát hành dùng release/release-status để chuẩn bị ba metadata files, kiểm dependency/raw commit/tgz, commit allowlist, push một tag và phục hồi bằng journal hash; branch bảo vệ dùng prepare-PR và merge SHA đã kiểm.
+- Người bảo trì publisher kiểm remote tag, tải lại asset uploaded để đối chiếu nội dung/digest và lưu receipt asset/index riêng; HTTP 404 xác định mới cho phép tạo Release.
 
 ### Đổi
 
@@ -30,3 +34,5 @@
 - Người chạy validator nhận diagnostic cho JSON sai kiểu/hằng không hợp lệ và gzip bị cắt cụt; tài liệu LF/CRLF và link thư mục được kiểm đúng nội dung.
 - Người phát hành kiểm meta archive độc lập với ngoại lệ source và kiểm module Unity theo inventory 6000.3.19f1; reusable lint đối chiếu identity với repo caller thực.
 - Contributor ghi report vào thư mục tạm ngoài repo/package theo ví dụ PowerShell/Bash; người tích hợp Python truyền `source_kind="archive"` khi kiểm bytes archive bằng `validate_files`, CLI tự truyền đúng loại nguồn.
+
+- Người phát hành truyền tag qua environment có quote; workflow/code được kiểm fingerprint cùng revision, lỗi GitHub giữ HTTP/stderr đã lọc credential. Tác giả dùng ví dụ init root/Core/RemoteConfig trong README.
