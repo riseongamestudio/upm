@@ -217,10 +217,10 @@
   "version": "1.0.5"
  },
  "com.riseon.utils.ui": {
-  "date": "2026-11-20T14:40:03.000Z",
+  "date": "2026-12-02T17:03:12+00:00",
   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
   "name": "com.riseon.utils.ui",
-  "version": "1.0.6"
+  "version": "1.1.0"
  },
  "com.riseon.vibration": {
   "date": "2026-11-20T14:39:57.000Z",

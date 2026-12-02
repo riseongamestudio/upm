@@ -1,159 +1,186 @@
 {
+ "dist-tags": {
+  "latest": "1.1.0"
+ },
  "name": "com.riseon.utils.ui",
+ "time": {
+  "1.0.0": "2026-11-16T07:14:53.000Z",
+  "1.0.1": "2026-11-16T07:14:51.000Z",
+  "1.0.2": "2026-11-16T07:14:50.000Z",
+  "1.0.3": "2026-11-16T07:14:48.000Z",
+  "1.0.4": "2026-11-16T07:14:47.000Z",
+  "1.0.5": "2026-11-16T07:14:45.000Z",
+  "1.0.6": "2026-11-20T14:40:03.000Z",
+  "1.1.0": "2026-12-02T17:03:12+00:00",
+  "modified": "2026-12-02T17:03:12+00:00"
+ },
  "versions": {
-  "1.0.5": {
-   "name": "com.riseon.utils.ui",
-   "version": "1.0.5",
-   "displayName": "RiseOn Utils UI",
-   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.2/UI/README.md",
+  "1.0.0": {
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
-    "com.riseon.utils": "1.0.1",
     "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "1.0.0",
     "com.unity.ugui": "2.0.0"
    },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.5/com.riseon.utils.ui-1.0.5.tgz",
-    "shasum": "952295419a379bbb5f0e7094141db30325797537",
-    "integrity": "sha512-snhvItAOJ57BKxwUfUyMoO8NV/0BVuK1mr2tD9EnZqQu3jDO5Wd6OqpxVqNmBz/3Ii9HWUd0AgCaRWwMO1MfIw=="
-   }
-  },
-  "1.0.4": {
-   "name": "com.riseon.utils.ui",
-   "version": "1.0.4",
-   "displayName": "RiseOn Utils UI",
    "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.2/UI/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.utils": "1.0.1",
-    "com.cysharp.unitask": "2.5.11",
-    "com.unity.ugui": "2.0.0"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.4/com.riseon.utils.ui-1.0.4.tgz",
-    "shasum": "05b4690a7898a7304a3b94913df946907e7e933d",
-    "integrity": "sha512-pTSBrdx55j59+/VOivp70Eh9a5SEmOfcM5u3H+RYcwyEMoJISSsdJuA0fyg2pokfLy07ByQsMQozXhy5dncU0A=="
-   }
-  },
-  "1.0.3": {
-   "name": "com.riseon.utils.ui",
-   "version": "1.0.3",
-   "displayName": "RiseOn Utils UI",
-   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.2/UI/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.utils": "1.0.1",
-    "com.cysharp.unitask": "2.5.11",
-    "com.unity.ugui": "2.0.0"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.3/com.riseon.utils.ui-1.0.3.tgz",
-    "shasum": "496aea10d846819f3a131b5c6ab964389a7b9406",
-    "integrity": "sha512-WO2IOEe7tMvEqX+mCRzYHqaAsQ0LLhfeEUoUMJ2/0V8YsCKaUxVupT/VcTLNaUanm75XFqqaC0xjiUnO7yxtFQ=="
-   }
-  },
-  "1.0.2": {
-   "name": "com.riseon.utils.ui",
-   "version": "1.0.2",
    "displayName": "Utils UI",
-   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.2/UI/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.utils": "1.0.1",
-    "com.cysharp.unitask": "2.5.11",
-    "com.unity.ugui": "2.0.0"
-   },
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.2/com.riseon.utils.ui-1.0.2.tgz",
-    "shasum": "053059739f2e6323e916b22efa05a86e45706e1f",
-    "integrity": "sha512-vqfawzgWFMTIr/yBdi1ffslaTCdDfoCDohGgYVzNu7PXcyJnVHU3Q78oloEZiFZuLkTjIWn7qz8UuJpSon/xhQ=="
-   }
+    "integrity": "sha512-DxOuarK7hn+ohRrkhXkqleIeJgkT15EhMFQatUXjN5zfjtmWboSW+3LO2HRvR5DYnULojT+fpmb7t2KX0ESf9A==",
+    "shasum": "d31bbcf511f1e802c770ea4d129c7158e4c0c4fb",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.0/com.riseon.utils.ui-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.0/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "version": "1.0.0"
   },
   "1.0.1": {
-   "name": "com.riseon.utils.ui",
-   "version": "1.0.1",
-   "displayName": "Utils UI",
-   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.1/UI/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
     "com.riseon.utils": "1.0.1",
-    "com.cysharp.unitask": "2.5.11",
     "com.unity.ugui": "2.0.0"
    },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.1/com.riseon.utils.ui-1.0.1.tgz",
-    "shasum": "a19287967948236460eb2e2972a3ad7937b94f3d",
-    "integrity": "sha512-is+v4d6an25MsIAvAtPfk9Hl4U/Bw3ih3GSfzMwVDYVen/AKyUUkLUkApPO7TDH4A7SI9Tuzm7pk4ZrwofInAw=="
-   }
-  },
-  "1.0.0": {
-   "name": "com.riseon.utils.ui",
-   "version": "1.0.0",
-   "displayName": "Utils UI",
    "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.0/UI/README.md",
+   "displayName": "Utils UI",
+   "dist": {
+    "integrity": "sha512-is+v4d6an25MsIAvAtPfk9Hl4U/Bw3ih3GSfzMwVDYVen/AKyUUkLUkApPO7TDH4A7SI9Tuzm7pk4ZrwofInAw==",
+    "shasum": "a19287967948236460eb2e2972a3ad7937b94f3d",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.1/com.riseon.utils.ui-1.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.1/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "version": "1.0.1"
+  },
+  "1.0.2": {
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
-    "com.riseon.utils": "1.0.0",
     "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "1.0.1",
     "com.unity.ugui": "2.0.0"
    },
+   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
+   "displayName": "Utils UI",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.0/com.riseon.utils.ui-1.0.0.tgz",
-    "shasum": "d31bbcf511f1e802c770ea4d129c7158e4c0c4fb",
-    "integrity": "sha512-DxOuarK7hn+ohRrkhXkqleIeJgkT15EhMFQatUXjN5zfjtmWboSW+3LO2HRvR5DYnULojT+fpmb7t2KX0ESf9A=="
-   }
+    "integrity": "sha512-vqfawzgWFMTIr/yBdi1ffslaTCdDfoCDohGgYVzNu7PXcyJnVHU3Q78oloEZiFZuLkTjIWn7qz8UuJpSon/xhQ==",
+    "shasum": "053059739f2e6323e916b22efa05a86e45706e1f",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.2/com.riseon.utils.ui-1.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.2/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "version": "1.0.2"
+  },
+  "1.0.3": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "1.0.1",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
+   "displayName": "RiseOn Utils UI",
+   "dist": {
+    "integrity": "sha512-WO2IOEe7tMvEqX+mCRzYHqaAsQ0LLhfeEUoUMJ2/0V8YsCKaUxVupT/VcTLNaUanm75XFqqaC0xjiUnO7yxtFQ==",
+    "shasum": "496aea10d846819f3a131b5c6ab964389a7b9406",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.3/com.riseon.utils.ui-1.0.3.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.2/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "version": "1.0.3"
+  },
+  "1.0.4": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "1.0.1",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
+   "displayName": "RiseOn Utils UI",
+   "dist": {
+    "integrity": "sha512-pTSBrdx55j59+/VOivp70Eh9a5SEmOfcM5u3H+RYcwyEMoJISSsdJuA0fyg2pokfLy07ByQsMQozXhy5dncU0A==",
+    "shasum": "05b4690a7898a7304a3b94913df946907e7e933d",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.4/com.riseon.utils.ui-1.0.4.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.2/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "version": "1.0.4"
+  },
+  "1.0.5": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "1.0.1",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
+   "displayName": "RiseOn Utils UI",
+   "dist": {
+    "integrity": "sha512-snhvItAOJ57BKxwUfUyMoO8NV/0BVuK1mr2tD9EnZqQu3jDO5Wd6OqpxVqNmBz/3Ii9HWUd0AgCaRWwMO1MfIw==",
+    "shasum": "952295419a379bbb5f0e7094141db30325797537",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.5/com.riseon.utils.ui-1.0.5.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.2/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "version": "1.0.5"
   },
   "1.0.6": {
-   "name": "com.riseon.utils.ui",
-   "version": "1.0.6",
-   "displayName": "RiseOn Utils UI",
-   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.6/UI/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
-    "com.riseon.utils": "1.0.18",
     "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "1.0.18",
     "com.unity.ugui": "2.0.0"
    },
+   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
+   "displayName": "RiseOn Utils UI",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.6/com.riseon.utils.ui-1.0.6.tgz",
+    "integrity": "sha512-PQ7OHrMRvbsnShDHfOXTMhhBJYME8mj1vI8qLHgviDlMWDxQpUlc4ymMjdvQADRP22qseA2PtOKWg2oHGroKAA==",
     "shasum": "19887c4241b15be4894c8a8f857d771e744031bc",
-    "integrity": "sha512-PQ7OHrMRvbsnShDHfOXTMhhBJYME8mj1vI8qLHgviDlMWDxQpUlc4ymMjdvQADRP22qseA2PtOKWg2oHGroKAA=="
-   }
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.0.6/com.riseon.utils.ui-1.0.6.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.0.6/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "unity": "6000.3",
+   "version": "1.0.6"
+  },
+  "1.1.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "1.0.18",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
+   "displayName": "RiseOn Utils UI",
+   "dist": {
+    "integrity": "sha512-SGNLS097RoFH/PUEU80Wfak3US7zClpicrZtP3z3qNFZ49R69XsaIN2qcKBUEKJZYlMsSc6wqDMbFDtHqtpkJg==",
+    "shasum": "a1973122f81dac854d227ab7efc57bd805b5a579",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/1.1.0/com.riseon.utils.ui-1.1.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/1.1.0/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "repository": {
+    "directory": "UI",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Utils.git"
+   },
+   "unity": "6000.3",
+   "version": "1.1.0"
   }
- },
- "time": {
-  "1.0.5": "2026-11-16T07:14:45.000Z",
-  "modified": "2026-11-20T14:40:03.000Z",
-  "1.0.4": "2026-11-16T07:14:47.000Z",
-  "1.0.3": "2026-11-16T07:14:48.000Z",
-  "1.0.2": "2026-11-16T07:14:50.000Z",
-  "1.0.1": "2026-11-16T07:14:51.000Z",
-  "1.0.0": "2026-11-16T07:14:53.000Z",
-  "1.0.6": "2026-11-20T14:40:03.000Z"
- },
- "dist-tags": {
-  "latest": "1.0.6"
  }
 }
