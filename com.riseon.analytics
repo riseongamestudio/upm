@@ -1,143 +1,170 @@
 {
- "name": "com.riseon.analytics",
- "versions": {
-  "1.0.0": {
-   "name": "com.riseon.analytics",
-   "version": "1.0.0",
-   "displayName": "RiseOn Analytics",
-   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
-   "unity": "6000.0",
-   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/1.0.0/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.consent": "1.0.0",
-    "com.riseon.utils": "1.0.17",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/1.0.0/com.riseon.analytics-1.0.0.tgz",
-    "shasum": "4f8c66ef00ebee54c9020021aba719fa91c209ae",
-    "integrity": "sha512-LnYazrUs1znsegjiiz6VAVBtlT5Ta1GED186v1fV6ybbiVraIulmase6VMPbg7VlzVa5c8ofQnnsKdX0yVn/Rg=="
-   }
-  },
-  "1.0.1": {
-   "name": "com.riseon.analytics",
-   "version": "1.0.1",
-   "displayName": "RiseOn Analytics",
-   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
-   "unity": "6000.0",
-   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/1.0.1/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.consent": "1.0.0",
-    "com.riseon.utils": "1.0.17",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/1.0.1/com.riseon.analytics-1.0.1.tgz",
-    "shasum": "048faaed190564f7870a0e803dfba9b8680e357a",
-    "integrity": "sha512-6zUqAjpRpJ0/omW07Lgz3U5SFZUR+YmMQB+P+N7OPKZAtjGXa3kyEi/k8JCEngm53APhlJ7eit2OrIXnBQuayg=="
-   }
-  },
-  "1.0.2": {
-   "name": "com.riseon.analytics",
-   "version": "1.0.2",
-   "displayName": "RiseOn Analytics",
-   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/1.0.2/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.consent": "1.0.2",
-    "com.riseon.utils": "1.0.18",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/1.0.2/com.riseon.analytics-1.0.2.tgz",
-    "shasum": "aee6b428c4c25c8177cc09d1424ada984d6f950f",
-    "integrity": "sha512-gcbR4lZ3bTqSqy4gtm/Pxmegdkc13BgunHkMtOg5kkraSsj7dM13duQiXzIezNQajGhBMH8honkHklNpFms9LQ=="
-   }
-  },
-  "2.0.0": {
-   "name": "com.riseon.analytics",
-   "version": "2.0.0",
-   "displayName": "RiseOn Analytics",
-   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/2.0.0/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.consent": "1.0.2",
-    "com.riseon.utils": "2.0.0",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/2.0.0/com.riseon.analytics-2.0.0.tgz",
-    "shasum": "3026b6fa6ac16e5c7d23314aef62920b8a7fa5ad",
-    "integrity": "sha512-dGxUvBEEhgywNEyIpCXQm2hnxoW/hFtcdGyQUKYhTMeKTRC74mTfhP4U/qG0GY85sqNdh8QzTVd88zXfE13WLA=="
-   }
-  },
-  "2.0.1": {
-   "name": "com.riseon.analytics",
-   "version": "2.0.1",
-   "displayName": "RiseOn Analytics",
-   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/2.0.0/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.consent": "1.0.2",
-    "com.riseon.utils": "2.1.0",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/2.0.1/com.riseon.analytics-2.0.1.tgz",
-    "shasum": "88a354e0b3ce8b30fd4fa63a33587fba3617f059",
-    "integrity": "sha512-8vMsaAexZ6MJVa3qKwj/LQeWs3qGVVNVifA4y5F7eIG3LDEhWN743JNeFEVyIJheEE9Xl2lUaV5tghb9/VR+dQ=="
-   }
-  },
-  "2.1.0": {
-   "name": "com.riseon.analytics",
-   "version": "2.1.0",
-   "displayName": "RiseOn Analytics",
-   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/2.0.0/Core/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.consent": "2.1.0",
-    "com.riseon.utils": "2.1.0",
-    "com.cysharp.unitask": "2.5.11"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/2.1.0/com.riseon.analytics-2.1.0.tgz",
-    "shasum": "f3790dfddb97571bf59cd1c1a61c8237de34e6ff",
-    "integrity": "sha512-T71jInCT2uuRs3RVhpmP/u/oVkMYw8txf28EWY4zX+oHXI7rEFeNA7hggE6kw7TkeEZxNkK8pR+c+AyBgGKY+g=="
-   }
-  }
+ "dist-tags": {
+  "latest": "3.0.0"
  },
+ "name": "com.riseon.analytics",
  "time": {
   "1.0.0": "2026-11-20T12:25:41.000Z",
-  "modified": "2026-11-28T11:00:54.000Z",
   "1.0.1": "2026-11-20T13:00:30.000Z",
   "1.0.2": "2026-11-20T14:39:40.000Z",
   "2.0.0": "2026-11-26T16:31:54.000Z",
   "2.0.1": "2026-11-27T13:48:51.000Z",
-  "2.1.0": "2026-11-28T11:00:54.000Z"
+  "2.1.0": "2026-11-28T11:00:54.000Z",
+  "3.0.0": "2026-12-02T17:47:39+00:00",
+  "modified": "2026-12-02T17:47:39+00:00"
  },
- "dist-tags": {
-  "latest": "2.1.0"
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.consent": "1.0.0",
+    "com.riseon.utils": "1.0.17"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-LnYazrUs1znsegjiiz6VAVBtlT5Ta1GED186v1fV6ybbiVraIulmase6VMPbg7VlzVa5c8ofQnnsKdX0yVn/Rg==",
+    "shasum": "4f8c66ef00ebee54c9020021aba719fa91c209ae",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/1.0.0/com.riseon.analytics-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/1.0.0/Core/README.md",
+   "name": "com.riseon.analytics",
+   "unity": "6000.0",
+   "version": "1.0.0"
+  },
+  "1.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.consent": "1.0.0",
+    "com.riseon.utils": "1.0.17"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-6zUqAjpRpJ0/omW07Lgz3U5SFZUR+YmMQB+P+N7OPKZAtjGXa3kyEi/k8JCEngm53APhlJ7eit2OrIXnBQuayg==",
+    "shasum": "048faaed190564f7870a0e803dfba9b8680e357a",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/1.0.1/com.riseon.analytics-1.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/1.0.1/Core/README.md",
+   "name": "com.riseon.analytics",
+   "unity": "6000.0",
+   "version": "1.0.1"
+  },
+  "1.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.consent": "1.0.2",
+    "com.riseon.utils": "1.0.18"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-gcbR4lZ3bTqSqy4gtm/Pxmegdkc13BgunHkMtOg5kkraSsj7dM13duQiXzIezNQajGhBMH8honkHklNpFms9LQ==",
+    "shasum": "aee6b428c4c25c8177cc09d1424ada984d6f950f",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/1.0.2/com.riseon.analytics-1.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/1.0.2/Core/README.md",
+   "name": "com.riseon.analytics",
+   "unity": "6000.3",
+   "version": "1.0.2"
+  },
+  "2.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.consent": "1.0.2",
+    "com.riseon.utils": "2.0.0"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-dGxUvBEEhgywNEyIpCXQm2hnxoW/hFtcdGyQUKYhTMeKTRC74mTfhP4U/qG0GY85sqNdh8QzTVd88zXfE13WLA==",
+    "shasum": "3026b6fa6ac16e5c7d23314aef62920b8a7fa5ad",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/2.0.0/com.riseon.analytics-2.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/2.0.0/Core/README.md",
+   "name": "com.riseon.analytics",
+   "unity": "6000.3",
+   "version": "2.0.0"
+  },
+  "2.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.consent": "1.0.2",
+    "com.riseon.utils": "2.1.0"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-8vMsaAexZ6MJVa3qKwj/LQeWs3qGVVNVifA4y5F7eIG3LDEhWN743JNeFEVyIJheEE9Xl2lUaV5tghb9/VR+dQ==",
+    "shasum": "88a354e0b3ce8b30fd4fa63a33587fba3617f059",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/2.0.1/com.riseon.analytics-2.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/2.0.0/Core/README.md",
+   "name": "com.riseon.analytics",
+   "unity": "6000.3",
+   "version": "2.0.1"
+  },
+  "2.1.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.consent": "2.1.0",
+    "com.riseon.utils": "2.1.0"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-T71jInCT2uuRs3RVhpmP/u/oVkMYw8txf28EWY4zX+oHXI7rEFeNA7hggE6kw7TkeEZxNkK8pR+c+AyBgGKY+g==",
+    "shasum": "f3790dfddb97571bf59cd1c1a61c8237de34e6ff",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/2.1.0/com.riseon.analytics-2.1.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/2.0.0/Core/README.md",
+   "name": "com.riseon.analytics",
+   "unity": "6000.3",
+   "version": "2.1.0"
+  },
+  "3.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.consent": "3.0.0",
+    "com.riseon.utils": "3.0.0"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-AvFDomkjiFQTzFkrkJi9Tgw8xulA1PPPlcKoZZhjerotUkc3Fb0jItC7Z0reWk8N8dMikoYeK+BiykZMXitAHA==",
+    "shasum": "74f5987d373c19fb0a7257734b5b399140cb6b23",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/3.0.0/com.riseon.analytics-3.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/3.0.0/Core/README.md",
+   "name": "com.riseon.analytics",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Analytics.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.0"
+  }
  }
 }
