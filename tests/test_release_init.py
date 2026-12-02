@@ -52,7 +52,7 @@ class TemporaryFixture(unittest.TestCase):
             Path(base).mkdir(parents=True, exist_ok=True)
         self.temp = tempfile.TemporaryDirectory(prefix="g02-", dir=base)
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name) / "fixture with spaces"
+        self.root = Path(self.temp.name).resolve() / "fixture with spaces"
         self.root.mkdir()
 
 

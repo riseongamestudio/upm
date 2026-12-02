@@ -147,6 +147,7 @@ def create(args):
 
 def resolved_inventory(project, state):
     """Read the actual lock/cache, including transitive registry packages."""
+    project = Path(project).resolve()
     lock = config.json_object((project / "Packages/packages-lock.json").read_bytes()).get("dependencies")
     if not isinstance(lock, dict):
         raise ValueError("Resolved dependency lock must contain an object")
