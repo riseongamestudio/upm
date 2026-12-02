@@ -1,37 +1,65 @@
 name: Pack release
-
-# Called by each RiseOn pack repo when a tag is pushed: publishes that package version as a release of the pack repo.
 on:
   workflow_call:
+    inputs:
+      tooling-sha:
+        description: Full immutable SHA used for both this workflow and tooling
+        type: string
+        required: true
     secrets:
       UPM_INDEX_TOKEN:
         required: false
-
 permissions:
   contents: write
-
+concurrency:
+  group: pack-release-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
-    env:
-      HAS_INDEX_TOKEN: ${{ secrets.UPM_INDEX_TOKEN != '' }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: riseongamestudio/upm
+          ref: ${{ inputs.tooling-sha }}
           path: .upm
-
-      - run: python3 .upm/pack_release.py "${{ github.ref_name }}"
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify pinned workflow and tooling
+        env:
+          TOOLING_SHA: ${{ inputs.tooling-sha }}
+          TOOLING_DIGEST: bc45f8b12adf729692e7be724a9385adc23613cd7763846e43f33f3ee4fe291c
+        run: |
+          python - <<'PY'
+          import hashlib, os, pathlib, re, subprocess
+          expected = os.environ['TOOLING_SHA']
+          assert re.fullmatch('[0-9a-f]{40}', expected), 'tooling-sha must be a full SHA'
+          actual = subprocess.check_output(['git', '-C', '.upm', 'rev-parse', 'HEAD'], text=True).strip()
+          assert actual == expected, 'tooling checkout differs from pin'
+          root = pathlib.Path('.upm')
+          files = sorted((root / 'tools/riseon').glob('*.py')) + sorted((root / 'sandbox').rglob('*.cs')) + [root / 'sandbox/sandbox.json', root / 'tools/riseon/requirements.txt', root / 'pack_release.py']
+          digest = hashlib.sha256()
+          for path in files:
+              digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes() + b'\0')
+          assert digest.hexdigest() == os.environ['TOOLING_DIGEST'], 'workflow/tooling content revision mismatch'
+          PY
+      - name: Install pinned tooling dependencies
+        run: python -m pip install -r .upm/tools/riseon/requirements.txt
+      - name: Validate, publish and request Index
+        run: python .upm/pack_release.py "$GITHUB_REF_NAME" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"
         env:
           GH_TOKEN: ${{ github.token }}
-
-      # Indexes the new release at once: GitHub runs the Index's schedule only every few hours.
-      - name: Index the release
-        if: env.HAS_INDEX_TOKEN == 'true'
-        run: gh workflow run index.yml -R riseongamestudio/upm
-        env:
-          GH_TOKEN: ${{ secrets.UPM_INDEX_TOKEN }}
+          UPM_INDEX_TOKEN: ${{ secrets.UPM_INDEX_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-receipt
+          path: ${{ runner.temp }}/release-receipt.json
+          if-no-files-found: ignore

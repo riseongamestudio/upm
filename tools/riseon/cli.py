@@ -1,4 +1,4 @@
-"""Entry point: python tools/riseon/cli.py check|sandbox (stdlib only)."""
+"""Entry point: python tools/riseon/cli.py check|sandbox|init|release|release-status."""
 import argparse
 import json
 import subprocess
@@ -72,16 +72,18 @@ def main(argv=None):
     lint.add_argument("--annotations", type=Path)
     lint.add_argument("--github-annotations", action="store_true")
     lint.set_defaults(func=check)
-    from . import sandbox
+    from . import sandbox, init_pack, release
     sandbox.add_commands(commands)
+    init_pack.add_commands(commands)
+    release.add_commands(commands)
     args = parser.parse_args(argv)
     if sys.version_info < (3, 11):
         parser.error("Python 3.11+ is required")
     try:
         return args.func(args)
-    except (ValueError, OSError) as error:
-        print(json.dumps({"ok": False, "exitCode": 2, "error": str(error)}, ensure_ascii=True))
-        return 2
+    except (ValueError, OSError, EOFError, tarfile.TarError, subprocess.SubprocessError) as error:
+        print(json.dumps({"ok": False, "exitCode": getattr(error, "exit_code", 2), "error": release.redact(error)}, ensure_ascii=True))
+        return getattr(error, "exit_code", 2)
 
 
 if __name__ == "__main__":
