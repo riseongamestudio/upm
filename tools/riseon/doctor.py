@@ -83,6 +83,38 @@ def client_scope(path, name, site):
     return result
 
 
+def client_resolution(path, name, version, site):
+    lock = Path(path).with_name("packages-lock.json")
+    result = {"state":"CLIENT_RESOLUTION_UNVERIFIED", "reason":"LOCK_MISSING"}
+    try:
+        data = lock.read_bytes()
+    except FileNotFoundError:
+        return result
+    document = config.json_object(data)
+    dependencies = document.get("dependencies")
+    if not isinstance(dependencies, dict):
+        raise registry_index.IndexFailure("E_CLIENT", "Lock dependencies must be an object", 3)
+    if name not in dependencies:
+        return dict(result, reason="PACKAGE_NOT_LOCKED")
+    entry = dependencies[name]
+    if not isinstance(entry, dict):
+        raise registry_index.IndexFailure("E_CLIENT", "Invalid locked dependency", 3)
+    for field, expected in (("source", "registry"), ("version", version), ("url", site.rstrip("/"))):
+        if field not in entry:
+            continue
+        value = entry[field]
+        if not isinstance(value, str) or not value:
+            raise registry_index.IndexFailure("E_CLIENT", "Invalid locked dependency " + field, 3)
+        result[field] = value
+        if (value.rstrip("/") if field == "url" else value) != expected:
+            return dict(result, state="CLIENT_RESOLUTION_WRONG", reason=field.upper() + "_MISMATCH")
+    if any(field not in entry for field in ("source", "version", "url")):
+        return dict(result, reason="LOCK_INCOMPLETE")
+    result.update(state="CLIENT_RESOLUTION_VERIFIED")
+    del result["reason"]
+    return result
+
+
 def diagnose(name, version, *, sources=registry_index.ROOT / "sources.json", site=registry_index.SITE,
              client_manifest=None, snapshot=None, expected_sha=None, release_receipt=None, http=None):
     semver.parse(version)
@@ -111,6 +143,7 @@ def diagnose(name, version, *, sources=registry_index.ROOT / "sources.json", sit
         expected_sha = receipt_sha
     if client_manifest:
         result["client"] = client_scope(client_manifest, name, site)
+        result["client"]["resolution"] = client_resolution(client_manifest, name, version, site)
     def pending(state):
         try:
             document = http.object(site.rstrip("/") + "/" + urllib.parse.quote(name, safe=""))
@@ -196,9 +229,12 @@ def diagnose(name, version, *, sources=registry_index.ROOT / "sources.json", sit
         result["deployment"] = "DEPLOYED" if result["servedRevision"] == local_revision else "DEPLOY_PENDING"
         if result["deployment"] == "DEPLOY_PENDING":
             result["exitCode"] = 6
-    if client_manifest and (result["client"]["state"] != "CLIENT_SCOPE_OK"
-                            or result["client"].get("dependency") != version):
-        result.update(state="CLIENT_CONFIGURATION_REQUIRED", exitCode=3)
+    if client_manifest:
+        resolution = result["client"]["resolution"]["state"]
+        if result["client"]["state"] != "CLIENT_SCOPE_OK" or resolution == "CLIENT_RESOLUTION_WRONG":
+            result.update(state="CLIENT_CONFIGURATION_REQUIRED", exitCode=3)
+        elif resolution == "CLIENT_RESOLUTION_UNVERIFIED" and result["exitCode"] == 0:
+            result.update(state="CLIENT_RESOLUTION_UNVERIFIED", exitCode=6)
     return result
 
 

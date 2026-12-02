@@ -418,7 +418,7 @@ class DoctorTests(FixtureBase, unittest.TestCase):
         self.assertNotEqual(self.diagnose(http)["state"],"SERVED_VERIFIED")
 
     def test_doctor_client_longest_scope_and_conflict(self):
-        manifest=self.root/"manifest.json"
+        manifest,_=self.client_project(direct=True)
         index.write_json(manifest,{"dependencies":{NAME:"1.0.0"},"scopedRegistries":[{"url":"https://other.test","scopes":["com"]},{"url":SITE,"scopes":["com.riseon"]}]})
         http,_,_=self.remote()
         self.assertEqual(self.diagnose(http,client_manifest=manifest)["state"],"SERVED_VERIFIED")
@@ -428,6 +428,108 @@ class DoctorTests(FixtureBase, unittest.TestCase):
         result=self.diagnose(http,client_manifest=manifest)
         self.assertEqual(result["state"],"CLIENT_CONFIGURATION_REQUIRED")
         self.assertEqual(result["client"]["state"],"CLIENT_SCOPE_COLLISION")
+
+    def client_project(self, direct=False):
+        manifest=self.root/"manifest.json"
+        consumer="com.riseon.consumer"
+        index.write_json(manifest,{"dependencies":{NAME:"1.0.0"} if direct else {consumer:"1.0.0"},
+                                   "scopedRegistries":[{"url":SITE,"scopes":["com.riseon"]}]})
+        lock=self.root/"packages-lock.json"
+        resolved={"version":"1.0.0","depth":0 if direct else 1,"source":"registry","url":SITE,"dependencies":{}}
+        index.write_json(lock,{"dependencies":{NAME:resolved,consumer:{"version":"1.0.0","depth":0,
+                         "source":"registry","url":SITE,"dependencies":{NAME:"1.0.0"}}}})
+        return manifest,lock
+
+    def test_doctor_client_indirect_dependency_resolved_in_lock(self):
+        manifest,lock=self.client_project()
+        before={p:p.read_bytes() for p in (manifest,lock)}
+        http,_,_=self.remote()
+        result=self.diagnose(http,client_manifest=manifest)
+        self.assertEqual(result["state"],"SERVED_VERIFIED")
+        self.assertEqual(result["exitCode"],0)
+        self.assertIsNone(result["client"]["dependency"])
+        self.assertEqual(result["client"]["resolution"]["state"],"CLIENT_RESOLUTION_VERIFIED")
+        self.assertEqual(before,{p:p.read_bytes() for p in before})
+
+    def test_doctor_client_direct_dependency_uses_resolved_version(self):
+        manifest,lock=self.client_project(direct=True)
+        value=json.loads(manifest.read_bytes())
+        value["dependencies"][NAME]="0.9.0"
+        index.write_json(manifest,value)
+        http,_,_=self.remote()
+        result=self.diagnose(http,client_manifest=manifest)
+        self.assertEqual(result["state"],"SERVED_VERIFIED")
+        self.assertEqual(result["client"]["dependency"],"0.9.0")
+        self.assertEqual(result["client"]["resolution"]["version"],"1.0.0")
+
+    def test_doctor_client_missing_lock_is_unverified_for_direct_and_indirect(self):
+        for direct in (False,True):
+            with self.subTest(direct=direct):
+                manifest,lock=self.client_project(direct)
+                lock.unlink()
+                http,_,_=self.remote()
+                result=self.diagnose(http,client_manifest=manifest)
+                self.assertEqual(result["state"],"CLIENT_RESOLUTION_UNVERIFIED")
+                self.assertEqual(result["exitCode"],6)
+                self.assertEqual(result["client"]["state"],"CLIENT_SCOPE_OK")
+                self.assertEqual(result["client"]["resolution"]["reason"],"LOCK_MISSING")
+                self.assertFalse(lock.exists())
+
+    def test_doctor_client_missing_lock_entry_or_fields_is_unverified(self):
+        for field in (None,"version","source","url"):
+            with self.subTest(field=field):
+                manifest,lock=self.client_project()
+                value=json.loads(lock.read_bytes())
+                if field is None:
+                    del value["dependencies"][NAME]
+                else:
+                    del value["dependencies"][NAME][field]
+                index.write_json(lock,value)
+                http,_,_=self.remote()
+                result=self.diagnose(http,client_manifest=manifest)
+                self.assertEqual(result["state"],"CLIENT_RESOLUTION_UNVERIFIED")
+                self.assertEqual(result["exitCode"],6)
+
+    def test_doctor_client_wrong_locked_version_source_or_registry(self):
+        for field,value in (("version","2.0.0"),("source","git"),("source","local"),
+                            ("source","embedded"),("url","https://other.test")):
+            with self.subTest(field=field,value=value):
+                manifest,lock=self.client_project()
+                document=json.loads(lock.read_bytes())
+                document["dependencies"][NAME][field]=value
+                index.write_json(lock,document)
+                http,_,_=self.remote()
+                result=self.diagnose(http,client_manifest=manifest)
+                self.assertEqual(result["state"],"CLIENT_CONFIGURATION_REQUIRED")
+                self.assertEqual(result["exitCode"],3)
+                self.assertEqual(result["client"]["resolution"]["state"],"CLIENT_RESOLUTION_WRONG")
+                self.assertEqual(result["client"]["resolution"]["reason"],field.upper()+"_MISMATCH")
+
+    def test_doctor_client_scope_errors_remain_errors_without_lock(self):
+        for registries,state in (([],"CLIENT_SCOPE_MISSING"),
+                ([{"url":"https://other.test","scopes":["com.riseon"]}],"CLIENT_SCOPE_WRONG"),
+                ([{"url":SITE,"scopes":["com.riseon"]},{"url":"https://other.test","scopes":["com.riseon"]}],"CLIENT_SCOPE_COLLISION")):
+            with self.subTest(state=state):
+                manifest,lock=self.client_project()
+                lock.unlink()
+                index.write_json(manifest,{"scopedRegistries":registries})
+                http,_,_=self.remote()
+                result=self.diagnose(http,client_manifest=manifest)
+                self.assertEqual(result["state"],"CLIENT_CONFIGURATION_REQUIRED")
+                self.assertEqual(result["exitCode"],3)
+                self.assertEqual(result["client"]["state"],state)
+
+    def test_doctor_client_invalid_lock_is_not_missing_evidence(self):
+        for value in ({}, {"dependencies":[]}, {"dependencies":{NAME:None}},
+                      {"dependencies":{NAME:{"version":1,"source":"registry","url":SITE}}},
+                      {"dependencies":{NAME:{"version":"1.0.0","source":None,"url":SITE}}},
+                      {"dependencies":{NAME:{"version":"1.0.0","source":"registry","url":[]}}}):
+            with self.subTest(value=value):
+                manifest,lock=self.client_project()
+                index.write_json(lock,value)
+                http,_,_=self.remote()
+                with self.assertRaisesRegex(index.IndexFailure,"E_CLIENT"):
+                    self.diagnose(http,client_manifest=manifest)
 
     def test_doctor_deleted_tag_or_release_is_corruption_when_version_served(self):
         for endpoint in ("git/ref/tags/v1.0.0", "releases/tags/v1.0.0"):
