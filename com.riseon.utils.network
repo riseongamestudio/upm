@@ -1,104 +1,129 @@
 {
+ "dist-tags": {
+  "latest": "2.0.2"
+ },
  "name": "com.riseon.utils.network",
+ "time": {
+  "1.0.0": "2026-11-16T07:15:06.000Z",
+  "1.0.1": "2026-11-16T07:15:05.000Z",
+  "1.0.2": "2026-11-16T07:15:03.000Z",
+  "2.0.0": "2026-11-20T13:25:19.000Z",
+  "2.0.1": "2026-11-20T14:40:06.000Z",
+  "2.0.2": "2026-12-02T17:07:17+00:00",
+  "modified": "2026-12-02T17:07:17+00:00"
+ },
  "versions": {
-  "1.0.2": {
-   "name": "com.riseon.utils.network",
-   "version": "1.0.2",
-   "displayName": "RiseOn Utils Network",
-   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/1.0.1/Network/README.md",
+  "1.0.0": {
    "author": {
     "name": "RiseOn"
    },
-   "dependencies": {
-    "com.unity.modules.unitywebrequest": "1.0.0"
-   },
+   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
+   "displayName": "Utils Network",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/1.0.2/com.riseon.utils.network-1.0.2.tgz",
-    "shasum": "16bd45914fe25b4e2c2c549debcc7c7fc0dfe9aa",
-    "integrity": "sha512-21lIP/XryLX1AuXzhW8fyM5i2BXyLdy5De4w7DM4zlCmm9huPIsjs960R3klejOZbCgfKw6Jh2op3kkVlqPk1Q=="
-   }
+    "integrity": "sha512-aqK0ZXgRJ+VPjIpcZvnqCS9g7TZd4ISFP3P8h1V66/DeQs5kwWDabR3+KoluXSSnGmnZrkwJM5MgAKffslPxPA==",
+    "shasum": "b23333c0a75d15d0301531853c76a59e5f55bb68",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/1.0.0/com.riseon.utils.network-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/1.0.0/Network/README.md",
+   "name": "com.riseon.utils.network",
+   "version": "1.0.0"
   },
   "1.0.1": {
-   "name": "com.riseon.utils.network",
-   "version": "1.0.1",
-   "displayName": "Utils Network",
-   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/1.0.1/Network/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
     "com.unity.modules.unitywebrequest": "1.0.0"
    },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/1.0.1/com.riseon.utils.network-1.0.1.tgz",
-    "shasum": "facb0167bf75923bf7f0025ede3536e21c3b0d16",
-    "integrity": "sha512-vlaFrHJ/zv/N+cuLL/3yaZhp7+RHHjfBJugNPX94qbchs10R2x2otDWHM7cr+0seTtU7dkAP4IS59b75PyikLQ=="
-   }
-  },
-  "1.0.0": {
-   "name": "com.riseon.utils.network",
-   "version": "1.0.0",
-   "displayName": "Utils Network",
    "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/1.0.0/Network/README.md",
+   "displayName": "Utils Network",
+   "dist": {
+    "integrity": "sha512-vlaFrHJ/zv/N+cuLL/3yaZhp7+RHHjfBJugNPX94qbchs10R2x2otDWHM7cr+0seTtU7dkAP4IS59b75PyikLQ==",
+    "shasum": "facb0167bf75923bf7f0025ede3536e21c3b0d16",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/1.0.1/com.riseon.utils.network-1.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/1.0.1/Network/README.md",
+   "name": "com.riseon.utils.network",
+   "version": "1.0.1"
+  },
+  "1.0.2": {
    "author": {
     "name": "RiseOn"
    },
+   "dependencies": {
+    "com.unity.modules.unitywebrequest": "1.0.0"
+   },
+   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
+   "displayName": "RiseOn Utils Network",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/1.0.0/com.riseon.utils.network-1.0.0.tgz",
-    "shasum": "b23333c0a75d15d0301531853c76a59e5f55bb68",
-    "integrity": "sha512-aqK0ZXgRJ+VPjIpcZvnqCS9g7TZd4ISFP3P8h1V66/DeQs5kwWDabR3+KoluXSSnGmnZrkwJM5MgAKffslPxPA=="
-   }
+    "integrity": "sha512-21lIP/XryLX1AuXzhW8fyM5i2BXyLdy5De4w7DM4zlCmm9huPIsjs960R3klejOZbCgfKw6Jh2op3kkVlqPk1Q==",
+    "shasum": "16bd45914fe25b4e2c2c549debcc7c7fc0dfe9aa",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/1.0.2/com.riseon.utils.network-1.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/1.0.1/Network/README.md",
+   "name": "com.riseon.utils.network",
+   "version": "1.0.2"
   },
   "2.0.0": {
-   "name": "com.riseon.utils.network",
-   "version": "2.0.0",
-   "displayName": "RiseOn Utils Network",
-   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/2.0.0/Network/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
     "com.unity.modules.unitywebrequest": "1.0.0"
    },
+   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
+   "displayName": "RiseOn Utils Network",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/2.0.0/com.riseon.utils.network-2.0.0.tgz",
+    "integrity": "sha512-5q8mymrCD2mnB0cAU0yW9TsjwmPjFbd+y7I+0jf4nIYpq1T/GTFBYYUBCB8zkFAzVoM6t0FL5JPHsF0sfOMl9g==",
     "shasum": "a5b92cdbdf5143b886a09f0b7c232e8ecc4be3ce",
-    "integrity": "sha512-5q8mymrCD2mnB0cAU0yW9TsjwmPjFbd+y7I+0jf4nIYpq1T/GTFBYYUBCB8zkFAzVoM6t0FL5JPHsF0sfOMl9g=="
-   }
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/2.0.0/com.riseon.utils.network-2.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/2.0.0/Network/README.md",
+   "name": "com.riseon.utils.network",
+   "version": "2.0.0"
   },
   "2.0.1": {
-   "name": "com.riseon.utils.network",
-   "version": "2.0.1",
-   "displayName": "RiseOn Utils Network",
-   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/2.0.1/Network/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
     "com.unity.modules.unitywebrequest": "1.0.0"
    },
+   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
+   "displayName": "RiseOn Utils Network",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/2.0.1/com.riseon.utils.network-2.0.1.tgz",
+    "integrity": "sha512-aJdrzQ6k56oqb4di4xEEfiyW9ZeUItMT8b+LRkQwGJXR3sOkBnFZ8ZYvU7etYX7nay0G26aN+njaOsIL1SHZ+Q==",
     "shasum": "0c2be3cf1d9439b05e4015364366a11cc7a26bb4",
-    "integrity": "sha512-aJdrzQ6k56oqb4di4xEEfiyW9ZeUItMT8b+LRkQwGJXR3sOkBnFZ8ZYvU7etYX7nay0G26aN+njaOsIL1SHZ+Q=="
-   }
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/2.0.1/com.riseon.utils.network-2.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/2.0.1/Network/README.md",
+   "name": "com.riseon.utils.network",
+   "unity": "6000.3",
+   "version": "2.0.1"
+  },
+  "2.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.unity.modules.unitywebrequest": "1.0.0"
+   },
+   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
+   "displayName": "RiseOn Utils Network",
+   "dist": {
+    "integrity": "sha512-kowz/1xVAZadW9GGzSKlU/Wok1x+5Bl4UdCZyPGqBzr2QZ0fcJdNXZcg6WsGh382A7dpGZ7nbjJPJ9Fc2At4BA==",
+    "shasum": "303e268fcc47a6a3f8332013afc41c9a0cbe2ea4",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/2.0.2/com.riseon.utils.network-2.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/2.0.2/Network/README.md",
+   "name": "com.riseon.utils.network",
+   "repository": {
+    "directory": "Network",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Utils.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.2"
   }
- },
- "time": {
-  "1.0.2": "2026-11-16T07:15:03.000Z",
-  "modified": "2026-11-20T14:40:06.000Z",
-  "1.0.1": "2026-11-16T07:15:05.000Z",
-  "1.0.0": "2026-11-16T07:15:06.000Z",
-  "2.0.0": "2026-11-20T13:25:19.000Z",
-  "2.0.1": "2026-11-20T14:40:06.000Z"
- },
- "dist-tags": {
-  "latest": "2.0.1"
  }
 }

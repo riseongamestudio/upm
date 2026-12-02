@@ -205,10 +205,10 @@
   "version": "1.1.0"
  },
  "com.riseon.utils.network": {
-  "date": "2026-11-20T14:40:06.000Z",
+  "date": "2026-12-02T17:07:17+00:00",
   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
   "name": "com.riseon.utils.network",
-  "version": "2.0.1"
+  "version": "2.0.2"
  },
  "com.riseon.utils.renderers": {
   "date": "2026-12-02T17:05:06+00:00",
