@@ -193,10 +193,10 @@
   "version": "0.2.1"
  },
  "com.riseon.utils": {
-  "date": "2026-11-27T13:48:57.000Z",
+  "date": "2026-12-02T16:44:22+00:00",
   "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows",
   "name": "com.riseon.utils",
-  "version": "2.1.0"
+  "version": "3.0.0"
  },
  "com.riseon.utils.litmotion": {
   "date": "2026-12-01T09:10:54.000Z",
