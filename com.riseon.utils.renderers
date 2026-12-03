@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "1.1.0"
+  "latest": "1.1.1"
  },
  "name": "com.riseon.utils.renderers",
  "time": {
@@ -11,7 +11,8 @@
   "1.0.4": "2026-11-20T12:26:04.000Z",
   "1.0.5": "2026-11-20T14:40:04.000Z",
   "1.1.0": "2026-12-02T17:05:06+00:00",
-  "modified": "2026-12-02T17:05:06+00:00"
+  "1.1.1": "2026-12-03T06:00:04+00:00",
+  "modified": "2026-12-03T06:00:04+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -148,6 +149,32 @@
    },
    "unity": "6000.3",
    "version": "1.1.0"
+  },
+  "1.1.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.utils": "1.0.18",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Renderer utilities: RendererAnchorer, RendererExt, RenderOrder2DRaycaster, SpriteRenderer color utilities",
+   "displayName": "RiseOn Utils Renderers",
+   "dist": {
+    "integrity": "sha512-ZdWw5UDUcGQzy/KYiDfczGyjmZW/4gB5B3n9hIpqlwYi9tRwv32MGiXNbclYuQ2lZSr265CrwzwBmV4yzaAUCw==",
+    "shasum": "3800feb56d1bd3abcb0b2891ecf23a17a553d450",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.renderers/1.1.1/com.riseon.utils.renderers-1.1.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.renderers/1.1.1/Renderers/README.md",
+   "name": "com.riseon.utils.renderers",
+   "repository": {
+    "directory": "Renderers",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Utils.git"
+   },
+   "unity": "6000.3",
+   "version": "1.1.1"
   }
  }
 }
