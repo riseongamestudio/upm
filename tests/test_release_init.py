@@ -625,6 +625,59 @@ class ReleaseFlowTests(TemporaryFixture):
         self.assertIn(("v1.0.1", True), self.validation)
         self.assertFalse(self.real_git(self.root, "status", "--porcelain").stdout)
 
+    def alias_origin(self):
+        self.real_git(self.root, "config", "remote.origin.url", "git@github-riseon:" + REPO + ".git")
+        real_run = subprocess.run
+        def resolve(command, **kwargs):
+            if command[:2] == ["ssh", "-G"]:
+                return completed(b"hostname github.com\nuser git\nport 22\n")
+            return real_run(command, **kwargs)
+        patcher = patch.object(release.subprocess, "run", side_effect=resolve)
+        patcher.start(); self.addCleanup(patcher.stop)
+
+    def test_alias_release_resume_preserves_origin_and_other_gates(self):
+        self.alias_origin()
+        config_before = (self.root / ".git/config").read_bytes()
+        self.assertEqual(release.release_command(self.args(dry_run=True))["state"], "PLANNED")
+        self.failure_phase = "after-commit"
+        with self.assertRaisesRegex(release.ReleaseError, "E_COMMIT"):
+            release.release_command(self.args())
+        self.failure_phase = None
+        self.assertEqual(release.release_command(self.args(resume=True))["servedState"], "SERVED_VERIFIED")
+        self.assertEqual((self.root / ".git/config").read_bytes(), config_before)
+        self.assertEqual(self.real_git(self.root, "rev-list", "--count", self.base + "..HEAD").stdout.strip(), b"1")
+        self.assertEqual(len(self.tags), 1)
+
+    def test_alias_still_checks_dirty_branch_version_and_resume_journal(self):
+        self.alias_origin()
+        extra = self.root / "untracked.txt"
+        extra.write_bytes(b"fixture")
+        with self.assertRaisesRegex(release.ReleaseError, "E_DIRTY_TREE"):
+            release.release_command(self.args(dry_run=True))
+        extra.unlink()
+        self.protected = True
+        with self.assertRaisesRegex(release.ReleaseError, "E_BRANCH_POLICY"):
+            release.release_command(self.args(dry_run=True))
+        self.protected = False
+        with self.assertRaisesRegex(release.ReleaseError, "E_VERSION_EXISTS"):
+            release.release_command(self.args(version="1.0.0", dry_run=True))
+        with self.assertRaisesRegex(release.ReleaseError, "E_RESUME"):
+            release.release_command(self.args(resume=True))
+        self.assertFalse(release.journal_path(self.root, NAME, "1.0.1").exists())
+        self.assertFalse(any(c[0] in ("commit", "tag", "push") for c in self.commands))
+
+    def test_wrong_push_origin_stops_before_metadata_journal_or_remote_probe(self):
+        self.alias_origin()
+        self.real_git(self.root, "config", "remote.origin.pushurl", "https://github.com/other/Fixture")
+        before = read_ref(self.root, "HEAD")
+        with patch.object(release, "remote_ref") as remote:
+            with self.assertRaisesRegex(release.ReleaseError, "E_REPOSITORY.*push URL"):
+                release.release_command(self.args())
+        remote.assert_not_called()
+        self.assertEqual(read_ref(self.root, "HEAD"), before)
+        self.assertFalse(release.journal_path(self.root, NAME, "1.0.1").exists())
+        self.assertFalse(any(c[0] in ("add", "commit", "tag", "push") for c in self.commands))
+
     def checkout_metadata(self, attributes=None, raw_crlf=False, filter_command=None):
         manifest = self.root / "package.json"
         manifest.write_bytes((json.dumps(json.loads(manifest.read_bytes()), indent=2) + "\n").encode())

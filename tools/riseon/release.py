@@ -430,11 +430,95 @@ def journal_path(root, name, version):
 
 
 def verify_origin(root, repository):
-    origin = git(root, "remote", "get-url", "origin").stdout.decode().strip()
-    expected = ("https://github.com/" + repository + ".git", "https://github.com/" + repository,
-                "git@github.com:" + repository + ".git")
-    if origin not in expected:
-        raise ReleaseError("E_REPOSITORY", "origin must match configured GitHub repository")
+    """Check effective GitHub identities without changing Git's account selection."""
+    resolved = {}
+
+    def identity(url):
+        if not url or re.search(r"\s|[\x00-\x1f\x7f]", url):
+            raise ValueError("invalid URL characters")
+        if "://" in url:
+            try:
+                parsed = urllib.parse.urlsplit(url)
+                host, user, port = parsed.hostname, parsed.username, parsed.port
+            except ValueError:
+                raise ValueError("invalid URL authority or port") from None
+            if "?" in url or "#" in url or parsed.password is not None:
+                raise ValueError("URL credentials, query and fragment are not supported")
+            path = parsed.path.removeprefix("/")
+            if parsed.scheme == "https":
+                if host != "github.com" or user is not None or port not in (None, 443):
+                    raise ValueError("HTTPS endpoint must be github.com:443 without credentials")
+                transport = "https"
+            elif parsed.scheme == "ssh":
+                transport = "ssh"
+            else:
+                raise ValueError("expected HTTPS, SSH or SCP-style SSH")
+        else:
+            match = re.fullmatch(r"(?:(?P<user>[A-Za-z0-9_.-]+)@)?(?P<host>[A-Za-z0-9][A-Za-z0-9.-]*):(?P<path>.+)", url)
+            if not match:
+                raise ValueError("expected HTTPS, SSH or SCP-style SSH")
+            host, user, port = match["host"], match["user"], None
+            path, transport = match["path"].removeprefix("/"), "ssh"
+        path = path.removesuffix(".git")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", path) or any(p in (".", "..") for p in path.split("/")):
+            raise ValueError("expected an exact owner/repo path")
+        if path.casefold() != repository.casefold():
+            raise ValueError("owner/repo differs from configured GitHub repository")
+        if transport == "https":
+            return
+        if (not host or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]*", host)
+                or (user is not None and not re.fullmatch(r"[A-Za-z0-9_.-]+", user))
+                or (port is not None and not 1 <= port <= 65535)):
+            raise ValueError("invalid SSH host, user or port")
+        key = (host, user, port)
+        if key not in resolved:
+            if os.environ.get("GIT_SSH_COMMAND") or os.environ.get("GIT_SSH"):
+                raise ValueError("custom Git SSH command cannot be verified by ssh -G")
+            override = git(root, "config", "--get", "core.sshCommand", check=False)
+            if override.returncode != 1:
+                raise ValueError("custom or unreadable Git SSH command cannot be verified by ssh -G")
+            command = ["ssh", "-G"]
+            if user is not None:
+                command += ["-l", user]
+            if port is not None:
+                command += ["-p", str(port)]
+            command += ["--", host]
+            try:
+                result = subprocess.run(command, cwd=root, capture_output=True, timeout=10)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                raise ValueError(f"SSH configuration resolution failed ({type(error).__name__})") from error
+            if result.returncode:
+                raise ValueError(f"SSH configuration resolution failed (exit {result.returncode})")
+            # Never include the SSH configuration or its stderr in diagnostics.
+            fields = {}
+            for line in result.stdout.decode("utf-8", "replace").splitlines():
+                parts = line.split(None, 1)
+                if parts and parts[0] in ("hostname", "user", "port"):
+                    if len(parts) != 2 or parts[0] in fields:
+                        raise ValueError("ambiguous SSH endpoint configuration")
+                    fields[parts[0]] = parts[1]
+            resolved[key] = fields
+        fields = resolved[key]
+        if (fields.get("user") != "git" or
+                (fields.get("hostname", "").lower(), fields.get("port")) not in
+                (("github.com", "22"), ("ssh.github.com", "443"))):
+            raise ValueError("resolved SSH endpoint must be git@github.com:22 or git@ssh.github.com:443")
+
+    for direction, options in (("fetch", ()), ("push", ("--push",))):
+        result = git(root, "remote", "get-url", *options, "--all", "origin", check=False)
+        if result.returncode:
+            raise ReleaseError("E_REPOSITORY", f"Cannot read effective origin {direction} URLs (Git exit {result.returncode})")
+        try:
+            urls = result.stdout.decode("utf-8").splitlines()
+        except UnicodeError as error:
+            raise ReleaseError("E_REPOSITORY", f"Invalid effective origin {direction} URL encoding") from error
+        if not urls:
+            raise ReleaseError("E_REPOSITORY", f"No effective origin {direction} URL")
+        for index, url in enumerate(urls, 1):
+            try:
+                identity(url)
+            except ValueError as error:
+                raise ReleaseError("E_REPOSITORY", f"origin {direction} URL {index}: {error}") from error
 
 
 def release_status(root, repository, name, version, *, registry=None):
