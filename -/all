@@ -151,10 +151,10 @@
   "version": "3.0.0"
  },
  "com.riseon.consent": {
-  "date": "2026-12-03T06:02:41+00:00",
+  "date": "2026-12-03T08:09:25+00:00",
   "description": "The consent flow every SDK waits for: Google's UMP for GDPR and US-state forms, then App Tracking Transparency on iOS, run on its own at launch",
   "name": "com.riseon.consent",
-  "version": "3.1.0"
+  "version": "3.1.1"
  },
  "com.riseon.firebase": {
   "date": "2026-12-03T06:05:12+00:00",
