@@ -1,0 +1,361 @@
+{
+ "dist-tags": {
+  "latest": "7.2.0"
+ },
+ "name": "com.google.firebase.instance-id",
+ "time": {
+  "6.13.0": "2026-12-03T05:50:45+00:00",
+  "6.14.0": "2026-12-03T05:50:46+00:00",
+  "6.14.1": "2026-12-03T05:50:46+00:00",
+  "6.15.0": "2026-12-03T05:50:46+00:00",
+  "6.15.1": "2026-12-03T05:50:47+00:00",
+  "6.15.2": "2026-12-03T05:50:47+00:00",
+  "6.16.0": "2026-12-03T05:50:47+00:00",
+  "6.16.1": "2026-12-03T05:50:48+00:00",
+  "7.0.0": "2026-12-03T05:50:48+00:00",
+  "7.0.1": "2026-12-03T05:50:48+00:00",
+  "7.0.2": "2026-12-03T05:50:49+00:00",
+  "7.1.0": "2026-12-03T05:50:49+00:00",
+  "7.2.0": "2026-12-03T05:50:50+00:00",
+  "modified": "2026-12-03T05:50:50+00:00"
+ },
+ "versions": {
+  "6.13.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.13.0"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-mot+BChPFwVzIpuM0xlkVTpfGU3Bqv8+nXu7APl/l0kDkoEZOXW4QtokG4C0M60bGA77rlHfKBkiBBUlKGZoAQ==",
+    "shasum": "751cdb99b14de7ed127fed3bc18d186a4c6a8bc3",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.13.0/com.google.firebase.instance-id-6.13.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh_name:FirebaseInstanceId"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "6.13.0"
+  },
+  "6.14.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.14.0"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-bbX1NxDYaq+bKzp3fZ3tOnCvps0qvVz7rUGfi91zYYFfks6IMgjtZZCp3xCPh0ta1SVNAXyv/ODk1eFr8BFSLA==",
+    "shasum": "339e06b726396f86fedd71dd2f4e3e8cfaa1188c",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.14.0/com.google.firebase.instance-id-6.14.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "6.14.0"
+  },
+  "6.14.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.14.1"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-Q7MXGbw/jAqUqPoS8v5OfE15/PURWPCTFT5E1+41e7FGtnctN5QdGt5NwEzDLLNcBeYGu3v9nG22YKTa5jhPsQ==",
+    "shasum": "89209e2ed4639d7f6cdeb867451263f98f2d2f41",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.14.1/com.google.firebase.instance-id-6.14.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "6.14.1"
+  },
+  "6.15.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.15.0"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-v55y6eDcsL2XZ9SYyC7HHB7DY2EqaoKvuowWlJlUveRQkmWhkzuculU7dVKgJrUDZxuIeLPx8NUAqCBJ9KbTwQ==",
+    "shasum": "fbbcf74b2a97ba8e697e1d8e2bc3035fb5dea9b8",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.0/com.google.firebase.instance-id-6.15.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "6.15.0"
+  },
+  "6.15.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.15.1"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-GlHg8heSo1K+VKpYWzLyJclUvFsr3OVq4fNW/f0ineB5nhKjCBWoVMh7Q00HFA32Ped4Oo/uZW1WP0gQggpevw==",
+    "shasum": "0e3e8f77d4759178980e9194cad26e19bb71e38e",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.1/com.google.firebase.instance-id-6.15.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "6.15.1"
+  },
+  "6.15.2": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.15.2"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-8AElg/5EZgfVBkasc5/fYNuhT1LPg0oBfhJwLIxOK+2aghTttiZ9aaVetNfqS34v9bMz0LQ1iejYVpoNRy6VSg==",
+    "shasum": "e74d9b306eae97bf61a587301a2fdceed7115746",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.2/com.google.firebase.instance-id-6.15.2.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "6.15.2"
+  },
+  "6.16.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.16.0"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-HriGqZztwwYo1wX4Ko3TFqTLoFm7U2qKh9QGkGn3zeHqyUu8wpeLycSE5qWr/hOxoGXlARevwhd3pRcNZSc66g==",
+    "shasum": "80571529782be3e325bf305e9e324e6c94926161",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.0/com.google.firebase.instance-id-6.16.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "6.16.0"
+  },
+  "6.16.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.16.1"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-wL+Fk4T7PDkL024onf2dG0aGqA1phtYr3/sNIKAflNw9DSAAzl+Q75pCZWq22qcVnDfKz0dFRexWHv8c2rs28Q==",
+    "shasum": "2a14af118076a83ff66ccc251fe504e283c3ae8f",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.1/com.google.firebase.instance-id-6.16.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "6.16.1"
+  },
+  "7.0.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.0.0"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-/f7JMqkJQU+srEYU0eLSF6Lb/vCT3nqfAJ4VBd3KGWya1BfDPNiu27gl0alOFLPisXu0Qjbbn722Jiukyi6DRA==",
+    "shasum": "82204504890428fda534fd3bb36e66b96b96a1eb",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.0/com.google.firebase.instance-id-7.0.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "7.0.0"
+  },
+  "7.0.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.0.1"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-dYMe42njEGrAnuqx76PCr8kM7M24yViqEDfzcuf9hA900Vo1s65v3bPAM87RavDY+cw837htwtsRfry6fDTkXw==",
+    "shasum": "1d781fba1df9285c4c744c8f6ee2b8651259dc9f",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.1/com.google.firebase.instance-id-7.0.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "7.0.1"
+  },
+  "7.0.2": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.0.2"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-tK/lnRdi0+8yBv3EMdqLNGxl8+bc261y+Upv7BJdAMmlxH5smd7MkVfcS9rzueFgAHUhuoneK+SLJ4BkiWfmNw==",
+    "shasum": "6124fa138c93e8f55fa3a0baa6f79716c7869fc6",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.2/com.google.firebase.instance-id-7.0.2.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "7.0.2"
+  },
+  "7.1.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.1.0"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-MfuD8ROhTj4m8ZEW/C2paypB0H20f92pd9gEH+8RYkDpSzePmheyhoo/jCNBrSts/3eU1d5IGgCGurkxoe1/DQ==",
+    "shasum": "e48611361c5400578b52680ecffa0095c82eb9a9",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.1.0/com.google.firebase.instance-id-7.1.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "7.1.0"
+  },
+  "7.2.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/reference/unity/namespace/firebase/instance-id"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.2.0"
+   },
+   "description": "You can use Instance ID to test Firebase A/B Testing or provide a unique identifier for each app instance and a mechanism to authenticate and authorize actions like sending a message via Cloud Messaging.",
+   "displayName": "Firebase Instance ID",
+   "dist": {
+    "integrity": "sha512-sU2XEXUsjzrSk+/MHMbYfT/8Az7DF/Fu4SammWsouYgrB3AGExuKr7xQN4cLH7VwD5+rfjpLFmz1Ir46bqm0sQ==",
+    "shasum": "604cdd99bc80083cd1fe041b0472fc5411408f96",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.2.0/com.google.firebase.instance-id-7.2.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "InstanceId",
+    "vh-name:FirebaseInstanceId",
+    "vh-name:Firebase Instance ID"
+   ],
+   "name": "com.google.firebase.instance-id",
+   "unity": "2017.1",
+   "version": "7.2.0"
+  }
+ }
+}

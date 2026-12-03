@@ -1,0 +1,1873 @@
+{
+ "dist-tags": {
+  "latest": "12.10.1"
+ },
+ "name": "com.google.firebase.dynamic-links",
+ "time": {
+  "10.0.0": "2026-12-03T05:50:19+00:00",
+  "10.0.1": "2026-12-03T05:50:20+00:00",
+  "10.1.0": "2026-12-03T05:50:20+00:00",
+  "10.1.1": "2026-12-03T05:50:21+00:00",
+  "10.2.0": "2026-12-03T05:50:21+00:00",
+  "10.3.0": "2026-12-03T05:50:21+00:00",
+  "10.4.0": "2026-12-03T05:50:22+00:00",
+  "10.5.0": "2026-12-03T05:50:22+00:00",
+  "10.6.0": "2026-12-03T05:50:23+00:00",
+  "10.7.0": "2026-12-03T05:50:23+00:00",
+  "11.0.0": "2026-12-03T05:50:23+00:00",
+  "11.1.0": "2026-12-03T05:50:24+00:00",
+  "11.2.0": "2026-12-03T05:50:24+00:00",
+  "11.3.0": "2026-12-03T05:50:24+00:00",
+  "11.4.0": "2026-12-03T05:50:25+00:00",
+  "11.5.0": "2026-12-03T05:50:25+00:00",
+  "11.6.0": "2026-12-03T05:50:25+00:00",
+  "11.7.0": "2026-12-03T05:50:26+00:00",
+  "11.8.0": "2026-12-03T05:50:26+00:00",
+  "11.8.1": "2026-12-03T05:50:26+00:00",
+  "11.9.0": "2026-12-03T05:50:27+00:00",
+  "12.0.0": "2026-12-03T05:50:27+00:00",
+  "12.1.0": "2026-12-03T05:50:28+00:00",
+  "12.10.0": "2026-12-03T05:50:28+00:00",
+  "12.10.1": "2026-12-03T05:50:28+00:00",
+  "12.2.0": "2026-12-03T05:50:29+00:00",
+  "12.2.1": "2026-12-03T05:50:29+00:00",
+  "12.3.0": "2026-12-03T05:50:29+00:00",
+  "12.4.0": "2026-12-03T05:50:30+00:00",
+  "12.4.1": "2026-12-03T05:50:30+00:00",
+  "12.5.0": "2026-12-03T05:50:30+00:00",
+  "12.6.0": "2026-12-03T05:50:31+00:00",
+  "12.7.0": "2026-12-03T05:50:31+00:00",
+  "12.8.0": "2026-12-03T05:50:31+00:00",
+  "12.9.0": "2026-12-03T05:50:32+00:00",
+  "6.13.0": "2026-12-03T05:50:32+00:00",
+  "6.14.0": "2026-12-03T05:50:32+00:00",
+  "6.14.1": "2026-12-03T05:50:33+00:00",
+  "6.15.0": "2026-12-03T05:50:33+00:00",
+  "6.15.1": "2026-12-03T05:50:33+00:00",
+  "6.15.2": "2026-12-03T05:50:34+00:00",
+  "6.16.0": "2026-12-03T05:50:34+00:00",
+  "6.16.1": "2026-12-03T05:50:34+00:00",
+  "7.0.0": "2026-12-03T05:50:35+00:00",
+  "7.0.1": "2026-12-03T05:50:35+00:00",
+  "7.0.2": "2026-12-03T05:50:36+00:00",
+  "7.1.0": "2026-12-03T05:50:36+00:00",
+  "7.2.0": "2026-12-03T05:50:36+00:00",
+  "8.0.0": "2026-12-03T05:50:37+00:00",
+  "8.1.0": "2026-12-03T05:50:37+00:00",
+  "8.10.0": "2026-12-03T05:50:38+00:00",
+  "8.10.1": "2026-12-03T05:50:38+00:00",
+  "8.2.0": "2026-12-03T05:50:38+00:00",
+  "8.3.0": "2026-12-03T05:50:39+00:00",
+  "8.4.0": "2026-12-03T05:50:39+00:00",
+  "8.5.0": "2026-12-03T05:50:39+00:00",
+  "8.6.0": "2026-12-03T05:50:40+00:00",
+  "8.6.1": "2026-12-03T05:50:40+00:00",
+  "8.6.2": "2026-12-03T05:50:40+00:00",
+  "8.7.0": "2026-12-03T05:50:41+00:00",
+  "8.8.0": "2026-12-03T05:50:42+00:00",
+  "8.9.0": "2026-12-03T05:50:42+00:00",
+  "9.0.0": "2026-12-03T05:50:42+00:00",
+  "9.1.0": "2026-12-03T05:50:43+00:00",
+  "9.2.0": "2026-12-03T05:50:43+00:00",
+  "9.3.0": "2026-12-03T05:50:44+00:00",
+  "9.4.0": "2026-12-03T05:50:44+00:00",
+  "9.5.0": "2026-12-03T05:50:44+00:00",
+  "9.6.0": "2026-12-03T05:50:45+00:00",
+  "modified": "2026-12-03T05:50:45+00:00"
+ },
+ "versions": {
+  "10.0.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.0.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-GVpBbX2gRrZ8uq7waTSLKRGOKXWlinKF6dwFHn5/ZCqi9t22ZV4V+TY0DMhWH1eeSEu3uKCIcIgOOZuKTtIutQ==",
+    "shasum": "639539287b05b56ef6000d4c6a05d07234c802da",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.0.0/com.google.firebase.dynamic-links-10.0.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.0.0"
+  },
+  "10.0.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.0.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-VzNNtUBhZ5emKX1XiI7IVVH8ehDOjI3XVS5MtQMb6CdFseCMjgDXtaLi1q5XxjATaPwgqW/dKtsrGLoB9GuT5Q==",
+    "shasum": "9f061d1388821280464104c33c401301c85d6d69",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.0.1/com.google.firebase.dynamic-links-10.0.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.0.1"
+  },
+  "10.1.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.1.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-+6kGx+V6yrpo3Z30w3G/sO19HPKx+JW7RZkF8v2UGPiTQc1/IgYRnogrX94MniNbYGIMNQi59uxNvewFVNf9Kw==",
+    "shasum": "75dbf11234559bc5be5c0265a4d48059bd398e5b",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.1.0/com.google.firebase.dynamic-links-10.1.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.1.0"
+  },
+  "10.1.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.1.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-JUdybTRYZrWiJB7mvXM/W4c+28jhe4HcRuWQ+bacvcvlM/qNRKOx7tms677+1hwe4JyfPdyzl/ibXzoDOgRdEg==",
+    "shasum": "c623cfdc9fd874ebcf56ebf9d78e69f44ce8d910",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.1.1/com.google.firebase.dynamic-links-10.1.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.1.1"
+  },
+  "10.2.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.2.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-F6MwG0yj3ttA+giDzMS/u2I+dh5E14I7S32CwMBf45x2NhfEAl9Ybrj4f7hkb4/Q3oQ98faS7pDDlqVrFWhfQA==",
+    "shasum": "b2484a6bb97071f8ed7fdd6de6fd581111f932a2",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.2.0/com.google.firebase.dynamic-links-10.2.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.2.0"
+  },
+  "10.3.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.3.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-pNFoCBx/r/na8Z3ph1iqsasnzdxkg06ly3FGcgAJSqOOP44qcJLOjeNBD7MOr9gGkkRvXZJRfT+OWjd5MYGG0w==",
+    "shasum": "a29f49cbf35805876c7d15d109c854672fcfec89",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.3.0/com.google.firebase.dynamic-links-10.3.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.3.0"
+  },
+  "10.4.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.4.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-5vQ/B9ki/gGgQhOY1TBRwur0hhuky4gRyZHCFGXGCiiA571ePtSQDVcXM3MGHoItrKnww6owl476/1+rJYSITQ==",
+    "shasum": "f61615e657840af4550aa98639323e4e14a3990a",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.4.0/com.google.firebase.dynamic-links-10.4.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.4.0"
+  },
+  "10.5.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.5.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-DyjUooIomqOVrlJpRdzCtiV0KnGoI8gm0aKawviHSrvs/2DKrSmnAouC+2lJwZMGVerpHWh46eSJO82SO8o0NA==",
+    "shasum": "9fada7cf035acd36fda8391bd52c5bc1e1fe9fdb",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.5.0/com.google.firebase.dynamic-links-10.5.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.5.0"
+  },
+  "10.6.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.6.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-Zyb/+bTtn5Te3c+mRYkOz9+ks6sHtDesjOqj6y6aSF/0xo8VwqJ6ai6gNeuCYWR/k1WoZ2qf/m/POGuqLbwysA==",
+    "shasum": "f0be012bca155abc78ff908a2d9a6c3f3c99b503",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.6.0/com.google.firebase.dynamic-links-10.6.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.6.0"
+  },
+  "10.7.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "10.7.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-O/kA+yNUqYjgrjfoFxjPgL6WZV/lmuul0o3AqMVMgoufexIBTJarka9S+XQdVCU7Z15lPdClBQvfmwj72hj7kQ==",
+    "shasum": "757a29e4917934cd42d3e1b07a9668bc427d95d3",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.7.0/com.google.firebase.dynamic-links-10.7.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "10.7.0"
+  },
+  "11.0.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.0.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-t5IWhQyzZcN3vFSyi0UGNX+TvzcMDOm/V7tTdWGZV+lCFzXVGF9zwRPK1Lf24CGgTWS67kaimp3lQh55jOMOoA==",
+    "shasum": "dfd404d6f1ac8ffe0fac24d4f7d3ceddcc2db4e6",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.0.0/com.google.firebase.dynamic-links-11.0.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.0.0"
+  },
+  "11.1.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.1.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-xqQTtaRO3HeAWrocwPK38UTvmLx7cDm/yNjqKEDhmjZEZ/svD8J3SJ8rGaFmjT3Ar59rIg5tPUpHMrQZL/BAdQ==",
+    "shasum": "b429e73d87ddb225fce8a6979a5159c11dcb9df8",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.1.0/com.google.firebase.dynamic-links-11.1.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.1.0"
+  },
+  "11.2.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.2.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-HJWCciXlgdo6ecyrScKW0trGToIeBLjJ47OGYG8P+bay6vjZb7ywjFBsz0P0k53RJ1W858gFMirQLwI/5sJdxg==",
+    "shasum": "782092160812a0a3f31f56222cd9254481449d7e",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.2.0/com.google.firebase.dynamic-links-11.2.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.2.0"
+  },
+  "11.3.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.3.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-B3VbmNKEkgehjHVB3e1R99WPmqe+ji+IlQaHOBPY4K4Mx1Pax7qXWJr9i7GPY6C5cK+z+q4OChjUid0hkgNTig==",
+    "shasum": "1d2ab22e2b4b7508106db9e86755ded4bb4c803a",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.3.0/com.google.firebase.dynamic-links-11.3.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.3.0"
+  },
+  "11.4.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.4.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-0j/Tf4nnTwIZXfNc+Ogx4luNPAjD6qW0yXGrRWdf8AfR7hgiXOcc03RUE8YCAhmgvmL563PYD6JWSUR1zolN7Q==",
+    "shasum": "3b8fc4725de0f1b61af097067b41d0c207317f1f",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.4.0/com.google.firebase.dynamic-links-11.4.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.4.0"
+  },
+  "11.5.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.5.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-3AGFJyN4KNXAiNoUC1iwJ6j2BHfUMZeD/DSJwiNhbm+t9Bs9InWkc4PLDoMMAwYnNjCtx/bDl5YyOj9oQw6dEA==",
+    "shasum": "10ab26a008d7dca4595ecf5e9fdcfde6d4f51ec5",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.5.0/com.google.firebase.dynamic-links-11.5.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.5.0"
+  },
+  "11.6.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.6.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-p29DPKUTyz2FiWIqG4628WzBUXVeLBO8Z0GFSd7dzBZI2RADtz8t56mpHnW7Qtuk2fmz6ehdkGN2d687P6DXGA==",
+    "shasum": "30328d04d3ee3c971654f879d0f42710c567a625",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.6.0/com.google.firebase.dynamic-links-11.6.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.6.0"
+  },
+  "11.7.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.7.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-+oeoz2ilMauAd95QQIsFhk7QQK1oM/nIJDTmkF9QuYdZtlrrTBa+/8kK3AkgQChtJAvwL0S4rFnJ+eP73a0fbw==",
+    "shasum": "13b17e4fec4ad00d85f4495d15b3b84b4376499d",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.7.0/com.google.firebase.dynamic-links-11.7.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.7.0"
+  },
+  "11.8.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.8.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-srel/NSb1/IZfQNGpQBYukjo7ER1bxJffw/WiM7xIeKrSKeuBQoz0+5GBN9efsVv4OuEagIbQwdFSNdPPbn9WQ==",
+    "shasum": "86b61d1fa76eec40cfc8e7bd7a779c40a3a92ec0",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.8.0/com.google.firebase.dynamic-links-11.8.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.8.0"
+  },
+  "11.8.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.8.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-lFDsVDqAjFchlhhxrtmvuGzjG0/fD6q8AObNJYS+H7J31LIlqqcAIjdvyPBz4vH6hm/4KMp85KrjrqNWrTn/aA==",
+    "shasum": "ae5fffb8590334e9e95f0dd5158584c398130a5c",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.8.1/com.google.firebase.dynamic-links-11.8.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.8.1"
+  },
+  "11.9.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "11.9.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-bkWNGa2Q8dduxF/U2KjWlA8gsYS/EWZIKVDisccYhm2MJLXqRMqAwNeRFl35q73QppjP2zsnamD9nO45vt/RTg==",
+    "shasum": "cf0244df48997a01f8f2b4b21948a0a78254e879",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.9.0/com.google.firebase.dynamic-links-11.9.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "11.9.0"
+  },
+  "12.0.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.0.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-ky+QsnVMuYE+UyiH0+NVFpOUhNDi5cBKZyJ0hDknmCgCGoS2R0GfmzUfA7C6I/u+WWyZGRxvBmbQSnpzWuT7xg==",
+    "shasum": "fd3ac5f086ae4121ecd76aed3510375c15835903",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.0.0/com.google.firebase.dynamic-links-12.0.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2019.1",
+   "version": "12.0.0"
+  },
+  "12.1.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.1.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-E+BvqCH18yrTWflcNHWGSUs02cOdfXoWhPgD9fr18j0wiubXr71j+vRFMjDboJQjDPUaL0B0DIV+nmpTKMrp3g==",
+    "shasum": "4802f0e82e980f0898a54c29c16b84dc043d968f",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.1.0/com.google.firebase.dynamic-links-12.1.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.1.0"
+  },
+  "12.10.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.10.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-/iSiZxyRX5luhBmqGWh8Jm+gD0ZR/F2pI5EDNyoT7kEVmXZ16iK3bSttu4nsKDYSpFCBgpOpOwDej9vz88C18Q==",
+    "shasum": "273975242a226bf32ce1501d47c8f7672210b5b8",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.10.0/com.google.firebase.dynamic-links-12.10.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.10.0"
+  },
+  "12.10.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.10.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-30FHaCChHWwvd4jQgJGH9LF8NXSN/udwHGN/L++g3xhp/mTjCFJpit5wh22oo/nedpT6f5OGZGLpRVO7pmju7Q==",
+    "shasum": "dd13e888592321280645d47bf89a239e7dd3ea7b",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.10.1/com.google.firebase.dynamic-links-12.10.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.10.1"
+  },
+  "12.2.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.2.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-G3HvoSvhmRV3EiCHe7j9wU8u0zO9rpYJYGbpXc9mh2Y22IB6zwfYVOyNZUocLTViVlxidNlsvmvOqY2AxDmM7g==",
+    "shasum": "3279d3523d11e3f5d2ec28260603085ff1db4d6f",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.2.0/com.google.firebase.dynamic-links-12.2.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.2.0"
+  },
+  "12.2.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.2.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-dxkwirmcly2KuqrBQX8qpjIZgqG6KXfNMJ81qCYobzqFghRXLt0JaFNW43OqdlN4R1Ei/JLbACm9FXFO5/RiNw==",
+    "shasum": "d3d55ca544842216f18b177cb33dcbd0e7e35261",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.2.1/com.google.firebase.dynamic-links-12.2.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.2.1"
+  },
+  "12.3.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.3.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-Tzv++T8Og/x7n5JiJOes7eishUkYdc/LHR0mkpKMYQ2xV7t+9L7319665TV9BZPRwUaAfidIZu8ZDUC50fE1TQ==",
+    "shasum": "fe544bea8a8ea24dedac4126c9427065ff50c23c",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.3.0/com.google.firebase.dynamic-links-12.3.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.3.0"
+  },
+  "12.4.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.4.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-9YcJTBrbjXLdlTkm7vkax8NgUe56PFL5NDY0j6rJaZ1B+Y3vzPB7vQZ+EFSSvIsXfj+1Mos5JiOMJp9hN/1hmA==",
+    "shasum": "743caabf27b941488a2e8abf556f2365d139ff28",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.4.0/com.google.firebase.dynamic-links-12.4.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.4.0"
+  },
+  "12.4.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.4.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-DIQszw2R7g7Vc+TsyIEcnKoMb370bb/30A9l3iiYWRu37NtxprG6fByquijQDq3mRfU16Cm92quwWFYfFqiIiw==",
+    "shasum": "76a26de626179e87ebb023a34140c1290627f15c",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.4.1/com.google.firebase.dynamic-links-12.4.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.4.1"
+  },
+  "12.5.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.5.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-jMtN4cNi78q+nn0x07XCiEX07uyattUJY3cS4IK5b+Fht9WNLk23M+3qii7v9Ia01vwwqAuiuLEr6b4Hv1izdw==",
+    "shasum": "49ac1d67a6e0a1911cd82c866815d9f45bd18066",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.5.0/com.google.firebase.dynamic-links-12.5.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.5.0"
+  },
+  "12.6.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.6.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-AAEANqbbuAGYAzaH21cQfDEPj7XFYwFiwmPFjLLjchyLPFLsYKOu0/DlPKSWmpNHuUHOHKy8hK6yHMZeRKfVnw==",
+    "shasum": "1136293389769b56f65301a8def3247b1cc382fd",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.6.0/com.google.firebase.dynamic-links-12.6.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.6.0"
+  },
+  "12.7.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.7.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-fZY5+cVpZburvp6EPrTqi7AFuXB6q6bhPjtfMc8LZJDjT3MvM5VrLye6LGtztXxtLWBOJgVKjKtuI2T93Kkh5Q==",
+    "shasum": "ec7021178c23fe2c81bdb12f8254b372a56cf115",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.7.0/com.google.firebase.dynamic-links-12.7.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.7.0"
+  },
+  "12.8.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.8.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-Em4dAMtdE7XER/yQWxoqUCzWqMJxZ101B1frZuhsYb/ESyqfuspRlLfcwgEt3PW+Xt+lSrLqp4UURil3hwe/Wg==",
+    "shasum": "8acb73dde5786e042fcad8d4f4132abac1d7da03",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.8.0/com.google.firebase.dynamic-links-12.8.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.8.0"
+  },
+  "12.9.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "12.9.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-fZgmeQWQoTTAgoh1aBJam+7SLzZYr+o55YboGBy15HWCWfbKa0WNCxo7RMJMzxUTrkO2QokcbuM9Ko4mVT6wug==",
+    "shasum": "3e919fa7e2b4bb367bef86c02985a695249b9551",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.9.0/com.google.firebase.dynamic-links-12.9.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2020.1",
+   "version": "12.9.0"
+  },
+  "6.13.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.13.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-CSCxrOSLVCLxW2xeeKSSxGEhBWr1VZ5ZVCdY2qvtLpWsKwPaCvXjZe7QiDg/qAvoyuA29Eyw/Ikg5N7kqAJAdA==",
+    "shasum": "16f7f2b793f3b869aca7e4ac5ab535cc82ca6675",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.13.0/com.google.firebase.dynamic-links-6.13.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh_name:FirebaseDynamicLinks"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "6.13.0"
+  },
+  "6.14.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.14.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-3xwEGY1UhuLRWe6G8MK4tpANW3DIvU/a+s70e/0Kzi67rNkPTAHi/nicIXgnaW1u+9x948xJ75iXtOu/jwOCbw==",
+    "shasum": "d586e627529f88f7e81ffcaf9d3bee6770ad636a",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.14.0/com.google.firebase.dynamic-links-6.14.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "6.14.0"
+  },
+  "6.14.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.14.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-YNf9GL6A3eJJOlp729VttJV7xo/ZUwxkxTRfNScWjojCYsn9aDle3G9xE7/xGOxGJtKZ04abk7gPonZwl6Sqkw==",
+    "shasum": "2ddd9c48f6c11dc5904ba62e04278758614e1cf0",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.14.1/com.google.firebase.dynamic-links-6.14.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "6.14.1"
+  },
+  "6.15.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.15.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-xl6MLY2Kz+aIujWV494JLQRmPCxC6K5+Q68XY80wkLy6qjExu48YaeP4Cq3ELpptNpZFpbOBpQRJ5zlBOVfhGw==",
+    "shasum": "c885f570d5d0e9f28012c25108982a02197fa664",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.0/com.google.firebase.dynamic-links-6.15.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "6.15.0"
+  },
+  "6.15.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.15.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-7MTk3IDlOQRrBHSYjSPlNy3QiylXWDUO8OFncywiw0toLzul9gILWxWel4HXILEfMoUW3vd1uzu9dybJhbof0g==",
+    "shasum": "c02b5b531007c8f5847269055171e348196d221b",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.1/com.google.firebase.dynamic-links-6.15.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "6.15.1"
+  },
+  "6.15.2": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.15.2"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-V2e6NYyCdiOQiPIrMoTEP0rK8S6S3bnrrXU8/mOLJtjIUbjteBILdPBt31FyZY6tHdYN7Lj7qN0OCJLodvPjLA==",
+    "shasum": "fa6ad65b557fa7bb10b677f22caecbc3f9a2fed6",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.2/com.google.firebase.dynamic-links-6.15.2.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "6.15.2"
+  },
+  "6.16.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.16.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-j5Bi91Y+jI8a1JjYsBIV6wJ360PWYjCaIrvfPRZW0qHS2auJTWavYxVOknMRqrm4JYTGvpIoe6tm3heGIw42zw==",
+    "shasum": "1c707fc420b0912ca71e2a7e81052f65b53e37e8",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.0/com.google.firebase.dynamic-links-6.16.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "6.16.0"
+  },
+  "6.16.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "6.16.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-gMtpo7JLRBe+1YTZk2Kjt9XBf2ILh3R6gpFSOlj9P7PqVL9BIOjK8xcJstyb1SOXPqpQDJDU816RU8exBm7dCg==",
+    "shasum": "d2d20839b8941ff6b963ed5a08743394df46ae2c",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.1/com.google.firebase.dynamic-links-6.16.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "6.16.1"
+  },
+  "7.0.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.0.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-EFB/iUwv+b1cQg9rh2cNtSODRWTwBU4wIKmCiNGrpuiPRS9eO+6IJ87EbiKQVXlUB1ZykIMwEkRHJpBAz724Rw==",
+    "shasum": "f83b928acc9d278d4dd2caafa2f564ff846d672b",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.0/com.google.firebase.dynamic-links-7.0.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "7.0.0"
+  },
+  "7.0.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.0.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-riDYT/tcd4YSaGBYvi1qOwwWwnuxH+oq225a5pwrCsb8x1gIbLkYkOAP3/hpWYc+lVbaIpV5rnGbp2xwnzN8cQ==",
+    "shasum": "f1c5abcfcbfce546b65424c79666a06e65be01f6",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.1/com.google.firebase.dynamic-links-7.0.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "7.0.1"
+  },
+  "7.0.2": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.0.2"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-P86vrnAqH72qwiHIBk2XQmO/mJq01BNwaE9SWDaBBjLaII3Wc1U/jTI5xDMZjPDDXZC8QcY8pC42Hqy5IfsrxA==",
+    "shasum": "912f7f4fd319c7008f4a622f1fbc576eedf708aa",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.2/com.google.firebase.dynamic-links-7.0.2.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "7.0.2"
+  },
+  "7.1.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.1.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-+lLN4PHO5TiUeU4XNraxShJa8+EDzg5dFx+/XFbDHqSqxo92LVBbXeg2zrJH3EGYIslVD+whUJQ6RdoKb8bNPw==",
+    "shasum": "8a1181c2966ec1784c79a2ceae2c645197fcc16f",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.1.0/com.google.firebase.dynamic-links-7.1.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "7.1.0"
+  },
+  "7.2.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "7.2.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-Vb4eOHSyEfG2fgwVFD1V1wnCkElGQ2I6XTfnOW1YXjQlzuBuTelPRRkO/Y7t8HTqVIgHk3up8wHgy/QZ3IoMqA==",
+    "shasum": "bbbbaa56300bbf188969793f3a44c9aad4710e0d",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.2.0/com.google.firebase.dynamic-links-7.2.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "7.2.0"
+  },
+  "8.0.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.0.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-CCXcXiF99CXkiPmaA6RvKgaY8nBzS//81i3cs4kgMvfTmjvpzck/NxBrY9mfn1VrVl061s4gEGJ1s45LLzgE7Q==",
+    "shasum": "583d2e0c3b51ed84e88f38daa2ac94e4f871baf3",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.0.0/com.google.firebase.dynamic-links-8.0.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.0.0"
+  },
+  "8.1.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.1.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-eJoTNRfyIsZOSDm6AQqXfLWnMxHR7wK59K/nhu0xHorEavRHo+CS9T+nFpm844IFo5lI4Q+XxCYE9+jn2HpqYQ==",
+    "shasum": "c6523e1c000a98888297e2cd012942dd70f31d81",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.1.0/com.google.firebase.dynamic-links-8.1.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.1.0"
+  },
+  "8.10.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.10.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-KigfFYCllXVL7kwaa5ss46SDS0pbfNoH6Q5CkmWKKGedU104XWGWaFO6rTlFJzBzauaUWZXDIHkELlyl9GQp3g==",
+    "shasum": "0bdb1d06848ff4f8ad02664a5d72cf432022db13",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.10.0/com.google.firebase.dynamic-links-8.10.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.10.0"
+  },
+  "8.10.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.10.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-2DkxQJ3x7eh3VtZiVV0yhK/V2zI+rdug0JxVFpSCA9iSGoir1U748kPrr510ksn4LRjp1pEBiIV+ZIIINX8ATA==",
+    "shasum": "f57a410e8c9379eb81955e00909aeea355540f39",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.10.1/com.google.firebase.dynamic-links-8.10.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.10.1"
+  },
+  "8.2.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.2.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-a61YGy/tAJvQXuQlcpIWU2M3hlrWap1jdN4O4FKcMEDpBhqzWe0dc6V1y5xAEEtzBasN2TWSzCdtDoGVnrH2ug==",
+    "shasum": "e7d021a89aa067a335566fbdcc92e957d2dfd515",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.2.0/com.google.firebase.dynamic-links-8.2.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.2.0"
+  },
+  "8.3.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.3.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-ADiz5eUHLT+Be5Ao4cp5z8/0APk0ObyZws0AsUXCnAQ3AEvQWgpGthVFD65lixuTO/4kkzHdzMseYz0Xnpe/hA==",
+    "shasum": "4529cf768823e168a16696beb00313b7190ff28d",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.3.0/com.google.firebase.dynamic-links-8.3.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.3.0"
+  },
+  "8.4.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.4.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-/UoDyvsZJBAmKrI1iMfSJST4hTxgLONhNQSsJRYIktA+AsbjPtWFvqXldYfBoxQPi2xsQhl6Z7r+V+3Bc2XGHQ==",
+    "shasum": "f09b3f88d725ad681b94109c1a30afee772061ca",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.4.0/com.google.firebase.dynamic-links-8.4.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.4.0"
+  },
+  "8.5.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.5.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-0Mw8M4/MtuXfZ7nFmzC6EF+6VWWpWEKFw1clZUvxrx+UICDAEevJQZmtMtTlz6MrqcV0g+x3LyoaIIj+MfxaWw==",
+    "shasum": "23a719cfe3250a3e7161cf02903f9133aa66d4f1",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.5.0/com.google.firebase.dynamic-links-8.5.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.5.0"
+  },
+  "8.6.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.6.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-l6a3wUCaS4YSOeEN+qt/96r12oIygTXJWXr9GcwS51EQwFECInpixFuohreSbK9x2fGKC1P7F+Jz5vrh3rkW4g==",
+    "shasum": "a4638e4a5fa6da0f114354a27bc139996aedb9c6",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.6.0/com.google.firebase.dynamic-links-8.6.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.6.0"
+  },
+  "8.6.1": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.6.1"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-6raKpZA7tJUNQD4NA11eMXuHEx6le5jyHPE5ewCLKz5NKKmUjw8+is7EktcL6ohOvXcr3U9XZIRQe+zCgo/tmw==",
+    "shasum": "b1be45368a5977ee23e8fc85ab6df1f64f4d0811",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.6.1/com.google.firebase.dynamic-links-8.6.1.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.6.1"
+  },
+  "8.6.2": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.6.2"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-L1k0QFzy5jECJRQmPEfJLuwC45H0ZRxIPG+xVdoIWfOnXcrdag2vM/58pnXNf81BQ4TAP5tPJDatPGQwNhjPGg==",
+    "shasum": "0b724a0c16642c89afaa41157467aba4c925028f",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.6.2/com.google.firebase.dynamic-links-8.6.2.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.6.2"
+  },
+  "8.7.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.7.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-pqh0a1KUcwRcpjEjmep2IFgwKYJXrPnI3KXQWPt+LUsMfhfaDIY0Kyr2YJiaTUS2OZsrE/l54x4ks9BEV1WZUA==",
+    "shasum": "75d71b71e387d9ddd1c45ea2d2f506fed2af4331",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.7.0/com.google.firebase.dynamic-links-8.7.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.7.0"
+  },
+  "8.8.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.8.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-zKNub9TDAYGkOHTs03h837VE3AdfV62eijhB730So+/aFgA5CM3ninKZbexLFCEBrUEzwLW8im5D4DZDSxlEsQ==",
+    "shasum": "2cb867a7aa2872ae4e8073bf2a1ea0a2805c483d",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.8.0/com.google.firebase.dynamic-links-8.8.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.8.0"
+  },
+  "8.9.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "8.9.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-XZunSFjKvUKTNH/8Idcw1Te6+GXF1vM+em36VK2qVjt+AtwoGLhRS1B09cB/V2QbgZttRSJDv94rr9Z9Ew5L2Q==",
+    "shasum": "e5fb955c0e583fff9c1ba5566155bd65189d0ae3",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.9.0/com.google.firebase.dynamic-links-8.9.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "8.9.0"
+  },
+  "9.0.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "9.0.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-uoglzZ0FKKtI8YtxhBsTbG5S4cWnN6zyPkMo5wZem0l0XmHXOkZbf7oPb/yik50gFkTGz/NsNGMjoYybjEPoMA==",
+    "shasum": "2be0e37a5f5962e20af84ffbaf760b32fd920761",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.0.0/com.google.firebase.dynamic-links-9.0.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2017.1",
+   "version": "9.0.0"
+  },
+  "9.1.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "9.1.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-FVnDch4OOYYsd+M8RMNnu/8nWJe2N7jgWkhcbpFCkF8hBnJ5tVqGQUK/wA2NZ0zNaUErzJhtgI420bhXCTglsg==",
+    "shasum": "ed52471d6bcc238628bb3df4a9fbd51419aea221",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.1.0/com.google.firebase.dynamic-links-9.1.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "9.1.0"
+  },
+  "9.2.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "9.2.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-c44GKUdtRgG5yDYDIlUmD8SKjZCitMUPRgxkXieQrdBBqKwtXjohQX0jOaBTjjAKDLNj20P8ZSilkuDf+WN4DQ==",
+    "shasum": "26669ef1ad8c0b2d2021de4010a240832ad070d8",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.2.0/com.google.firebase.dynamic-links-9.2.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "9.2.0"
+  },
+  "9.3.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "9.3.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-IlUgUei9leoDnLpY7C6pX+FaWTR0iaWlmvD3T3cZXILPV6SW3LOq75rBZzMKFnku5Jd54mCMG4TlRN8KJp1pIA==",
+    "shasum": "82954ad4f492a7fec3447b05471a816ee4c61e18",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.3.0/com.google.firebase.dynamic-links-9.3.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "9.3.0"
+  },
+  "9.4.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "9.4.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-xTGTVKS0AweO8al2B7oB0Y5UvEX53VuqpXu8C9DzF3a4CCPjvMv4whw1MD9Hh5H5jx9J7UmJQg8HX7WO2XIBYA==",
+    "shasum": "c02764f8969ce650426e384be2f5525ce43ef82d",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.4.0/com.google.firebase.dynamic-links-9.4.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "9.4.0"
+  },
+  "9.5.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "9.5.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-VBaWdkUBCUYwrn/G899+xosKYat8Iw3H0E8dNE1C6SbHlPdPnMl0PFM6cM/z4AIpFn+3C2b9x2VCn/4Rdr95NA==",
+    "shasum": "5d2264472abd499ee7b3d072615749d775f0cd2f",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.5.0/com.google.firebase.dynamic-links-9.5.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "9.5.0"
+  },
+  "9.6.0": {
+   "author": {
+    "name": "Google LLC",
+    "url": "https://firebase.google.com/docs/dynamic-links"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "9.6.0"
+   },
+   "description": "Deep link potential players to the right place inside your game.\n\nDynamic Links are smart URLs that allow you to send existing and potential players to any location within your game. They survive the game install process, so even new players see the content they're looking for when they open the game for the first time. Dynamic Links are free forever, for any scale.",
+   "displayName": "Firebase Dynamic Links",
+   "dist": {
+    "integrity": "sha512-vKhy9gYA3oC0CXOsq3Y7d67BWBU9+mE6La5TkJaCXIjLRTCn2aRp8/sAErcgyUu/I5JVJDAf0iRVjN2WINuWUQ==",
+    "shasum": "af8af221bf424ae911a6ddb2579ca92915cda965",
+    "tarball": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.6.0/com.google.firebase.dynamic-links-9.6.0.tgz"
+   },
+   "keywords": [
+    "Google",
+    "Firebase",
+    "Dynamic Links",
+    "vh-name:FirebaseDynamicLinks",
+    "vh-name:Firebase Dynamic Links"
+   ],
+   "name": "com.google.firebase.dynamic-links",
+   "unity": "2018.1",
+   "version": "9.6.0"
+  }
+ }
+}

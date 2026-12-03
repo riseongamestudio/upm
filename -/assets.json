@@ -3695,6 +3695,558 @@
   "size": 5925475,
   "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.6.0/com.google.firebase.database-9.6.0.tgz"
  },
+ "com.google.firebase.dynamic-links@10.0.0": {
+  "assetId": 825168330,
+  "integrity": "sha512-GVpBbX2gRrZ8uq7waTSLKRGOKXWlinKF6dwFHn5/ZCqi9t22ZV4V+TY0DMhWH1eeSEu3uKCIcIgOOZuKTtIutQ==",
+  "sha256": "3a5fc829fc466eed49082f05c6df1eaf8c03c7c42978bbefe5a8d763b407d145",
+  "shasum": "639539287b05b56ef6000d4c6a05d07234c802da",
+  "size": 1162869,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.0.0/com.google.firebase.dynamic-links-10.0.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.0.1": {
+  "assetId": 825169634,
+  "integrity": "sha512-VzNNtUBhZ5emKX1XiI7IVVH8ehDOjI3XVS5MtQMb6CdFseCMjgDXtaLi1q5XxjATaPwgqW/dKtsrGLoB9GuT5Q==",
+  "sha256": "6f28893e9ee30831275c7a19cfcecc8967e00b3ba71f130409a724f7b1f78468",
+  "shasum": "9f061d1388821280464104c33c401301c85d6d69",
+  "size": 1166132,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.0.1/com.google.firebase.dynamic-links-10.0.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.1.0": {
+  "assetId": 825171168,
+  "integrity": "sha512-+6kGx+V6yrpo3Z30w3G/sO19HPKx+JW7RZkF8v2UGPiTQc1/IgYRnogrX94MniNbYGIMNQi59uxNvewFVNf9Kw==",
+  "sha256": "4836c52eefe346026bd8c43dd6a69ffbc1e9e52805f6f693b6018b99c205fa57",
+  "shasum": "75dbf11234559bc5be5c0265a4d48059bd398e5b",
+  "size": 1164583,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.1.0/com.google.firebase.dynamic-links-10.1.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.1.1": {
+  "assetId": 825172510,
+  "integrity": "sha512-JUdybTRYZrWiJB7mvXM/W4c+28jhe4HcRuWQ+bacvcvlM/qNRKOx7tms677+1hwe4JyfPdyzl/ibXzoDOgRdEg==",
+  "sha256": "e61395a723409989466b61e8b0875145c141a23f2676f9fc78a14a8f18e90ec7",
+  "shasum": "c623cfdc9fd874ebcf56ebf9d78e69f44ce8d910",
+  "size": 1164486,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.1.1/com.google.firebase.dynamic-links-10.1.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.2.0": {
+  "assetId": 825173861,
+  "integrity": "sha512-F6MwG0yj3ttA+giDzMS/u2I+dh5E14I7S32CwMBf45x2NhfEAl9Ybrj4f7hkb4/Q3oQ98faS7pDDlqVrFWhfQA==",
+  "sha256": "d12e5af4b30ca90c3e576f6f31a8e571f428b3bacc82ad64beb460efa64de94f",
+  "shasum": "b2484a6bb97071f8ed7fdd6de6fd581111f932a2",
+  "size": 1170023,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.2.0/com.google.firebase.dynamic-links-10.2.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.3.0": {
+  "assetId": 825175216,
+  "integrity": "sha512-pNFoCBx/r/na8Z3ph1iqsasnzdxkg06ly3FGcgAJSqOOP44qcJLOjeNBD7MOr9gGkkRvXZJRfT+OWjd5MYGG0w==",
+  "sha256": "af82405c3ed243a5c4edbe092b65e3658549219b8cf966eb98d2aeb251b2694a",
+  "shasum": "a29f49cbf35805876c7d15d109c854672fcfec89",
+  "size": 1187102,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.3.0/com.google.firebase.dynamic-links-10.3.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.4.0": {
+  "assetId": 825176441,
+  "integrity": "sha512-5vQ/B9ki/gGgQhOY1TBRwur0hhuky4gRyZHCFGXGCiiA571ePtSQDVcXM3MGHoItrKnww6owl476/1+rJYSITQ==",
+  "sha256": "f841e689494e883b298229067dc5a6304050bd09ae5fc3718d85bd4c0201226e",
+  "shasum": "f61615e657840af4550aa98639323e4e14a3990a",
+  "size": 1169556,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.4.0/com.google.firebase.dynamic-links-10.4.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.5.0": {
+  "assetId": 825177851,
+  "integrity": "sha512-DyjUooIomqOVrlJpRdzCtiV0KnGoI8gm0aKawviHSrvs/2DKrSmnAouC+2lJwZMGVerpHWh46eSJO82SO8o0NA==",
+  "sha256": "a9ffd77be0bf0a65da08d0d0e958a1f8c6619ebddeb25cf92fdea8cdf20b65fe",
+  "shasum": "9fada7cf035acd36fda8391bd52c5bc1e1fe9fdb",
+  "size": 1166752,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.5.0/com.google.firebase.dynamic-links-10.5.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.6.0": {
+  "assetId": 825179306,
+  "integrity": "sha512-Zyb/+bTtn5Te3c+mRYkOz9+ks6sHtDesjOqj6y6aSF/0xo8VwqJ6ai6gNeuCYWR/k1WoZ2qf/m/POGuqLbwysA==",
+  "sha256": "9a1a3be684e323b51b5f1e320c33dcf9314ecf4427c01c7255ea26e730678ab6",
+  "shasum": "f0be012bca155abc78ff908a2d9a6c3f3c99b503",
+  "size": 1169033,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.6.0/com.google.firebase.dynamic-links-10.6.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@10.7.0": {
+  "assetId": 825180648,
+  "integrity": "sha512-O/kA+yNUqYjgrjfoFxjPgL6WZV/lmuul0o3AqMVMgoufexIBTJarka9S+XQdVCU7Z15lPdClBQvfmwj72hj7kQ==",
+  "sha256": "48eaa167c6006826b050c0c9f842a22db7600de7d0ef40a6ede193441cc7a4b0",
+  "shasum": "757a29e4917934cd42d3e1b07a9668bc427d95d3",
+  "size": 1166602,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/10.7.0/com.google.firebase.dynamic-links-10.7.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.0.0": {
+  "assetId": 825182217,
+  "integrity": "sha512-t5IWhQyzZcN3vFSyi0UGNX+TvzcMDOm/V7tTdWGZV+lCFzXVGF9zwRPK1Lf24CGgTWS67kaimp3lQh55jOMOoA==",
+  "sha256": "60a9465c2c9cb0192735c9ca8bfab40507fe2ec5957c68a34a79cda0d2a3bd59",
+  "shasum": "dfd404d6f1ac8ffe0fac24d4f7d3ceddcc2db4e6",
+  "size": 1166425,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.0.0/com.google.firebase.dynamic-links-11.0.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.1.0": {
+  "assetId": 825183821,
+  "integrity": "sha512-xqQTtaRO3HeAWrocwPK38UTvmLx7cDm/yNjqKEDhmjZEZ/svD8J3SJ8rGaFmjT3Ar59rIg5tPUpHMrQZL/BAdQ==",
+  "sha256": "c2b5290844fd717683b7612bfc38fcd2a803dfaaa849dc7161a2af92eca80a5f",
+  "shasum": "b429e73d87ddb225fce8a6979a5159c11dcb9df8",
+  "size": 1187951,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.1.0/com.google.firebase.dynamic-links-11.1.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.2.0": {
+  "assetId": 825185497,
+  "integrity": "sha512-HJWCciXlgdo6ecyrScKW0trGToIeBLjJ47OGYG8P+bay6vjZb7ywjFBsz0P0k53RJ1W858gFMirQLwI/5sJdxg==",
+  "sha256": "ea92be93f71d16d022ba5b552a4d0c38f60bd4c32cbb73041751bc672148f858",
+  "shasum": "782092160812a0a3f31f56222cd9254481449d7e",
+  "size": 1166535,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.2.0/com.google.firebase.dynamic-links-11.2.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.3.0": {
+  "assetId": 825186797,
+  "integrity": "sha512-B3VbmNKEkgehjHVB3e1R99WPmqe+ji+IlQaHOBPY4K4Mx1Pax7qXWJr9i7GPY6C5cK+z+q4OChjUid0hkgNTig==",
+  "sha256": "3b239f93d6c4ad3a544e8c71d9b61c15fd3d7d9cbe9e962d7b3bd5a048ed1881",
+  "shasum": "1d2ab22e2b4b7508106db9e86755ded4bb4c803a",
+  "size": 1188413,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.3.0/com.google.firebase.dynamic-links-11.3.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.4.0": {
+  "assetId": 825187915,
+  "integrity": "sha512-0j/Tf4nnTwIZXfNc+Ogx4luNPAjD6qW0yXGrRWdf8AfR7hgiXOcc03RUE8YCAhmgvmL563PYD6JWSUR1zolN7Q==",
+  "sha256": "830b8a4c31cd33b959fc952c881b86853b3c7b21a5fe9321d32489ad889a2994",
+  "shasum": "3b8fc4725de0f1b61af097067b41d0c207317f1f",
+  "size": 792180,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.4.0/com.google.firebase.dynamic-links-11.4.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.5.0": {
+  "assetId": 825189299,
+  "integrity": "sha512-3AGFJyN4KNXAiNoUC1iwJ6j2BHfUMZeD/DSJwiNhbm+t9Bs9InWkc4PLDoMMAwYnNjCtx/bDl5YyOj9oQw6dEA==",
+  "sha256": "e2ee22c4306af351cfc7e77bed64295088c56865db871289f6d27331733fab10",
+  "shasum": "10ab26a008d7dca4595ecf5e9fdcfde6d4f51ec5",
+  "size": 792316,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.5.0/com.google.firebase.dynamic-links-11.5.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.6.0": {
+  "assetId": 825190747,
+  "integrity": "sha512-p29DPKUTyz2FiWIqG4628WzBUXVeLBO8Z0GFSd7dzBZI2RADtz8t56mpHnW7Qtuk2fmz6ehdkGN2d687P6DXGA==",
+  "sha256": "d847367f1f145c3a6ea16de015b9d070bd65831fdee1606c828eb48d390ef182",
+  "shasum": "30328d04d3ee3c971654f879d0f42710c567a625",
+  "size": 792214,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.6.0/com.google.firebase.dynamic-links-11.6.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.7.0": {
+  "assetId": 825192458,
+  "integrity": "sha512-+oeoz2ilMauAd95QQIsFhk7QQK1oM/nIJDTmkF9QuYdZtlrrTBa+/8kK3AkgQChtJAvwL0S4rFnJ+eP73a0fbw==",
+  "sha256": "53a748597d0d8788e67a42b2e4830abfb54819269f4fc29ac2e3f22093174a34",
+  "shasum": "13b17e4fec4ad00d85f4495d15b3b84b4376499d",
+  "size": 794139,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.7.0/com.google.firebase.dynamic-links-11.7.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.8.0": {
+  "assetId": 825194098,
+  "integrity": "sha512-srel/NSb1/IZfQNGpQBYukjo7ER1bxJffw/WiM7xIeKrSKeuBQoz0+5GBN9efsVv4OuEagIbQwdFSNdPPbn9WQ==",
+  "sha256": "d9d497bd905f1acf87e27b159582bd5e035db1c721ef1a0eec7b5048de8db383",
+  "shasum": "86b61d1fa76eec40cfc8e7bd7a779c40a3a92ec0",
+  "size": 793948,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.8.0/com.google.firebase.dynamic-links-11.8.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.8.1": {
+  "assetId": 825195301,
+  "integrity": "sha512-lFDsVDqAjFchlhhxrtmvuGzjG0/fD6q8AObNJYS+H7J31LIlqqcAIjdvyPBz4vH6hm/4KMp85KrjrqNWrTn/aA==",
+  "sha256": "c7f036df1a8de83f31aab6cd1bb1876e8dc15d95976faf6b80823b6c03ba0665",
+  "shasum": "ae5fffb8590334e9e95f0dd5158584c398130a5c",
+  "size": 794158,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.8.1/com.google.firebase.dynamic-links-11.8.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@11.9.0": {
+  "assetId": 825196428,
+  "integrity": "sha512-bkWNGa2Q8dduxF/U2KjWlA8gsYS/EWZIKVDisccYhm2MJLXqRMqAwNeRFl35q73QppjP2zsnamD9nO45vt/RTg==",
+  "sha256": "99f059c7b47da28322345b4f12fd4d84747fe6c361b9f1890a0ab72c1979508c",
+  "shasum": "cf0244df48997a01f8f2b4b21948a0a78254e879",
+  "size": 795106,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/11.9.0/com.google.firebase.dynamic-links-11.9.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.0.0": {
+  "assetId": 825197650,
+  "integrity": "sha512-ky+QsnVMuYE+UyiH0+NVFpOUhNDi5cBKZyJ0hDknmCgCGoS2R0GfmzUfA7C6I/u+WWyZGRxvBmbQSnpzWuT7xg==",
+  "sha256": "2d7333aa05dcb48d7690deac871a936139ca8bd7c96a0a1c3f6c22fb094b2165",
+  "shasum": "fd3ac5f086ae4121ecd76aed3510375c15835903",
+  "size": 818721,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.0.0/com.google.firebase.dynamic-links-12.0.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.1.0": {
+  "assetId": 825198836,
+  "integrity": "sha512-E+BvqCH18yrTWflcNHWGSUs02cOdfXoWhPgD9fr18j0wiubXr71j+vRFMjDboJQjDPUaL0B0DIV+nmpTKMrp3g==",
+  "sha256": "a4ecfb8852bbf0a93440907c601c90ab012df8a2194e90781af8c7009d53232e",
+  "shasum": "4802f0e82e980f0898a54c29c16b84dc043d968f",
+  "size": 819227,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.1.0/com.google.firebase.dynamic-links-12.1.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.10.0": {
+  "assetId": 825213194,
+  "integrity": "sha512-/iSiZxyRX5luhBmqGWh8Jm+gD0ZR/F2pI5EDNyoT7kEVmXZ16iK3bSttu4nsKDYSpFCBgpOpOwDej9vz88C18Q==",
+  "sha256": "6818e0ed8641ec2823f8c30bf7bc9eb6bbe1e08a675d98ccabf590d5a1549c7f",
+  "shasum": "273975242a226bf32ce1501d47c8f7672210b5b8",
+  "size": 829800,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.10.0/com.google.firebase.dynamic-links-12.10.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.10.1": {
+  "assetId": 825214668,
+  "integrity": "sha512-30FHaCChHWwvd4jQgJGH9LF8NXSN/udwHGN/L++g3xhp/mTjCFJpit5wh22oo/nedpT6f5OGZGLpRVO7pmju7Q==",
+  "sha256": "086865094add994d8803208b7413acb1853618a3152c3bce2df62e9d31d10f08",
+  "shasum": "dd13e888592321280645d47bf89a239e7dd3ea7b",
+  "size": 809960,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.10.1/com.google.firebase.dynamic-links-12.10.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.2.0": {
+  "assetId": 825199818,
+  "integrity": "sha512-G3HvoSvhmRV3EiCHe7j9wU8u0zO9rpYJYGbpXc9mh2Y22IB6zwfYVOyNZUocLTViVlxidNlsvmvOqY2AxDmM7g==",
+  "sha256": "c06697607ebd871d4843b9f87f1d01a6656afcf918abf3ced08c4d73d8f7fce1",
+  "shasum": "3279d3523d11e3f5d2ec28260603085ff1db4d6f",
+  "size": 810265,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.2.0/com.google.firebase.dynamic-links-12.2.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.2.1": {
+  "assetId": 825201246,
+  "integrity": "sha512-dxkwirmcly2KuqrBQX8qpjIZgqG6KXfNMJ81qCYobzqFghRXLt0JaFNW43OqdlN4R1Ei/JLbACm9FXFO5/RiNw==",
+  "sha256": "7e0cc7e49749a4f1e1f9e3a659c6655b1611fec0e13143ea8539926c01d91116",
+  "shasum": "d3d55ca544842216f18b177cb33dcbd0e7e35261",
+  "size": 810129,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.2.1/com.google.firebase.dynamic-links-12.2.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.3.0": {
+  "assetId": 825202362,
+  "integrity": "sha512-Tzv++T8Og/x7n5JiJOes7eishUkYdc/LHR0mkpKMYQ2xV7t+9L7319665TV9BZPRwUaAfidIZu8ZDUC50fE1TQ==",
+  "sha256": "3d12b516520b750c343673348ddbf1e9d927309e8be3eb5f20b43be523f856b1",
+  "shasum": "fe544bea8a8ea24dedac4126c9427065ff50c23c",
+  "size": 812266,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.3.0/com.google.firebase.dynamic-links-12.3.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.4.0": {
+  "assetId": 825203704,
+  "integrity": "sha512-9YcJTBrbjXLdlTkm7vkax8NgUe56PFL5NDY0j6rJaZ1B+Y3vzPB7vQZ+EFSSvIsXfj+1Mos5JiOMJp9hN/1hmA==",
+  "sha256": "24530b6a33a590f9d8d94cf3a046d299eca552dcfd2785b01f1213600daf4205",
+  "shasum": "743caabf27b941488a2e8abf556f2365d139ff28",
+  "size": 814771,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.4.0/com.google.firebase.dynamic-links-12.4.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.4.1": {
+  "assetId": 825205067,
+  "integrity": "sha512-DIQszw2R7g7Vc+TsyIEcnKoMb370bb/30A9l3iiYWRu37NtxprG6fByquijQDq3mRfU16Cm92quwWFYfFqiIiw==",
+  "sha256": "546561d27986b66ed361bb14d689af68755ff2f37f6d1abc5364f633fc8a175a",
+  "shasum": "76a26de626179e87ebb023a34140c1290627f15c",
+  "size": 835288,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.4.1/com.google.firebase.dynamic-links-12.4.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.5.0": {
+  "assetId": 825206529,
+  "integrity": "sha512-jMtN4cNi78q+nn0x07XCiEX07uyattUJY3cS4IK5b+Fht9WNLk23M+3qii7v9Ia01vwwqAuiuLEr6b4Hv1izdw==",
+  "sha256": "44f9f1c22c242f6390b43537b3c1eeac7ada54d383ccb3feefbc4c60a1903661",
+  "shasum": "49ac1d67a6e0a1911cd82c866815d9f45bd18066",
+  "size": 835298,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.5.0/com.google.firebase.dynamic-links-12.5.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.6.0": {
+  "assetId": 825207806,
+  "integrity": "sha512-AAEANqbbuAGYAzaH21cQfDEPj7XFYwFiwmPFjLLjchyLPFLsYKOu0/DlPKSWmpNHuUHOHKy8hK6yHMZeRKfVnw==",
+  "sha256": "3a4b531c04c7a7157232a27c035de8119a12a9d0d3eddd79d3ae994688e8696e",
+  "shasum": "1136293389769b56f65301a8def3247b1cc382fd",
+  "size": 814198,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.6.0/com.google.firebase.dynamic-links-12.6.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.7.0": {
+  "assetId": 825209134,
+  "integrity": "sha512-fZY5+cVpZburvp6EPrTqi7AFuXB6q6bhPjtfMc8LZJDjT3MvM5VrLye6LGtztXxtLWBOJgVKjKtuI2T93Kkh5Q==",
+  "sha256": "05369a054cc90b1670c471785ff977353fab99fa32f4c4ccb0efc056d3720a59",
+  "shasum": "ec7021178c23fe2c81bdb12f8254b372a56cf115",
+  "size": 814497,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.7.0/com.google.firebase.dynamic-links-12.7.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.8.0": {
+  "assetId": 825210494,
+  "integrity": "sha512-Em4dAMtdE7XER/yQWxoqUCzWqMJxZ101B1frZuhsYb/ESyqfuspRlLfcwgEt3PW+Xt+lSrLqp4UURil3hwe/Wg==",
+  "sha256": "04bb8bc71df13cce2c1d18b3c1699d6058f16398abec4f4a6e3851f0c0b9a6f3",
+  "shasum": "8acb73dde5786e042fcad8d4f4132abac1d7da03",
+  "size": 814586,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.8.0/com.google.firebase.dynamic-links-12.8.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@12.9.0": {
+  "assetId": 825211776,
+  "integrity": "sha512-fZgmeQWQoTTAgoh1aBJam+7SLzZYr+o55YboGBy15HWCWfbKa0WNCxo7RMJMzxUTrkO2QokcbuM9Ko4mVT6wug==",
+  "sha256": "35a74d97af211f0516e2574535aba960dac9dd69a5ad75e9900eb81d77e0ab3a",
+  "shasum": "3e919fa7e2b4bb367bef86c02985a695249b9551",
+  "size": 814490,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/12.9.0/com.google.firebase.dynamic-links-12.9.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@6.13.0": {
+  "assetId": 825125933,
+  "integrity": "sha512-CSCxrOSLVCLxW2xeeKSSxGEhBWr1VZ5ZVCdY2qvtLpWsKwPaCvXjZe7QiDg/qAvoyuA29Eyw/Ikg5N7kqAJAdA==",
+  "sha256": "9beb587c7079d803438b51a7b32fc3cb4314a1438512efdc1b1f77ba78d043d5",
+  "shasum": "16f7f2b793f3b869aca7e4ac5ab535cc82ca6675",
+  "size": 796355,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.13.0/com.google.firebase.dynamic-links-6.13.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@6.14.0": {
+  "assetId": 825127207,
+  "integrity": "sha512-3xwEGY1UhuLRWe6G8MK4tpANW3DIvU/a+s70e/0Kzi67rNkPTAHi/nicIXgnaW1u+9x948xJ75iXtOu/jwOCbw==",
+  "sha256": "a28bcbf659db1bc698bdbfceaaf6bc7b9c77c119f44f86806f9c8c7d61b1a424",
+  "shasum": "d586e627529f88f7e81ffcaf9d3bee6770ad636a",
+  "size": 823498,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.14.0/com.google.firebase.dynamic-links-6.14.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@6.14.1": {
+  "assetId": 825128333,
+  "integrity": "sha512-YNf9GL6A3eJJOlp729VttJV7xo/ZUwxkxTRfNScWjojCYsn9aDle3G9xE7/xGOxGJtKZ04abk7gPonZwl6Sqkw==",
+  "sha256": "c3e63db22fd49219acdd714780113e4d211b114225cf8807c925545512e39887",
+  "shasum": "2ddd9c48f6c11dc5904ba62e04278758614e1cf0",
+  "size": 823977,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.14.1/com.google.firebase.dynamic-links-6.14.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@6.15.0": {
+  "assetId": 825129355,
+  "integrity": "sha512-xl6MLY2Kz+aIujWV494JLQRmPCxC6K5+Q68XY80wkLy6qjExu48YaeP4Cq3ELpptNpZFpbOBpQRJ5zlBOVfhGw==",
+  "sha256": "c843c57b2a71e7aebeff98d756391f7ece4af47925b81ecbc9d2a8c3a9b54d69",
+  "shasum": "c885f570d5d0e9f28012c25108982a02197fa664",
+  "size": 841910,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.0/com.google.firebase.dynamic-links-6.15.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@6.15.1": {
+  "assetId": 825130495,
+  "integrity": "sha512-7MTk3IDlOQRrBHSYjSPlNy3QiylXWDUO8OFncywiw0toLzul9gILWxWel4HXILEfMoUW3vd1uzu9dybJhbof0g==",
+  "sha256": "2b64bc27e5e61ee6f28a72b1fe08c237d959a0666c0e6e1978e73b696a828eda",
+  "shasum": "c02b5b531007c8f5847269055171e348196d221b",
+  "size": 841834,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.1/com.google.firebase.dynamic-links-6.15.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@6.15.2": {
+  "assetId": 825131640,
+  "integrity": "sha512-V2e6NYyCdiOQiPIrMoTEP0rK8S6S3bnrrXU8/mOLJtjIUbjteBILdPBt31FyZY6tHdYN7Lj7qN0OCJLodvPjLA==",
+  "sha256": "0b5387f92bec5eea83e5ffdb9c0cc3760471e3d801f414c54f9a85c098242a6f",
+  "shasum": "fa6ad65b557fa7bb10b677f22caecbc3f9a2fed6",
+  "size": 841851,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.2/com.google.firebase.dynamic-links-6.15.2.tgz"
+ },
+ "com.google.firebase.dynamic-links@6.16.0": {
+  "assetId": 825133002,
+  "integrity": "sha512-j5Bi91Y+jI8a1JjYsBIV6wJ360PWYjCaIrvfPRZW0qHS2auJTWavYxVOknMRqrm4JYTGvpIoe6tm3heGIw42zw==",
+  "sha256": "42ec39c7eee3a68cde2d125df1577abdbf46b2735d4cc2c3bc247fa58d57c0bc",
+  "shasum": "1c707fc420b0912ca71e2a7e81052f65b53e37e8",
+  "size": 851167,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.0/com.google.firebase.dynamic-links-6.16.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@6.16.1": {
+  "assetId": 825134162,
+  "integrity": "sha512-gMtpo7JLRBe+1YTZk2Kjt9XBf2ILh3R6gpFSOlj9P7PqVL9BIOjK8xcJstyb1SOXPqpQDJDU816RU8exBm7dCg==",
+  "sha256": "207c20e035f9b9ca0f5872300e9c631d70edefa8651fc526de101c5efb1eb4fd",
+  "shasum": "d2d20839b8941ff6b963ed5a08743394df46ae2c",
+  "size": 793834,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.1/com.google.firebase.dynamic-links-6.16.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@7.0.0": {
+  "assetId": 825135289,
+  "integrity": "sha512-EFB/iUwv+b1cQg9rh2cNtSODRWTwBU4wIKmCiNGrpuiPRS9eO+6IJ87EbiKQVXlUB1ZykIMwEkRHJpBAz724Rw==",
+  "sha256": "4fd1aa6d4a92cd1056c327e970c4e03cefdbd1af9fb365c73ba4fa1b9104cddd",
+  "shasum": "f83b928acc9d278d4dd2caafa2f564ff846d672b",
+  "size": 789421,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.0/com.google.firebase.dynamic-links-7.0.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@7.0.1": {
+  "assetId": 825137148,
+  "integrity": "sha512-riDYT/tcd4YSaGBYvi1qOwwWwnuxH+oq225a5pwrCsb8x1gIbLkYkOAP3/hpWYc+lVbaIpV5rnGbp2xwnzN8cQ==",
+  "sha256": "3fe75455c28b61c6d0d3c3ab47d6b1a3627a0db70d5110b44069a1353ca26d7e",
+  "shasum": "f1c5abcfcbfce546b65424c79666a06e65be01f6",
+  "size": 789356,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.1/com.google.firebase.dynamic-links-7.0.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@7.0.2": {
+  "assetId": 825138393,
+  "integrity": "sha512-P86vrnAqH72qwiHIBk2XQmO/mJq01BNwaE9SWDaBBjLaII3Wc1U/jTI5xDMZjPDDXZC8QcY8pC42Hqy5IfsrxA==",
+  "sha256": "d69e0a0b844dafe5fb5d4b23fbd06f810f9bd17fab8bc5125983cd2c97c3f512",
+  "shasum": "912f7f4fd319c7008f4a622f1fbc576eedf708aa",
+  "size": 789382,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.2/com.google.firebase.dynamic-links-7.0.2.tgz"
+ },
+ "com.google.firebase.dynamic-links@7.1.0": {
+  "assetId": 825139637,
+  "integrity": "sha512-+lLN4PHO5TiUeU4XNraxShJa8+EDzg5dFx+/XFbDHqSqxo92LVBbXeg2zrJH3EGYIslVD+whUJQ6RdoKb8bNPw==",
+  "sha256": "90d559f2aadb950de66a5a2ec07aae1be33da4a009b0255c6e1ce25b2e0506d8",
+  "shasum": "8a1181c2966ec1784c79a2ceae2c645197fcc16f",
+  "size": 790406,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.1.0/com.google.firebase.dynamic-links-7.1.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@7.2.0": {
+  "assetId": 825141247,
+  "integrity": "sha512-Vb4eOHSyEfG2fgwVFD1V1wnCkElGQ2I6XTfnOW1YXjQlzuBuTelPRRkO/Y7t8HTqVIgHk3up8wHgy/QZ3IoMqA==",
+  "sha256": "6f5b782b7f8988b9d6841e3e8e1d2d644b1f507202066aa7e3dc1941f7fab5cc",
+  "shasum": "bbbbaa56300bbf188969793f3a44c9aad4710e0d",
+  "size": 1121018,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.2.0/com.google.firebase.dynamic-links-7.2.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.0.0": {
+  "assetId": 825142923,
+  "integrity": "sha512-CCXcXiF99CXkiPmaA6RvKgaY8nBzS//81i3cs4kgMvfTmjvpzck/NxBrY9mfn1VrVl061s4gEGJ1s45LLzgE7Q==",
+  "sha256": "bf7f92ed2af0f9fc39eb3948f6c60c028b9741a9d8938137b08ddd6c906849a3",
+  "shasum": "583d2e0c3b51ed84e88f38daa2ac94e4f871baf3",
+  "size": 1094508,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.0.0/com.google.firebase.dynamic-links-8.0.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.1.0": {
+  "assetId": 825143871,
+  "integrity": "sha512-eJoTNRfyIsZOSDm6AQqXfLWnMxHR7wK59K/nhu0xHorEavRHo+CS9T+nFpm844IFo5lI4Q+XxCYE9+jn2HpqYQ==",
+  "sha256": "69dbaa61b9065864520ca95c7c65d3f1649e28b877cb7fdfa71534796a34dd49",
+  "shasum": "c6523e1c000a98888297e2cd012942dd70f31d81",
+  "size": 1094598,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.1.0/com.google.firebase.dynamic-links-8.1.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.10.0": {
+  "assetId": 825156813,
+  "integrity": "sha512-KigfFYCllXVL7kwaa5ss46SDS0pbfNoH6Q5CkmWKKGedU104XWGWaFO6rTlFJzBzauaUWZXDIHkELlyl9GQp3g==",
+  "sha256": "572fd58b3e7c33a6afacb85208211cf2a05e0fac789b34bca0d748a4cabae9d7",
+  "shasum": "0bdb1d06848ff4f8ad02664a5d72cf432022db13",
+  "size": 1093402,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.10.0/com.google.firebase.dynamic-links-8.10.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.10.1": {
+  "assetId": 825158118,
+  "integrity": "sha512-2DkxQJ3x7eh3VtZiVV0yhK/V2zI+rdug0JxVFpSCA9iSGoir1U748kPrr510ksn4LRjp1pEBiIV+ZIIINX8ATA==",
+  "sha256": "5ff5b27066b9c4a5886d7c7b96d904da5e83c07e39b8b41104940e776c3c8a8f",
+  "shasum": "f57a410e8c9379eb81955e00909aeea355540f39",
+  "size": 1093683,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.10.1/com.google.firebase.dynamic-links-8.10.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.2.0": {
+  "assetId": 825145025,
+  "integrity": "sha512-a61YGy/tAJvQXuQlcpIWU2M3hlrWap1jdN4O4FKcMEDpBhqzWe0dc6V1y5xAEEtzBasN2TWSzCdtDoGVnrH2ug==",
+  "sha256": "74423f865a635084c222acf51c6f460f4a9075dcfd019c8cbfa1be9a10b321f6",
+  "shasum": "e7d021a89aa067a335566fbdcc92e957d2dfd515",
+  "size": 1089054,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.2.0/com.google.firebase.dynamic-links-8.2.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.3.0": {
+  "assetId": 825146131,
+  "integrity": "sha512-ADiz5eUHLT+Be5Ao4cp5z8/0APk0ObyZws0AsUXCnAQ3AEvQWgpGthVFD65lixuTO/4kkzHdzMseYz0Xnpe/hA==",
+  "sha256": "5f11a0fd04c522b9c1f6338161dba1de8f2b2ed66d36d86b7cec6247a1759230",
+  "shasum": "4529cf768823e168a16696beb00313b7190ff28d",
+  "size": 1088941,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.3.0/com.google.firebase.dynamic-links-8.3.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.4.0": {
+  "assetId": 825147231,
+  "integrity": "sha512-/UoDyvsZJBAmKrI1iMfSJST4hTxgLONhNQSsJRYIktA+AsbjPtWFvqXldYfBoxQPi2xsQhl6Z7r+V+3Bc2XGHQ==",
+  "sha256": "b0a44ccb49ffe0debf305b3199df36e9d3c29bd6415747eeb7795447a5462eab",
+  "shasum": "f09b3f88d725ad681b94109c1a30afee772061ca",
+  "size": 1104128,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.4.0/com.google.firebase.dynamic-links-8.4.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.5.0": {
+  "assetId": 825148623,
+  "integrity": "sha512-0Mw8M4/MtuXfZ7nFmzC6EF+6VWWpWEKFw1clZUvxrx+UICDAEevJQZmtMtTlz6MrqcV0g+x3LyoaIIj+MfxaWw==",
+  "sha256": "c3024805a680f43b1396f2ba547205bdbd52c7c6648a3e086588d8541acdf750",
+  "shasum": "23a719cfe3250a3e7161cf02903f9133aa66d4f1",
+  "size": 1099746,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.5.0/com.google.firebase.dynamic-links-8.5.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.6.0": {
+  "assetId": 825149674,
+  "integrity": "sha512-l6a3wUCaS4YSOeEN+qt/96r12oIygTXJWXr9GcwS51EQwFECInpixFuohreSbK9x2fGKC1P7F+Jz5vrh3rkW4g==",
+  "sha256": "af9ab5850b765a3b6f5d4d5b514cea05cbadc224a08bf2fea52cb0ad709eace0",
+  "shasum": "a4638e4a5fa6da0f114354a27bc139996aedb9c6",
+  "size": 1099672,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.6.0/com.google.firebase.dynamic-links-8.6.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.6.1": {
+  "assetId": 825150754,
+  "integrity": "sha512-6raKpZA7tJUNQD4NA11eMXuHEx6le5jyHPE5ewCLKz5NKKmUjw8+is7EktcL6ohOvXcr3U9XZIRQe+zCgo/tmw==",
+  "sha256": "2ccad2edb4ef5d56cea4aba03e9784f99a100c602145f36cd7d034071707c15a",
+  "shasum": "b1be45368a5977ee23e8fc85ab6df1f64f4d0811",
+  "size": 1099680,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.6.1/com.google.firebase.dynamic-links-8.6.1.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.6.2": {
+  "assetId": 825151680,
+  "integrity": "sha512-L1k0QFzy5jECJRQmPEfJLuwC45H0ZRxIPG+xVdoIWfOnXcrdag2vM/58pnXNf81BQ4TAP5tPJDatPGQwNhjPGg==",
+  "sha256": "c027371436057aa8e988bc1a0811deed303e6c83d028da320383ccbb2b0cdd8e",
+  "shasum": "0b724a0c16642c89afaa41157467aba4c925028f",
+  "size": 1099854,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.6.2/com.google.firebase.dynamic-links-8.6.2.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.7.0": {
+  "assetId": 825153045,
+  "integrity": "sha512-pqh0a1KUcwRcpjEjmep2IFgwKYJXrPnI3KXQWPt+LUsMfhfaDIY0Kyr2YJiaTUS2OZsrE/l54x4ks9BEV1WZUA==",
+  "sha256": "081e93bb59ae506141dc4aaf8337fa54a9ae8d266e529a1c74bf7782d2eab81e",
+  "shasum": "75d71b71e387d9ddd1c45ea2d2f506fed2af4331",
+  "size": 1192985,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.7.0/com.google.firebase.dynamic-links-8.7.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.8.0": {
+  "assetId": 825154337,
+  "integrity": "sha512-zKNub9TDAYGkOHTs03h837VE3AdfV62eijhB730So+/aFgA5CM3ninKZbexLFCEBrUEzwLW8im5D4DZDSxlEsQ==",
+  "sha256": "a4a07c208355e6c79d9ae9be3802cf4576874ed2ce8830eba8213ab885a5eacf",
+  "shasum": "2cb867a7aa2872ae4e8073bf2a1ea0a2805c483d",
+  "size": 1097446,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.8.0/com.google.firebase.dynamic-links-8.8.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@8.9.0": {
+  "assetId": 825155583,
+  "integrity": "sha512-XZunSFjKvUKTNH/8Idcw1Te6+GXF1vM+em36VK2qVjt+AtwoGLhRS1B09cB/V2QbgZttRSJDv94rr9Z9Ew5L2Q==",
+  "sha256": "a4130c2fd5a9c498bf26bd2c3bfc105516b428f8699625c67e715684da354e68",
+  "shasum": "e5fb955c0e583fff9c1ba5566155bd65189d0ae3",
+  "size": 1097809,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/8.9.0/com.google.firebase.dynamic-links-8.9.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@9.0.0": {
+  "assetId": 825159501,
+  "integrity": "sha512-uoglzZ0FKKtI8YtxhBsTbG5S4cWnN6zyPkMo5wZem0l0XmHXOkZbf7oPb/yik50gFkTGz/NsNGMjoYybjEPoMA==",
+  "sha256": "c7d2599771a3672c13b04850f92fb5f370a0ef72944736b87eca3bec5a137649",
+  "shasum": "2be0e37a5f5962e20af84ffbaf760b32fd920761",
+  "size": 1173228,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.0.0/com.google.firebase.dynamic-links-9.0.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@9.1.0": {
+  "assetId": 825160547,
+  "integrity": "sha512-FVnDch4OOYYsd+M8RMNnu/8nWJe2N7jgWkhcbpFCkF8hBnJ5tVqGQUK/wA2NZ0zNaUErzJhtgI420bhXCTglsg==",
+  "sha256": "a4d8419de6d31309490c17618b3cc6536ddefb0690210c3aa7e2a673c574bf38",
+  "shasum": "ed52471d6bcc238628bb3df4a9fbd51419aea221",
+  "size": 1173557,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.1.0/com.google.firebase.dynamic-links-9.1.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@9.2.0": {
+  "assetId": 825161738,
+  "integrity": "sha512-c44GKUdtRgG5yDYDIlUmD8SKjZCitMUPRgxkXieQrdBBqKwtXjohQX0jOaBTjjAKDLNj20P8ZSilkuDf+WN4DQ==",
+  "sha256": "0c1227f8a92ba441d121f93d734879024617af7448701a3971e8ef057616ed11",
+  "shasum": "26669ef1ad8c0b2d2021de4010a240832ad070d8",
+  "size": 1152334,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.2.0/com.google.firebase.dynamic-links-9.2.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@9.3.0": {
+  "assetId": 825162989,
+  "integrity": "sha512-IlUgUei9leoDnLpY7C6pX+FaWTR0iaWlmvD3T3cZXILPV6SW3LOq75rBZzMKFnku5Jd54mCMG4TlRN8KJp1pIA==",
+  "sha256": "b4c4bc766035f2e9679f5ac2cfed6ca115646ffc5b0620e981cc1c03f8bedc88",
+  "shasum": "82954ad4f492a7fec3447b05471a816ee4c61e18",
+  "size": 1152301,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.3.0/com.google.firebase.dynamic-links-9.3.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@9.4.0": {
+  "assetId": 825164284,
+  "integrity": "sha512-xTGTVKS0AweO8al2B7oB0Y5UvEX53VuqpXu8C9DzF3a4CCPjvMv4whw1MD9Hh5H5jx9J7UmJQg8HX7WO2XIBYA==",
+  "sha256": "79819090000777a118c29bd176f9e61ecd5efba33ac9bb8f5e43c1e30e24f0db",
+  "shasum": "c02764f8969ce650426e384be2f5525ce43ef82d",
+  "size": 1152029,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.4.0/com.google.firebase.dynamic-links-9.4.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@9.5.0": {
+  "assetId": 825165481,
+  "integrity": "sha512-VBaWdkUBCUYwrn/G899+xosKYat8Iw3H0E8dNE1C6SbHlPdPnMl0PFM6cM/z4AIpFn+3C2b9x2VCn/4Rdr95NA==",
+  "sha256": "8194f316c331659cce35f0c6dfe67791603892c51c876f52747881bb6099f7d3",
+  "shasum": "5d2264472abd499ee7b3d072615749d775f0cd2f",
+  "size": 1151929,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.5.0/com.google.firebase.dynamic-links-9.5.0.tgz"
+ },
+ "com.google.firebase.dynamic-links@9.6.0": {
+  "assetId": 825166997,
+  "integrity": "sha512-vKhy9gYA3oC0CXOsq3Y7d67BWBU9+mE6La5TkJaCXIjLRTCn2aRp8/sAErcgyUu/I5JVJDAf0iRVjN2WINuWUQ==",
+  "sha256": "b2ab7a5e66bb92d6e850faf50cd358c31aa9307009ac54c76a8d0b7c9435be87",
+  "shasum": "af8af221bf424ae911a6ddb2579ca92915cda965",
+  "size": 1152077,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.6.0/com.google.firebase.dynamic-links-9.6.0.tgz"
+ },
  "com.google.firebase.firebaseai@12.10.0": {
   "assetId": 800073688,
   "integrity": "sha512-0KpztLg9kvvmXJSzwAlq7B8egx2CHp4sBLOVr6KfvE4EbUuZfyo4zkUOmWbseDivOQm83gqopR4nb794aQWnyA==",
@@ -5574,6 +6126,110 @@
   "shasum": "6a9889d91be346ec6953f08909358f497a276aef",
   "size": 904965,
   "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.6.0/com.google.firebase.installations-9.6.0.tgz"
+ },
+ "com.google.firebase.instance-id@6.13.0": {
+  "assetId": 825126117,
+  "integrity": "sha512-mot+BChPFwVzIpuM0xlkVTpfGU3Bqv8+nXu7APl/l0kDkoEZOXW4QtokG4C0M60bGA77rlHfKBkiBBUlKGZoAQ==",
+  "sha256": "1bbcc421b504998a57aba3f1f7f1cae314aaddc82ef5136c563ecff111629fe9",
+  "shasum": "751cdb99b14de7ed127fed3bc18d186a4c6a8bc3",
+  "size": 859937,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.13.0/com.google.firebase.instance-id-6.13.0.tgz"
+ },
+ "com.google.firebase.instance-id@6.14.0": {
+  "assetId": 825127349,
+  "integrity": "sha512-bbX1NxDYaq+bKzp3fZ3tOnCvps0qvVz7rUGfi91zYYFfks6IMgjtZZCp3xCPh0ta1SVNAXyv/ODk1eFr8BFSLA==",
+  "sha256": "2ea355ceccb4cb45601ffa261a289c042d6ad30fad079b5ee09fad99e198259d",
+  "shasum": "339e06b726396f86fedd71dd2f4e3e8cfaa1188c",
+  "size": 886418,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.14.0/com.google.firebase.instance-id-6.14.0.tgz"
+ },
+ "com.google.firebase.instance-id@6.14.1": {
+  "assetId": 825128472,
+  "integrity": "sha512-Q7MXGbw/jAqUqPoS8v5OfE15/PURWPCTFT5E1+41e7FGtnctN5QdGt5NwEzDLLNcBeYGu3v9nG22YKTa5jhPsQ==",
+  "sha256": "1230de8ec636f449d68c2c58b09509ed022b2187b5b6bd0fdf26cf32350737c0",
+  "shasum": "89209e2ed4639d7f6cdeb867451263f98f2d2f41",
+  "size": 887420,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.14.1/com.google.firebase.instance-id-6.14.1.tgz"
+ },
+ "com.google.firebase.instance-id@6.15.0": {
+  "assetId": 825129501,
+  "integrity": "sha512-v55y6eDcsL2XZ9SYyC7HHB7DY2EqaoKvuowWlJlUveRQkmWhkzuculU7dVKgJrUDZxuIeLPx8NUAqCBJ9KbTwQ==",
+  "sha256": "c548b3bae8a184a1e3427864a49c1fb2783c3c784fd4ee361aee45820d0ba144",
+  "shasum": "fbbcf74b2a97ba8e697e1d8e2bc3035fb5dea9b8",
+  "size": 916826,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.0/com.google.firebase.instance-id-6.15.0.tgz"
+ },
+ "com.google.firebase.instance-id@6.15.1": {
+  "assetId": 825130611,
+  "integrity": "sha512-GlHg8heSo1K+VKpYWzLyJclUvFsr3OVq4fNW/f0ineB5nhKjCBWoVMh7Q00HFA32Ped4Oo/uZW1WP0gQggpevw==",
+  "sha256": "f29e301d083ca7b931bd82c45b987f15047a402ff7fb6b2c7376fa2db8665ff5",
+  "shasum": "0e3e8f77d4759178980e9194cad26e19bb71e38e",
+  "size": 988292,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.1/com.google.firebase.instance-id-6.15.1.tgz"
+ },
+ "com.google.firebase.instance-id@6.15.2": {
+  "assetId": 825131760,
+  "integrity": "sha512-8AElg/5EZgfVBkasc5/fYNuhT1LPg0oBfhJwLIxOK+2aghTttiZ9aaVetNfqS34v9bMz0LQ1iejYVpoNRy6VSg==",
+  "sha256": "97d31041c67f7f2371bbb022dc6a4f3b5d7b1389399aa26d96c77ee6e336c08f",
+  "shasum": "e74d9b306eae97bf61a587301a2fdceed7115746",
+  "size": 988313,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.15.2/com.google.firebase.instance-id-6.15.2.tgz"
+ },
+ "com.google.firebase.instance-id@6.16.0": {
+  "assetId": 825133131,
+  "integrity": "sha512-HriGqZztwwYo1wX4Ko3TFqTLoFm7U2qKh9QGkGn3zeHqyUu8wpeLycSE5qWr/hOxoGXlARevwhd3pRcNZSc66g==",
+  "sha256": "d65dad7e66509acd56e23714677bbf79f227b899f63e6af99eeef627b2dfd4c1",
+  "shasum": "80571529782be3e325bf305e9e324e6c94926161",
+  "size": 983927,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.0/com.google.firebase.instance-id-6.16.0.tgz"
+ },
+ "com.google.firebase.instance-id@6.16.1": {
+  "assetId": 825134297,
+  "integrity": "sha512-wL+Fk4T7PDkL024onf2dG0aGqA1phtYr3/sNIKAflNw9DSAAzl+Q75pCZWq22qcVnDfKz0dFRexWHv8c2rs28Q==",
+  "sha256": "bd3483588f72f24916fec8a310b03749d58769ee72dff1918c483613a4853432",
+  "shasum": "2a14af118076a83ff66ccc251fe504e283c3ae8f",
+  "size": 936493,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/6.16.1/com.google.firebase.instance-id-6.16.1.tgz"
+ },
+ "com.google.firebase.instance-id@7.0.0": {
+  "assetId": 825135487,
+  "integrity": "sha512-/f7JMqkJQU+srEYU0eLSF6Lb/vCT3nqfAJ4VBd3KGWya1BfDPNiu27gl0alOFLPisXu0Qjbbn722Jiukyi6DRA==",
+  "sha256": "25af757791aba745b266e671b38232cc07322f2b665e0627994e1023e9071edc",
+  "shasum": "82204504890428fda534fd3bb36e66b96b96a1eb",
+  "size": 938049,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.0/com.google.firebase.instance-id-7.0.0.tgz"
+ },
+ "com.google.firebase.instance-id@7.0.1": {
+  "assetId": 825137295,
+  "integrity": "sha512-dYMe42njEGrAnuqx76PCr8kM7M24yViqEDfzcuf9hA900Vo1s65v3bPAM87RavDY+cw837htwtsRfry6fDTkXw==",
+  "sha256": "2e15dec7ce0fd042917c4d8f5d9e470a130a4a610db0a8c65d446c5d5ea54aab",
+  "shasum": "1d781fba1df9285c4c744c8f6ee2b8651259dc9f",
+  "size": 938083,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.1/com.google.firebase.instance-id-7.0.1.tgz"
+ },
+ "com.google.firebase.instance-id@7.0.2": {
+  "assetId": 825138529,
+  "integrity": "sha512-tK/lnRdi0+8yBv3EMdqLNGxl8+bc261y+Upv7BJdAMmlxH5smd7MkVfcS9rzueFgAHUhuoneK+SLJ4BkiWfmNw==",
+  "sha256": "af8a47f14b05d82b1dca458d083e1a0e98fc4aa6d3fde6317d8cf50f670ee202",
+  "shasum": "6124fa138c93e8f55fa3a0baa6f79716c7869fc6",
+  "size": 938197,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.0.2/com.google.firebase.instance-id-7.0.2.tgz"
+ },
+ "com.google.firebase.instance-id@7.1.0": {
+  "assetId": 825139866,
+  "integrity": "sha512-MfuD8ROhTj4m8ZEW/C2paypB0H20f92pd9gEH+8RYkDpSzePmheyhoo/jCNBrSts/3eU1d5IGgCGurkxoe1/DQ==",
+  "sha256": "6da36c44eea2b7dbab04769790177ca1abde2a9db02267944a56c2482fdd90e2",
+  "shasum": "e48611361c5400578b52680ecffa0095c82eb9a9",
+  "size": 940357,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.1.0/com.google.firebase.instance-id-7.1.0.tgz"
+ },
+ "com.google.firebase.instance-id@7.2.0": {
+  "assetId": 825141401,
+  "integrity": "sha512-sU2XEXUsjzrSk+/MHMbYfT/8Az7DF/Fu4SammWsouYgrB3AGExuKr7xQN4cLH7VwD5+rfjpLFmz1Ir46bqm0sQ==",
+  "sha256": "396dfb806cdb775c8ee391f7519c37e8b48fcb751ab6b5634e6030d8a20afdc7",
+  "shasum": "604cdd99bc80083cd1fe041b0472fc5411408f96",
+  "size": 2821609,
+  "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/7.2.0/com.google.firebase.instance-id-7.2.0.tgz"
  },
  "com.google.firebase.messaging@10.0.0": {
   "assetId": 800024952,
@@ -8998,6 +9654,14 @@
   "shasum": "e0c643806396af4687e4fe72324781dc418e5dc1",
   "size": 207664,
   "url": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils/3.0.0/com.riseon.utils-3.0.0.tgz"
+ },
+ "com.riseon.utils@4.0.0": {
+  "assetId": 825754682,
+  "integrity": "sha512-ZdgpoukU/N8O7zEbxEls5Sd3l5ZE3rxqEOHbstPpjW/EabnCA8jtPrOAciF+biaNs2v7Vu75zLKibkbofh1+ag==",
+  "sha256": "9723cc7e23f13da2224d60427951d19ac59bc8523c2083bb591c877188c1e772",
+  "shasum": "59652d119e53c3f3b16b0afd4a83f4f677eead5b",
+  "size": 208227,
+  "url": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils/4.0.0/com.riseon.utils-4.0.0.tgz"
  },
  "com.riseon.vibration@1.0.0": {
   "assetId": 799527186,
