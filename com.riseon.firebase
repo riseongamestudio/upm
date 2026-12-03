@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "3.0.1"
+  "latest": "3.0.2"
  },
  "name": "com.riseon.firebase",
  "time": {
@@ -12,7 +12,8 @@
   "2.0.0": "2026-11-28T11:00:06.000Z",
   "3.0.0": "2026-12-02T17:43:00+00:00",
   "3.0.1": "2026-12-03T06:05:12+00:00",
-  "modified": "2026-12-03T06:05:12+00:00"
+  "3.0.2": "2026-12-03T08:11:40+00:00",
+  "modified": "2026-12-03T08:11:40+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -192,6 +193,32 @@
    },
    "unity": "6000.3",
    "version": "3.0.1"
+  },
+  "3.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.utils": "3.0.0"
+   },
+   "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-2pNaDnJDRS5yj7x2Dx4wrkMfocFtyPrO9jEfUDLu4/YENgax1IpLIYnbLJxLFizFODTfEHc67DvTee8Oa30CZQ==",
+    "shasum": "a0160554fa06572a6e5acbfe06c816b60b990aa3",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/3.0.2/com.riseon.firebase-3.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/3.0.2/Core/README.md",
+   "name": "com.riseon.firebase",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Firebase.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.2"
   }
  }
 }
