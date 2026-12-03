@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.0.2"
+  "latest": "2.0.3"
  },
  "name": "com.riseon.utils.network",
  "time": {
@@ -10,7 +10,8 @@
   "2.0.0": "2026-11-20T13:25:19.000Z",
   "2.0.1": "2026-11-20T14:40:06.000Z",
   "2.0.2": "2026-12-02T17:07:17+00:00",
-  "modified": "2026-12-02T17:07:17+00:00"
+  "2.0.3": "2026-12-03T08:05:23+00:00",
+  "modified": "2026-12-03T08:05:23+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -124,6 +125,30 @@
    },
    "unity": "6000.3",
    "version": "2.0.2"
+  },
+  "2.0.3": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.unity.modules.unitywebrequest": "1.0.0"
+   },
+   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check",
+   "displayName": "RiseOn Utils Network",
+   "dist": {
+    "integrity": "sha512-UUovxsZo0vm0UQt3zSSbz/vW6PK84msXU0bBGldYjSWzKX9DLNv96umu2G0tT3ywBfBBHfxX++7XErAQP7R5fw==",
+    "shasum": "35cedd607dad4fe3554a5c44b968a6104df64c9c",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.network/2.0.3/com.riseon.utils.network-2.0.3.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.network/2.0.3/Network/README.md",
+   "name": "com.riseon.utils.network",
+   "repository": {
+    "directory": "Network",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Utils.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.3"
   }
  }
 }
