@@ -4,6 +4,10 @@
 
 ### Sửa
 
+- Dev nâng game migrate đúng field sau list lồng nhau, duyệt dependency bị gỡ và giữ dependency dùng chung; plan dùng version Unity đã resolve làm mốc review và chặn downgrade khi manifest có version override.
+
+- Chuẩn CHANGELOG cho phép xác định người đọc từ ngữ cảnh, viết câu tự nhiên và gom mục Nâng cấp; chi tiết bảo trì chỉ ghi khi ảnh hưởng người cài.
+
 - Người phát hành revalidate một lần bằng URL mới khi edge Pages chưa thấy package/version RiseOn; validator và release-status dùng cùng lookup, vẫn kiểm schema/identity/digest và báo lỗi khi bản đó còn thiếu.
 
 - Người phát hành kiểm uGUI, URP và các package cố định đi kèm Unity 6000.3.19f1 bằng inventory version/dependency của Editor; closure vẫn kiểm dependency bên ngoài qua registry, và dependency bắc cầu tới builtin dùng version Editor khi đạt minimum đã khai.
@@ -14,6 +18,8 @@
 - Người bảo trì pack Android chạy validator với ranh giới `.androidlib`: kiểm meta/GUID ở plugin root, giữ kiểm asset Unity lân cận và kiểm an toàn toàn bộ payload native.
 
 ### Thêm
+
+- Lệnh `upgrade-game` lập plan chỉ đọc theo scoped registry; apply một root đã duyệt, migrate YAML theo GUID, resolve lock bằng Unity, compile/smoke và commit allowlist local.
 
 - Registry maintainer dùng sources.json để duyệt một owner cho từng package, staging toàn snapshot, quarantine theo asset ID và receipt chỉ ghi sau Pages thành công. Người vận hành dùng doctor chỉ đọc và runbook phân vai để kiểm tag/run/asset/packument/dist/client scope.
 - Tác giả và reviewer pack dùng bộ luật công khai revision 1, cấu hình repo, checklist UI/tài liệu/quyền và lệnh kiểm Python 3.11+.
@@ -35,6 +41,8 @@
 - Người đọc README dùng validator cấu trúc để kiểm Odin và recipe sandbox công khai để sinh meta/compile.
 
 ### Nâng cấp
+
+- Dev nâng game lập lại plan/review bằng cùng SHA tooling và harness; review mọi mục `changedPackages`, kể cả removal có `to: null`, và lấy mốc CHANGELOG từ version thực tế trong lock.
 
 - Registry maintainer chuyển nguồn từ SOURCES sang sources.json, dùng Python 3.11+ cùng requirements đã pin và gọi index.py với --staging ngoài snapshot. Người tích hợp local đọc partial/exitCode trong report; build trả 0 để workflow save/deploy trước bước fail 8. Tooling dùng SHA mới và fingerprint mới; không thay version package hoặc metadata served.
 - Người bảo trì caller đặt `uses: riseongamestudio/upm/.github/workflows/pack-release.yml@<SHA-đã-duyệt>` và input bắt buộc `with.tooling-sha: <cùng-SHA>`; cập nhật workflow và tooling đồng bộ theo một commit SHA đầy đủ đã duyệt. Người bảo trì lint dùng cùng quy tắc pin cho `pack-lint.yml`.

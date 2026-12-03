@@ -1,4 +1,4 @@
-"""Entry point: python tools/riseon/cli.py check|sandbox|init|release|release-status."""
+"""Entry point: python tools/riseon/cli.py check|sandbox|init|release|release-status|upgrade-game."""
 import argparse
 import json
 import subprocess
@@ -72,10 +72,11 @@ def main(argv=None):
     lint.add_argument("--annotations", type=Path)
     lint.add_argument("--github-annotations", action="store_true")
     lint.set_defaults(func=check)
-    from . import sandbox, init_pack, release
+    from . import sandbox, init_pack, release, upgrade_game
     sandbox.add_commands(commands)
     init_pack.add_commands(commands)
     release.add_commands(commands)
+    upgrade_game.add_commands(commands)
     args = parser.parse_args(argv)
     if sys.version_info < (3, 11):
         parser.error("Python 3.11+ is required")

@@ -37,6 +37,14 @@ Thêm hai registry vào `Packages/manifest.json`, rồi khai báo gói theo vers
 
 Mục OpenUPM là cho các gói mà pack RiseOn và Firebase phụ thuộc: UniTask, LitMotion, Google Mobile Ads, External Dependency Manager. Không khai `com.riseon` cho OpenUPM: mọi gói `com.riseon.*` lấy từ registry này. Unity chọn registry theo scope khớp dài nhất, nên `com.google.firebase` vẫn lấy từ đây dù OpenUPM khai `com.google`.
 
+## Nâng dependency của game
+
+Chạy `upgrade-game` để lập plan chỉ đọc từ manifest, lock và đúng scoped registry của game. Plan liệt kê version, dependency closure và các điểm cần review; `--all-riseon` chỉ lập các plan độc lập. Sau khi duyệt CHANGELOG/API/dữ liệu, chế độ `--apply` nâng đúng một root, migrate file đã duyệt, để Unity resolve lock, compile và chạy smoke test rồi commit local. Xem [quy trình và review JSON](docs/upgrade-game.md) trước khi apply.
+
+```text
+python <clone-upm>/tools/riseon/cli.py upgrade-game --project <game> --all-riseon --plan --json-output <ngoai-game>/plan.json
+```
+
 ## Phát hành pack của RiseOn
 
 | Repo | Tag |
