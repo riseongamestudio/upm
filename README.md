@@ -5,7 +5,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | Nguồn | Gói | Release |
 |---|---|---|
 | Repo của từng pack RiseOn | `com.riseon.*` | Một Release cho mỗi tag, chứa `<tên gói>-<version>.tgz` |
-| [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 13 gói `com.google.firebase.*`, mọi version Google còn cho tải | Một Release cho mỗi version Firebase |
+| [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 15 module ứng viên `com.google.firebase.*`, gồm Dynamic Links và Instance ID lịch sử; chỉ mirror version Google còn cho tải | Một Release cho mỗi version Firebase |
 | [AppsFlyerMirror](https://github.com/riseongamestudio/AppsFlyerMirror) | `appsflyer-unity-plugin` | Một Release cho mỗi version |
 
 Người vận hành dùng Actions > Index > Run workflow hoặc chờ lịch Index khai mỗi 5 phút; GitHub có thể trì hoãn lịch. Workflow Release/Mirror yêu cầu Index sau khi phát hành khi repo được cấp `UPM_INDEX_TOKEN`; thiếu secret thì publisher ghi `INDEX_NOT_REQUESTED`. Người tạo Release ngoài workflow chạy Index tay hoặc chờ lịch, vì việc tạo Release không tự kích hoạt Index. Registry maintainer duyệt owner và từng package trong [sources.json](sources.json); Index chỉ nhận các nguồn được duyệt.
@@ -89,10 +89,12 @@ Mọi pack RiseOn đều cần Odin: mọi asmdef có `ODIN_INSPECTOR` trong `de
 
 Tác giả tạo repo public trống trên GitHub rồi clone về máy; init chỉ ghi file local vào đích được chỉ định. Tác giả clone `riseongamestudio/PackageTemplate` riêng làm nguồn skeleton, chọn SHA đầy đủ của skeleton và SHA tooling đã duyệt. Init đọc Git blob tại SHA, dùng whitelist, giữ BOM/EOL/EOF của source và không sao chép `.meta`. Nguồn skeleton sai bytes bị chặn; tác giả chỉ dùng `--normalize-template` sau khi xem danh sách file cần chuẩn hóa trong dry-run.
 
+Tác giả viết README/CHANGELOG tiếng Việt; code, comment và `package.json.description` dùng tiếng Anh Mỹ. Init giữ nguyên `--description`, không tự dịch hay đoán ngôn ngữ.
+
 Tác giả repo một pack truyền riêng từng tên; tên repo có thể khác package/namespace:
 
 ```text
-python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/WidgetTools --package com.riseon.widget --namespace RiseOn.Widget --path . --version 1.0.0 --description "Công cụ widget cho dev Unity" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --dry-run
+python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/WidgetTools --package com.riseon.widget --namespace RiseOn.Widget --path . --version 1.0.0 --description "Widget tools for Unity developers" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --dry-run
 ```
 
 Tác giả đọc danh sách file/hash và checklist, rồi thay `--dry-run` bằng `--apply` để ghi. Init tạo metadata, README, CHANGELOG, hai asmdef, Requirements, config repo, quy tắc bytes và workflow lint/release pin cùng tooling SHA. Init từ chối đè file có nội dung khác; journal `.riseon-state/init.json` cho biết COMPLETE hoặc ROLLED_BACK. Nếu có lỗi quyền giữa lượt ghi, tác giả kiểm journal và file còn lại trước khi chạy lại. Repo đã có nội dung tùy chỉnh cần tác giả tự gộp file theo diff, không dùng init để ghi đè.
@@ -104,8 +106,8 @@ Tác giả hoàn thiện mô tả/hướng dẫn trong README và `[Unreleased]`
 Tác giả monorepo tạo mỗi package trong một thư mục ngay dưới gốc. Ví dụ repo `FirebaseTools` có `Core` và `RemoteConfig`; mỗi dòng lệnh là một kế hoạch riêng, tác giả xem dry-run rồi thay bằng apply:
 
 ```text
-python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/FirebaseTools --package com.riseon.firebase --namespace RiseOn.Firebase --path Core --version 1.0.0 --description "Khởi tạo Firebase cho dev Unity" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --dry-run
-python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/FirebaseTools --package com.riseon.firebase.remoteconfig --namespace RiseOn.Firebase.RemoteConfig --path RemoteConfig --version 1.0.0 --description "Remote Config cho dev Unity" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --add-package --dry-run
+python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/FirebaseTools --package com.riseon.firebase --namespace RiseOn.Firebase --path Core --version 1.0.0 --description "Firebase initialization for Unity developers" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --dry-run
+python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/FirebaseTools --package com.riseon.firebase.remoteconfig --namespace RiseOn.Firebase.RemoteConfig --path RemoteConfig --version 1.0.0 --description "Firebase Remote Config for Unity developers" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --add-package --dry-run
 ```
 
 Tác giả chạy lệnh thứ hai sau khi apply Core. Init tạo README gốc liệt kê package, license gốc/từng pack và một workflow release cho cả repo. README cài Git dùng `https://github.com/riseongamestudio/FirebaseTools.git?path=/Core` hoặc `?path=/RemoteConfig`; metadata repository giữ đúng repo và directory. Tag từng pack là `com.riseon.firebase/<version>` hoặc `com.riseon.firebase.remoteconfig/<version>`. Tác giả truyền từng thư mục package bằng `--source` cho recipe sandbox; thư mục sâu hơn một cấp bị chặn.

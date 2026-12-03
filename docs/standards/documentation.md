@@ -1,6 +1,8 @@
 # Tài liệu — revision 1
 
-Tác giả viết README/CHANGELOG tiếng Việt, code/comment tiếng Anh Mỹ. Reviewer kiểm tài liệu cho biết rõ ai cần đọc và việc cần làm, có thể xác định từ tiêu đề hoặc ngữ cảnh, không bắt mỗi câu lặp lại chủ ngữ; README chỉ mô tả code hiện tại, dùng ví dụ tích hợp chung. Lịch sử đổi hành vi/migration nằm trong CHANGELOG, không nằm trong README hay tooltip. README con chỉ giữ contract/bẫy/quyết định không suy được từ code, có link về README chính; không nhắc tên game, prefab, class hay commit riêng của game.
+Tác giả viết README/CHANGELOG tiếng Việt; code, comment và `package.json.description` dùng tiếng Anh Mỹ. Reviewer kiểm tài liệu cho biết rõ ai cần đọc và việc cần làm, có thể xác định từ tiêu đề hoặc ngữ cảnh, không bắt mỗi câu lặp lại chủ ngữ; README chỉ mô tả code hiện tại, dùng ví dụ tích hợp chung. Lịch sử đổi hành vi/migration nằm trong CHANGELOG, không nằm trong README hay tooltip. README con chỉ giữ contract/bẫy/quyết định không suy được từ code, có link về README chính; không nhắc tên game, prefab, class hay commit riêng của game.
+
+Người bảo trì viết GitHub About bằng tiếng Việt để mô tả chức năng pack, đặt topic nền tảng `unity`, `upm` và topic chức năng thực tế; không dùng tên dependency như `odin-inspector` làm topic. Quy tắc này không thêm yêu cầu OpenUPM publisher, homepage OpenUPM hoặc `publishConfig` vào registry RiseOn hiện tại.
 
 Mỗi package có README với mục lục, Yêu cầu, Cài đặt, Tổng quan, Hướng dẫn nhanh, Thành phần (bảng có link), Lịch sử thay đổi và Giấy phép. Bảng Yêu cầu ghi mọi dependency theo `Phụ thuộc | Cách có | Dùng cho`; phân biệt tự cài qua package.json, cài tay có license, và adapter tùy chọn. Odin luôn có hàng dù pack không trực tiếp dùng Odin. Mỗi package có CHANGELOG.md theo Keep a Changelog và LICENSE.md MIT, RiseOn Game Studio.
 

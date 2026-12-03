@@ -4,6 +4,10 @@
 
 ### Sửa
 
+- Registry maintainer nhận đủ 15 module Firebase ứng viên, gồm Dynamic Links và Instance ID lịch sử, đồng thời giữ chặn owner lạ và collision trước staging.
+- Runbook hướng người vận hành dùng doctor để kiểm dist đã served; Index không tải lại hoặc backfill ledger của version cũ.
+- Tác giả pack có đủ chuẩn bố cục/component, họ API đối xứng, commit không trailer mặc định và About/topic; ví dụ init tạo description tiếng Anh Mỹ.
+
 - Dev nâng game migrate đúng field sau list lồng nhau, duyệt dependency bị gỡ và giữ dependency dùng chung; plan dùng version Unity đã resolve làm mốc review và chặn downgrade khi manifest có version override.
 
 - Chuẩn CHANGELOG cho phép xác định người đọc từ ngữ cảnh, viết câu tự nhiên và gom mục Nâng cấp; chi tiết bảo trì chỉ ghi khi ảnh hưởng người cài.

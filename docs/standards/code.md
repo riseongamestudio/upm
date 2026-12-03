@@ -9,11 +9,17 @@ Tác giả và reviewer áp luật này cho source do RiseOn sở hữu. Ngườ
 - Mỗi pack có `Editor/Requirements/RiseOn.<Pack>.Requirements.asmdef`: name/rootNamespace trùng file, chỉ Editor, `noEngineReferences: true`, `autoReferenced: false`, không reference/DLL reference/constraint/versionDefine/overrideReferences. Thư mục chỉ chứa source `OdinInspector.cs`, có ba directive `#if !ODIN_INSPECTOR`, `#error RiseOn.<Pack> needs Odin Inspector...`, `#endif`; comment ngắn được phép. Không miễn gate chỉ vì tên file kết thúc Requirements.
 - Tác giả dùng name/rootNamespace cùng namespace đã cấu hình; runtime/editor/platform assemblies thêm hậu tố trong namespace đó. Feature define tự tạo có dạng `<PACK>_SUPPORT_<DEP>`; giữ symbol do Unity/SDK sở hữu như `ODIN_INSPECTOR`, `DOTWEEN`.
 
+## Bố cục và điểm mở rộng
+
+Tác giả gom mỗi khái niệm vào một thư mục trong `Runtime/`; interface và base abstract nằm ở gốc thư mục khái niệm, các concrete nằm trong `Concretes/`. Hậu tố tên phân loại biến thể, không thêm tiền tố lặp tên pack. Việc chọn đối tượng tác động tách qua provider/selector khi có vai trò riêng; input như drag nằm trong script gọi API component.
+
+Component cung cấp nút `SetupEditor` và tự gọi trong `Reset`. Component/base dành cho kế thừa mở method chính bằng `virtual`, lifecycle Unity bằng `protected virtual` và cấu hình cần cho lớp con bằng `protected`; không chỉ bỏ `sealed` mà thiếu hook thực. Reviewer giữ phạm vi này cho kiểu được thiết kế mở rộng, không bắt data/result/settings/attribute phải có hook.
+
 ## Tên và API
 
 Tác giả dùng const PascalCase; private/internal field lowerCamelCase không `_`, kể cả static readonly; public data field PascalCase. DTO JSON, Burst job và serialized field theo schema của chúng. Reviewer kiểm rename đồng bộ cả nhóm tên và consumer.
 
-Tác giả viết tắt hai chữ in hoa (`UI`, `IO`, ngoại lệ `IOS`); ba chữ trở lên như từ (`Json`, `Iap`, `Gui`); đầu camelCase viết thường. Giữ tên AdMob, AppLovin, LevelPlay, AppsFlyer, Unity và SDK. Lớp/namespace là danh từ; method là động từ ngắn. Tiện ích/extension dùng đuôi `Utils`, đặt trong `Utils/`; enum/type chỉ phục vụ một lớp đặt lồng vào lớp đó. Mẫu manager dùng `XManager`.
+Tác giả viết tắt hai chữ in hoa (`UI`, `IO`, ngoại lệ `IOS`); ba chữ trở lên như từ (`Json`, `Iap`, `Gui`); đầu camelCase viết thường. Giữ tên AdMob, AppLovin, LevelPlay, AppsFlyer, Unity và SDK. Lớp/namespace là danh từ; method là động từ ngắn. Tiện ích/extension dùng đuôi `Utils`, đặt trong `Utils/`; enum/type chỉ phục vụ một lớp đặt lồng vào lớp đó. Mẫu manager dùng `XManager`. Khi thêm một hướng API, tác giả làm đủ họ đối xứng có cùng vai trò, như đầu/cuối và hoa/thường (`UpcaseFirst`, `DowncaseFirst`, `UpcaseLast`, `DowncaseLast`); reviewer kiểm tên, hành vi và consumer của cả họ. Quy tắc này không yêu cầu nhân bản method cho từng enum variant của cùng thao tác.
 
 Tác giả dùng một hàm nhận enum cho các biến thể cùng thao tác; wrapper của API quen thuộc giữ hình dạng API đó khi hữu ích. Reviewer giữ interface/base/hook có vai trò mở rộng thực; thu public implementation không có consumer về internal/private. Số hit 0 không chứng minh API mở rộng là thừa. Component/base được thiết kế kế thừa không sealed; data/result/settings/attribute có thể sealed.
 
