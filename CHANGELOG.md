@@ -4,6 +4,7 @@
 
 ### Sửa
 
+- Người rollout caller/template dùng check-tooling-pin để chặn SHA chưa public, caller/input lệch pin, bundle digest hoặc fingerprint reusable workflow sai trước khi push.
 - Người phát hành dùng HTTPS hoặc SSH alias đã xác minh đúng GitHub owner/repo; CLI kiểm mọi fetch/push URL hiệu lực, chặn endpoint/user/repo sai và giữ nguyên lựa chọn account trong origin.
 - Registry maintainer nhận đủ 15 module Firebase ứng viên, gồm Dynamic Links và Instance ID lịch sử, đồng thời giữ chặn owner lạ và collision trước staging.
 - Runbook hướng người vận hành dùng doctor để kiểm dist đã served; Index không tải lại hoặc backfill ledger của version cũ.
