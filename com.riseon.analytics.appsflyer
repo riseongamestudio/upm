@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.0.1"
+  "latest": "2.0.2"
  },
  "name": "com.riseon.analytics.appsflyer",
  "time": {
@@ -10,7 +10,8 @@
   "1.0.3": "2026-11-26T16:31:57.000Z",
   "2.0.0": "2026-12-02T17:52:12+00:00",
   "2.0.1": "2026-12-03T06:17:04+00:00",
-  "modified": "2026-12-03T06:17:04+00:00"
+  "2.0.2": "2026-12-03T08:13:57+00:00",
+  "modified": "2026-12-03T08:13:57+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -148,6 +149,32 @@
    },
    "unity": "6000.3",
    "version": "2.0.1"
+  },
+  "2.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "appsflyer-unity-plugin": "7.0.2",
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.analytics": "3.0.1"
+   },
+   "description": "AppsFlyer as a com.riseon.analytics service: started after the consent flow with the TCF data the consent form wrote, the dev key and App Store id from the project settings, ad revenue and purchases in AppsFlyer's own shapes",
+   "displayName": "RiseOn Analytics AppsFlyer",
+   "dist": {
+    "integrity": "sha512-6HdN2zyTbHjnNrFHkr5b+rPj0Akvvbh/BQz+8P2oyYOhzq66zI5x+N9JOuk5E0Dq2fyyYvRTbwGy+V7RDPFIkg==",
+    "shasum": "8e289c251fde3756a1096331944010c9d72faa7f",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.appsflyer/2.0.2/com.riseon.analytics.appsflyer-2.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics.appsflyer/2.0.2/AppsFlyer/README.md",
+   "name": "com.riseon.analytics.appsflyer",
+   "repository": {
+    "directory": "AppsFlyer",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Analytics.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.2"
   }
  }
 }
