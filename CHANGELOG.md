@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Tác giả pack build DLL analyzer không kèm PDB nên parity không phụ thuộc runtime patch chạy compiler. Người tích hợp helper pin mới cập nhật fingerprint và build lại DLL qua staging; reviewer kiểm cùng golden hash trên Windows, Linux và macOS.
+
 ### Thêm
 
 - Tác giả pack có scaffold analyzer theo pack, helper source trong bundle pin, registry ID và schema khai input/output/scope trong `riseon-pack.json`. Lệnh `check` kiểm tĩnh chỉ đọc; `analyzers check` build/test ngoài checkout và so DLL đã commit. Người phát hành dùng gate parity/semantic tests trong reusable CI trước publish; xem [hướng dẫn analyzer](docs/analyzers.md) để tích hợp launcher và pin.

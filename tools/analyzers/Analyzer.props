@@ -9,7 +9,8 @@
     <RestoreLockedMode>true</RestoreLockedMode>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <PathMap>$([System.IO.Path]::GetFullPath('$(RiseOnAnalyzerRepositoryRoot)'))=/_/src,$([System.IO.Path]::GetFullPath('$(RiseOnAnalyzerTooling)'))=/_/tooling</PathMap>
-    <DebugType>portable</DebugType>
+    <!-- Portable PDB identities include the compiler host runtime. -->
+    <DebugType>none</DebugType>
     <IncludeBuildOutput>false</IncludeBuildOutput>
     <IsPackable>false</IsPackable>
     <GenerateDependencyFile>false</GenerateDependencyFile>

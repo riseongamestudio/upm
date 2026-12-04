@@ -13,7 +13,7 @@ python <upm>/tools/riseon/cli.py analyzers scaffold --root <repo-pack> --pack co
 
 Scaffold tạo project `Generator~/`, project test `Generator~/Tests/`, hai lock NuGet, `global.json`, inventory, declaration và `.meta` có GUID mới. Analyzer scaffold có danh sách diagnostic rỗng; test scaffold chỉ kiểm việc nạp analyzer. Tác giả viết rule và semantic tests của pack trước khi công bố khả năng phát hiện bypass. Repo dùng `Generators~/` khai đường dẫn đó trong manifest và giữ tên thư mục khi tích hợp.
 
-Tác giả dùng .NET SDK **8.0.408**, Python 3.11+ và requirements của tooling. Project import props từ bundle đã pin; props compile helper trực tiếp vào DLL pack, target netstandard2.0, C#9, Roslyn **4.3.0**, deterministic và PathMap ổn định. Test là executable net8.0 dùng Roslyn 4.3.0. Tác giả không thêm dependency DLL helper/Roslyn/Unity SDK vào package Unity.
+Tác giả dùng .NET SDK **8.0.408**, Python 3.11+ và requirements của tooling. Project import props từ bundle đã pin; props compile helper trực tiếp vào DLL pack, target netstandard2.0, C#9, Roslyn **4.3.0**, deterministic, PathMap ổn định và `DebugType=none` cho DLL analyzer. Tác giả giữ cấu hình này để DLL không chứa ID/checksum Portable PDB phụ thuộc runtime chạy compiler; SDK pin không khóa runtime patch mà host chọn. DLL analyzer không có PDB để debug vào source; diagnostic vẫn trỏ tới source của consumer. Test là executable net8.0 dùng Roslyn 4.3.0. Tác giả không thêm dependency DLL helper/Roslyn/Unity SDK vào package Unity.
 
 Tác giả cập nhật inventory và danh sách `inputs` sau khi sửa source, rồi review fingerprints trước khi ghi manifest:
 
@@ -67,7 +67,7 @@ python tools/riseon.py analyzers check --root . --ref HEAD --json-output <report
 
 `analyzers check` mặc định đọc HEAD. `--worktree` build source worktree nhưng vẫn so với DLL trong HEAD; `--ref <commit>` chọn source và DLL của commit đó. Lệnh snapshot đúng input đã khai vào temp ngoài checkout, locked restore, kiểm SDK chính xác, build Release, so SHA-256 DLL và chạy test executable. Thất bại parity vẫn chạy semantic tests để report đủ lỗi. Lệnh không ghi bin/obj/DLL vào checkout; JSON report phải nằm ngoài checkout. Người chạy có thể chỉ định `--dotnet <exe>` và `--pack <package>`.
 
-Reviewer kiểm kết quả cả hai gate. Reusable lint và release của UPM chạy parity/test trước publish; release gate chặn upload khi parity hoặc test lỗi. Package không khai analyzer không cần SDK tại thời điểm CLI chạy. CI tooling chạy fixture Python cùng build/test Roslyn trên Windows và Linux, đối chiếu cùng [hash DLL fixture](../tests/fixtures/analyzers/binary-sha256.txt). Người sửa helper cập nhật hash này sau khi kiểm build hai hệ điều hành; kết quả local chỉ xác nhận môi trường đã chạy.
+Reviewer kiểm kết quả cả hai gate. Reusable lint và release của UPM chạy parity/test trước publish; release gate chặn upload khi parity hoặc test lỗi. Package không khai analyzer không cần SDK tại thời điểm CLI chạy. CI tooling chạy fixture Python cùng build/test Roslyn trên Windows, Linux và macOS, đối chiếu cùng [hash DLL fixture](../tests/fixtures/analyzers/binary-sha256.txt). Người sửa helper chỉ cập nhật hash này khi cách build hoặc source đổi và đã chứng minh DLL giống hệt trên Windows local cùng các runner CI; reviewer giữ kiểm SHA-256 và parity với DLL đã commit. Tác giả pack tích hợp helper pin mới cập nhật fingerprint, build lại DLL qua staging và commit DLL đã kiểm trước phát hành.
 
 ## Viết rule và test
 

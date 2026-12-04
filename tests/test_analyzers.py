@@ -6,6 +6,7 @@ import io
 import json
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -234,6 +235,22 @@ class AnalyzerBuildTests(unittest.TestCase):
             result = subprocess.run([dotnet, "build", entry["project"], "-c", "Release", *props], cwd=initial, capture_output=True, timeout=300)
             self.assertEqual(result.returncode, 0, (result.stdout + result.stderr).decode(errors="replace"))
             files[entry["output"]] = (Path(initial) / "Generator~/bin/Release/netstandard2.0/RiseOn.Scene.Analyzers.dll").read_bytes()
+            # PDB identities include the compiler host runtime, even with a pinned SDK.
+            image = files[entry["output"]]
+            pe = struct.unpack_from("<I", image, 0x3c)[0]
+            optional = pe + 24
+            directories = optional + (96 if struct.unpack_from("<H", image, optional)[0] == 0x10b else 112)
+            debug_rva, debug_size = struct.unpack_from("<II", image, directories + 6 * 8)
+            sections = optional + struct.unpack_from("<H", image, pe + 20)[0]
+            for index in range(struct.unpack_from("<H", image, pe + 6)[0]):
+                virtual_size, rva, raw_size, raw = struct.unpack_from("<IIII", image, sections + index * 40 + 8)
+                if rva <= debug_rva < rva + max(virtual_size, raw_size):
+                    debug_offset = raw + debug_rva - rva
+                    break
+            self.assertEqual([struct.unpack_from("<I", image, debug_offset + offset + 12)[0]
+                              for offset in range(0, debug_size, 28)], [16],
+                             "DLL must contain only the reproducible marker, without CodeView/PDB checksum metadata")
+            self.assertFalse((Path(initial) / "Generator~/bin/Release/netstandard2.0/RiseOn.Scene.Analyzers.pdb").exists())
             write(root, files)
             subprocess.run(["git", "init", "-q", root], check=True)
             subprocess.run(["git", "-C", root, "add", "."], check=True, capture_output=True)
