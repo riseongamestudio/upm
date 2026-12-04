@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.1.0"
+  "latest": "2.2.0"
  },
  "name": "com.riseon.serializables",
  "time": {
@@ -15,7 +15,8 @@
   "2.0.1": "2026-12-03T06:09:46+00:00",
   "2.0.2": "2026-12-03T08:07:22+00:00",
   "2.1.0": "2026-12-04T07:36:31+00:00",
-  "modified": "2026-12-04T07:36:31+00:00"
+  "2.2.0": "2026-12-04T10:41:40+00:00",
+  "modified": "2026-12-04T10:41:40+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -237,6 +238,29 @@
    },
    "unity": "6000.3",
    "version": "2.1.0"
+  },
+  "2.2.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.utils": "4.1.0"
+   },
+   "description": "Serializable wrappers with Odin drawers: EnumMap, SerObject (interface references to Unity objects), SerRef (managed references with type picker), SerType (type identities) and SerMoment (timestamps)",
+   "displayName": "RiseOn Serializables",
+   "dist": {
+    "integrity": "sha512-1Hh9qgXt2xjUyVHXif/rvYeYyTXfxsBiVxmlUpe4/df+SyZbY6NSRugSqg69n3cqcA/TRNU3JRti5nJ+mNPGUA==",
+    "shasum": "156c561847167e4522fd1abeaf78f24c198d5463",
+    "tarball": "https://github.com/riseongamestudio/Serializables/releases/download/v2.2.0/com.riseon.serializables-2.2.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Serializables/blob/v2.2.0/README.md",
+   "name": "com.riseon.serializables",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Serializables.git"
+   },
+   "unity": "6000.3",
+   "version": "2.2.0"
   }
  }
 }
