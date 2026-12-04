@@ -9583,6 +9583,14 @@
   "size": 56672,
   "url": "https://github.com/riseongamestudio/Serializables/releases/download/v2.2.0/com.riseon.serializables-2.2.0.tgz"
  },
+ "com.riseon.serializables@2.3.0": {
+  "assetId": 833296468,
+  "integrity": "sha512-Tw1BV3a6XxLr2EYA4CzPiTeyJgArh8hQOCnDhUi4PUDbcdsSu7/1P6ttF/IFdcCu1fmEw0u4A9QDIM3XTKkP8A==",
+  "sha256": "76dda2e544b2a42f8bc71935cfe1b57bc48106ed83162942e45b83ef44986fee",
+  "shasum": "75adfd3e0ee0fb19743301de514e541648e36ede",
+  "size": 70279,
+  "url": "https://github.com/riseongamestudio/Serializables/releases/download/v2.3.0/com.riseon.serializables-2.3.0.tgz"
+ },
  "com.riseon.transitions@0.1.0": {
   "assetId": 799512800,
   "integrity": "sha512-Z0jpe7ISeN+EhKY2FqGhpIu7GFlDUfrW7M5/qkJxzx0kPP6CcgPYKQvADqo+7BTS+h85zVawMLeW7Zc4QY0Eyw==",
