@@ -30,6 +30,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/GooglePlayGamesMirror",
+      "kind": "mirror",
+      "packages": {
+        "com.google.play.games": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/AdImpression",
       "kind": "riseon",
       "packages": {
