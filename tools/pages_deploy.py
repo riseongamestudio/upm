@@ -63,7 +63,7 @@ def deploy(repository, run_id, name, artifact_id, build_version, token, get_id_t
             if status in {"deployment_failed", "deployment_perms_error", "deployment_content_failed",
                           "deployment_cancelled", "deployment_lost"}:
                 raise RuntimeError("Pages deployment failed: " + status)
-            if status not in {"queued", "deployment_queued", "deployment_in_progress", "unknown_status",
+            if status not in {"", "queued", "deployment_queued", "deployment_in_progress", "unknown_status",
                               "not_found", "deployment_attempt_error"}:
                 raise ValueError("Unknown Pages deployment status")
             remaining = deadline - clock()

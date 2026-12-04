@@ -60,6 +60,21 @@ class PagesDeployTests(unittest.TestCase):
             self.run_deploy(["deployment_in_progress"], clock=lambda: next(times))
         self.assertTrue(self.calls[-1][0].endswith("/789/cancel"))
 
+    def test_initial_empty_status_waits_for_confirmed_success(self):
+        result = self.run_deploy(["", "deployment_queued", "succeed"])
+        self.assertEqual(result["status"], "succeed")
+        self.assertEqual(len(self.calls), 4)
+        self.assertFalse(any(call[0].endswith("/cancel") for call in self.calls))
+
+    def test_empty_status_remains_bounded_and_missing_status_is_invalid(self):
+        times = iter([0, 0, 10])
+        with self.assertRaises(TimeoutError):
+            self.run_deploy([""], clock=lambda: next(times))
+        self.assertTrue(self.calls[-1][0].endswith("/789/cancel"))
+        with self.assertRaisesRegex(ValueError, "Unknown Pages deployment status"):
+            self.run_deploy([None])
+        self.assertTrue(self.calls[-1][0].endswith("/789/cancel"))
+
     def test_credentials_are_only_in_authorization_header_and_request_body(self):
         with patch.object(pages.urllib.request, "urlopen", return_value=io.BytesIO(b'{"id":789}')) as call:
             pages.request_json("https://api.github.com/repos/owner/repo/pages/deployments", "private", "POST", {"oidc_token": "oidc"})
