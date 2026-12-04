@@ -133,10 +133,10 @@
   "version": "1.3.0"
  },
  "com.riseon.analytics": {
-  "date": "2026-12-03T06:12:11+00:00",
+  "date": "2026-12-04T02:34:58+00:00",
   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
   "name": "com.riseon.analytics",
-  "version": "3.0.1"
+  "version": "3.0.2"
  },
  "com.riseon.analytics.appsflyer": {
   "date": "2026-12-03T08:13:57+00:00",

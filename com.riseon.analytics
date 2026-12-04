@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "3.0.1"
+  "latest": "3.0.2"
  },
  "name": "com.riseon.analytics",
  "time": {
@@ -12,7 +12,8 @@
   "2.1.0": "2026-11-28T11:00:54.000Z",
   "3.0.0": "2026-12-02T17:47:39+00:00",
   "3.0.1": "2026-12-03T06:12:11+00:00",
-  "modified": "2026-12-03T06:12:11+00:00"
+  "3.0.2": "2026-12-04T02:34:58+00:00",
+  "modified": "2026-12-04T02:34:58+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -192,6 +193,32 @@
    },
    "unity": "6000.3",
    "version": "3.0.1"
+  },
+  "3.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.consent": "3.0.0",
+    "com.riseon.utils": "3.0.0"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each starting on its own once what it needs is ready and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-4LZLFCvKuXMAVstXTi6KzfkdPIYCttFTP5TSwsN68dVujnBga6A6NcwBKO0H6uhW9A7qpuFV4rnjlsgi3e8Gng==",
+    "shasum": "e23a5b390e820f3cd2769d526788d3f1b279b0c6",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/3.0.2/com.riseon.analytics-3.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/3.0.2/Core/README.md",
+   "name": "com.riseon.analytics",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Analytics.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.2"
   }
  }
 }
