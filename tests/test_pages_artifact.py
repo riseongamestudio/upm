@@ -55,14 +55,13 @@ class PagesArtifactTests(unittest.TestCase):
         self.assertIn("PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}", workflow)
         steps = re.split(r"(?m)^      - ", workflow)[1:]
         upload = next(s for s in steps if s.startswith("id: pages-upload\n"))
-        wait = next(s for s in steps if s.startswith("name: Wait for the uploaded Pages artifact\n"))
         deploy = next(s for s in steps if s.startswith("id: deploy\n"))
         self.assertIn("name: ${{ env.PAGES_ARTIFACT_NAME }}", upload)
-        self.assertIn("artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}", deploy)
-        self.assertIn('--name "$PAGES_ARTIFACT_NAME" --artifact-id "$PAGES_ARTIFACT_ID"', wait)
-        self.assertIn("PAGES_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}", wait)
-        self.assertLess(steps.index(upload), steps.index(wait))
-        self.assertLess(steps.index(wait), steps.index(deploy))
+        self.assertIn('--name "$PAGES_ARTIFACT_NAME" --artifact-id "$PAGES_ARTIFACT_ID"', deploy)
+        self.assertIn("PAGES_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}", deploy)
+        self.assertIn("python tools/pages_deploy.py", deploy)
+        self.assertNotIn("actions/deploy-pages", deploy)
+        self.assertLess(steps.index(upload), steps.index(deploy))
 
 
 if __name__ == "__main__":

@@ -55,19 +55,14 @@ jobs:
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: ${{ runner.temp }}/registry-stage
-      - name: Wait for the uploaded Pages artifact
+      - id: deploy
         if: steps.index.outputs.deploy == '1'
-        run: python tools/pages_artifact.py --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --name "$PAGES_ARTIFACT_NAME" --artifact-id "$PAGES_ARTIFACT_ID" --timeout 90
+        name: Deploy the verified Pages upload
+        timeout-minutes: 12
+        run: python tools/pages_deploy.py --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --name "$PAGES_ARTIFACT_NAME" --artifact-id "$PAGES_ARTIFACT_ID" --build-version "$GITHUB_SHA" --timeout 600
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}
-      - id: deploy
-        if: steps.index.outputs.deploy == '1'
-        uses: actions/deploy-pages@v4
-        timeout-minutes: 10
-        with:
-          timeout: 600000
-          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Record successful Pages deployment
         if: steps.deploy.outcome == 'success'
         env:

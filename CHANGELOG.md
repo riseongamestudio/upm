@@ -4,7 +4,7 @@
 
 ### Sửa
 
-- Người vận hành chạy lại Index với artifact Pages riêng cho từng run/attempt; workflow chờ API thấy đúng ID vừa upload trước khi deploy. Artifact trùng, sai ID, hết hạn hoặc không xuất hiện trong thời hạn vẫn dừng phát hành.
+- Người vận hành chạy lại Index với artifact Pages riêng cho từng run/attempt; workflow kiểm đúng ID vừa upload rồi gửi thẳng ID đó tới Pages, không dò lại qua API artifact khác. Artifact trùng, sai ID, hết hạn, lỗi deploy hoặc hết thời hạn vẫn dừng phát hành; receipt chỉ ghi sau trạng thái thành công.
 
 
 ### Sửa
