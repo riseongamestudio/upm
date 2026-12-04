@@ -1,0 +1,96 @@
+﻿using System;
+using System.Linq;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using RiseOn.Analyzers;
+using RiseOn.Analyzers.Testing;
+
+namespace RiseOn.Scene.Analyzers.Tests
+{
+    internal static class Program
+    {
+        private static int Main()
+        {
+            try
+            {
+                var count = 0;
+                var facade = AnalyzerHarness.Reference(AnalyzerHarness.Compile("RiseOn.Scene.Core", "public class Facade {}"));
+                var sdkSource = "namespace Vendor { public class Api { public Api() {} public static void Call() {} public static void Call(int n) {} public static T Call<T>(T v) => v; public virtual void Execute() {} public static int Value {get;set;} public static event System.Action Changed {add{} remove{}} } public class Child : Api {public override void Execute() {}} public static class Extensions { public static void Run(this Api api) {} } }";
+                var sdk = AnalyzerHarness.Reference(AnalyzerHarness.Compile("Vendor.Sdk", sdkSource));
+                var spoof = AnalyzerHarness.Reference(AnalyzerHarness.Compile("Game.Sdk", sdkSource));
+                var analyzer = new ProbeAnalyzer();
+                var call = "class Consumer { void Test() { global::Vendor.Api.Call(); } }";
+
+                Check(analyzer, ref count, "no facade", "Game", call, new[] { sdk });
+                Check(analyzer, ref count, "direct facade", "Game", call, new[] { sdk, facade }, "RSC1001");
+                var bridge = AnalyzerHarness.Reference(AnalyzerHarness.Compile("Bridge", "public class Bridge : Facade {}", facade));
+                Check(analyzer, ref count, "transitive facade", "Game", call, new[] { sdk, bridge }, "RSC1001");
+                var transitive = AnalyzerHarness.Compile("Game", call, sdk, bridge);
+                if (transitive.SourceModule.ReferencedAssemblySymbols.Any(a => a.Name is "RiseOn.Scene.Core")) throw new Exception("Transitive fixture unexpectedly has a direct facade reference");
+                if (!AnalyzerUtils.ReferencedAssemblies(transitive).Any(a => a.Name is "RiseOn.Scene.Core")) throw new Exception("Reference graph failed");
+                var facadeOnly = AnalyzerHarness.Reference(AnalyzerHarness.Compile("RiseOn.Scene.FacadeOnly", "public class FacadeOnly {}"));
+                Check(analyzer, ref count, "facade without provider", "Game", call, new[] { sdk, facadeOnly });
+                foreach (var name in new[] { "RiseOn.Scene.Core", "RiseOn.Scene.Editor", "RiseOn.Scene.Adapter" })
+                    Check(analyzer, ref count, "exact exemption", name, call, new[] { sdk, facade });
+                foreach (var name in new[] { "RiseOn.Game", "RiseOn.Scene.Core.Tests", "Game.Editor", "Game.Tests", "RiseOn.Scene.AdapterExtra" })
+                    Check(analyzer, ref count, "near exemption", name, call, new[] { sdk, facade }, "RSC1001");
+                Check(analyzer, ref count, "optional SDK absent", "Game", "class Consumer {}", new[] { facade });
+                Check(analyzer, ref count, "spoof assembly", "Game", call, new[] { spoof, facade });
+                Check(analyzer, ref count, "source spoof", "Game", sdkSource + call, new[] { facade });
+                Check(analyzer, ref count, "source shadows SDK type", "Game", sdkSource + call, new[] { sdk, facade });
+                foreach (var source in new[] {
+                    "using Alias = Vendor.Api; class Consumer {void M(){Alias.Call();}}",
+                    "using static Vendor.Api; class Consumer {void M(){Call();}}",
+                    "class Consumer {void M(){Vendor.Api.Call(1);}}",
+                    "class Consumer {void M(){Vendor.Api.Call<int>(1);}}",
+                    "class Consumer {void M(){Vendor.Child.Call();}}",
+                    "class Consumer {void M(Vendor.Child child){child.Execute();}}",
+                    "class Consumer {void M(){System.Action action = Vendor.Api.Call;}}",
+                    "class Consumer {void M(){var value = Vendor.Api.Value;}}",
+                    "class Consumer {void M(){Vendor.Api.Value = 1;}}",
+                    "class Consumer {void M(){Vendor.Api.Value++;}}",
+                    "class Consumer {void M(){Vendor.Api.Changed += M;}}",
+                    "class Consumer {void M(){Vendor.Api.Changed -= M;}}",
+                    "class Consumer {void M(){var api = new Vendor.Api();}}",
+                    "using Vendor; class Consumer {void M(Api api){api.Run();}}",
+                    "using Vendor; class Consumer {void M(Api api){api?.Run();}}" })
+                    Check(analyzer, ref count, "semantic access", "Game", source, new[] { sdk, facade }, "RSC1001");
+                Check(analyzer, ref count, "nameof/type/using", "Game", "using Vendor; class Consumer {Api field; string name = nameof(Api.Call);}", new[] { sdk, facade });
+                Check(analyzer, ref count, "generated", "Game", "// <auto-generated/>\n" + call, new[] { sdk, facade });
+                Check(analyzer, ref count, "pragma", "Game", "#pragma warning disable RSC1001\n" + call, new[] { sdk, facade });
+                Check(analyzer, ref count, "pragma restore", "Game", "#pragma warning disable RSC1001\nclass Consumer {void M(){Vendor.Api.Call();\n#pragma warning restore RSC1001\nVendor.Api.Call();}}", new[] { sdk, facade }, "RSC1001");
+                var suppressed = AnalyzerHarness.Compile("Game", call, sdk, facade);
+                suppressed = suppressed.WithOptions(suppressed.Options.WithSpecificDiagnosticOptions(suppressed.Options.SpecificDiagnosticOptions.SetItem("RSC1001", ReportDiagnostic.Suppress)));
+                AnalyzerHarness.AssertDiagnostics(analyzer, suppressed);
+                count++;
+                var strict = AnalyzerHarness.Compile("Game", call, sdk, facade);
+                strict = strict.WithOptions(strict.Options.WithSpecificDiagnosticOptions(strict.Options.SpecificDiagnosticOptions.SetItem("RSC1001", ReportDiagnostic.Error)));
+                if (AnalyzerHarness.Diagnostics(analyzer, strict).Single().Severity is not DiagnosticSeverity.Error) throw new Exception("Diagnostic severity configuration was ignored");
+                count++;
+                var actual = AnalyzerUtils.TrustedType(AnalyzerHarness.Compile("Metadata", "class Consumer {}"), "System.Console", "System.Console");
+                if (actual == null || !actual.GetMembers("WriteLine").Any()) throw new Exception("Pinned SDK metadata lookup failed");
+                count++;
+                Console.WriteLine(count + " analyzer helper cases passed (Roslyn " + typeof(Compilation).Assembly.GetName().Version + ").");
+                return 0;
+
+                static void Check(ProbeAnalyzer analyzer, ref int count, string name, string assembly, string source, MetadataReference[] references, params string[] expected)
+                {
+                    try
+                    {
+                        AnalyzerHarness.AssertDiagnostics(analyzer, AnalyzerHarness.Compile(assembly, source, references), expected);
+                        count++;
+                    }
+                    catch (Exception error)
+                    {
+                        throw new Exception(name, error);
+                    }
+                }
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error);
+                return 1;
+            }
+        }
+    }
+}

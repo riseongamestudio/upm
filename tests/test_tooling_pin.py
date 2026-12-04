@@ -20,7 +20,9 @@ class ToolingPinTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.sha = "a" * 40
         self.files = {"tools/riseon/cli.py": b"cli", "sandbox/check.cs": b"source",
-                      "sandbox/sandbox.json": b"{}", "tools/riseon/requirements.txt": b"deps", "pack_release.py": b"publisher"}
+                      "sandbox/sandbox.json": b"{}", "tools/riseon/requirements.txt": b"deps", "pack_release.py": b"publisher",
+                      "tools/riseon.py": b"launcher", "tools/analyzers/Shared/Helper.cs": b"helper",
+                      "tools/analyzers/Templates/Analyzer.csproj.template": b"template"}
         for kind in ("lint", "release"):
             self.files[f".github/workflows/pack-{kind}.yml"] = ("TOOLING_DIGEST: " + pin.fingerprint(self.files, kind == "release")).encode()
         self.manifest = {"schemaVersion": 1, "repository": "riseongamestudio/upm", "commit": self.sha, "sha256": pin.fingerprint(self.files, True)}
@@ -83,6 +85,13 @@ class ToolingPinTests(unittest.TestCase):
         for duplicate in (False, True):
             output = io.BytesIO()
             with tarfile.open(fileobj=output, mode="w:gz") as archive:
+                directories = {"upm-sha"}
+                for name in self.files:
+                    directories.update(parent.as_posix() for parent in Path("upm-sha", name).parents if parent.as_posix() != ".")
+                for name in sorted(directories):
+                    item = tarfile.TarInfo(name + "/")
+                    item.type = tarfile.DIRTYPE
+                    archive.addfile(item)
                 for name, value in list(self.files.items()) + ([("pack_release.py", b"duplicate")] if duplicate else []):
                     item = tarfile.TarInfo("upm-sha/" + name)
                     item.size = len(value)
@@ -93,6 +102,8 @@ class ToolingPinTests(unittest.TestCase):
                         pin.public_files(self.manifest)
                 else:
                     self.assertEqual(pin.public_files(self.manifest), self.files)
+                    with patch.object(pin.urllib.request, "urlopen", return_value=io.BytesIO(output.getvalue())):
+                        self.assertEqual(pin.verify(self.root)["state"], "PUBLIC_TOOLING_VERIFIED")
 
     def test_network_failure_is_not_verified(self):
         with patch.object(pin.urllib.request, "urlopen", side_effect=TimeoutError("private endpoint")), self.assertRaisesRegex(ReleaseError, "E_TOOLING_PUBLIC") as caught:

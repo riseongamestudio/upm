@@ -581,6 +581,9 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
         configured = {(x["path"], x["name"]) for x in settings["packages"]}
         if actual != configured:
             report.add("E_CONFIG", "riseon-pack.json", "Configured package paths/names differ from tree")
+        if profile == "riseon" and source_kind != "archive":
+            from .analyzers import static_check
+            static_check(files, settings, report, pack, source_kind)
     names = set()
     selected = 0
     registry = registry or Registry(settings.get("registries") if settings else None)

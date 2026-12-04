@@ -293,6 +293,8 @@ def load(data):
             raise ValueError("Duplicate package path/name")
         paths.add(path)
         names.add(name)
+        from .analyzers import declarations
+        declarations(pack)
     if "." in paths and len(paths) != 1:
         raise ValueError("Cannot mix root package and subpackages")
     registries = value.get("registries", REGISTRIES)

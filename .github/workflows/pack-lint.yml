@@ -29,7 +29,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: 63420951a70163aef0bade1ed5ed266048241d17cd9e3e8a253fb4176928e80d
+          TOOLING_DIGEST: 519a93a6d600dc9412f4abb2fa4d0fbf3239f0e0832d259184ee691d453155d1
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -39,6 +39,7 @@ jobs:
           assert actual == expected, 'tooling checkout differs from pin'
           root = pathlib.Path('.upm')
           files = sorted((root / 'tools/riseon').glob('*.py')) + sorted((root / 'sandbox').rglob('*.cs')) + [root / 'sandbox/sandbox.json', root / 'tools/riseon/requirements.txt']
+          files = files[:-2] + sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=lambda p: p.as_posix()) + [root / 'tools/riseon.py'] + files[-2:]
           digest = hashlib.sha256()
           for path in files:
               digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes() + b'\0')
@@ -51,6 +52,11 @@ jobs:
       - name: Check checked-out bytes
         if: success() || failure()
         run: python .upm/tools/riseon/cli.py check --all --repository "$GITHUB_REPOSITORY" --worktree --json-output "$RUNNER_TEMP/lint-worktree.json" --github-annotations
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.408'
+      - name: Check analyzer parity and semantic tests
+        run: python .upm/tools/riseon/cli.py analyzers check --root . --ref HEAD --json-output "$RUNNER_TEMP/lint-analyzers.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

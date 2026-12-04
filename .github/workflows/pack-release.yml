@@ -35,7 +35,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: 2426838cd0b957d365495f64410f520b48b26d9ee1f6e1cbfff036377cc798fc
+          TOOLING_DIGEST: 96939698952d0e4180220130e49628e145dc4139ac440fd9a66e775a6b7b6054
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -45,6 +45,7 @@ jobs:
           assert actual == expected, 'tooling checkout differs from pin'
           root = pathlib.Path('.upm')
           files = sorted((root / 'tools/riseon').glob('*.py')) + sorted((root / 'sandbox').rglob('*.cs')) + [root / 'sandbox/sandbox.json', root / 'tools/riseon/requirements.txt', root / 'pack_release.py']
+          files = files[:-3] + sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=lambda p: p.as_posix()) + [root / 'tools/riseon.py'] + files[-3:]
           digest = hashlib.sha256()
           for path in files:
               digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes() + b'\0')
@@ -52,6 +53,11 @@ jobs:
           PY
       - name: Install pinned tooling dependencies
         run: python -m pip install -r .upm/tools/riseon/requirements.txt
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.408'
+      - name: Check analyzer parity and semantic tests
+        run: python .upm/tools/riseon/cli.py analyzers check --root . --ref HEAD --json-output "$RUNNER_TEMP/release-analyzers.json"
       - name: Validate, publish and request Index
         run: python .upm/pack_release.py "$GITHUB_REF_NAME" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"
         env:
@@ -61,5 +67,5 @@ jobs:
         if: always()
         with:
           name: release-receipt
-          path: ${{ runner.temp }}/release-receipt.json
+          path: ${{ runner.temp }}/release-*.json
           if-no-files-found: ignore

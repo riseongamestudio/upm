@@ -6,6 +6,8 @@ import sys
 import tarfile
 from pathlib import Path
 
+sys.dont_write_bytecode = True
+
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
     __package__ = "riseon"
@@ -72,12 +74,13 @@ def main(argv=None):
     lint.add_argument("--annotations", type=Path)
     lint.add_argument("--github-annotations", action="store_true")
     lint.set_defaults(func=check)
-    from . import sandbox, init_pack, release, upgrade_game, tooling_pin
+    from . import sandbox, init_pack, release, upgrade_game, tooling_pin, analyzers
     sandbox.add_commands(commands)
     init_pack.add_commands(commands)
     release.add_commands(commands)
     upgrade_game.add_commands(commands)
     tooling_pin.add_commands(commands)
+    analyzers.add_commands(commands)
     args = parser.parse_args(argv)
     if sys.version_info < (3, 11):
         parser.error("Python 3.11+ is required")

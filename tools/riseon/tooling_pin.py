@@ -34,13 +34,18 @@ def public_files(pin):
                 roots.add(parts[0])
                 relative = "/".join(parts[1:])
                 selected = (re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", relative) or
+                            relative.startswith("tools/analyzers/") or relative == "tools/riseon.py" or
                             (relative.startswith("sandbox/") and relative.endswith(".cs")) or
                             relative in ("sandbox/sandbox.json", "tools/riseon/requirements.txt", "pack_release.py",
                                          ".github/workflows/pack-lint.yml", ".github/workflows/pack-release.yml"))
                 if not selected:
                     continue
-                if (not member.isfile() or relative in files or "\\" in relative or
-                        any(p in (".", "..") for p in parts) or member.size > 4 * 1024 * 1024):
+                if (PurePosixPath(member.name).is_absolute() or "\\" in relative or
+                        any(p in (".", "..") for p in member.name.split("/"))):
+                    raise ValueError("invalid selected archive member")
+                if member.isdir() and member.size == 0:
+                    continue
+                if not member.isfile() or relative in files or member.size > 4 * 1024 * 1024:
                     raise ValueError("invalid selected archive member")
                 total += member.size
                 if total > MAX_CONTENT or len(files) >= 202:
@@ -56,6 +61,8 @@ def public_files(pin):
 def fingerprint(files, publisher):
     paths = sorted(p for p in files if re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", p))
     paths += sorted(p for p in files if p.startswith("sandbox/") and p.endswith(".cs"))
+    paths += sorted(p for p in files if p.startswith("tools/analyzers/"))
+    paths += ["tools/riseon.py"] if "tools/riseon.py" in files else []
     paths += ["sandbox/sandbox.json", "tools/riseon/requirements.txt"] + (["pack_release.py"] if publisher else [])
     if not paths or "tools/riseon/cli.py" not in paths:
         raise ReleaseError("E_TOOLING_ARCHIVE", "Tooling archive has no CLI", 3)

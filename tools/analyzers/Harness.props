@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode>true</RestoreLockedMode>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(RiseOnAnalyzerRepositoryRoot)'))=/_/src,$([System.IO.Path]::GetFullPath('$(RiseOnAnalyzerTooling)'))=/_/tooling</PathMap>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.0" PrivateAssets="all" />
+    <Compile Include="$(MSBuildProjectDirectory)/**/*.cs" Exclude="$(MSBuildProjectDirectory)/obj/**/*.cs;$(MSBuildProjectDirectory)/bin/**/*.cs" />
+    <Compile Include="$(RiseOnAnalyzerTooling)/Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
+    <Compile Include="$(RiseOnAnalyzerTooling)/Harness/*.cs" Link="Harness/%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

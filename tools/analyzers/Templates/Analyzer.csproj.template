@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>@ASSEMBLY@</AssemblyName>
+    <RootNamespace>@NAMESPACE@</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(RiseOnAnalyzerTooling)/Analyzer.props" />
+</Project>

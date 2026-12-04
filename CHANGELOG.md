@@ -2,8 +2,13 @@
 
 ## [Unreleased]
 
+### Thêm
+
+- Tác giả pack có scaffold analyzer theo pack, helper source trong bundle pin, registry ID và schema khai input/output/scope trong `riseon-pack.json`. Lệnh `check` kiểm tĩnh chỉ đọc; `analyzers check` build/test ngoài checkout và so DLL đã commit. Người phát hành dùng gate parity/semantic tests trong reusable CI trước publish; xem [hướng dẫn analyzer](docs/analyzers.md) để tích hợp launcher và pin.
+
 ### Sửa
 
+- Tác giả pack tải bundle pin và người phát hành chạy `check-tooling-pin` dùng được archive có thư mục con analyzer; launcher và bước kiểm public pin vẫn chặn link, đường dẫn không hợp lệ, file trùng và nội dung vượt giới hạn.
 - Người vận hành chạy lại Index với artifact Pages riêng cho từng run/attempt; workflow kiểm đúng ID vừa upload rồi gửi thẳng ID đó tới Pages, không dò lại qua API artifact khác. Artifact trùng, sai ID, hết hạn, lỗi deploy hoặc hết thời hạn vẫn dừng phát hành; receipt chỉ ghi sau trạng thái thành công.
 
 

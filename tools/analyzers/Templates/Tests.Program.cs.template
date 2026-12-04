@@ -1,0 +1,23 @@
+using System;
+using RiseOn.Analyzers.Testing;
+
+namespace @NAMESPACE@.Analyzers.Tests
+{
+    internal static class Program
+    {
+        private static int Main()
+        {
+            try
+            {
+                AnalyzerHarness.AssertDiagnostics(new PackAnalyzer(), AnalyzerHarness.Compile("Consumer", "class Consumer {}"));
+                Console.WriteLine("Analyzer scaffold smoke test passed.");
+                return 0;
+            }
+            catch (Exception error)
+            {
+                Console.Error.WriteLine(error);
+                return 1;
+            }
+        }
+    }
+}

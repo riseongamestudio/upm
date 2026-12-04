@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>@ASSEMBLY@.Tests</AssemblyName>
+    <RootNamespace>@NAMESPACE@</RootNamespace>
+  </PropertyGroup>
+  <Import Project="$(RiseOnAnalyzerTooling)/Harness.props" />
+  <ItemGroup>
+    <ProjectReference Include="../@ASSEMBLY@.csproj" />
+  </ItemGroup>
+</Project>

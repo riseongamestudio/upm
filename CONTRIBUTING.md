@@ -47,6 +47,10 @@ Người chạy kiểm giữ report ngoài mọi repo/package; không thêm meta
 
 ## Kiểm tooling
 
+Tác giả pack có analyzer đọc [hướng dẫn analyzer](docs/analyzers.md) để tạo project/source-link helper, khai input/output/scope và ID trong `riseon-pack.json`, rồi chạy cả kiểm tĩnh và `analyzers check`. Reviewer yêu cầu parity DLL đã commit và semantic tests đạt trước phát hành. Người bảo trì cập nhật launcher, pin bundle và caller workflow cùng revision khi tích hợp tooling.
+
+Người kiểm helper bằng .NET SDK 8.0.408 đặt `RISEON_ANALYZER_DOTNET` thành đường dẫn dotnet trước khi chạy unittest để bật fixture build/parity/Roslyn thật; CI bật biến này trên cả Windows và Linux.
+
 Người sửa tooling cài `python -m pip install -r tools/riseon/requirements.txt`, rồi chạy `python -m unittest discover -s tests -v`. CI chạy fixture trên Windows và Linux, Python 3.11. Người dùng pack gọi reusable `pack-lint.yml` tại SHA của tooling đã duyệt; workflow nhận `tooling-sha` trùng SHA đó, kiểm checkout đúng pin và fingerprint source/harness/requirements đã ghi trong workflow. Reviewer kiểm `uses: ...@<SHA>` và `tooling-sha` dùng cùng SHA trong caller. PR/push lint chỉ có `contents: read`, không nhận secret và không dùng `pull_request_target`.
 
 Bộ tooling cung cấp validator/harness, init và publisher. Người phát hành dùng [init/release CLI](README.md#phát-hành-pack-của-riseon); publisher gọi cùng validator cho **raw tag và tgz cuối trước create/upload**; người bảo trì index nhập `semver.parse`, `semver.version_order`, `semver.asset_identity` từ module chung. Người bảo trì index kiểm tích hợp parser và consumer contract trước khi coi toàn bộ pipeline hoàn chỉnh; publisher không chứng minh Index/Pages đã chạy.

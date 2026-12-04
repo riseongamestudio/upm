@@ -2,3 +2,4 @@
 markdown-it-py==4.3.0
 github-slugger==0.0.3
 mdurl==0.1.2
+PyYAML==6.0.2
