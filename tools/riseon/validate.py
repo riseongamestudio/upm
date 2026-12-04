@@ -16,7 +16,7 @@ import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
 
-from . import REVISION, bytes_format, config, markdown, semver
+from . import REVISION, bytes_format, config, dotnet_sdk, markdown, semver
 
 
 @dataclass
@@ -543,6 +543,8 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
     if source_kind not in ("worktree", "ref", "archive"):
         raise ValueError("Unknown source kind")
     report = Report(source)
+    if source_kind != "archive" and profile == "riseon" and not release:
+        dotnet_sdk.check(files, report)
     if repository and (not isinstance(repository, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)):
         report.add("E_CONFIG", "riseon-pack.json", "Invalid repository owner/repo")
         repository = None
