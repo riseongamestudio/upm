@@ -192,6 +192,12 @@
   "name": "com.riseon.nativeadmob",
   "version": "2.0.2"
  },
+ "com.riseon.notifications": {
+  "date": "2026-12-04T11:01:01+00:00",
+  "description": "Persistent local notification reminders for Unity",
+  "name": "com.riseon.notifications",
+  "version": "1.0.0"
+ },
  "com.riseon.outline2d": {
   "date": "2026-12-03T06:07:28+00:00",
   "description": "Outline the merged silhouette of a group of renderers (sprites, meshes such as Spine skeletons) or UI Graphics, expanded exactly like Select > Modify > Expand, over an optional soft drop shadow, with a fixed texel budget and a performance profile: capture on demand or at an interval, exact on worker threads or fast on the GPU, asynchronous or in the same frame",
