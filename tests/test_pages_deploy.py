@@ -16,6 +16,32 @@ ARTIFACT = {"name": NAME, "id": 456, "expired": False}
 
 
 class PagesDeployTests(unittest.TestCase):
+    def test_recovery_of_same_snapshot_does_not_reuse_failed_upload_identity(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary) / "snapshot"
+            root.mkdir()
+            def git(*args):
+                return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True).stdout.decode().strip()
+            git("init", "--quiet")
+            (root / "package").write_text("unchanged registry snapshot", encoding="utf-8")
+            git("add", "--", "package")
+            git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Snapshot")
+            deployed = {}
+            identities = []
+            def deploy(repository, run_id, name, artifact_id, identity, *args, **kwargs):
+                identities.append(identity)
+                # A failed deployment still reserves its identity for the old upload.
+                deployed.setdefault(identity, artifact_id)
+                self.assertEqual(deployed[identity], artifact_id)
+                return {"artifact_id": artifact_id, "page_url": "https://example.com", "status": "succeed"}
+            for artifact_id in (456, 457):
+                argv = ["pages_deploy.py", "--repository", "owner/repo", "--run-id", "123", "--name", NAME,
+                        "--artifact-id", str(artifact_id), "--snapshot-root", str(root)]
+                with patch.object(sys, "argv", argv), patch.object(pages, "deploy", side_effect=deploy), patch.dict("os.environ", {"GH_TOKEN": "private", "GITHUB_OUTPUT": str(Path(temporary) / "outputs")}):
+                    pages.main()
+            self.assertNotEqual(*identities)
+            self.assertNotIn(git("rev-parse", "HEAD"), identities)
+
     def test_new_registry_snapshot_on_same_workflow_commit_gets_new_deployment(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

@@ -44,6 +44,6 @@ Nguồn kỹ thuật cho người bảo trì: [GitHub API retry/rate limit](http
 
 ## Pages báo success nhưng vẫn phục vụ snapshot cũ
 
-Người vận hành đối chiếu `-/revision.json`, packument và digest served với index-report trước khi kết luận phát hành xong. Index dùng commit của snapshot registry đã lưu làm `pages_build_version`; không dùng SHA main của workflow vì nhiều lần dispatch trên cùng SHA có thể trả success cho deployment cũ. Xem [Pages API](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-deployment) và [báo cáo upstream](https://github.com/actions/deploy-pages/issues/383).
+Người vận hành đối chiếu `-/revision.json`, packument và digest served với index-report trước khi kết luận phát hành xong. Index tạo `pages_build_version` từ commit của snapshot registry đã lưu và ID upload đã kiểm; recovery cùng snapshot nhận mã mới khi có upload mới. Không dùng riêng SHA main hoặc snapshot vì nhiều lần dispatch có thể giữ lại deployment cũ. Xem [Pages API](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-deployment) và [báo cáo upstream](https://github.com/actions/deploy-pages/issues/383).
 
 Khi registry branch đúng nhưng Pages vẫn phục vụ dữ liệu cũ, người giữ quyền chạy `gh workflow run index.yml -R riseongamestudio/upm -f redeploy=true`. Lệnh dựng và upload lại snapshot hiện tại, không thay version/tag/asset; receipt chỉ ghi sau Pages success. Người vận hành vẫn kiểm HTTP packument và tgz/digest sau workflow, rồi chạy release-status/resume.
