@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "1.0.0"
+  "latest": "1.1.0"
  },
  "name": "com.riseon.audio",
  "time": {
   "1.0.0": "2026-12-04T21:28:10+00:00",
-  "modified": "2026-12-04T21:28:10+00:00"
+  "1.1.0": "2026-12-04T23:25:44+00:00",
+  "modified": "2026-12-04T23:25:44+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -36,6 +37,35 @@
    },
    "unity": "6000.3",
    "version": "1.0.0"
+  },
+  "1.1.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.bootstrapper": "2.0.0",
+    "com.riseon.serializables": "2.3.0",
+    "com.riseon.utils": "5.0.0",
+    "com.riseon.utils.pause": "1.0.0",
+    "com.unity.modules.audio": "1.0.0"
+   },
+   "description": "Pooled 2D sound effects and lifetime-owned music for Unity",
+   "displayName": "RiseOn Audio",
+   "dist": {
+    "integrity": "sha512-rznd2N0pI+p4bKSb8mDTLafT4+pjJs04iDw+msf8pAK9aMbCaMCVVNLYxga+pdpyE1WXShTfp0gQ0GAYRP4ZJw==",
+    "shasum": "91fbbbcec6df73c0d9c8d4a8904926f182129453",
+    "tarball": "https://github.com/riseongamestudio/Audio/releases/download/com.riseon.audio/1.1.0/com.riseon.audio-1.1.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Audio/blob/com.riseon.audio/1.1.0/Core/README.md",
+   "name": "com.riseon.audio",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Audio.git"
+   },
+   "unity": "6000.3",
+   "version": "1.1.0"
   }
  }
 }
