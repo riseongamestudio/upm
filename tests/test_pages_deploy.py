@@ -66,6 +66,20 @@ class PagesDeployTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 4)
         self.assertFalse(any(call[0].endswith("/cancel") for call in self.calls))
 
+    def test_pages_update_and_cdn_purge_wait_for_confirmed_success(self):
+        result = self.run_deploy(["updating_pages", "purging_cdn", "succeed"])
+        self.assertEqual(result["status"], "succeed")
+        self.assertEqual(len(self.calls), 4)
+        self.assertFalse(any(call[0].endswith("/cancel") for call in self.calls))
+
+    def test_pages_update_and_cdn_purge_remain_bounded(self):
+        for status in ["updating_pages", "purging_cdn"]:
+            with self.subTest(status=status):
+                times = iter([0, 0, 10])
+                with self.assertRaises(TimeoutError):
+                    self.run_deploy([status], clock=lambda: next(times))
+                self.assertTrue(self.calls[-1][0].endswith("/cancel"))
+
     def test_empty_status_remains_bounded_and_missing_status_is_invalid(self):
         times = iter([0, 0, 10])
         with self.assertRaises(TimeoutError):
