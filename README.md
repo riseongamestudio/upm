@@ -7,6 +7,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | Repo của từng pack RiseOn | `com.riseon.*` | Một Release cho mỗi tag, chứa `<tên gói>-<version>.tgz` |
 | [Bootstrapper](https://github.com/riseongamestudio/Bootstrapper) | `com.riseon.bootstrapper` | `v<version>` |
 | [Scene](https://github.com/riseongamestudio/Scene) | `com.riseon.scene` | `v<version>` |
+| [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |
 | [Notifications](https://github.com/riseongamestudio/Notifications) | `com.riseon.notifications` | `v<version>` |
 | [Debug](https://github.com/riseongamestudio/Debug) | `com.riseon.debug` | `v<version>` |
 | [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 15 module ứng viên `com.google.firebase.*`, gồm Dynamic Links và Instance ID lịch sử; chỉ mirror version Google còn cho tải | Một Release cho mỗi version Firebase |

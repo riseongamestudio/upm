@@ -93,6 +93,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Localization",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.localization": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/NativeAdMob",
       "kind": "riseon",
       "packages": {
