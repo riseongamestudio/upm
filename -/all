@@ -162,6 +162,12 @@
   "name": "com.riseon.audio",
   "version": "1.1.0"
  },
+ "com.riseon.audio.scene": {
+  "date": "2026-12-04T23:29:45+00:00",
+  "description": "SceneId-based background music adapter for RiseOn Audio and Scene",
+  "name": "com.riseon.audio.scene",
+  "version": "1.0.0"
+ },
  "com.riseon.auth": {
   "date": "2026-12-04T17:58:46+00:00",
   "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
