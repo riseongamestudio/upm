@@ -240,7 +240,8 @@ def required_assemblies(inventory, target):
         return False
 
     return sorted({asm["name"] for package in inventory for asm in package["assemblies"]
-                   if (not asm.get("includePlatforms") or target in asm["includePlatforms"])
+                   if "TestAssemblies" not in asm.get("optionalUnityReferences", [])
+                   and (not asm.get("includePlatforms") or target in asm["includePlatforms"])
                    and target not in asm.get("excludePlatforms", [])
                    and all(possible(clause) for clause in asm.get("defineConstraints", []))})
 
