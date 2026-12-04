@@ -1,84 +1,113 @@
 {
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
  "name": "com.riseon.transitions",
+ "time": {
+  "0.1.0": "2026-11-16T07:14:04.000Z",
+  "0.2.0": "2026-11-20T13:00:45.000Z",
+  "0.2.1": "2026-11-20T14:39:55.000Z",
+  "1.0.0": "2026-12-04T06:19:51+00:00",
+  "modified": "2026-12-04T06:19:51+00:00"
+ },
  "versions": {
   "0.1.0": {
-   "name": "com.riseon.transitions",
-   "version": "0.1.0",
-   "displayName": "Transitions",
-   "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator",
-   "documentationUrl": "https://github.com/riseongamestudio/Transitions/blob/v0.1.0/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.cysharp.unitask": "2.5.11",
     "com.riseon.serializables": "1.0.1",
     "com.riseon.utils": "1.0.13",
     "com.riseon.utils.litmotion": "1.0.0",
-    "com.annulusgames.lit-motion": "2.0.2",
-    "com.cysharp.unitask": "2.5.11",
     "com.unity.ugui": "2.0.0"
    },
+   "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator",
+   "displayName": "Transitions",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Transitions/releases/download/v0.1.0/com.riseon.transitions-0.1.0.tgz",
+    "integrity": "sha512-Z0jpe7ISeN+EhKY2FqGhpIu7GFlDUfrW7M5/qkJxzx0kPP6CcgPYKQvADqo+7BTS+h85zVawMLeW7Zc4QY0Eyw==",
     "shasum": "bba340cca70ed7a1711e38a744600db7245e7a17",
-    "integrity": "sha512-Z0jpe7ISeN+EhKY2FqGhpIu7GFlDUfrW7M5/qkJxzx0kPP6CcgPYKQvADqo+7BTS+h85zVawMLeW7Zc4QY0Eyw=="
-   }
+    "tarball": "https://github.com/riseongamestudio/Transitions/releases/download/v0.1.0/com.riseon.transitions-0.1.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Transitions/blob/v0.1.0/README.md",
+   "name": "com.riseon.transitions",
+   "version": "0.1.0"
   },
   "0.2.0": {
-   "name": "com.riseon.transitions",
-   "version": "0.2.0",
-   "displayName": "Transitions",
-   "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator",
-   "documentationUrl": "https://github.com/riseongamestudio/Transitions/blob/v0.2.0/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.cysharp.unitask": "2.5.11",
     "com.riseon.serializables": "1.0.1",
     "com.riseon.utils": "1.0.15",
     "com.riseon.utils.litmotion": "1.0.0",
-    "com.annulusgames.lit-motion": "2.0.2",
-    "com.cysharp.unitask": "2.5.11",
     "com.unity.ugui": "2.0.0"
    },
+   "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator",
+   "displayName": "Transitions",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Transitions/releases/download/v0.2.0/com.riseon.transitions-0.2.0.tgz",
+    "integrity": "sha512-3IaBTxwjiwI+ckXEre2srLxGupA1KvJyf83SDvvpxAhVFfjA0BDxKrj/hacJBAJhnn4cjxjFM6WWuTL3/QaasQ==",
     "shasum": "3051d4aeaea167c28d72dbea6d5b852d1c29c0c8",
-    "integrity": "sha512-3IaBTxwjiwI+ckXEre2srLxGupA1KvJyf83SDvvpxAhVFfjA0BDxKrj/hacJBAJhnn4cjxjFM6WWuTL3/QaasQ=="
-   }
+    "tarball": "https://github.com/riseongamestudio/Transitions/releases/download/v0.2.0/com.riseon.transitions-0.2.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Transitions/blob/v0.2.0/README.md",
+   "name": "com.riseon.transitions",
+   "version": "0.2.0"
   },
   "0.2.1": {
-   "name": "com.riseon.transitions",
-   "version": "0.2.1",
-   "displayName": "RiseOn Transitions",
-   "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Transitions/blob/v0.2.1/README.md",
    "author": {
     "name": "RiseOn"
    },
    "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.cysharp.unitask": "2.5.11",
     "com.riseon.serializables": "1.0.5",
     "com.riseon.utils": "1.0.18",
     "com.riseon.utils.litmotion": "1.0.1",
-    "com.annulusgames.lit-motion": "2.0.2",
-    "com.cysharp.unitask": "2.5.11",
     "com.unity.ugui": "2.0.0"
    },
+   "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator",
+   "displayName": "RiseOn Transitions",
    "dist": {
-    "tarball": "https://github.com/riseongamestudio/Transitions/releases/download/v0.2.1/com.riseon.transitions-0.2.1.tgz",
+    "integrity": "sha512-wWsL02+0Qgmv9Pws2stk56HtO/VqNW6mmh2IL1Nh0jFycojH+mnjUKih9KyQp7yjjJ9keq6/j+stRDduuo3RrA==",
     "shasum": "32402abdfa584809d4857bdb74c4990bc30dc154",
-    "integrity": "sha512-wWsL02+0Qgmv9Pws2stk56HtO/VqNW6mmh2IL1Nh0jFycojH+mnjUKih9KyQp7yjjJ9keq6/j+stRDduuo3RrA=="
-   }
+    "tarball": "https://github.com/riseongamestudio/Transitions/releases/download/v0.2.1/com.riseon.transitions-0.2.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Transitions/blob/v0.2.1/README.md",
+   "name": "com.riseon.transitions",
+   "unity": "6000.3",
+   "version": "0.2.1"
+  },
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.serializables": "2.0.1",
+    "com.riseon.utils": "4.0.0",
+    "com.riseon.utils.litmotion": "2.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Transitions set up in the Inspector or in code, with relative effects mixed simultaneously in log space around one rest value per member, independent clocks, lifetime links, and modifiers for addition, multiplication, blend, rotation and axes over composable sources",
+   "displayName": "RiseOn Transitions",
+   "dist": {
+    "integrity": "sha512-rdgaf2pMvhn1c8YSBIvRiS4p2Ts350JMeB+FjcUXdZO032s9+2j+v1i5cbm7A9FiKxPU6cNYpWtL0k3ys+K/BQ==",
+    "shasum": "a483d1f0e16ffc71d1bc65af228dfe0b43d8e4c5",
+    "tarball": "https://github.com/riseongamestudio/Transitions/releases/download/v1.0.0/com.riseon.transitions-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Transitions/blob/v1.0.0/README.md",
+   "name": "com.riseon.transitions",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Transitions.git"
+   },
+   "unity": "6000.3",
+   "version": "1.0.0"
   }
- },
- "time": {
-  "0.1.0": "2026-11-16T07:14:04.000Z",
-  "modified": "2026-11-20T14:39:55.000Z",
-  "0.2.0": "2026-11-20T13:00:45.000Z",
-  "0.2.1": "2026-11-20T14:39:55.000Z"
- },
- "dist-tags": {
-  "latest": "0.2.1"
  }
 }

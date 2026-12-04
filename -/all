@@ -199,10 +199,10 @@
   "version": "2.0.2"
  },
  "com.riseon.transitions": {
-  "date": "2026-11-20T14:39:55.000Z",
-  "description": "Transitions set up in the Inspector or in code as pure functions of one 0-1 clock: targets and their public properties, each changed by modifiers (override, addition, multiplication, blend, chain, axis) over sources (constant, tween, curve, offset, sizes, sum, product, retiming), with operations per value type registered by a source generator",
+  "date": "2026-12-04T06:19:51+00:00",
+  "description": "Transitions set up in the Inspector or in code, with relative effects mixed simultaneously in log space around one rest value per member, independent clocks, lifetime links, and modifiers for addition, multiplication, blend, rotation and axes over composable sources",
   "name": "com.riseon.transitions",
-  "version": "0.2.1"
+  "version": "1.0.0"
  },
  "com.riseon.utils": {
   "date": "2026-12-04T02:11:34+00:00",
