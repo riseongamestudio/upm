@@ -40,3 +40,10 @@ Người kiểm chạy Index local trên bản sao và lưu staging/report ngoà
 Secret admin kiểm quyền Actions ghi trên UPM và danh sách repo được chia sẻ trước khi đổi credential trong giao diện quản trị được cấp phép. Secret admin không gửi/in giá trị secret, không dùng token phát hành pack thay cho quyền dispatch Index. Pack maintainer chạy workflow đã duyệt sau khi quyền được sửa; registry maintainer kiểm Index run, Pages run, marker revision và doctor dist checksum. Người kiểm không kết luận rotation xong chỉ từ việc secret có tên hoặc một yêu cầu API trả 403.
 
 Nguồn kỹ thuật cho người bảo trì: [GitHub API retry/rate limit](https://docs.github.com/en/rest/using-the-rest-api/best-practices-for-using-the-rest-api) và [deploy-pages v4 inputs](https://github.com/actions/deploy-pages/blob/v4/action.yml).
+
+
+## Pages báo success nhưng vẫn phục vụ snapshot cũ
+
+Người vận hành đối chiếu `-/revision.json`, packument và digest served với index-report trước khi kết luận phát hành xong. Index dùng commit của snapshot registry đã lưu làm `pages_build_version`; không dùng SHA main của workflow vì nhiều lần dispatch trên cùng SHA có thể trả success cho deployment cũ. Xem [Pages API](https://docs.github.com/en/rest/pages/pages#create-a-github-pages-deployment) và [báo cáo upstream](https://github.com/actions/deploy-pages/issues/383).
+
+Khi registry branch đúng nhưng Pages vẫn phục vụ dữ liệu cũ, người giữ quyền chạy `gh workflow run index.yml -R riseongamestudio/upm -f redeploy=true`. Lệnh dựng và upload lại snapshot hiện tại, không thay version/tag/asset; receipt chỉ ghi sau Pages success. Người vận hành vẫn kiểm HTTP packument và tgz/digest sau workflow, rồi chạy release-status/resume.

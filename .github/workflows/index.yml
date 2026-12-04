@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "2-59/5 * * * *"
   workflow_dispatch:
+    inputs:
+      redeploy:
+        description: Redeploy the saved snapshot when Pages serves stale content
+        type: boolean
+        default: false
 permissions:
   actions: write
   contents: write
@@ -47,19 +52,19 @@ jobs:
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Index $ADDED package versions"
           git push origin HEAD:registry
-      - if: steps.index.outputs.deploy == '1'
+      - if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
         uses: actions/configure-pages@v5
       - id: pages-upload
-        if: steps.index.outputs.deploy == '1'
+        if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
         uses: actions/upload-pages-artifact@v3
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: ${{ runner.temp }}/registry-stage
       - id: deploy
-        if: steps.index.outputs.deploy == '1'
+        if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
         name: Deploy the verified Pages upload
         timeout-minutes: 12
-        run: python tools/pages_deploy.py --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --name "$PAGES_ARTIFACT_NAME" --artifact-id "$PAGES_ARTIFACT_ID" --build-version "$GITHUB_SHA" --timeout 600
+        run: python tools/pages_deploy.py --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --name "$PAGES_ARTIFACT_NAME" --artifact-id "$PAGES_ARTIFACT_ID" --snapshot-root site --timeout 600
         env:
           GH_TOKEN: ${{ github.token }}
           PAGES_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}

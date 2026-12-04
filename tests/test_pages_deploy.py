@@ -3,6 +3,8 @@ import io
 import json
 from pathlib import Path
 import sys
+import subprocess
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -14,6 +16,59 @@ ARTIFACT = {"name": NAME, "id": 456, "expired": False}
 
 
 class PagesDeployTests(unittest.TestCase):
+    def test_new_registry_snapshot_on_same_workflow_commit_gets_new_deployment(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            def git(*args):
+                return subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True).stdout.decode().strip()
+            git("init", "--quiet")
+            saved = root / "com.riseon.fixture"
+            deployed, versions = {}, []
+            # Model Pages retaining the first artifact when the deployment identity repeats.
+            def request(url, token, method="GET", payload=None):
+                if method == "POST":
+                    identity = payload["pages_build_version"]
+                    deployed.setdefault(identity, payload["artifact_id"])
+                    return {"id": identity, "page_url": "https://example.com"}
+                return {"status": "succeed"}
+            workflow_commit = "a" * 40
+            for number, artifact_id in enumerate((456, 457)):
+                saved.write_text(json.dumps({"version": number}), encoding="utf-8")
+                git("add", "--", saved.name)
+                git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "Save snapshot")
+                version = pages.snapshot_version(root)
+                versions.append(version)
+                artifact = dict(ARTIFACT, id=artifact_id)
+                result = pages.deploy("owner/repo", 123, NAME, artifact_id, version, "private", lambda: "oidc",
+                    request=request, inventory=lambda *args: [artifact])
+                self.assertEqual(deployed[result["id"]], artifact_id)
+                self.assertNotEqual(version, workflow_commit)
+            self.assertNotEqual(*versions)
+            self.assertEqual(pages.snapshot_version(root), versions[-1])
+            saved.write_text("uncommitted", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "uncommitted changes"):
+                pages.snapshot_version(root)
+
+    def test_snapshot_without_commit_is_rejected(self):
+        with tempfile.TemporaryDirectory() as root:
+            with self.assertRaisesRegex(ValueError, "must have a Git commit"):
+                pages.snapshot_version(root)
+
+    def test_workflow_uses_saved_snapshot_and_explicit_redeployment(self):
+        import yaml
+        workflow = yaml.load((Path(__file__).resolve().parents[1] / ".github/workflows/index.yml").read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        steps = workflow["jobs"]["index"]["steps"]
+        deploy = next(s for s in steps if s.get("id") == "deploy")
+        self.assertIn("--snapshot-root site", deploy["run"])
+        self.assertNotIn("--build-version", deploy["run"])
+        self.assertEqual(workflow["on"]["workflow_dispatch"]["inputs"]["redeploy"]["default"], "false")
+        upload = next(s for s in steps if s.get("id") == "pages-upload")
+        configure = next(s for s in steps if s.get("uses", "").startswith("actions/configure-pages@"))
+        for step in (deploy, upload, configure):
+            self.assertEqual(step["if"], "steps.index.outputs.deploy == '1' || inputs.redeploy == true")
+        receipt = next(s for s in steps if s.get("name") == "Record successful Pages deployment")
+        self.assertEqual(receipt["if"], "steps.deploy.outcome == 'success'")
+
     def run_deploy(self, statuses, *, artifacts=None, clock=lambda: 0):
         calls = []
         remaining = iter(statuses)

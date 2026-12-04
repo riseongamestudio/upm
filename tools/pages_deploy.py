@@ -4,12 +4,25 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 import sys
 import time
 import urllib.request
 import urllib.parse
 
 from pages_artifact import list_artifacts, wait_for_artifact
+
+
+def snapshot_version(root):
+    """Identify the saved registry content rather than the workflow's source commit."""
+    result = subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, timeout=30)
+    version = result.stdout.decode("ascii", errors="replace").strip()
+    if result.returncode or not re.fullmatch(r"[0-9a-f]{40}", version):
+        raise ValueError("Saved registry snapshot must have a Git commit")
+    status = subprocess.run(["git", "-C", str(root), "status", "--porcelain"], capture_output=True, timeout=30)
+    if status.returncode or status.stdout.strip():
+        raise ValueError("Saved registry snapshot has uncommitted changes")
+    return version
 
 
 def request_json(url, token, method="GET", payload=None):
@@ -84,13 +97,14 @@ def main():
     parser.add_argument("--run-id", required=True, type=int)
     parser.add_argument("--name", required=True)
     parser.add_argument("--artifact-id", required=True, type=int)
-    parser.add_argument("--build-version", required=True)
+    parser.add_argument("--snapshot-root", required=True, type=Path)
     parser.add_argument("--timeout", type=float, default=600)
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", args.repository):
         raise ValueError("Expected owner/repository")
-    if args.run_id <= 0 or args.artifact_id <= 0 or not re.fullmatch(r"[0-9a-f]{40}", args.build_version):
-        raise ValueError("Expected positive run/upload IDs and an immutable build SHA")
+    if args.run_id <= 0 or args.artifact_id <= 0:
+        raise ValueError("Expected positive run/upload IDs")
+    build_version = snapshot_version(args.snapshot_root)
 
     def get_id_token():
         result = request_json(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"],
@@ -101,7 +115,7 @@ def main():
         return value
 
     result = deploy(args.repository, args.run_id, args.name, args.artifact_id,
-                    args.build_version, os.environ["GH_TOKEN"], get_id_token, timeout=args.timeout)
+                    build_version, os.environ["GH_TOKEN"], get_id_token, timeout=args.timeout)
     with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
         # Outputs cannot introduce another workflow output line.
         if any("\n" in str(v) or "\r" in str(v) for v in result.values()):
