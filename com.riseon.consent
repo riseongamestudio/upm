@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "3.2.0"
+  "latest": "4.0.0"
  },
  "name": "com.riseon.consent",
  "time": {
@@ -15,7 +15,8 @@
   "3.1.2": "2026-12-04T02:13:29+00:00",
   "3.1.3": "2026-12-04T07:39:32+00:00",
   "3.2.0": "2026-12-04T16:43:59+00:00",
-  "modified": "2026-12-04T16:43:59+00:00"
+  "4.0.0": "2026-12-04T21:05:47+00:00",
+  "modified": "2026-12-04T21:05:47+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -292,6 +293,35 @@
    },
    "unity": "6000.3",
    "version": "3.2.0"
+  },
+  "4.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.external-dependency-manager": "1.2.189",
+    "com.riseon.utils": "4.2.0",
+    "com.riseon.utils.pause": "1.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "The consent flow every SDK waits for: Google's UMP for GDPR and US-state forms, then App Tracking Transparency on iOS, run on its own at launch",
+   "displayName": "RiseOn Consent",
+   "dist": {
+    "integrity": "sha512-7lSA2OOKGI2kalGbc1hlfPKtSS7t9D4iL9OrvgY8Cq6A3NvzgyHW7FWmKBvpLh3pA3su+ZzzNNrCbAw8Ih9w7A==",
+    "shasum": "c85a3270cb50d4fcdda5493e01cb09e6ff6c8155",
+    "tarball": "https://github.com/riseongamestudio/Consent/releases/download/v4.0.0/com.riseon.consent-4.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Consent/blob/v4.0.0/README.md",
+   "name": "com.riseon.consent",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Consent.git"
+   },
+   "unity": "6000.3",
+   "version": "4.0.0"
   }
  }
 }
