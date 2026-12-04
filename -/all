@@ -109,10 +109,10 @@
   "version": "5.0.0"
  },
  "com.riseon.ads.admob": {
-  "date": "2026-11-28T18:28:08.000Z",
+  "date": "2026-12-04T02:29:00+00:00",
   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
   "name": "com.riseon.ads.admob",
-  "version": "1.2.1"
+  "version": "1.2.2"
  },
  "com.riseon.ads.admob.native": {
   "date": "2026-12-04T02:07:42+00:00",

@@ -1,126 +1,154 @@
 {
- "name": "com.riseon.ads.admob",
- "versions": {
-  "1.0.0": {
-   "name": "com.riseon.ads.admob",
-   "version": "1.0.0",
-   "displayName": "RiseOn Ads AdMob",
-   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
-   "unity": "6000.0",
-   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.0.0/AdMob/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.ads": "1.0.0",
-    "com.riseon.ads.admob.native": "1.0.0",
-    "com.riseon.utils": "1.0.17",
-    "com.google.ads.mobile": "11.5.0"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.0.0/com.riseon.ads.admob-1.0.0.tgz",
-    "shasum": "844f9b827060cdb5f5308cb83fae847780b825f4",
-    "integrity": "sha512-2wg47Fs4Z3SsENUqjX/gSZgzOqLBpSBTosrHB+5z/cIpmt90dl3sRD8Q548+WxZmy2eqqzGKA7VF6iWGLSI4vw=="
-   }
-  },
-  "1.0.1": {
-   "name": "com.riseon.ads.admob",
-   "version": "1.0.1",
-   "displayName": "RiseOn Ads AdMob",
-   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.0.1/AdMob/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.ads": "2.0.0",
-    "com.riseon.ads.admob.native": "2.0.1",
-    "com.riseon.utils": "1.0.18",
-    "com.google.ads.mobile": "11.5.0"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.0.1/com.riseon.ads.admob-1.0.1.tgz",
-    "shasum": "98acf490b4000737c62045fdce434430025d3448",
-    "integrity": "sha512-K1wfXpmumB66gCd8u/G5dPjRpbmrZmdYs+EXAnJmzvzhLguLGOm2SVWlo84yKKTU6s+vWcZ+2TVa04v89OBEmw=="
-   }
-  },
-  "1.1.0": {
-   "name": "com.riseon.ads.admob",
-   "version": "1.1.0",
-   "displayName": "RiseOn Ads AdMob",
-   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.1.0/AdMob/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.ads": "3.0.0",
-    "com.riseon.ads.admob.native": "2.1.0",
-    "com.riseon.utils": "2.0.0",
-    "com.google.ads.mobile": "11.5.0"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.1.0/com.riseon.ads.admob-1.1.0.tgz",
-    "shasum": "7f72731794b73c2cbb862e81253190c452fede68",
-    "integrity": "sha512-IhqCquBIp6US0a9hAORVJL0QQ43FHyaHAb+cUyfx48QDhM+cORAtwcuWqVVs37KoonQPlmE15QE8MFX9atfa9w=="
-   }
-  },
-  "1.2.0": {
-   "name": "com.riseon.ads.admob",
-   "version": "1.2.0",
-   "displayName": "RiseOn Ads AdMob",
-   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.2.0/AdMob/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.ads": "4.0.0",
-    "com.riseon.ads.admob.native": "3.0.0",
-    "com.riseon.utils": "2.0.0",
-    "com.google.ads.mobile": "11.5.0"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.2.0/com.riseon.ads.admob-1.2.0.tgz",
-    "shasum": "e7ae28eb12baaf7a2609a0cb3a0f700a4d31541c",
-    "integrity": "sha512-A7stOOMkR8F8cmyju1Rkzil9QSnxjuii6J/451IGTltnz7nIFAyfokqgX02+/5HBITA4PwKHaBaNF/Iq4QkF7w=="
-   }
-  },
-  "1.2.1": {
-   "name": "com.riseon.ads.admob",
-   "version": "1.2.1",
-   "displayName": "RiseOn Ads AdMob",
-   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
-   "unity": "6000.3",
-   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.2.1/AdMob/README.md",
-   "author": {
-    "name": "RiseOn"
-   },
-   "dependencies": {
-    "com.riseon.ads": "4.0.0",
-    "com.riseon.ads.admob.native": "3.1.0",
-    "com.riseon.utils": "2.0.0",
-    "com.google.ads.mobile": "11.5.0"
-   },
-   "dist": {
-    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.2.1/com.riseon.ads.admob-1.2.1.tgz",
-    "shasum": "6c4c70fbeb298039855f7c05ec1f62abe423372c",
-    "integrity": "sha512-VFLaayglG98wBwPcFiM7c3S5Tw2fnzrJBRzHlP0OnpYU4uiZ40gpFANlxi2S5+USccOaTP3vE+CGgK6WUeefFg=="
-   }
-  }
+ "dist-tags": {
+  "latest": "1.2.2"
  },
+ "name": "com.riseon.ads.admob",
  "time": {
   "1.0.0": "2026-11-20T12:25:35.000Z",
-  "modified": "2026-11-28T18:28:08.000Z",
   "1.0.1": "2026-11-20T14:39:37.000Z",
   "1.1.0": "2026-11-26T17:14:57.000Z",
   "1.2.0": "2026-11-27T13:48:50.000Z",
-  "1.2.1": "2026-11-28T18:28:08.000Z"
+  "1.2.1": "2026-11-28T18:28:08.000Z",
+  "1.2.2": "2026-12-04T02:29:00+00:00",
+  "modified": "2026-12-04T02:29:00+00:00"
  },
- "dist-tags": {
-  "latest": "1.2.1"
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
+    "com.riseon.ads": "1.0.0",
+    "com.riseon.ads.admob.native": "1.0.0",
+    "com.riseon.utils": "1.0.17"
+   },
+   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
+   "displayName": "RiseOn Ads AdMob",
+   "dist": {
+    "integrity": "sha512-2wg47Fs4Z3SsENUqjX/gSZgzOqLBpSBTosrHB+5z/cIpmt90dl3sRD8Q548+WxZmy2eqqzGKA7VF6iWGLSI4vw==",
+    "shasum": "844f9b827060cdb5f5308cb83fae847780b825f4",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.0.0/com.riseon.ads.admob-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.0.0/AdMob/README.md",
+   "name": "com.riseon.ads.admob",
+   "unity": "6000.0",
+   "version": "1.0.0"
+  },
+  "1.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
+    "com.riseon.ads": "2.0.0",
+    "com.riseon.ads.admob.native": "2.0.1",
+    "com.riseon.utils": "1.0.18"
+   },
+   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
+   "displayName": "RiseOn Ads AdMob",
+   "dist": {
+    "integrity": "sha512-K1wfXpmumB66gCd8u/G5dPjRpbmrZmdYs+EXAnJmzvzhLguLGOm2SVWlo84yKKTU6s+vWcZ+2TVa04v89OBEmw==",
+    "shasum": "98acf490b4000737c62045fdce434430025d3448",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.0.1/com.riseon.ads.admob-1.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.0.1/AdMob/README.md",
+   "name": "com.riseon.ads.admob",
+   "unity": "6000.3",
+   "version": "1.0.1"
+  },
+  "1.1.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
+    "com.riseon.ads": "3.0.0",
+    "com.riseon.ads.admob.native": "2.1.0",
+    "com.riseon.utils": "2.0.0"
+   },
+   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
+   "displayName": "RiseOn Ads AdMob",
+   "dist": {
+    "integrity": "sha512-IhqCquBIp6US0a9hAORVJL0QQ43FHyaHAb+cUyfx48QDhM+cORAtwcuWqVVs37KoonQPlmE15QE8MFX9atfa9w==",
+    "shasum": "7f72731794b73c2cbb862e81253190c452fede68",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.1.0/com.riseon.ads.admob-1.1.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.1.0/AdMob/README.md",
+   "name": "com.riseon.ads.admob",
+   "unity": "6000.3",
+   "version": "1.1.0"
+  },
+  "1.2.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
+    "com.riseon.ads": "4.0.0",
+    "com.riseon.ads.admob.native": "3.0.0",
+    "com.riseon.utils": "2.0.0"
+   },
+   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
+   "displayName": "RiseOn Ads AdMob",
+   "dist": {
+    "integrity": "sha512-A7stOOMkR8F8cmyju1Rkzil9QSnxjuii6J/451IGTltnz7nIFAyfokqgX02+/5HBITA4PwKHaBaNF/Iq4QkF7w==",
+    "shasum": "e7ae28eb12baaf7a2609a0cb3a0f700a4d31541c",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.2.0/com.riseon.ads.admob-1.2.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.2.0/AdMob/README.md",
+   "name": "com.riseon.ads.admob",
+   "unity": "6000.3",
+   "version": "1.2.0"
+  },
+  "1.2.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
+    "com.riseon.ads": "4.0.0",
+    "com.riseon.ads.admob.native": "3.1.0",
+    "com.riseon.utils": "2.0.0"
+   },
+   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
+   "displayName": "RiseOn Ads AdMob",
+   "dist": {
+    "integrity": "sha512-VFLaayglG98wBwPcFiM7c3S5Tw2fnzrJBRzHlP0OnpYU4uiZ40gpFANlxi2S5+USccOaTP3vE+CGgK6WUeefFg==",
+    "shasum": "6c4c70fbeb298039855f7c05ec1f62abe423372c",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.2.1/com.riseon.ads.admob-1.2.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.2.1/AdMob/README.md",
+   "name": "com.riseon.ads.admob",
+   "unity": "6000.3",
+   "version": "1.2.1"
+  },
+  "1.2.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
+    "com.riseon.ads": "5.0.0",
+    "com.riseon.ads.admob.native": "4.0.0",
+    "com.riseon.utils": "3.0.0"
+   },
+   "description": "Google AdMob provider for com.riseon.ads: banner, MRec, interstitial, rewarded, rewarded interstitial, app open and the native ad views of com.riseon.ads.admob.native",
+   "displayName": "RiseOn Ads AdMob",
+   "dist": {
+    "integrity": "sha512-ELaf8QezNFF6GBqgKjz6HvXT+dvKr+emJ49DWk30bbwjeGqjqbJtEhMCkzVM1mmoBflGZ2O3lOaQmL2SvZCvCA==",
+    "shasum": "ec59544dad975212ffe1bf24328d7a04b1673dd7",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.2.2/com.riseon.ads.admob-1.2.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob/1.2.2/AdMob/README.md",
+   "name": "com.riseon.ads.admob",
+   "repository": {
+    "directory": "AdMob",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Ads.git"
+   },
+   "unity": "6000.3",
+   "version": "1.2.2"
+  }
  }
 }
