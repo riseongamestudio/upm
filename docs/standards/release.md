@@ -40,3 +40,5 @@ Người bảo trì pin launcher/tooling/reusable workflow cùng immutable SHA/d
 Nguồn để reviewer đối chiếu: [SemVer 2.0.0](https://semver.org/), [CompilePlayerScripts](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Build.Player.PlayerBuildInterface.CompilePlayerScripts.html).
 
 Người bảo trì công cụ dùng Roslyn từ `$(MSBuildSDKsPath)` đặt `global.json` ở gốc repo: SDK cùng netX.Y với TargetFramework, `allowPrerelease: false`, rollForward tối đa latestFeature. Nếu chỉ setup-dotnet cài SDK mà thiếu pin này, `dotnet run` vẫn có thể chọn SDK mới hơn của runner và gây CS1705. Validator nguồn báo E_DOTNET_SDK; archive package không chứa công cụ được miễn kiểm này.
+
+Người phát hành MAX dùng mapping mặc định `com.applovin` → `https://unity.packages.applovin.com`; EDM bắc cầu vẫn lấy từ OpenUPM. Sandbox tạo registry AppLovin riêng. Không gửi scope này tới OpenUPM và không đổi phiên bản dependency để né lỗi mapping.

@@ -23,6 +23,7 @@ REGISTRIES = {
     "com.google": "https://package.openupm.com",
     "com.cysharp": "https://package.openupm.com",
     "com.annulusgames": "https://package.openupm.com",
+    "com.applovin": "https://unity.packages.applovin.com",
     "com.unity": "https://packages.unity.com",
 }
 

@@ -121,6 +121,7 @@ def create(args):
     manifest["scopedRegistries"] = [
         {"name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.firebase", "appsflyer-unity-plugin"]},
         {"name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"]},
+        {"name": "AppLovin MAX", "url": "https://unity.packages.applovin.com", "scopes": ["com.applovin"]},
     ]
     _write(manifest_path, manifest)
     editor = output / "Assets/Editor"
