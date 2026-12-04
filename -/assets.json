@@ -8711,6 +8711,14 @@
   "size": 159094,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads/5.0.0/com.riseon.ads-5.0.0.tgz"
  },
+ "com.riseon.ads@5.0.1": {
+  "assetId": 833256068,
+  "integrity": "sha512-WNWwaiJHuyr4s9CWdqLJysdjUU31Z6Gs+KGe0eg7Q76cV1PMoN0QrVDh7P+RwTDjkmYwwpznJGFW0aV/9wlumA==",
+  "sha256": "80a43c8f6e6f4142ed6a4729f4f9a54a235d23fc8d6df8f55a64f0c545820c87",
+  "shasum": "634ef7d97a3b15fa1579c8816dfc39add9b6b261",
+  "size": 159899,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads/5.0.1/com.riseon.ads-5.0.1.tgz"
+ },
  "com.riseon.analytics.appsflyer@1.0.0": {
   "assetId": 799500486,
   "integrity": "sha512-wapeQXEnVbAThaqtsaPZxmcwNmyq4gkR1O0FMs7SicF4Dym77FL6mRTVKCDx6/g/fAuh+uOHKWMggDK+jWqhag==",
