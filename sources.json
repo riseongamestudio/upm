@@ -206,7 +206,8 @@
       "repository": "riseongamestudio/Audio",
       "kind": "riseon",
       "packages": {
-        "com.riseon.audio": "Core"
+        "com.riseon.audio": "Core",
+        "com.riseon.audio.scene": "Scene"
       }
     }
   ]

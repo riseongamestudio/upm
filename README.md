@@ -8,6 +8,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | [GooglePlayGamesMirror](https://github.com/riseongamestudio/GooglePlayGamesMirror) | `com.google.play.games` | Một Release cho mỗi version đã duyệt |
 | [Auth](https://github.com/riseongamestudio/Auth) | `com.riseon.auth` | `v<version>` |
 | [Audio](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio` | `com.riseon.audio/<version>` |
+| [Audio Scene](https://github.com/riseongamestudio/Audio/tree/main/Scene) | `com.riseon.audio.scene` | `com.riseon.audio.scene/<version>` |
 | [Bootstrapper](https://github.com/riseongamestudio/Bootstrapper) | `com.riseon.bootstrapper` | `v<version>` |
 | [Scene](https://github.com/riseongamestudio/Scene) | `com.riseon.scene` | `v<version>` |
 | [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |
