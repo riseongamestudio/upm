@@ -18,6 +18,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -47,16 +49,25 @@ jobs:
           git push origin HEAD:registry
       - if: steps.index.outputs.deploy == '1'
         uses: actions/configure-pages@v5
-      - if: steps.index.outputs.deploy == '1'
+      - id: pages-upload
+        if: steps.index.outputs.deploy == '1'
         uses: actions/upload-pages-artifact@v3
         with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: ${{ runner.temp }}/registry-stage
+      - name: Wait for the uploaded Pages artifact
+        if: steps.index.outputs.deploy == '1'
+        run: python tools/pages_artifact.py --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --name "$PAGES_ARTIFACT_NAME" --artifact-id "$PAGES_ARTIFACT_ID" --timeout 90
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PAGES_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}
       - id: deploy
         if: steps.index.outputs.deploy == '1'
         uses: actions/deploy-pages@v4
         timeout-minutes: 10
         with:
           timeout: 600000
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
       - name: Record successful Pages deployment
         if: steps.deploy.outcome == 'success'
         env:

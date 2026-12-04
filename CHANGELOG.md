@@ -4,6 +4,11 @@
 
 ### Sửa
 
+- Người vận hành chạy lại Index với artifact Pages riêng cho từng run/attempt; workflow chờ API thấy đúng ID vừa upload trước khi deploy. Artifact trùng, sai ID, hết hạn hoặc không xuất hiện trong thời hạn vẫn dừng phát hành.
+
+
+### Sửa
+
 - Init lấy nguyên nội dung `.gitignore` từ skeleton đã pin cho cả repo một pack và monorepo, giữ các quy tắc bỏ qua meta của template; thiếu file thì dừng trước khi ghi.
 - Người rollout caller/template dùng check-tooling-pin để chặn SHA chưa public, caller/input lệch pin, bundle digest hoặc fingerprint reusable workflow sai trước khi push.
 - Người phát hành dùng HTTPS hoặc SSH alias đã xác minh đúng GitHub owner/repo; CLI kiểm mọi fetch/push URL hiệu lực, chặn endpoint/user/repo sai và giữ nguyên lựa chọn account trong origin.
