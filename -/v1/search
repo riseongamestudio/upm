@@ -210,6 +210,14 @@
   },
   {
    "package": {
+    "date": "2026-12-04T21:28:10+00:00",
+    "description": "Pooled 2D sound effects and lifetime-owned music for Unity",
+    "name": "com.riseon.audio",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-04T17:58:46+00:00",
     "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
     "name": "com.riseon.auth",
@@ -401,5 +409,5 @@
    }
   }
  ],
- "total": 50
+ "total": 51
 }
