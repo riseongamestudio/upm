@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "4.0.0"
+  "latest": "4.0.1"
  },
  "name": "com.riseon.iap",
  "time": {
@@ -9,7 +9,8 @@
   "2.0.0": "2026-11-20T14:39:48.000Z",
   "3.0.0": "2026-11-26T16:32:03.000Z",
   "4.0.0": "2026-12-02T17:54:33+00:00",
-  "modified": "2026-12-02T17:54:33+00:00"
+  "4.0.1": "2026-12-04T07:44:39+00:00",
+  "modified": "2026-12-04T07:44:39+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -125,6 +126,32 @@
    },
    "unity": "6000.3",
    "version": "4.0.0"
+  },
+  "4.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "4.0.2",
+    "com.unity.purchasing": "5.4.3",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Unity IAP started on its own at launch from a catalog in the project settings: Google Play receipts checked, consumables given by a granter per product before they are confirmed, and what the account owns kept by the store and read through IapSdk",
+   "displayName": "RiseOn IAP",
+   "dist": {
+    "integrity": "sha512-//A5+nKc/pBhCdzcnNUK7s9d0X/0kBDXPl6iDs4iq8EB0nrkbhTFckVHfOq2teADLBFyg5PHXQHobQIMaW1mHw==",
+    "shasum": "37ff1d24c75ab56acfa8367451191d8416ca4a4a",
+    "tarball": "https://github.com/riseongamestudio/IAP/releases/download/v4.0.1/com.riseon.iap-4.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/IAP/blob/v4.0.1/README.md",
+   "name": "com.riseon.iap",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/IAP.git"
+   },
+   "unity": "6000.3",
+   "version": "4.0.1"
   }
  }
 }
