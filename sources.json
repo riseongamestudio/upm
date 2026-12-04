@@ -100,6 +100,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Notifications",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.notifications": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Outline2D",
       "kind": "riseon",
       "packages": {
