@@ -228,6 +228,12 @@
   "name": "com.riseon.propositions",
   "version": "2.1.0"
  },
+ "com.riseon.remoteconfig": {
+  "date": "2026-12-04T18:28:32+00:00",
+  "description": "Remote Config declared in Project Settings: typed values with an enum per key, a launch fetch that hands any failure to one handler, live parameters, and pull and push with the Firebase console from the Editor",
+  "name": "com.riseon.remoteconfig",
+  "version": "1.0.0"
+ },
  "com.riseon.scene": {
   "date": "2026-12-04T09:10:22+00:00",
   "description": "Typed scene loading and coordinated transitions for Unity",
