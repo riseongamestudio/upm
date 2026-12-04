@@ -1,0 +1,30 @@
+{
+ "dist-tags": {
+  "latest": "2.3.0"
+ },
+ "name": "com.google.play.games",
+ "time": {
+  "2.3.0": "2026-12-04T17:48:59+00:00",
+  "modified": "2026-12-04T17:48:59+00:00"
+ },
+ "versions": {
+  "2.3.0": {
+   "author": {
+    "name": "Google LLC"
+   },
+   "dependencies": {
+    "com.google.external-dependency-manager": "1.2.182"
+   },
+   "description": "The Google Play Games plugin for Unity allows you to access the Google Play Games API through Unity's social interface.",
+   "displayName": "Google Play Games",
+   "dist": {
+    "integrity": "sha512-AWsJ4cIpabkAgNT9vHBw24T87XgyfQDuJdlxzeMgEYwJbXlCleaTMx1sl39Fn2ZPKKbH8t3XLAjSpQuOrqUnsg==",
+    "shasum": "5866c7556c557c54694dd136bd2817e0ed15844f",
+    "tarball": "https://github.com/riseongamestudio/GooglePlayGamesMirror/releases/download/2.3.0/com.google.play.games-2.3.0.tgz"
+   },
+   "name": "com.google.play.games",
+   "unity": "2018.4",
+   "version": "2.3.0"
+  }
+ }
+}

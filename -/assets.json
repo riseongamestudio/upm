@@ -8415,6 +8415,14 @@
   "size": 2637499,
   "url": "https://github.com/riseongamestudio/FirebaseMirror/releases/download/9.6.0/com.google.firebase.storage-9.6.0.tgz"
  },
+ "com.google.play.games@2.3.0": {
+  "assetId": 833285189,
+  "integrity": "sha512-AWsJ4cIpabkAgNT9vHBw24T87XgyfQDuJdlxzeMgEYwJbXlCleaTMx1sl39Fn2ZPKKbH8t3XLAjSpQuOrqUnsg==",
+  "sha256": "52af53a79d60e5f95dce10ec9be0ad7436556d85920fe74a84e1989d2044f861",
+  "shasum": "5866c7556c557c54694dd136bd2817e0ed15844f",
+  "size": 2992255,
+  "url": "https://github.com/riseongamestudio/GooglePlayGamesMirror/releases/download/2.3.0/com.google.play.games-2.3.0.tgz"
+ },
  "com.riseon.adimpression@1.0.0": {
   "assetId": 799493532,
   "integrity": "sha512-pwt1aMic/uLjoRWsXXkKhS9JbsqtSj0j3jFzhGcTV/IM+RDvruoydT+3Kj2y4R2MUojhKbvrU73yR/mviUkDaQ==",

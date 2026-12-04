@@ -96,6 +96,12 @@
   "name": "com.google.firebase.storage",
   "version": "14.2.0"
  },
+ "com.google.play.games": {
+  "date": "2026-12-04T17:48:59+00:00",
+  "description": "The Google Play Games plugin for Unity allows you to access the Google Play Games API through Unity's social interface.",
+  "name": "com.google.play.games",
+  "version": "2.3.0"
+ },
  "com.riseon.adimpression": {
   "date": "2026-12-03T05:53:12+00:00",
   "description": "Unified ad impression revenue data with adapters for AppLovin MAX, AdMob, NativeAdMob and AppsFlyer",
