@@ -8543,6 +8543,14 @@
   "size": 440215,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob.native/4.0.2/com.riseon.ads.admob.native-4.0.2.tgz"
  },
+ "com.riseon.ads.admob.native@4.0.3": {
+  "assetId": 833376294,
+  "integrity": "sha512-g8OXGJYNfGSFIp6PM5mYarqPA1DVXeOSwCgX2WpTnUlL8IwUYKCwSOC997qk6A96gK2HNQUAXaAHrgCjyFUbLA==",
+  "sha256": "5f05fc1d24b6c67d2fea12925b0e32b543e7297cfbdf890017faefb3d8612c41",
+  "shasum": "4e472379077e7130861518d348d649cc0099bcfe",
+  "size": 440307,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob.native/4.0.3/com.riseon.ads.admob.native-4.0.3.tgz"
+ },
  "com.riseon.ads.admob@1.0.0": {
   "assetId": 799496107,
   "integrity": "sha512-2wg47Fs4Z3SsENUqjX/gSZgzOqLBpSBTosrHB+5z/cIpmt90dl3sRD8Q548+WxZmy2eqqzGKA7VF6iWGLSI4vw==",
@@ -9270,6 +9278,14 @@
   "shasum": "9c99f6d39267460c49a9ca6a5928e35539a5abf6",
   "size": 60045,
   "url": "https://github.com/riseongamestudio/IAP/releases/download/v4.1.0/com.riseon.iap-4.1.0.tgz"
+ },
+ "com.riseon.iap@4.1.1": {
+  "assetId": 833377529,
+  "integrity": "sha512-0Ks3qiHM1S5wO+eMhVFJ1VDXOJUYQ86khblv0P1Q0QHYaymGy2yb9SSAgDBG7/u9oVPTBmm6kvn1yti4akHGyQ==",
+  "sha256": "3a09365744f57b8087a3d669f326dbcc07a400afd9d7c4e4e68bc37a01146259",
+  "shasum": "8ce8fd357b808a13baaa669f15e88cd4780742af",
+  "size": 60070,
+  "url": "https://github.com/riseongamestudio/IAP/releases/download/v4.1.1/com.riseon.iap-4.1.1.tgz"
  },
  "com.riseon.localization@1.0.0": {
   "assetId": 832889769,

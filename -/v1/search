@@ -162,10 +162,10 @@
   },
   {
    "package": {
-    "date": "2026-12-04T18:05:31+00:00",
+    "date": "2026-12-04T18:13:54+00:00",
     "description": "AdMob native ads for Unity in full-screen, half-screen (collapsible) and in-feed layouts",
     "name": "com.riseon.ads.admob.native",
-    "version": "4.0.2"
+    "version": "4.0.3"
    }
   },
   {
@@ -258,10 +258,10 @@
   },
   {
    "package": {
-    "date": "2026-12-04T18:02:14+00:00",
+    "date": "2026-12-04T18:13:54+00:00",
     "description": "Unity IAP started on its own at launch from a catalog in the project settings: Google Play receipts checked, consumables given by a granter per product before they are confirmed, and what the account owns kept by the store and read through IapSdk",
     "name": "com.riseon.iap",
-    "version": "4.1.0"
+    "version": "4.1.1"
    }
   },
   {
