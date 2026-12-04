@@ -242,6 +242,14 @@
   },
   {
    "package": {
+    "date": "2026-12-04T22:31:40+00:00",
+    "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
+    "name": "com.riseon.data",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-04T08:38:00+00:00",
     "description": "Build types, compile-time flags, and typed developer tools for Unity",
     "name": "com.riseon.debug",
@@ -409,5 +417,5 @@
    }
   }
  ],
- "total": 51
+ "total": 52
 }
