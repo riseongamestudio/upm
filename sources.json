@@ -64,6 +64,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Debug",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.debug": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Firebase",
       "kind": "riseon",
       "packages": {
