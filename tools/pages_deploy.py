@@ -7,6 +7,7 @@ import re
 import sys
 import time
 import urllib.request
+import urllib.parse
 
 from pages_artifact import list_artifacts, wait_for_artifact
 
@@ -19,7 +20,19 @@ def request_json(url, token, method="GET", payload=None):
         "Content-Type": "application/json",
     }, data=None if payload is None else json.dumps(payload).encode())
     with urllib.request.urlopen(request, timeout=30) as response:
-        return json.load(response)
+        raw = response.read()
+    # Cancellation may return a successful empty response. Other operations need JSON.
+    if not raw.strip() and method == "POST" and urllib.parse.urlsplit(url).path.endswith("/cancel"):
+        return {}
+    try:
+        document = json.loads(raw)
+    except (ValueError, UnicodeError) as error:
+        # Never print an OIDC query, credential or response body in diagnostics.
+        endpoint = urllib.parse.urlsplit(url)
+        raise ValueError(f"{method} {endpoint.scheme}://{endpoint.netloc}{endpoint.path} returned invalid JSON") from error
+    if not isinstance(document, dict):
+        raise ValueError("Expected a JSON object from the Pages/OIDC API")
+    return document
 
 
 def deploy(repository, run_id, name, artifact_id, build_version, token, get_id_token,
@@ -57,8 +70,11 @@ def deploy(repository, run_id, name, artifact_id, build_version, token, get_id_t
             if remaining <= 0:
                 raise TimeoutError("Pages deployment did not report success before timeout")
             sleep(min(5, remaining))
-    except Exception:
-        request(status_url + "/cancel", token, "POST", {})
+    except Exception as error:
+        try:
+            request(status_url + "/cancel", token, "POST", {})
+        except Exception as cancellation_error:
+            raise RuntimeError(f"{error}; cancellation also failed: {type(cancellation_error).__name__}") from error
         raise
 
 

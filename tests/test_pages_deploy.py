@@ -69,6 +69,36 @@ class PagesDeployTests(unittest.TestCase):
         self.assertEqual(request.get_header("Authorization"), "Bearer private")
         self.assertEqual(json.loads(request.data), {"oidc_token": "oidc"})
 
+    def test_empty_cancel_response_is_valid_but_empty_poll_is_not(self):
+        with patch.object(pages.urllib.request, "urlopen", return_value=io.BytesIO(b"")):
+            self.assertEqual(pages.request_json("https://api.github.com/repos/owner/repo/pages/deployments/789/cancel", "private", "POST", {}), {})
+        with patch.object(pages.urllib.request, "urlopen", return_value=io.BytesIO(b"")):
+            with self.assertRaisesRegex(ValueError, "GET .*deployments/789 returned invalid JSON"):
+                pages.request_json("https://api.github.com/repos/owner/repo/pages/deployments/789", "private")
+
+    def test_invalid_oidc_json_diagnostic_does_not_expose_query_or_response(self):
+        with patch.object(pages.urllib.request, "urlopen", return_value=io.BytesIO(b"private-response")):
+            with self.assertRaises(ValueError) as raised:
+                pages.request_json("https://oidc.example/token?private-query", "private-token")
+        self.assertEqual(str(raised.exception), "GET https://oidc.example/token returned invalid JSON")
+
+    def test_cancellation_failure_retains_original_status_error(self):
+        def request(url, token, method="GET", payload=None):
+            if url.endswith("/cancel"):
+                raise ValueError("private cancellation response")
+            if method == "POST":
+                return {"id": 789, "page_url": "https://example.com"}
+            raise OSError("Pages status API unavailable")
+        with self.assertRaisesRegex(RuntimeError, "Pages status API unavailable; cancellation also failed: ValueError") as raised:
+            pages.deploy("owner/repo", 123, NAME, 456, "a"*40, "private", lambda: "oidc", request=request,
+                         inventory=lambda *args: [ARTIFACT])
+        self.assertIsInstance(raised.exception.__cause__, OSError)
+
+    def test_nonobject_json_is_rejected(self):
+        with patch.object(pages.urllib.request, "urlopen", return_value=io.BytesIO(b"[]")):
+            with self.assertRaisesRegex(ValueError, "Expected a JSON object"):
+                pages.request_json("https://api.github.com/example", "private")
+
 
 if __name__ == "__main__":
     unittest.main()
