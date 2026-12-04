@@ -330,10 +330,10 @@
   },
   {
    "package": {
-    "date": "2026-12-02T17:03:12+00:00",
-    "description": "UGUI utilities: AspectRatioFitterElement, RebuildLayoutFixer and Image color utilities",
+    "date": "2026-12-04T10:56:39+00:00",
+    "description": "UGUI utilities: safe-area content containers, layout helpers, raycast blockers and Image color utilities",
     "name": "com.riseon.utils.ui",
-    "version": "1.1.0"
+    "version": "2.0.0"
    }
   },
   {
