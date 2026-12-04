@@ -95,6 +95,8 @@ Tác giả tạo repo public trống trên GitHub rồi clone về máy; init ch
 
 Tác giả viết README/CHANGELOG tiếng Việt; code, comment và `package.json.description` dùng tiếng Anh Mỹ. Init giữ nguyên `--description`, không tự dịch hay đoán ngôn ngữ.
 
+Init chép nguyên bytes `.gitignore` từ skeleton đã pin vào gốc repo, kể cả monorepo; thiếu file thì báo `E_INIT_TEMPLATE` trước khi ghi. Khi nâng tooling cho pack đã có, người bảo trì tự gộp quy tắc theo diff; launcher chỉ tải và kiểm bundle, không đồng bộ file template.
+
 Tác giả repo một pack truyền riêng từng tên; tên repo có thể khác package/namespace:
 
 ```text

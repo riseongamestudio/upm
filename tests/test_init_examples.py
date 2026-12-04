@@ -22,6 +22,7 @@ class InitExampleTests(unittest.TestCase):
             target = path.replace("RiseOn.Fixture", "RiseOn.PackageName")
             if target in init_pack.FILES:
                 skeleton[target] = data.replace(b"com.riseon.fixture", b"com.riseon.packagename").replace(b"Fixture", b"PackageName")
+        skeleton[".gitignore"] = b".riseon-state/\n.riseon-cache/\n"
         parser = argparse.ArgumentParser()
         init_pack.add_commands(parser.add_subparsers(dest="command", required=True))
         for command, description in zip(commands, expected):

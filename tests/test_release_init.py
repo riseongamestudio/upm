@@ -373,6 +373,7 @@ class InitTests(TemporaryFixture):
                 continue
             skeleton[target] = data.replace(b"com.riseon.fixture", b"com.riseon.packagename").replace(b"Fixture", b"PackageName")
         skeleton["README.md"] = b"\xef\xbb\xbf" + skeleton["README.md"].replace(b"\n", b"\r\n")
+        skeleton[".gitignore"] = b".riseon-state/\n.riseon-cache/\n"
         write(self.template, skeleton)
         subprocess.run(["git", "init", "-b", "main", str(self.template)], capture_output=True, check=True)
         for key, value in [("user.name", "Fixture"), ("user.email", "fixture@example.invalid"), ("core.autocrlf", "false")]:
@@ -406,6 +407,47 @@ class InitTests(TemporaryFixture):
         meta = self.root / "Runtime.meta"; meta.write_bytes(b"unique-guid")
         self.assertEqual(init_pack.initialize(self.args())["state"], "ALREADY_INITIALIZED")
         self.assertEqual(meta.read_bytes(), b"unique-guid")
+
+    def test_gitignore_uses_pinned_template_bytes_at_repository_root(self):
+        expected = b".riseon-state/\r\n.riseon-cache/\r\n/PackageName.custom\r\n/tools/**/*.meta\r\n"
+        (self.template / ".gitignore").write_bytes(expected)
+        release.git(self.template, "add", "--", ".gitignore")
+        release.git(self.template, "commit", "-m", "Customize template ignore rules")
+        self.pin = release.current(self.template)
+        (self.template / ".gitignore").write_bytes(b"uncommitted-rule\n")
+        for folder in (".", "Core"):
+            with self.subTest(folder=folder):
+                root = self.root / ("root" if folder == "." else "mono")
+                args = self.args(root=root, path=folder)
+                plan = init_pack.initialize(self.args(root=root, path=folder, dry_run=True))
+                self.assertEqual(plan["files"][".gitignore"]["after"], release.sha(expected))
+                self.assertFalse(root.exists())
+                self.assertEqual(init_pack.initialize(args)["state"], "COMPLETE")
+                self.assertEqual((root / ".gitignore").read_bytes(), expected)
+                if folder != ".":
+                    self.assertFalse((root / folder / ".gitignore").exists())
+                self.assertEqual(init_pack.initialize(args)["state"], "ALREADY_INITIALIZED")
+
+    def test_missing_template_gitignore_fails_before_writes(self):
+        release.git(self.template, "rm", "--", ".gitignore")
+        release.git(self.template, "commit", "-m", "Remove template ignore rules")
+        self.pin = release.current(self.template)
+        for folder in (".", "Core"):
+            for dry_run in (True, False):
+                with self.subTest(folder=folder, dry_run=dry_run):
+                    with self.assertRaisesRegex(release.ReleaseError, r"E_INIT_TEMPLATE.*Missing whitelisted skeleton files: \.gitignore"):
+                        init_pack.initialize(self.args(path=folder, dry_run=dry_run))
+                    self.assertFalse(list(self.root.iterdir()))
+
+    def test_gitignore_collision_preserves_custom_rules(self):
+        path = self.root / ".gitignore"
+        path.write_bytes(b"custom-rule\n")
+        for dry_run in (True, False):
+            with self.subTest(dry_run=dry_run):
+                with self.assertRaisesRegex(release.ReleaseError, r"E_INIT_COLLISION.*\.gitignore"):
+                    init_pack.initialize(self.args(dry_run=dry_run))
+                self.assertEqual(path.read_bytes(), b"custom-rule\n")
+                self.assertEqual(list(self.root.iterdir()), [path])
 
     def git_checkout(self):
         subprocess.run(["git", "init", "-b", "main", str(self.root)], capture_output=True, check=True)

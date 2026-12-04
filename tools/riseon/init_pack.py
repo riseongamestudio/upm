@@ -14,6 +14,7 @@ FILES = (
     "Runtime/RiseOn.PackageName.asmdef", "Editor/Requirements/RiseOn.PackageName.Requirements.asmdef",
     "Editor/Requirements/OdinInspector.cs",
 )
+ROOT_FILES = (".gitignore",)
 
 
 def workflow(tooling_sha, kind):
@@ -54,11 +55,11 @@ def build(args):
         raise ReleaseError("E_INIT_META_PRESENT", "Pinned template contains .meta; choose a GUID-free skeleton", 3)
     if config.json_object(files.get("package.json", b"{}" )).get("name") != "com.riseon.packagename":
         raise ReleaseError("E_INIT_TEMPLATE", "Pinned source is not the PackageName skeleton", 3)
-    missing = set(FILES) - files.keys()
+    missing = set(FILES + ROOT_FILES) - files.keys()
     if missing:
         raise ReleaseError("E_INIT_TEMPLATE", "Missing whitelisted skeleton files: " + ", ".join(sorted(missing)), 3)
     prefix = "" if args.path == "." else args.path + "/"
-    output, normalized = {}, []
+    output, normalized = {path: files[path] for path in ROOT_FILES}, []
     for path in FILES:
         data = files[path]
         if path.endswith(".cs") and bytes_format.inspect(data):
@@ -155,7 +156,6 @@ def initialize(args):
     output["CONTRIBUTING.md"] = ("# Đóng góp\n\nTác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong CHANGELOG trước khi phát hành.\n").encode()
     output[".gitattributes"] = b"*.cs -text whitespace=cr-at-eol\n"
     output[".editorconfig"] = b"root = true\n\n[*.cs]\ncharset = utf-8-bom\nend_of_line = crlf\ninsert_final_newline = false\n"
-    output[".gitignore"] = b".riseon-state/\n.riseon-cache/\n"
     if args.path != ".":
         output["README.md"] = root_readme(settings)
         output["LICENSE.md"] = output[args.path + "/LICENSE.md"]
