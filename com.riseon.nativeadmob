@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.0.1"
+  "latest": "2.0.2"
  },
  "name": "com.riseon.nativeadmob",
  "time": {
@@ -10,7 +10,8 @@
   "1.0.3": "2026-11-16T07:13:22.000Z",
   "2.0.0": "2026-12-02T18:05:44+00:00",
   "2.0.1": "2026-12-03T05:55:27+00:00",
-  "modified": "2026-12-03T05:55:27+00:00"
+  "2.0.2": "2026-12-04T02:09:48+00:00",
+  "modified": "2026-12-04T02:09:48+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -131,6 +132,30 @@
    },
    "unity": "6000.3",
    "version": "2.0.1"
+  },
+  "2.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Native AdMob ads for Unity with full-screen, half-screen (collapsible) and in-feed layouts",
+   "displayName": "Native AdMob",
+   "dist": {
+    "integrity": "sha512-XmQwqTHTtD1LV3GnjspUcKB8ELJopzFLH4RPcAEhycpj+RdzumL1ppbzX5AoxXMuCu/CwdteoZvTiwVyo+ouVw==",
+    "shasum": "a15eeb3b396e04b500576db76a49b0bec9f5f54b",
+    "tarball": "https://github.com/riseongamestudio/NativeAdMob/releases/download/v2.0.2/com.riseon.nativeadmob-2.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/NativeAdMob/blob/v2.0.2/README.md",
+   "name": "com.riseon.nativeadmob",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/NativeAdMob.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.2"
   }
  }
 }
