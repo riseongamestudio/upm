@@ -156,7 +156,8 @@
         "com.riseon.utils.litmotion": "LitMotion",
         "com.riseon.utils.network": "Network",
         "com.riseon.utils.renderers": "Renderers",
-        "com.riseon.utils.ui": "UI"
+        "com.riseon.utils.ui": "UI",
+        "com.riseon.utils.pause": "Pause"
       }
     },
     {
