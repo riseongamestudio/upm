@@ -1,0 +1,41 @@
+{
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
+ "name": "com.riseon.debug",
+ "time": {
+  "1.0.0": "2026-12-04T08:38:00+00:00",
+  "modified": "2026-12-04T08:38:00+00:00"
+ },
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.propositions": "2.1.0",
+    "com.riseon.serializables": "2.1.0",
+    "com.riseon.utils": "4.0.2",
+    "com.unity.inputsystem": "1.19.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+   },
+   "description": "Build types, compile-time flags, and typed developer tools for Unity",
+   "displayName": "RiseOn Debug",
+   "dist": {
+    "integrity": "sha512-BmHvEU/OnA59AgIRSMC6d55Z4MGwg3SuoGx1m4s1RitzxiPJvOaueAkizAfBHvkpKAGq3javDIByqUUtRXU9yQ==",
+    "shasum": "3be020cb759ca23ff23c1489594e2c7e6133b7cf",
+    "tarball": "https://github.com/riseongamestudio/Debug/releases/download/v1.0.0/com.riseon.debug-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Debug/blob/v1.0.0/README.md",
+   "name": "com.riseon.debug",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Debug.git"
+   },
+   "unity": "6000.3",
+   "version": "1.0.0"
+  }
+ }
+}

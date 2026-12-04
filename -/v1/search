@@ -210,6 +210,14 @@
   },
   {
    "package": {
+    "date": "2026-12-04T08:38:00+00:00",
+    "description": "Build types, compile-time flags, and typed developer tools for Unity",
+    "name": "com.riseon.debug",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-04T02:37:15+00:00",
     "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
     "name": "com.riseon.firebase",
@@ -329,5 +337,5 @@
    }
   }
  ],
- "total": 41
+ "total": 42
 }
