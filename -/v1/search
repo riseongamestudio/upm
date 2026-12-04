@@ -274,6 +274,14 @@
   },
   {
    "package": {
+    "date": "2026-12-04T09:10:22+00:00",
+    "description": "Typed scene loading and coordinated transitions for Unity",
+    "name": "com.riseon.scene",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-04T07:36:31+00:00",
     "description": "Serializable wrappers with Odin drawers: EnumMap, SerObject (interface references to Unity objects), SerRef (managed references with type picker) and SerMoment (timestamps)",
     "name": "com.riseon.serializables",
@@ -345,5 +353,5 @@
    }
   }
  ],
- "total": 43
+ "total": 44
 }
