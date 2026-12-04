@@ -6,6 +6,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 |---|---|---|
 | Repo của từng pack RiseOn | `com.riseon.*` | Một Release cho mỗi tag, chứa `<tên gói>-<version>.tgz` |
 | [GooglePlayGamesMirror](https://github.com/riseongamestudio/GooglePlayGamesMirror) | `com.google.play.games` | Một Release cho mỗi version đã duyệt |
+| [Auth](https://github.com/riseongamestudio/Auth) | `com.riseon.auth` | `v<version>` |
 | [Bootstrapper](https://github.com/riseongamestudio/Bootstrapper) | `com.riseon.bootstrapper` | `v<version>` |
 | [Scene](https://github.com/riseongamestudio/Scene) | `com.riseon.scene` | `v<version>` |
 | [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |

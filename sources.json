@@ -64,6 +64,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Auth",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.auth": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Bootstrapper",
       "kind": "riseon",
       "packages": {
