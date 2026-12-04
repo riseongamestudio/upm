@@ -85,6 +85,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Data",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.data": "Core"
+      }
+    },
+    {
       "repository": "riseongamestudio/Debug",
       "kind": "riseon",
       "packages": {
