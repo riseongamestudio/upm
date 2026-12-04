@@ -10,6 +10,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | [Bootstrapper](https://github.com/riseongamestudio/Bootstrapper) | `com.riseon.bootstrapper` | `v<version>` |
 | [Scene](https://github.com/riseongamestudio/Scene) | `com.riseon.scene` | `v<version>` |
 | [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |
+| [RemoteConfig](https://github.com/riseongamestudio/RemoteConfig) | `com.riseon.remoteconfig` | `v<version>` |
 | [Notifications](https://github.com/riseongamestudio/Notifications) | `com.riseon.notifications` | `v<version>` |
 | [Debug](https://github.com/riseongamestudio/Debug) | `com.riseon.debug` | `v<version>` |
 | [Utils Pause](https://github.com/riseongamestudio/Utils/tree/main/Pause) | `com.riseon.utils.pause` | `com.riseon.utils.pause/<version>` |
