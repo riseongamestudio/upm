@@ -57,6 +57,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Bootstrapper",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.bootstrapper": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Consent",
       "kind": "riseon",
       "packages": {
@@ -104,6 +111,13 @@
       "kind": "riseon",
       "packages": {
         "com.riseon.propositions": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Scene",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.scene": "."
       }
     },
     {
