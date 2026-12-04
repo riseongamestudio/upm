@@ -150,6 +150,12 @@
   "name": "com.riseon.analytics.firebase",
   "version": "3.0.0"
  },
+ "com.riseon.bootstrapper": {
+  "date": "2026-12-04T09:03:56+00:00",
+  "description": "Typed application boot steps, recovery, and loading progress for Unity",
+  "name": "com.riseon.bootstrapper",
+  "version": "1.0.0"
+ },
  "com.riseon.consent": {
   "date": "2026-12-04T07:39:32+00:00",
   "description": "The consent flow every SDK waits for: Google's UMP for GDPR and US-state forms, then App Tracking Transparency on iOS, run on its own at launch",

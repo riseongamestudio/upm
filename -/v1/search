@@ -202,6 +202,14 @@
   },
   {
    "package": {
+    "date": "2026-12-04T09:03:56+00:00",
+    "description": "Typed application boot steps, recovery, and loading progress for Unity",
+    "name": "com.riseon.bootstrapper",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-04T07:39:32+00:00",
     "description": "The consent flow every SDK waits for: Google's UMP for GDPR and US-state forms, then App Tracking Transparency on iOS, run on its own at launch",
     "name": "com.riseon.consent",
@@ -337,5 +345,5 @@
    }
   }
  ],
- "total": 42
+ "total": 43
 }
