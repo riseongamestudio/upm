@@ -252,6 +252,12 @@
   "name": "com.riseon.utils.network",
   "version": "2.0.3"
  },
+ "com.riseon.utils.pause": {
+  "date": "2026-12-04T16:49:02+00:00",
+  "description": "Independent gameplay and audio pause lifetimes with generated handler registration",
+  "name": "com.riseon.utils.pause",
+  "version": "1.0.0"
+ },
  "com.riseon.utils.renderers": {
   "date": "2026-12-03T06:00:04+00:00",
   "description": "Renderer utilities: RendererAnchorer, RendererExt, RenderOrder2DRaycaster, SpriteRenderer color utilities",
