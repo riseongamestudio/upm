@@ -29,18 +29,21 @@ class PagesDeployTests(unittest.TestCase):
             deployed = {}
             identities = []
             def deploy(repository, run_id, name, artifact_id, identity, *args, **kwargs):
+                # Pages rejects build versions which are not published Git commits.
+                git("cat-file", "-e", identity + "^{commit}")
                 identities.append(identity)
                 # A failed deployment still reserves its identity for the old upload.
                 deployed.setdefault(identity, artifact_id)
                 self.assertEqual(deployed[identity], artifact_id)
                 return {"artifact_id": artifact_id, "page_url": "https://example.com", "status": "succeed"}
             for artifact_id in (456, 457):
+                git("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--allow-empty", "-qm", "Prepare Pages artifact " + str(artifact_id))
                 argv = ["pages_deploy.py", "--repository", "owner/repo", "--run-id", "123", "--name", NAME,
                         "--artifact-id", str(artifact_id), "--snapshot-root", str(root)]
                 with patch.object(sys, "argv", argv), patch.object(pages, "deploy", side_effect=deploy), patch.dict("os.environ", {"GH_TOKEN": "private", "GITHUB_OUTPUT": str(Path(temporary) / "outputs")}):
                     pages.main()
             self.assertNotEqual(*identities)
-            self.assertNotIn(git("rev-parse", "HEAD"), identities)
+            self.assertEqual(git("rev-parse", "HEAD"), identities[-1])
 
     def test_new_registry_snapshot_on_same_workflow_commit_gets_new_deployment(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -89,8 +92,14 @@ class PagesDeployTests(unittest.TestCase):
         self.assertNotIn("--build-version", deploy["run"])
         self.assertEqual(workflow["on"]["workflow_dispatch"]["inputs"]["redeploy"]["default"], "false")
         upload = next(s for s in steps if s.get("id") == "pages-upload")
+        snapshot = next(s for s in steps if s.get("id") == "pages-snapshot")
+        self.assertLess(steps.index(upload), steps.index(snapshot))
+        self.assertLess(steps.index(snapshot), steps.index(deploy))
+        self.assertIn("commit --allow-empty", snapshot["run"])
+        self.assertIn("push origin HEAD:registry", snapshot["run"])
+        self.assertEqual(snapshot["env"]["PAGES_ARTIFACT_ID"], "${{ steps.pages-upload.outputs.artifact_id }}")
         configure = next(s for s in steps if s.get("uses", "").startswith("actions/configure-pages@"))
-        for step in (deploy, upload, configure):
+        for step in (deploy, upload, configure, snapshot):
             self.assertEqual(step["if"], "steps.index.outputs.deploy == '1' || inputs.redeploy == true")
         receipt = next(s for s in steps if s.get("name") == "Record successful Pages deployment")
         self.assertEqual(receipt["if"], "steps.deploy.outcome == 'success'")

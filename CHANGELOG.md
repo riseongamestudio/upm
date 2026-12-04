@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Người vận hành recovery Pages cùng snapshot nhận deployment identity gắn với upload đã kiểm, tránh tái dùng mã của lần deploy thất bại trước; fixture chạy hai upload trên cùng snapshot qua CLI thật.
+- Người vận hành recovery Pages cùng snapshot nhận commit registry riêng cho upload đã kiểm, giữ nguyên bytes snapshot và tránh tái dùng deployment thất bại trước. Fixture kiểm hai upload qua CLI, SHA tồn tại thật và bước lưu/push commit trước deploy; không dùng hash ngoài lịch sử vì Pages trả 404.
 
 - Tác giả pack build DLL analyzer không kèm PDB nên parity không phụ thuộc runtime patch chạy compiler. Người tích hợp helper pin mới cập nhật fingerprint và build lại DLL qua staging; reviewer kiểm cùng golden hash trên Windows, Linux và macOS.
 

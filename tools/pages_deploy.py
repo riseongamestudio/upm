@@ -1,6 +1,5 @@
 """Deploy the verified Pages upload by ID without a second artifact discovery API."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -105,9 +104,7 @@ def main():
         raise ValueError("Expected owner/repository")
     if args.run_id <= 0 or args.artifact_id <= 0:
         raise ValueError("Expected positive run/upload IDs")
-    snapshot = snapshot_version(args.snapshot_root)
-    # A recovery upload must not reuse the identity of an earlier failed deployment.
-    build_version = hashlib.sha1(f"{snapshot}:{args.artifact_id}".encode("ascii")).hexdigest()
+    build_version = snapshot_version(args.snapshot_root)
 
     def get_id_token():
         result = request_json(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"],

@@ -60,6 +60,15 @@ jobs:
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
           path: ${{ runner.temp }}/registry-stage
+      - id: pages-snapshot
+        if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
+        name: Save a distinct commit for this Pages upload
+        env:
+          PAGES_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}
+        run: |
+          git -C site -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit --allow-empty -q -m "Prepare Pages artifact $PAGES_ARTIFACT_ID"
+          git -C site push origin HEAD:registry
       - id: deploy
         if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
         name: Deploy the verified Pages upload
