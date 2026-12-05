@@ -9511,6 +9511,14 @@
   "size": 75382,
   "url": "https://github.com/riseongamestudio/Notifications/releases/download/v1.1.0/com.riseon.notifications-1.1.0.tgz"
  },
+ "com.riseon.notifications@1.1.1": {
+  "assetId": 834742864,
+  "integrity": "sha512-UXxsGBY1XtRyAW9DLmnvU+98W+iWEOB1jqPmCJChTgPjXM/jA+524zCUapAd/Lbx5ExeZOQ0bUuqaw01Ib1xYg==",
+  "sha256": "060876bfa9207ca903c858e8cf3e57a467d95e5d7b8b50e6e58aeddc427c0d52",
+  "shasum": "1d3af841e2820d8b319f314e1192ed6a0ca870e2",
+  "size": 75643,
+  "url": "https://github.com/riseongamestudio/Notifications/releases/download/v1.1.1/com.riseon.notifications-1.1.1.tgz"
+ },
  "com.riseon.outline2d@1.0.0": {
   "assetId": 799506889,
   "integrity": "sha512-2Ysup6n/XtrHo1F/eGikpqBIeR8Nm33t3DzO6C3vKPrbT2wkUx9Nr4OmvjHMZAUsVb+esg9slxCSdtlddoRkmA==",
