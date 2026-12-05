@@ -20,6 +20,7 @@ public sealed class HiddenDesktopProbe : EditorWindow {
     static HiddenDesktopProbe window;
     static double started, next;
     static int step;
+    static string phase = "startup";
     static bool textOk, pickerOk, pickerStayedOpen, renderOk;
     string value = "";
     Color color = new Color(0.25f, 0.5f, 0.75f, 1);
@@ -39,7 +40,9 @@ public sealed class HiddenDesktopProbe : EditorWindow {
         bool got=GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()),2,name,512,out needed);
         Log("MAIN_THREAD_DESKTOP success="+got+" name="+name);
         Log("GRAPHICS type="+SystemInfo.graphicsDeviceType+" name="+SystemInfo.graphicsDeviceName+" version="+SystemInfo.graphicsDeviceVersion);
-        try { TestRender(); } catch(Exception e) { Log("RENDER_EXCEPTION "+e); }
+        phase="render";
+        try { TestRender(); } catch(Exception e) { Log("RENDER_EXCEPTION "+e); Finish("exception"); return; }
+        phase="window-setup";
         window=CreateInstance<HiddenDesktopProbe>();
         window.titleContent=new GUIContent("HiddenDesk IMGUI Probe");
         window.position=new Rect(80,80,500,220);
@@ -83,6 +86,7 @@ public sealed class HiddenDesktopProbe : EditorWindow {
             next=EditorApplication.timeSinceStartup+1;
             switch(step++) {
                 case 0:
+                    phase="text-input";
                     Log("WINDOW guiCalls="+window.guiCount+" focused="+(focusedWindow==window));
                     window.Focus();
                     Mouse(EventType.MouseDown,new Vector2(70,32)); Mouse(EventType.MouseUp,new Vector2(70,32));
@@ -93,6 +97,7 @@ public sealed class HiddenDesktopProbe : EditorWindow {
                     }
                     window.Repaint(); break;
                 case 1:
+                    phase="text-and-picker-check";
                     textOk=window.value==ExpectedText;
                     Log("TEXT pass="+textOk+" expected="+ExpectedText+" actual="+window.value+" guiCalls="+window.guiCount+" focused="+(focusedWindow==window));
                     Mouse(EventType.MouseDown,new Vector2(300,82));
@@ -102,6 +107,7 @@ public sealed class HiddenDesktopProbe : EditorWindow {
                     next=EditorApplication.timeSinceStartup+5;
                     break;
                 case 2:
+                    phase="picker-observation";
                     var pickers=Resources.FindObjectsOfTypeAll<EditorWindow>().Where(w=>w.GetType().FullName=="UnityEditor.ColorPicker").ToArray();
                     pickerOk|=pickers.Length>0;
                     pickerStayedOpen=pickers.Length>0;
@@ -109,6 +115,7 @@ public sealed class HiddenDesktopProbe : EditorWindow {
                     // Leave the picker open for external EnumDesktopWindows sampling.
                     next=EditorApplication.timeSinceStartup+6; break;
                 case 3:
+                    phase="texture-import";
                     foreach(var picker in Resources.FindObjectsOfTypeAll<EditorWindow>().Where(w=>w.GetType().FullName=="UnityEditor.ColorPicker")) picker.Close();
                     // Trigger imports while the Editor remains alive, so real child workers are observable.
                     string importId=Guid.NewGuid().ToString("N");
@@ -119,14 +126,15 @@ public sealed class HiddenDesktopProbe : EditorWindow {
                     AssetDatabase.Refresh(ImportAssetOptions.ForceUpdate);
                     Log("IMPORT requested=8-textures");
                     next=EditorApplication.timeSinceStartup+18; break;
-                case 4: Finish("complete"); break;
+                case 4: phase="complete"; Finish("complete"); break;
             }
         } catch(Exception e) { Log("EXCEPTION "+e); Finish("exception"); }
     }
     static void Finish(string reason) {
         EditorApplication.update-=Tick;
-        bool pass=textOk && pickerOk && renderOk;
-        Log("RESULT smokePass="+pass+" text="+textOk+" pickerOpened="+pickerOk+" pickerStayedOpen="+pickerStayedOpen+" extendedPickerInteractionVerified=False render="+renderOk+" reason="+reason);
+        bool completed=reason=="complete";
+        bool pass=completed && textOk && pickerOk && renderOk;
+        Log("RESULT smokePass="+pass+" text="+textOk+" pickerOpened="+pickerOk+" pickerStayedOpen="+pickerStayedOpen+" extendedPickerInteractionVerified=False render="+renderOk+" reason="+reason+" sequenceCompleted="+completed+" phase="+phase);
         if(window!=null) window.Close();
         EditorApplication.Exit(pass ? 0 : 3);
     }

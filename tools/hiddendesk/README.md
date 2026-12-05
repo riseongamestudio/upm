@@ -28,6 +28,8 @@ $unityArgs = '-batchmode -force-d3d11 -projectPath "{0}" -executeMethod HiddenDe
 
 Người chạy probe chép [UnityProbe.cs](UnityProbe.cs) vào `Assets/Editor/` của project dùng một lần trước khi gọi lệnh Unity trên. Probe tạo cửa sổ IMGUI, gửi event nhập chữ, mở ColorField, clear/readback RenderTexture và tạo texture để kích hoạt import worker; kết quả nằm trong `Temp/hiddendesk/` của project. Không thêm `-nographics` khi đo GPU/cửa sổ; không thêm `-quit` khi test chờ `EditorApplication.update`, mà gọi `EditorApplication.Exit(code)` khi xong.
 
+Reviewer chỉ nhận exit 0 khi probe kết thúc với `reason=complete` và mọi phép smoke đạt. Exception hoặc timeout nội bộ trả mã 3; dòng `RESULT` ghi `sequenceCompleted=False` và `phase` để xác định bước chưa hoàn tất.
+
 | Tham số launcher | Cách dùng |
 |---|---|
 | `-Exe` | Đường dẫn executable thật, bắt buộc. |

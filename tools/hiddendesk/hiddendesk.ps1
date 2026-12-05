@@ -2,7 +2,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$Exe,
     [string]$Args = '',
-    [ValidatePattern('^[A-Za-z0-9_-]{1,80}$')][string]$Desktop = 'riseon-hidden',
+    [ValidatePattern('\A[A-Za-z0-9_-]{1,80}\z')][string]$Desktop = 'riseon-hidden',
     [ValidateRange(0,2147483)][int]$TimeoutSec = 0,
     [string]$WorkDir = '',
     [string]$LogDir = (Join-Path ([IO.Path]::GetTempPath()) 'riseon-hiddendesk'),
