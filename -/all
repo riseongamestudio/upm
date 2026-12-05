@@ -222,6 +222,12 @@
   "name": "com.riseon.firebase",
   "version": "4.1.0"
  },
+ "com.riseon.friends": {
+  "date": "2026-12-05T13:42:57+00:00",
+  "description": "Platform friends, explicit consent, and native friend request UI",
+  "name": "com.riseon.friends",
+  "version": "1.0.0"
+ },
  "com.riseon.iap": {
   "date": "2026-12-05T01:01:35+00:00",
   "description": "Unity IAP started on its own at launch from a catalog in the project settings: Google Play receipts checked, consumables given by a granter per product before they are confirmed, and what the account owns kept by the store and read through IapSdk",
@@ -289,10 +295,10 @@
   "version": "1.0.0"
  },
  "com.riseon.utils": {
-  "date": "2026-12-04T22:37:51+00:00",
+  "date": "2026-12-05T13:42:57+00:00",
   "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows",
   "name": "com.riseon.utils",
-  "version": "5.0.0"
+  "version": "5.1.0"
  },
  "com.riseon.utils.litmotion": {
   "date": "2026-12-03T05:57:40+00:00",
