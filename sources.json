@@ -40,7 +40,8 @@
       "repository": "riseongamestudio/Achievement",
       "kind": "riseon",
       "packages": {
-        "com.riseon.achievement": "Core"
+        "com.riseon.achievement": "Core",
+        "com.riseon.achievement.cloud": "Cloud"
       }
     },
     {
