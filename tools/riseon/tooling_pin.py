@@ -95,6 +95,11 @@ def verify(root):
     if not callers:
         raise ReleaseError("E_TOOLING_PIN", "No pinned RiseOn caller workflow found", 3)
     files = public_files(pin)
+    launcher = files.get("tools/riseon.py")
+    if launcher is not None:
+        caller = root / "tools/riseon.py"
+        if not caller.is_file() or caller.is_symlink() or caller.read_bytes() != launcher:
+            raise ReleaseError("E_TOOLING_LAUNCHER", "Caller launcher differs from pinned public tooling; update launcher and bundle digest together", 3)
     digest = fingerprint(files, True)
     if digest != pin["sha256"]:
         raise ReleaseError("E_TOOLING_DIGEST", "Public bundle differs from the caller pin", 3)

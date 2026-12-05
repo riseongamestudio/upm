@@ -27,6 +27,8 @@ class ToolingPinTests(unittest.TestCase):
             self.files[f".github/workflows/pack-{kind}.yml"] = ("TOOLING_DIGEST: " + pin.fingerprint(self.files, kind == "release")).encode()
         self.manifest = {"schemaVersion": 1, "repository": "riseongamestudio/upm", "commit": self.sha, "sha256": pin.fingerprint(self.files, True)}
         self.write_pin()
+        (self.root / "tools").mkdir()
+        (self.root / "tools/riseon.py").write_bytes(self.files["tools/riseon.py"])
         folder = self.root / ".github/workflows"
         folder.mkdir(parents=True)
         self.caller = folder / "lint.yml"
@@ -54,6 +56,23 @@ class ToolingPinTests(unittest.TestCase):
             with patch.object(pin, "public_files") as network, self.assertRaisesRegex(ReleaseError, "E_TOOLING_PIN"):
                 pin.verify(self.root)
             network.assert_not_called()
+
+    def test_stale_or_missing_caller_launcher_is_rejected_even_with_correct_digest(self):
+        caller = self.root / "tools/riseon.py"
+        caller.write_bytes(b"old launcher without analyzer bundle")
+        with self.assertRaisesRegex(ReleaseError, "E_TOOLING_LAUNCHER"):
+            self.verify()
+        caller.unlink()
+        with self.assertRaisesRegex(ReleaseError, "E_TOOLING_LAUNCHER"):
+            self.verify()
+
+    def test_legacy_bundle_without_published_launcher_keeps_its_contract(self):
+        del self.files["tools/riseon.py"]
+        self.manifest["sha256"] = pin.fingerprint(self.files, True)
+        self.write_pin()
+        for kind in ("lint", "release"):
+            self.files[f".github/workflows/pack-{kind}.yml"] = ("TOOLING_DIGEST: " + pin.fingerprint(self.files, kind == "release")).encode()
+        self.assertEqual(self.verify()["state"], "PUBLIC_TOOLING_VERIFIED")
 
     def test_wrong_public_bundle_digest_stops(self):
         self.files["pack_release.py"] += b"changed"

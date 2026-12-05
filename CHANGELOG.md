@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Người bảo trì nâng pin tooling được chặn khi launcher caller khác bytes công khai tại SHA đã pin, kể cả digest bundle đúng; cập nhật launcher và digest cùng nhau trước rollout.
+
+
 - Người vận hành recovery Pages cùng snapshot nhận commit registry riêng cho upload đã kiểm, giữ nguyên bytes snapshot và tránh tái dùng deployment thất bại trước. Fixture kiểm hai upload qua CLI, SHA tồn tại thật và bước lưu/push commit trước deploy; không dùng hash ngoài lịch sử vì Pages trả 404.
 - Người vận hành Pages tiếp tục chờ đủ bốn trạng thái đồng bộ file/cập nhật Pages/CDN theo schema GitHub; timeout và lỗi terminal vẫn thất bại, receipt chỉ ghi sau `succeed`.
 - Registry maintainer khai lifecycle retirement riêng ownership trong `sources.json`. Discovery active loại `com.riseon.firebase.remoteconfig`, giữ packument/version/dist/ledger lịch sử và hướng dev sang `com.riseon.remoteconfig`; doctor báo replacement cho exact legacy. Maintainer nâng tooling dùng hợp đồng `load_sources` trả thêm mapping retirement, kiểm replacement đã served và chạy lại Index trên staging trước triển khai.

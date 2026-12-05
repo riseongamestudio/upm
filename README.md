@@ -65,7 +65,7 @@ Chạy `upgrade-game` để lập plan chỉ đọc từ manifest, lock và đú
 python <clone-upm>/tools/riseon/cli.py upgrade-game --project <game> --all-riseon --plan --json-output <ngoai-game>/plan.json
 ```
 
-Người rollout caller/template chạy `python <clone-upm>/tools/riseon/cli.py check-tooling-pin --root <repo-caller>` trước khi push. Lệnh tải archive public theo đúng immutable SHA, kiểm bundle digest và fingerprint của reusable workflow cùng input caller; pin chỉ tồn tại local bị chặn. Người phát hành công khai revision tooling đã làm sạch lịch sử trước caller, rồi chạy bootstrap bằng mạng/cache trống. Không pin commit rỗng chỉ để ghi nhận review.
+Người rollout caller/template chạy `python <clone-upm>/tools/riseon/cli.py check-tooling-pin --root <repo-caller>` trước khi push. Lệnh tải archive public theo đúng immutable SHA, kiểm bundle digest và fingerprint của reusable workflow cùng input caller; pin chỉ tồn tại local bị chặn. Người phát hành công khai revision tooling đã làm sạch lịch sử trước caller, rồi chạy bootstrap bằng mạng/cache trống. Khi bundle công khai có launcher, caller phải dùng đúng bytes `tools/riseon.py` tại SHA đã pin; cập nhật launcher và digest cùng nhau để không giữ contract cache cũ. Không pin commit rỗng chỉ để ghi nhận review.
 
 ## Phát hành pack của RiseOn
 
