@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Probe Unity ghi kết quả lỗi và thoát mã 3 nếu khởi tạo cửa sổ thất bại; trường `phase=window-setup` giúp người chạy xác định bước chưa hoàn tất.
+
 - Người chạy hiddendesk nhận lỗi khi tên desktop chứa LF hoặc vượt 80 ký tự; probe Unity chỉ trả thành công khi hoàn tất toàn bộ chuỗi và mọi phép smoke đạt, đồng thời ghi bước chưa hoàn tất khi exception/timeout.
 
 - Tác giả/reviewer áp chuẩn Editor UI revision 2: test/tool nền không mở cửa sổ trên desktop người dùng; dùng hiddendesk khi cần cửa sổ thật và báo “chưa đo được” nếu chưa chạy theo chuẩn. Bộ công cụ kèm launcher Windows, kiểm desktop và probe Unity để thực hiện cổng reviewer này.

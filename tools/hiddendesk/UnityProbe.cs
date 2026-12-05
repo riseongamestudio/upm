@@ -35,20 +35,22 @@ public sealed class HiddenDesktopProbe : EditorWindow {
     }
     public static void Run() {
         started=EditorApplication.timeSinceStartup;
-        Log("START unity="+Application.unityVersion+" batchmode="+Application.isBatchMode);
-        int needed; var name=new StringBuilder(256);
-        bool got=GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()),2,name,512,out needed);
-        Log("MAIN_THREAD_DESKTOP success="+got+" name="+name);
-        Log("GRAPHICS type="+SystemInfo.graphicsDeviceType+" name="+SystemInfo.graphicsDeviceName+" version="+SystemInfo.graphicsDeviceVersion);
-        phase="render";
-        try { TestRender(); } catch(Exception e) { Log("RENDER_EXCEPTION "+e); Finish("exception"); return; }
-        phase="window-setup";
-        window=CreateInstance<HiddenDesktopProbe>();
-        window.titleContent=new GUIContent("HiddenDesk IMGUI Probe");
-        window.position=new Rect(80,80,500,220);
-        window.ShowUtility(); window.Focus(); window.Repaint();
-        step=0; next=EditorApplication.timeSinceStartup+2;
-        EditorApplication.update+=Tick;
+        try {
+            Log("START unity="+Application.unityVersion+" batchmode="+Application.isBatchMode);
+            int needed; var name=new StringBuilder(256);
+            bool got=GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()),2,name,512,out needed);
+            Log("MAIN_THREAD_DESKTOP success="+got+" name="+name);
+            Log("GRAPHICS type="+SystemInfo.graphicsDeviceType+" name="+SystemInfo.graphicsDeviceName+" version="+SystemInfo.graphicsDeviceVersion);
+            phase="render";
+            TestRender();
+            phase="window-setup";
+            window=CreateInstance<HiddenDesktopProbe>();
+            window.titleContent=new GUIContent("HiddenDesk IMGUI Probe");
+            window.position=new Rect(80,80,500,220);
+            window.ShowUtility(); window.Focus(); window.Repaint();
+            step=0; next=EditorApplication.timeSinceStartup+2;
+            EditorApplication.update+=Tick;
+        } catch(Exception e) { Log("EXCEPTION "+e); Finish("exception"); }
     }
     void OnGUI() {
         guiCount++;

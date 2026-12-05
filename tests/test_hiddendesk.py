@@ -56,6 +56,95 @@ class HiddenDeskTests(unittest.TestCase):
         self.assertEqual(result.returncode, 125, result.stdout + result.stderr)
         self.assertNotIn(b"Hidden desktop log:", result.stdout)
 
+    def test_probe_run_reports_setup_exceptions_and_registers_update_on_success(self):
+        # Exercise the actual Run and Finish methods with Unity/Win32 stubs only.
+        result = self.powershell("-Command", r'''
+            $ErrorActionPreference = 'Stop'
+            $source = Get-Content tools/hiddendesk/UnityProbe.cs -Raw
+            $run = [regex]::Match($source, '(?ms)^    public static void Run\(\) \{.*?^    \}')
+            $finish = [regex]::Match($source, '(?ms)^    static void Finish\(string reason\) \{.*?^    \}')
+            if (-not $run.Success -or -not $finish.Success) { throw 'Probe methods missing' }
+            $harness = @'
+using System;
+using System.Text;
+public static class EditorApplication {
+    public static double timeSinceStartup=10;
+    public static Action update;
+    public static int ExitCode;
+    public static void Exit(int code) { ExitCode=code; }
+}
+public static class Application {
+    public static string unityVersion="fixture";
+    public static bool isBatchMode=true;
+}
+public static class SystemInfo {
+    public static string graphicsDeviceType="Direct3D11", graphicsDeviceName="fixture", graphicsDeviceVersion="fixture";
+}
+public sealed class GUIContent { public GUIContent(string text) {} }
+public struct Rect { public Rect(int x, int y, int width, int height) {} }
+public sealed class HiddenDesktopProbe {
+    static HiddenDesktopProbe window;
+    static double started, next;
+    static int step;
+    static string phase, failure, result;
+    static bool textOk, pickerOk, pickerStayedOpen, renderOk;
+    static bool closed;
+    public GUIContent titleContent;
+    public Rect position;
+    static void FailAt(string operation) {
+        if (failure==operation) throw new InvalidOperationException("simulated "+operation+" failure");
+    }
+    static void Log(string text) { if (text.StartsWith("RESULT ")) result=text; }
+    static uint GetCurrentThreadId() { return 1; }
+    static IntPtr GetThreadDesktop(uint id) { return IntPtr.Zero; }
+    static bool GetUserObjectInformation(IntPtr obj, int index, StringBuilder value, int size, out int needed) {
+        needed=0; return true;
+    }
+    static void TestRender() { FailAt("render"); renderOk=true; }
+    static T CreateInstance<T>() where T:new() { FailAt("CreateInstance"); return new T(); }
+    public void ShowUtility() { FailAt("ShowUtility"); }
+    public void Focus() { FailAt("Focus"); }
+    public void Repaint() { FailAt("Repaint"); }
+    public void Close() { closed=true; }
+    static void Tick() {}
+RUN_METHOD
+FINISH_METHOD
+    public static string Check(string operation) {
+        window=null; started=next=0; step=-1; phase="startup";
+        textOk=pickerOk=pickerStayedOpen=renderOk=closed=false;
+        failure=operation; result="";
+        EditorApplication.ExitCode=-1;
+        EditorApplication.update=null;
+        Run();
+        return EditorApplication.ExitCode+"|"+result+"|"+closed+"|"+(EditorApplication.update==null)+"|"+step+"|"+next;
+    }
+}
+'@
+            Add-Type -TypeDefinition $harness.Replace('RUN_METHOD', $run.Value).Replace('FINISH_METHOD', $finish.Value)
+            $results = foreach ($operation in @('render', 'CreateInstance', 'ShowUtility', 'Focus', 'Repaint', 'success')) {
+                [pscustomobject]@{ operation=$operation; result=[HiddenDesktopProbe]::Check($operation) }
+            }
+            ConvertTo-Json -InputObject @($results) -Compress
+        ''')
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        cases = json.loads(result.stdout)
+        self.assertEqual(len(cases), 6)
+        for case in cases:
+            with self.subTest(operation=case["operation"]):
+                code, log, closed, unsubscribed, step, next_tick = case["result"].split("|")
+                if case["operation"] == "success":
+                    self.assertEqual((code, log, closed, unsubscribed), ("-1", "", "False", "False"))
+                    self.assertEqual((step, next_tick), ("0", "12"))
+                    continue
+                self.assertEqual(code, "3")
+                self.assertIn("smokePass=False ", log)
+                self.assertIn("reason=exception ", log)
+                self.assertIn("sequenceCompleted=False ", log)
+                phase = "render" if case["operation"] == "render" else "window-setup"
+                self.assertIn(f"phase={phase}", log)
+                self.assertEqual(unsubscribed, "True")
+                self.assertEqual(closed, str(case["operation"] not in ("render", "CreateInstance")))
+
     def test_probe_finish_requires_complete_sequence_and_all_smoke_checks(self):
         # Compile the actual Finish method with Unity API stubs, without launching Unity.
         result = self.powershell("-Command", r'''
