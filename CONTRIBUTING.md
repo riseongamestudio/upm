@@ -47,6 +47,8 @@ Người chạy kiểm giữ report ngoài mọi repo/package; không thêm meta
 
 ## Kiểm tooling
 
+Người chạy test Editor cần cửa sổ thật trên Windows dùng [hiddendesk](tools/hiddendesk/README.md) theo [chuẩn Editor UI](docs/standards/editor-ui.md#kiểm-ui-editor-tự-động).
+
 Tác giả pack có analyzer đọc [hướng dẫn analyzer](docs/analyzers.md) để tạo project/source-link helper, khai input/output/scope và ID trong `riseon-pack.json`, rồi chạy cả kiểm tĩnh và `analyzers check`. Reviewer yêu cầu parity DLL đã commit và semantic tests đạt trước phát hành. Người bảo trì cập nhật launcher, pin bundle và caller workflow cùng revision khi tích hợp tooling.
 
 Người kiểm helper bằng .NET SDK 8.0.408 đặt `RISEON_ANALYZER_DOTNET` thành đường dẫn dotnet trước khi chạy unittest để bật fixture build/parity/Roslyn thật; CI bật biến này trên Windows, Linux và macOS. Người sửa build giữ `DebugType=none` của analyzer để ID/checksum PDB không đưa runtime patch của compiler vào DLL; chỉ cập nhật golden hash sau khi so bytes giữa Windows local và các runner CI.

@@ -1,4 +1,4 @@
-# Editor UI — revision 1
+# Editor UI — revision 2
 
 Tác giả và reviewer trang Project Settings, Inspector và tool Editor áp checklist này cho người dùng là developer. Người viết pack cân nhắc Project Settings > RiseOn > <Pack> và menu RiseOn/<Pack> cho setup/validate/sync; tác động tới dịch vụ cần nút rõ ràng và quyền phù hợp.
 
@@ -14,3 +14,14 @@ Tác giả và reviewer trang Project Settings, Inspector và tool Editor áp ch
 - Ở 300–360px không ẩn field/label theo ngưỡng width: label ellipsis, field co được; giữ thông tin nhận diện. Reviewer chụp thêm khoảng 700px để so.
 
 Reviewer lưu ảnh gốc, DPI/theme/Unity version, đo cột/padding và open-close. Thử dark/light, DPI hỗ trợ, empty list, +/-/drag/Undo, popup open/close/outside click, gõ và trạng thái lỗi. Nếu chưa chụp/thao tác thì báo chỉ soát tĩnh. Lint và CompilePlayerScripts không xác nhận UX.
+
+## Kiểm UI Editor tự động
+
+Người chạy test/tool nền không để bất kỳ cửa sổ nào xuất hiện trên desktop người dùng, kể cả Unity có đồ họa, EditorWindow, picker native và Prefab Stage. Đặt cửa sổ ra ngoài màn hình bằng tọa độ lớn/âm không đạt: khi mở vẫn có thể kích hoạt, giành focus chuột/bàn phím; Windows có thể kéo picker native về màn hình.
+
+- Mặc định chạy Unity với `-batchmode -nographics`.
+- Khi cần GPU nhưng không cần cửa sổ, dùng `-batchmode -force-d3d11` và không mở EditorWindow.
+- Khi bắt buộc cần cửa sổ thật, chạy qua [hiddendesk](../../tools/hiddendesk/README.md) trên desktop Win32 riêng: `CreateDesktop`, `STARTUPINFO.lpDesktop=WinSta0\<tên>`, không gọi `SwitchDesktop`.
+- Test cần focus dùng `EditorWindow.Focus()`/`SendEvent`, không dựa vào focus hệ điều hành.
+
+Người chạy báo mục chưa thực hiện được theo các cách trên là “chưa đo được”; không mở cửa sổ trên desktop người dùng để đo. Reviewer chỉ chấp nhận bằng chứng UI khi lượt chạy tuân thủ quy tắc này.

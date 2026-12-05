@@ -29,7 +29,7 @@ CLI in JSON schemaVersion/toolingRevision/source/packages/networkChecked/diagnos
 
 Exit 0: kiểm đã chạy đạt; 2: CLI input; 3: validation; 4: precondition (dành cho tầng mutation); 5: network/API; 6: cần resume (mutation); 7: Unity/test; 8: index partial quarantine. Validator hiện dùng 0/2/3/5; source đọc lỗi là 3. Người gọi không được diễn giải exit 0 offline là dependency đã online xác minh.
 
-Reviewer chạy fixture Windows/Linux, Unity no-Odin và có Odin Editor/Android/iOS trên bản copy. Người sửa UI cần ảnh/thao tác; người sửa native cần build/thiết bị, stripping/IL2CPP và SDK đúng floor. Static lint không thay các cổng này.
+Reviewer chạy fixture Windows/Linux, Unity no-Odin và có Odin Editor/Android/iOS trên bản copy. Reviewer kiểm lượt chạy Unity/test không mở cửa sổ trên desktop người dùng theo [chuẩn kiểm UI Editor tự động](editor-ui.md#kiểm-ui-editor-tự-động). Người sửa UI cần ảnh/thao tác; người sửa native cần build/thiết bị, stripping/IL2CPP và SDK đúng floor. Static lint không thay các cổng này.
 
 ## Bất biến và quyền
 
