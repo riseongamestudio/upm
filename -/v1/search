@@ -298,10 +298,10 @@
   },
   {
    "package": {
-    "date": "2026-12-05T01:40:20+00:00",
+    "date": "2026-12-05T01:45:16+00:00",
     "description": "Persistent local notification reminders for Unity",
     "name": "com.riseon.notifications",
-    "version": "1.1.2"
+    "version": "1.1.3"
    }
   },
   {
