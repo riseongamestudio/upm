@@ -1,0 +1,38 @@
+"""Compile the real Unity harnesses with RiseOn.Debug, then exercise their failure reports."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import unittest
+
+
+class HarnessNamespaceTests(unittest.TestCase):
+    @unittest.skipUnless(os.environ.get("RISEON_ANALYZER_DOTNET"), "Set RISEON_ANALYZER_DOTNET to run the real C# compiler")
+    def test_real_harnesses_report_failures_with_a_sibling_debug_namespace(self):
+        root = Path(__file__).resolve().parents[1]
+        dotnet = os.environ["RISEON_ANALYZER_DOTNET"]
+        with tempfile.TemporaryDirectory(prefix="riseon-harness-shadow-") as temporary:
+            project = Path(temporary)
+            for source in (root / "tests/fixtures/harness-shadow").glob("*.cs"):
+                shutil.copyfile(source, project / source.name)
+            for name in ("RiseOnPackChecks.cs", "ResolveAndCheck.cs"):
+                shutil.copyfile(root / "sandbox/Editor" / name, project / name)
+            (project / "global.json").write_text(json.dumps({"sdk": {"version": "8.0.408", "rollForward": "latestFeature", "allowPrerelease": False}}))
+            (project / "Probe.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><NuGetAudit>false</NuGetAudit></PropertyGroup></Project>')
+            build = subprocess.run([dotnet, "build", "--nologo", "--verbosity", "quiet", "--disable-build-servers"], cwd=project, capture_output=True, timeout=120)
+            self.assertEqual(build.returncode, 0, (build.stdout + build.stderr).decode("utf-8", "replace"))
+            expected = project / "expected.json"
+            expected.write_text('{"assemblies":[]}')
+            result = project / "result.json"
+            run = subprocess.run([dotnet, str(project / "bin/Debug/net8.0/Probe.dll"), "-riseonTarget", "Android", "-riseonPhase", "check", "-riseonExpected", str(expected), "-riseonResult", str(result)], cwd=project, capture_output=True, timeout=30)
+            self.assertEqual(run.returncode, 0, (run.stdout + run.stderr).decode("utf-8", "replace"))
+            self.assertIn(b"HARNESS_SHADOW_PASS", run.stdout)
+            self.assertFalse(json.loads(result.read_bytes())["ok"])
+            for name in ("RiseOnPackChecks.cs", "ResolveAndCheck.cs"):
+                source = project / name
+                source.write_bytes(source.read_bytes().replace(b"global::UnityEngine.Debug.LogException", b"Debug.LogException"))
+            regression = subprocess.run([dotnet, "build", "--no-restore", "--nologo", "--verbosity", "quiet", "--disable-build-servers"], cwd=project, capture_output=True, timeout=120)
+            self.assertNotEqual(regression.returncode, 0)
+            self.assertIn(b"CS0234", regression.stdout + regression.stderr)

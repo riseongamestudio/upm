@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Người kiểm sandbox/upgrade cài pack Debug vẫn biên dịch harness và ghi đúng lỗi gốc: LogException dùng global::UnityEngine.Debug, tránh namespace RiseOn.Debug che Unity logger. Fixture biên dịch hai harness thật cùng namespace trùng tên rồi chạy cả hai nhánh lỗi.
+
+
 - Người chạy CLI vẫn nhận JSON đã che credential và exit code gốc khi release đang chờ hoặc input lỗi sau khi parser được tách riêng; không còn NameError che mất journal/resume.
 
 

@@ -59,7 +59,7 @@ namespace RiseOn.Sandbox {
             }
             catch (Exception error) {
                 report.error = error.ToString();
-                Debug.LogException(error);
+                global::UnityEngine.Debug.LogException(error);
             }
             File.WriteAllText(resultPath, JsonUtility.ToJson(report, true));
             EditorApplication.Exit(report.ok ? 0 : 7);

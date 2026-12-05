@@ -87,13 +87,13 @@ namespace RiseOn.Upgrade {
             EditorApplication.update -= Poll;
             SessionState.SetBool(PendingKey, false);
             try {
-                if (error != null) Debug.LogException(error);
+                if (error != null) global::UnityEngine.Debug.LogException(error);
                 var result = new Result { ok = error == null, phase = Value("-riseonPhase"), target = Value("-riseonTarget"), unity = Application.unityVersion };
                 File.WriteAllText(Value("-riseonResult"), JsonUtility.ToJson(result, true));
                 EditorApplication.Exit(error == null ? 0 : 7);
             }
             catch (Exception outputError) {
-                Debug.LogException(outputError);
+                global::UnityEngine.Debug.LogException(outputError);
                 EditorApplication.Exit(7);
             }
         }
