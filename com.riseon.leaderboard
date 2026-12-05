@@ -1,0 +1,43 @@
+{
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
+ "name": "com.riseon.leaderboard",
+ "time": {
+  "1.0.0": "2026-12-05T09:54:30+00:00",
+  "modified": "2026-12-05T09:54:30+00:00"
+ },
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.play.games": "2.3.0",
+    "com.riseon.auth": "1.0.0",
+    "com.riseon.bootstrapper": "2.0.0",
+    "com.riseon.debug": "2.0.0",
+    "com.riseon.utils": "5.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0"
+   },
+   "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
+   "displayName": "RiseOn Leaderboard",
+   "dist": {
+    "integrity": "sha512-OGGdvFYJCle2LXD3XuUG4iZWSsVjgLP8fV1zjtEcY6ZrpPM/kftrRzCMR8zX8BHY3qjtI9gnATh9QqoCCWv/6g==",
+    "shasum": "2ea9ca249dc6eb41022132e31d42b8c980a62d89",
+    "tarball": "https://github.com/riseongamestudio/Leaderboard/releases/download/v1.0.0/com.riseon.leaderboard-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Leaderboard/blob/v1.0.0/README.md",
+   "name": "com.riseon.leaderboard",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Leaderboard.git"
+   },
+   "unity": "6000.3",
+   "version": "1.0.0"
+  }
+ }
+}

@@ -306,6 +306,14 @@
   },
   {
    "package": {
+    "date": "2026-12-05T09:54:30+00:00",
+    "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
+    "name": "com.riseon.leaderboard",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-04T16:06:17+00:00",
     "description": "Typed local text and assets backed by Unity Localization",
     "name": "com.riseon.localization",
@@ -441,5 +449,5 @@
    }
   }
  ],
- "total": 55
+ "total": 56
 }
