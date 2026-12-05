@@ -5,8 +5,8 @@
 - Người bảo trì nâng pin tooling được chặn khi launcher caller khác bytes công khai tại SHA đã pin, kể cả digest bundle đúng; cập nhật launcher và digest cùng nhau trước rollout.
 
 
-- Người vận hành recovery Pages cùng snapshot nhận commit registry riêng cho upload đã kiểm, giữ nguyên bytes snapshot và tránh tái dùng deployment thất bại trước. Fixture kiểm hai upload qua CLI, SHA tồn tại thật và bước lưu/push commit trước deploy; không dùng hash ngoài lịch sử vì Pages trả 404.
-- Người vận hành Pages tiếp tục chờ đủ bốn trạng thái đồng bộ file/cập nhật Pages/CDN theo schema GitHub; timeout và lỗi terminal vẫn thất bại, receipt chỉ ghi sau `succeed`.
+- Người vận hành Index dùng build/upload và deploy Pages riêng theo action GitHub chính thức. Re-run failed jobs dùng artifact cũ trong 7 ngày, kiểm bytes registry public trước ghi receipt và giữ lỗi thật đỏ; không cần sửa công cụ deploy trong bước phát hành pack.
+- Tác giả tooling chạy fixtures đủ ba OS với cache NuGet chung theo lock, giảm dựng parser lặp trong fixture và giữ archive nhỏ trong RAM; timeout vẫn 10 phút, log in các test chậm nhất.
 - Registry maintainer khai lifecycle retirement riêng ownership trong `sources.json`. Discovery active loại `com.riseon.firebase.remoteconfig`, giữ packument/version/dist/ledger lịch sử và hướng dev sang `com.riseon.remoteconfig`; doctor báo replacement cho exact legacy. Maintainer nâng tooling dùng hợp đồng `load_sources` trả thêm mapping retirement, kiểm replacement đã served và chạy lại Index trên staging trước triển khai.
 - Dev nâng RemoteConfig gỡ ID retired, thêm `com.riseon.remoteconfig` từ 1.0.1, đổi using sang `RiseOn.RemoteConfig`; dev dùng Ads Core từ 6.0.0 cho integration mới. Dev giữ key ID/asset, không cài hai ID cùng GUID. Người phát hành xác minh các candidate đã served trước rollout consumer.
 - Tác giả/reviewer dùng chuẩn code revision 2: mobile pack tùy chọn cho desktop/WebGL qua và log lỗi unsupported một lần khi init; cấu hình sai trên target hỗ trợ vẫn chặn. Chuẩn phân biệt milestone Firebase với readiness và AppsFlyer opt-out với lỗi SDK. Người rollout pin công bố revision tooling đã review trước khi cập nhật caller/input/fingerprint đồng bộ.
@@ -20,7 +20,6 @@
 ### Sửa
 
 - Tác giả pack tải bundle pin và người phát hành chạy `check-tooling-pin` dùng được archive có thư mục con analyzer; launcher và bước kiểm public pin vẫn chặn link, đường dẫn không hợp lệ, file trùng và nội dung vượt giới hạn.
-- Người vận hành chạy lại Index với artifact Pages riêng cho từng run/attempt; workflow kiểm đúng ID vừa upload rồi gửi thẳng ID đó tới Pages, không dò lại qua API artifact khác. Artifact trùng, sai ID, hết hạn, lỗi deploy hoặc hết thời hạn vẫn dừng phát hành; receipt chỉ ghi sau trạng thái thành công.
 
 
 ### Sửa

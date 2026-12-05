@@ -144,7 +144,8 @@ def read_archive(path):
     if path.stat().st_size > config.MAX_ARCHIVE_BYTES:
         raise ValueError("Compressed archive budget exceeded")
     files, seen, total = {}, set(), 0
-    with tempfile.TemporaryFile() as uncompressed:
+    # Small package archives stay in memory; large inputs still spill to disk.
+    with tempfile.SpooledTemporaryFile(max_size=1024 * 1024) as uncompressed:
         try:
             with gzip.open(path, "rb") as compressed:
                 expanded = 0
@@ -180,7 +181,9 @@ def read_archive(path):
                 rel = name[len("package/"):]
                 if secret_path(rel):
                     raise ValueError(f"Credential-like archive member: {rel}")
-                content = archive.extractfile(member).read(config.MAX_ARCHIVE_FILE_BYTES + 1)
+                # The header size was bounded above. Reading with the global 1 GiB
+                # limit makes BufferedReader reserve that much for every tiny file.
+                content = archive.extractfile(member).read(member.size + 1)
                 if len(content) != member.size:
                     raise ValueError(f"Truncated archive member: {name}")
                 files[rel] = content

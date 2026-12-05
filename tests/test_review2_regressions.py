@@ -1,5 +1,6 @@
 """Reproductions for G01 review round 2; exercise the release CLI boundary."""
 import contextlib
+from functools import lru_cache
 import io
 import json
 from pathlib import Path
@@ -11,15 +12,22 @@ from test_tooling import good, encoded, write, tgz
 from riseon import cli, sandbox
 
 
+@lru_cache(maxsize=1)
+def release_parser():
+    # Archive cases use the same CLI grammar; rebuild it only once per test process.
+    return cli.create_parser()
+
+
 def release(files, folder):
     archive = folder / 'exact-final.tgz'
     archive.write_bytes(tgz({'package/' + p: v for p, v in files.items()}))
     output = io.StringIO()
     report, annotations = folder / 'report.json', folder / 'annotations.txt'
     with contextlib.redirect_stdout(output):
-        status = cli.main(['check', '--archive', str(archive), '--expected-name', 'com.riseon.fixture',
+        args = release_parser().parse_args(['check', '--archive', str(archive), '--expected-name', 'com.riseon.fixture',
                           '--expected-version', '1.0.0', '--repository', 'riseongamestudio/Fixture',
                           '--release', '--json-output', str(report), '--annotations', str(annotations)])
+        status = args.func(args)
     payload = json.loads(output.getvalue())
     assert json.loads(report.read_bytes()) == payload
     return status, payload, annotations.read_text(encoding='utf-8')

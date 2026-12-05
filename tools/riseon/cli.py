@@ -49,7 +49,7 @@ def check(args):
     return report.exit_code
 
 
-def main(argv=None):
+def create_parser():
     parser = argparse.ArgumentParser(description="RiseOn tooling contract revision 1; Python 3.11+")
     parser.add_argument("--version", action="version", version=f"riseon revision {REVISION}")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -81,6 +81,11 @@ def main(argv=None):
     upgrade_game.add_commands(commands)
     tooling_pin.add_commands(commands)
     analyzers.add_commands(commands)
+    return parser
+
+
+def main(argv=None):
+    parser = create_parser()
     args = parser.parse_args(argv)
     if sys.version_info < (3, 11):
         parser.error("Python 3.11+ is required")

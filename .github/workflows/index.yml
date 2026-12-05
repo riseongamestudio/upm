@@ -9,22 +9,23 @@ on:
         type: boolean
         default: false
 permissions:
-  actions: write
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 concurrency:
-  group: index
+  group: pages
   cancel-in-progress: false
 jobs:
-  index:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    env:
-      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    permissions:
+      actions: write
+      contents: write
+      pages: read
+    outputs:
+      deploy: ${{ steps.index.outputs.deploy == '1' || inputs.redeploy == true }}
+      revision: ${{ steps.index.outputs.revision }}
+      partial: ${{ steps.index.outputs.partial }}
+      artifact: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -54,41 +55,16 @@ jobs:
           git push origin HEAD:registry
       - if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
         uses: actions/configure-pages@v5
+      - id: artifact
+        name: Name the build artifact
+        run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
       - id: pages-upload
         if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
         uses: actions/upload-pages-artifact@v3
         with:
-          name: ${{ env.PAGES_ARTIFACT_NAME }}
+          name: ${{ steps.artifact.outputs.name }}
           path: ${{ runner.temp }}/registry-stage
-      - id: pages-snapshot
-        if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
-        name: Save a distinct commit for this Pages upload
-        env:
-          PAGES_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}
-        run: |
-          git -C site -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit --allow-empty -q -m "Prepare Pages artifact $PAGES_ARTIFACT_ID"
-          git -C site push origin HEAD:registry
-      - id: deploy
-        if: steps.index.outputs.deploy == '1' || inputs.redeploy == true
-        name: Deploy the verified Pages upload
-        timeout-minutes: 12
-        run: python tools/pages_deploy.py --repository "$GITHUB_REPOSITORY" --run-id "$GITHUB_RUN_ID" --name "$PAGES_ARTIFACT_NAME" --artifact-id "$PAGES_ARTIFACT_ID" --snapshot-root site --timeout 600
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PAGES_ARTIFACT_ID: ${{ steps.pages-upload.outputs.artifact_id }}
-      - name: Record successful Pages deployment
-        if: steps.deploy.outcome == 'success'
-        env:
-          SNAPSHOT_REVISION: ${{ steps.index.outputs.revision }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          python index.py site --record-deployed "$SNAPSHOT_REVISION" --run-url "$RUN_URL"
-          git -C site add -- -/deployed.json
-          if git -C site diff --cached --quiet; then exit 0; fi
-          git -C site -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -q -m "Record served registry revision $SNAPSHOT_REVISION"
-          git -C site push origin HEAD:registry
+          retention-days: 7
       # GitHub disables schedules on inactive public repositories.
       - name: Keep the schedule on
         run: gh workflow enable index.yml -R "$GITHUB_REPOSITORY"
@@ -97,11 +73,61 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: index-report
+          name: index-report-${{ github.run_attempt }}
           path: ${{ runner.temp }}/index-report.json
           if-no-files-found: ignore
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      SNAPSHOT_REVISION: ${{ needs.build.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: registry
+          path: site
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r tools/riseon/requirements.txt
+      - name: Reject a superseded snapshot before deploying
+        run: python tools/pages_verify.py site --revision "$SNAPSHOT_REVISION" --local-only
+      - id: deployment
+        name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ needs.build.outputs.artifact }}
+      - name: Verify the served registry
+        run: python tools/pages_verify.py site --revision "$SNAPSHOT_REVISION"
+      - name: Record successful Pages deployment
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python index.py site --record-deployed "$SNAPSHOT_REVISION" --run-url "$RUN_URL"
+          git -C site add -- -/deployed.json
+          if git -C site diff --cached --quiet; then exit 0; fi
+          git -C site -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Record served registry revision $SNAPSHOT_REVISION"
+          git -C site push origin HEAD:registry
+
+  report:
+    needs: [build, deploy]
+    if: always() && needs.build.outputs.partial == '1'
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
       - name: Report partial data failure after save and deploy
-        if: always() && steps.index.outputs.partial == '1'
         run: |
           echo "PARTIAL: inspect index-report and -/quarantine.json; valid data was staged for save/deploy."
           exit 8
