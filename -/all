@@ -204,12 +204,6 @@
   "name": "com.riseon.firebase",
   "version": "4.0.1"
  },
- "com.riseon.firebase.remoteconfig": {
-  "date": "2026-12-04T02:39:02+00:00",
-  "description": "Remote Config declared in Project Settings: typed values with an enum per key, a launch fetch that hands any failure to one handler, live parameters, and pull and push with the Firebase console from the Editor",
-  "name": "com.riseon.firebase.remoteconfig",
-  "version": "4.0.2"
- },
  "com.riseon.iap": {
   "date": "2026-12-04T18:13:54+00:00",
   "description": "Unity IAP started on its own at launch from a catalog in the project settings: Google Play receipts checked, consumables given by a granter per product before they are confirmed, and what the account owns kept by the store and read through IapSdk",
@@ -289,10 +283,10 @@
   "version": "2.0.3"
  },
  "com.riseon.utils.pause": {
-  "date": "2026-12-04T16:49:02+00:00",
+  "date": "2026-12-05T00:21:44+00:00",
   "description": "Independent gameplay and audio pause lifetimes with generated handler registration",
   "name": "com.riseon.utils.pause",
-  "version": "1.0.0"
+  "version": "1.0.1"
  },
  "com.riseon.utils.renderers": {
   "date": "2026-12-03T06:00:04+00:00",

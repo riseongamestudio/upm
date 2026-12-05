@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "1.0.0"
+  "latest": "1.0.1"
  },
  "name": "com.riseon.utils.pause",
  "time": {
   "1.0.0": "2026-12-04T16:49:02+00:00",
-  "modified": "2026-12-04T16:49:02+00:00"
+  "1.0.1": "2026-12-05T00:21:44+00:00",
+  "modified": "2026-12-05T00:21:44+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -32,6 +33,31 @@
    },
    "unity": "6000.3",
    "version": "1.0.0"
+  },
+  "1.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.utils": "4.1.0",
+    "com.unity.modules.audio": "1.0.0"
+   },
+   "description": "Independent gameplay and audio pause lifetimes with generated handler registration",
+   "displayName": "RiseOn Utils Pause",
+   "dist": {
+    "integrity": "sha512-eUyeIjM4OAi+d3GiKeG5C6/dTSAtrEcAl/cRijzBeWfZ98HfMhiK6SNsLseN1W+6ZggwapZyXCPfr3hFJoRRfQ==",
+    "shasum": "a5f0872b9f0aab6b5c334bc97eb47c7c4d5c718a",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.pause/1.0.1/com.riseon.utils.pause-1.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.pause/1.0.1/Pause/README.md",
+   "name": "com.riseon.utils.pause",
+   "repository": {
+    "directory": "Pause",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Utils.git"
+   },
+   "unity": "6000.3",
+   "version": "1.0.1"
   }
  }
 }
