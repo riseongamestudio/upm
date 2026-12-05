@@ -138,6 +138,14 @@
   },
   {
    "package": {
+    "date": "2026-12-05T03:48:36+00:00",
+    "description": "Typed local achievements committed through RiseOn Data.",
+    "name": "com.riseon.achievement",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-05T01:04:43+00:00",
     "description": "Unified ad impression revenue data with adapters for AppLovin MAX, AdMob, NativeAdMob and AppsFlyer",
     "name": "com.riseon.adimpression",
@@ -425,5 +433,5 @@
    }
   }
  ],
- "total": 53
+ "total": 54
 }

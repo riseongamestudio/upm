@@ -8423,6 +8423,14 @@
   "size": 2992255,
   "url": "https://github.com/riseongamestudio/GooglePlayGamesMirror/releases/download/2.3.0/com.google.play.games-2.3.0.tgz"
  },
+ "com.riseon.achievement@1.0.0": {
+  "assetId": 835131869,
+  "integrity": "sha512-HGek+Vlj68m3Xb8exVPRe1ILaVMQ7kv04TX7Rx6uQXXMd3qQFlScxZvJ15E19FZz1dEq8OAPFpWFe80tMocqEg==",
+  "sha256": "fcf52d0730634b8bd12d805377fbabab039d4273669cce3b9ca2be06be6866c6",
+  "shasum": "d79279be407234cc3fa6d565b9c2ba52b78c23ed",
+  "size": 30605,
+  "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement/1.0.0/com.riseon.achievement-1.0.0.tgz"
+ },
  "com.riseon.adimpression@1.0.0": {
   "assetId": 799493532,
   "integrity": "sha512-pwt1aMic/uLjoRWsXXkKhS9JbsqtSj0j3jFzhGcTV/IM+RDvruoydT+3Kj2y4R2MUojhKbvrU73yR/mviUkDaQ==",
