@@ -123,6 +123,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Leaderboard",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.leaderboard": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Localization",
       "kind": "riseon",
       "packages": {
