@@ -156,14 +156,17 @@ class PagesDeployTests(unittest.TestCase):
         self.assertEqual(len(self.calls), 4)
         self.assertFalse(any(call[0].endswith("/cancel") for call in self.calls))
 
-    def test_pages_update_and_cdn_purge_wait_for_confirmed_success(self):
-        result = self.run_deploy(["updating_pages", "purging_cdn", "succeed"])
-        self.assertEqual(result["status"], "succeed")
-        self.assertEqual(len(self.calls), 4)
-        self.assertFalse(any(call[0].endswith("/cancel") for call in self.calls))
+    def test_each_official_progress_status_and_full_sequence_reach_success(self):
+        progress = ["syncing_files", "finished_file_sync", "updating_pages", "purging_cdn"]
+        for statuses in [[s, "succeed"] for s in progress] + [["", "deployment_queued", "deployment_in_progress", *progress, "succeed"]]:
+            with self.subTest(statuses=statuses):
+                result = self.run_deploy(statuses)
+                self.assertEqual(result["status"], "succeed")
+                self.assertEqual(len(self.calls), len(statuses) + 1)
+                self.assertFalse(any(call[0].endswith("/cancel") for call in self.calls))
 
-    def test_pages_update_and_cdn_purge_remain_bounded(self):
-        for status in ["updating_pages", "purging_cdn"]:
+    def test_all_progress_states_remain_bounded(self):
+        for status in ["syncing_files", "finished_file_sync", "updating_pages", "purging_cdn"]:
             with self.subTest(status=status):
                 times = iter([0, 0, 10])
                 with self.assertRaises(TimeoutError):
