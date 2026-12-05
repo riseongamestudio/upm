@@ -253,10 +253,10 @@
   "version": "1.0.0"
  },
  "com.riseon.serializables": {
-  "date": "2026-12-04T17:52:10+00:00",
+  "date": "2026-12-05T00:24:57+00:00",
   "description": "Serializable wrappers with Odin drawers: EnumMap, SerObject (interface references to Unity objects), SerRef (managed references with type picker), SerType (type identities), SerMoment (timestamps) and SerNullable (optional inherited overrides)",
   "name": "com.riseon.serializables",
-  "version": "2.3.0"
+  "version": "2.3.1"
  },
  "com.riseon.transitions": {
   "date": "2026-12-04T06:19:51+00:00",
