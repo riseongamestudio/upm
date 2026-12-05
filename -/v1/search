@@ -146,6 +146,14 @@
   },
   {
    "package": {
+    "date": "2026-12-05T06:20:49+00:00",
+    "description": "Committed local achievements synchronized to Play Games and Game Center.",
+    "name": "com.riseon.achievement.cloud",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-05T01:04:43+00:00",
     "description": "Unified ad impression revenue data with adapters for AppLovin MAX, AdMob, NativeAdMob and AppsFlyer",
     "name": "com.riseon.adimpression",
@@ -433,5 +441,5 @@
    }
   }
  ],
- "total": 54
+ "total": 55
 }
