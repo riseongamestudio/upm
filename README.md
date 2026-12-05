@@ -15,6 +15,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | [RemoteConfig](https://github.com/riseongamestudio/RemoteConfig) | `com.riseon.remoteconfig` | `v<version>` |
 | [Notifications](https://github.com/riseongamestudio/Notifications) | `com.riseon.notifications` | `v<version>` |
 | [Data](https://github.com/riseongamestudio/Data/tree/main/Core) | `com.riseon.data` | `com.riseon.data/<version>` |
+| [Data.Cloud](https://github.com/riseongamestudio/Data/tree/main/Cloud) | `com.riseon.data.cloud` | `com.riseon.data.cloud/<version>` |
 | [Debug](https://github.com/riseongamestudio/Debug) | `com.riseon.debug` | `v<version>` |
 | [Utils Pause](https://github.com/riseongamestudio/Utils/tree/main/Pause) | `com.riseon.utils.pause` | `com.riseon.utils.pause/<version>` |
 | [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 15 module ứng viên `com.google.firebase.*`, gồm Dynamic Links và Instance ID lịch sử; chỉ mirror version Google còn cho tải | Một Release cho mỗi version Firebase |

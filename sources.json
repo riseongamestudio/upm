@@ -88,7 +88,8 @@
       "repository": "riseongamestudio/Data",
       "kind": "riseon",
       "packages": {
-        "com.riseon.data": "Core"
+        "com.riseon.data": "Core",
+        "com.riseon.data.cloud": "Cloud"
       }
     },
     {
