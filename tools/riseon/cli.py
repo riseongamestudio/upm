@@ -92,7 +92,8 @@ def main(argv=None):
     try:
         return args.func(args)
     except (ValueError, OSError, EOFError, tarfile.TarError, subprocess.SubprocessError) as error:
-        print(json.dumps({"ok": False, "exitCode": getattr(error, "exit_code", 2), "error": release.redact(error)}, ensure_ascii=True))
+        from .release import redact
+        print(json.dumps({"ok": False, "exitCode": getattr(error, "exit_code", 2), "error": redact(error)}, ensure_ascii=True))
         return getattr(error, "exit_code", 2)
 
 

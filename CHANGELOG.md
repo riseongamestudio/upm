@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Người chạy CLI vẫn nhận JSON đã che credential và exit code gốc khi release đang chờ hoặc input lỗi sau khi parser được tách riêng; không còn NameError che mất journal/resume.
+
+
 - Người phát hành kiểm dependency qua các edge Pages đang đồng bộ được tối đa ba GET mới với backoff 2/4 giây khi chỉ thiếu package/version. Hết budget vẫn dừng trước mutation; HTTP quyền/quota/server, lỗi mạng hoặc schema vẫn thất bại ngay, không giả định version tồn tại.
 
 
