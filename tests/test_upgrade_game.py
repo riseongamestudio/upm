@@ -50,6 +50,9 @@ class UpgradeTests(unittest.TestCase):
         up.git(self.root, "config", "user.name", "Fixture")
         up.git(self.root, "config", "user.email", "fixture@example.invalid")
         up.git(self.root, "config", "core.autocrlf", "false")
+        # Keep background Git housekeeping out of byte-for-byte read-only assertions.
+        up.git(self.root, "config", "maintenance.auto", "false")
+        up.git(self.root, "config", "gc.auto", "0")
         self.commit()
 
     def save(self):
