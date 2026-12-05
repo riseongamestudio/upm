@@ -116,6 +116,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Friends",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.friends": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/IAP",
       "kind": "riseon",
       "packages": {
