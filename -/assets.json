@@ -8671,6 +8671,14 @@
   "size": 31508,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.levelplay/1.2.2/com.riseon.ads.levelplay-1.2.2.tgz"
  },
+ "com.riseon.ads.levelplay@1.2.3": {
+  "assetId": 834652195,
+  "integrity": "sha512-ptQOxisaTYFOJXzl6e5Ug2r7iXHZM5GZRXCoRyqWYJ6CCctRXCQNzydB+j0RnYMtHjVQBf+uFz4A/59uSGKNNg==",
+  "sha256": "e6bf931c8d1791dcfef7ba759df05b5c200784b41f44b95b61250a35d0dde89c",
+  "shasum": "a08f9a1623f828af6f44a9740d1d5e8c4fb79776",
+  "size": 31667,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.levelplay/1.2.3/com.riseon.ads.levelplay-1.2.3.tgz"
+ },
  "com.riseon.ads.max@1.0.0": {
   "assetId": 799498767,
   "integrity": "sha512-NaMgQnfJrBzVWpPhiQwqQxnmdIvu+p8F6l8HevWsqTidrBfKSSraRoqKmwSawTRMFcjcA4vRz1Qnk+VumqsXaw==",
