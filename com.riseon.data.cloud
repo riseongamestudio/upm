@@ -1,0 +1,44 @@
+{
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
+ "name": "com.riseon.data.cloud",
+ "time": {
+  "1.0.0": "2026-12-05T02:01:54+00:00",
+  "modified": "2026-12-05T02:01:54+00:00"
+ },
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.play.games": "2.3.0",
+    "com.riseon.auth": "1.0.0",
+    "com.riseon.bootstrapper": "2.0.0",
+    "com.riseon.data": "1.0.0",
+    "com.riseon.debug": "1.0.0",
+    "com.riseon.utils": "5.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Whole-snapshot cloud reconciliation for RiseOn Data using Play Games Saved Games and GameKit.",
+   "displayName": "RiseOn Data.Cloud",
+   "dist": {
+    "integrity": "sha512-egT/BCkE0xD6xtM5Mah2ocgdumfzD1OeAx6Q8bS6URyBc3NbOGBvuIA0Cqj1RzMpv4mQLeu+8ZUyehLyFo8N6Q==",
+    "shasum": "cd1028c3ce0b415492b809783b0a90657e0ffd4d",
+    "tarball": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data.cloud/1.0.0/com.riseon.data.cloud-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Data/blob/com.riseon.data.cloud/1.0.0/Cloud/README.md",
+   "name": "com.riseon.data.cloud",
+   "repository": {
+    "directory": "Cloud",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Data.git"
+   },
+   "unity": "6000.3",
+   "version": "1.0.0"
+  }
+ }
+}
