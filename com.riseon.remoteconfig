@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "1.0.0"
+  "latest": "1.0.1"
  },
  "name": "com.riseon.remoteconfig",
  "time": {
   "1.0.0": "2026-12-04T18:28:32+00:00",
-  "modified": "2026-12-04T18:28:32+00:00"
+  "1.0.1": "2026-12-05T00:33:40+00:00",
+  "modified": "2026-12-05T00:33:40+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -33,6 +34,32 @@
    },
    "unity": "6000.3",
    "version": "1.0.0"
+  },
+  "1.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.remote-config": "13.17.0",
+    "com.riseon.firebase": "4.1.0",
+    "com.riseon.utils": "4.2.0"
+   },
+   "description": "Remote Config declared in Project Settings: typed values with an enum per key, a launch fetch that hands any failure to one handler, live parameters, and pull and push with the Firebase console from the Editor",
+   "displayName": "RiseOn Remote Config",
+   "dist": {
+    "integrity": "sha512-U9nSDA6HVosuh5jVSbpRC7RdJKTsbCeEixH9aIyoMms7McwW2v0DisRTKeZdz936leI19440tyLtz4z0AdVf4Q==",
+    "shasum": "2256077072f51687bb774a6cf1918f68b071cf57",
+    "tarball": "https://github.com/riseongamestudio/RemoteConfig/releases/download/v1.0.1/com.riseon.remoteconfig-1.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/RemoteConfig/blob/v1.0.1/README.md",
+   "name": "com.riseon.remoteconfig",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/RemoteConfig.git"
+   },
+   "unity": "6000.3",
+   "version": "1.0.1"
   }
  }
 }
