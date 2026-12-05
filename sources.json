@@ -37,6 +37,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Achievement",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.achievement": "Core"
+      }
+    },
+    {
       "repository": "riseongamestudio/AdImpression",
       "kind": "riseon",
       "packages": {
