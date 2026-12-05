@@ -8,6 +8,7 @@ import re
 import subprocess
 import tarfile
 import tempfile
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -443,9 +444,10 @@ def _docs(files, prefix, manifest, repository, folder, report):
 
 class Registry:
     """Exact-version dependency closure. Fetch is injectable for offline fixtures."""
-    def __init__(self, registries=None, fetch=None):
+    def __init__(self, registries=None, fetch=None, sleep=None):
         self.registries = config.REGISTRIES if registries is None else registries
         self.fetch = fetch or self._fetch
+        self.sleep = sleep or time.sleep
         self.cache = {}
 
     @staticmethod
@@ -458,7 +460,7 @@ class Registry:
         return config.json_object(raw)
 
     def lookup(self, name, version):
-        """Read an exact version; revalidate one stale Pages miss before failing."""
+        """Read an exact version; retry only bounded stale Pages misses."""
         base = config.registry_for(name, self.registries).rstrip("/")
         key = base, name
         url = base + "/" + urllib.parse.quote(name, safe="")
@@ -480,16 +482,21 @@ class Registry:
             return item
         item = validate(doc) if doc is not None else None
         if item is None and owned:
-            # Pages edges cache packuments for 600 seconds. A publisher in another
-            # region must revalidate a missing version independently of that URL.
-            try:
-                doc = self.fetch(url + "?riseon-refresh=" + uuid.uuid4().hex)
-            except urllib.error.HTTPError as error:
-                if error.code == 404:
-                    return None
-                raise
-            item = validate(doc)
-            self.cache[key] = doc
+            # Different Pages edges can briefly disagree even after a fresh hit.
+            # Retry only absence; permission, network and schema failures stay fatal.
+            for delay in (0, 2, 4):
+                if delay:
+                    self.sleep(delay)
+                try:
+                    doc = self.fetch(url + "?riseon-refresh=" + uuid.uuid4().hex)
+                except urllib.error.HTTPError as error:
+                    if error.code == 404:
+                        continue
+                    raise
+                item = validate(doc)
+                self.cache[key] = doc
+                if item is not None:
+                    break
         return item
 
     def check(self, dependencies, report, path, seen=None, *, builtin_minimum=False):

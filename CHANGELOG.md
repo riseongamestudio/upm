@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- Người phát hành kiểm dependency qua các edge Pages đang đồng bộ được tối đa ba GET mới với backoff 2/4 giây khi chỉ thiếu package/version. Hết budget vẫn dừng trước mutation; HTTP quyền/quota/server, lỗi mạng hoặc schema vẫn thất bại ngay, không giả định version tồn tại.
+
+
 - Người bảo trì nâng pin tooling được chặn khi launcher caller khác bytes công khai tại SHA đã pin, kể cả digest bundle đúng; cập nhật launcher và digest cùng nhau trước rollout.
 
 
