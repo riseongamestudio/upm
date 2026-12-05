@@ -15,8 +15,8 @@ class InitExampleTests(unittest.TestCase):
         readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8-sig")
         commands = [line for line in readme.splitlines() if line.startswith("python ") and "cli.py init " in line]
         self.assertEqual(len(commands), 3)
-        expected = ["Widget tools for Unity developers", "Firebase initialization for Unity developers",
-                    "Firebase Remote Config for Unity developers"]
+        expected = ["Widget tools for Unity developers", "Example initialization for Unity developers",
+                    "Example network utilities for Unity developers"]
         skeleton = {}
         for path, data in good().items():
             target = path.replace("RiseOn.Fixture", "RiseOn.PackageName")

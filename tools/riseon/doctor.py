@@ -118,7 +118,7 @@ def client_resolution(path, name, version, site):
 def diagnose(name, version, *, sources=registry_index.ROOT / "sources.json", site=registry_index.SITE,
              client_manifest=None, snapshot=None, expected_sha=None, release_receipt=None, http=None):
     semver.parse(version)
-    _, owners = registry_index.load_sources(sources)
+    _, owners, retired = registry_index.load_sources(sources)
     if name not in owners:
         raise registry_index.IndexFailure("E_OWNERSHIP", "Package has no allowlisted owner", 3)
     source = owners[name]
@@ -127,6 +127,8 @@ def diagnose(name, version, *, sources=registry_index.ROOT / "sources.json", sit
     http = http or registry_index.http_client()
     result = {"schemaVersion":1, "readOnly":True, "repository":repo, "name":name, "version":version, "tag":tag,
               "state":"TAG_NOT_FOUND", "indexRequest":"UNKNOWN", "exitCode":6}
+    if name in retired:
+        result["lifecycle"] = {"state": "retired", "replacement": retired[name]}
     if release_receipt:
         receipt = config.json_object(Path(release_receipt).read_bytes())
         if (receipt.get("package"), receipt.get("version"), receipt.get("tag")) != (name, version, tag):
@@ -142,6 +144,22 @@ def diagnose(name, version, *, sources=registry_index.ROOT / "sources.json", sit
             raise registry_index.IndexFailure("E_RECEIPT", "Release receipt differs from expected commit", 3)
         expected_sha = receipt_sha
     if client_manifest:
+        client_path = Path(client_manifest)
+        client_document = config.json_object(client_path.read_bytes())
+        installed = client_document.get("dependencies", {})
+        if not isinstance(installed, dict):
+            raise registry_index.IndexFailure("E_CLIENT", "Manifest dependencies must be an object", 3)
+        installed = set(installed)
+        lock_path = client_path.with_name("packages-lock.json")
+        if lock_path.exists():
+            locked = config.json_object(lock_path.read_bytes()).get("dependencies")
+            if not isinstance(locked, dict):
+                raise registry_index.IndexFailure("E_CLIENT", "Lock dependencies must be an object", 3)
+            installed.update(locked)
+        for legacy, replacement in retired.items():
+            if legacy in installed and replacement in installed:
+                raise registry_index.IndexFailure("E_RETIRED_CONFLICT",
+                    f"{legacy} and {replacement} share assets; remove {legacy} and migrate to {replacement}", 3)
         result["client"] = client_scope(client_manifest, name, site)
         result["client"]["resolution"] = client_resolution(client_manifest, name, version, site)
     def pending(state):

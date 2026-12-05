@@ -52,7 +52,7 @@ class FirebaseHandoffTests(unittest.TestCase):
         return index.build(self.site, self.root / "stage", sources=self.sources, http=http, bootstrap=True)
 
     def test_inventory_has_one_expected_owner(self):
-        _, owners = index.load_sources(self.sources)
+        _, owners, _ = index.load_sources(self.sources)
         expected = {"com.google.firebase." + module for module in MODULES}
         self.assertEqual({name for name, owner in owners.items() if owner["repository"] == REPOSITORY}, expected)
         for name in expected:

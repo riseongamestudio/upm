@@ -68,7 +68,15 @@ def load_sources(path=ROOT / "sources.json"):
             if name in owners:
                 raise IndexFailure("E_OWNERSHIP", f"Duplicate owner for {name}", 3)
             owners[name] = source
-    return value["sources"], owners
+    retired = value.get("retiredPackages", {})
+    if not isinstance(retired, dict):
+        raise IndexFailure("E_LIFECYCLE", "retiredPackages must map package IDs to active replacements", 3)
+    for name, replacement in retired.items():
+        if name not in owners or not isinstance(replacement, str) or replacement not in owners:
+            raise IndexFailure("E_LIFECYCLE", "Retirement requires an owned package and replacement", 3)
+        if replacement == name or replacement in retired:
+            raise IndexFailure("E_LIFECYCLE", "Retirement replacement must be active; chains/cycles are invalid", 3)
+    return value["sources"], owners, retired
 
 
 class Http:
@@ -343,7 +351,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     if not site.is_dir():
         raise IndexFailure("E_SNAPSHOT", "Source snapshot folder is missing", 3)
     http = http or http_client()
-    entries, owners = load_sources(sources)
+    entries, owners, retired = load_sources(sources)
     files = snapshot_files(site)
     documents = load_documents(files, owners)
     if not documents and not bootstrap:
@@ -410,7 +418,8 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
             doc["versions"][version] = dict(manifest, dist={"tarball":digest["url"], "shasum":digest["shasum"], "integrity":digest["integrity"]})
             doc["time"][version] = doc["time"]["modified"] = timestamp
             stable = [v for v in doc["versions"] if not semver.parse(v).prerelease]
-            doc["dist-tags"] = {"latest":max(stable or list(doc["versions"]), key=semver.version_order)}
+            if name not in retired or "dist-tags" not in doc:
+                doc["dist-tags"] = {"latest":max(stable or list(doc["versions"]), key=semver.version_order)}
             added.append(key)
             ledger[key] = digest
             if identity in quarantine:
@@ -434,15 +443,21 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
         stable = [v for v in doc["versions"] if not semver.parse(v).prerelease]
         if not doc["versions"]:
             raise IndexFailure("E_SNAPSHOT", f"Empty packument {name}", 3)
-        doc["dist-tags"] = dict(doc["dist-tags"], latest=max(stable or list(doc["versions"]), key=semver.version_order))
+        if name not in retired:
+            doc["dist-tags"] = dict(doc["dist-tags"], latest=max(stable or list(doc["versions"]), key=semver.version_order))
         # Preserve bytes of unchanged packuments, including all served version metadata.
         if name not in files or config.json_object(files[name]) != doc:
             files[name] = encoded(doc)
+    for name, replacement in retired.items():
+        if name in documents and replacement not in documents:
+            raise IndexFailure("E_LIFECYCLE", f"Replacement {replacement} for {name} has no served packument", 3)
     latest = []
     for name, doc in sorted(documents.items()):
         version = doc["dist-tags"].get("latest")
         if version not in doc["versions"] or version not in doc["time"]:
             raise IndexFailure("E_SNAPSHOT", f"Invalid latest/time for {name}", 3)
+        if name in retired:
+            continue
         latest.append({"name":name, "version":version, "date":doc["time"][version],
                        "description":doc["versions"][version].get("description", "")})
     files["-/v1/search"] = encoded({"objects":[{"package":p} for p in latest], "total":len(latest)})

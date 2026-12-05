@@ -22,6 +22,14 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 
 Người vận hành dùng Actions > Index > Run workflow hoặc chờ lịch Index khai mỗi 5 phút; GitHub có thể trì hoãn lịch. Workflow Release/Mirror yêu cầu Index sau khi phát hành khi repo được cấp `UPM_INDEX_TOKEN`; thiếu secret thì publisher ghi `INDEX_NOT_REQUESTED`. Người tạo Release ngoài workflow chạy Index tay hoặc chờ lịch, vì việc tạo Release không tự kích hoạt Index. Registry maintainer duyệt owner và từng package trong [sources.json](sources.json); Index chỉ nhận các nguồn được duyệt.
 
+## Vòng đời package
+
+Dev cài tập hiện hành lấy danh sách active từ `-/all` hoặc `-/v1/search`. Package `com.riseon.firebase.remoteconfig` có trạng thái retired; dev dùng `com.riseon.remoteconfig` cho tích hợp hiện hành và không cài đồng thời hai ID vì asset có GUID trùng.
+
+Dev nâng project gỡ ID retired, thêm `com.riseon.remoteconfig` từ 1.0.1, đổi using sang `RiseOn.RemoteConfig` và dùng Ads Core từ 6.0.0 khi cần tích hợp quảng cáo. Dev giữ numeric key ID và asset hiện tại theo CHANGELOG của pack; không đổi GUID để giữ hai ID cùng tồn tại. Người phát hành kiểm các version đích đã served trước khi hướng project dùng registry thật.
+
+Registry maintainer khai `retiredPackages` trong [sources.json](sources.json) bằng mapping ID retired → ID thay thế active, đồng thời giữ owner của cả hai trong `sources`. Index loại đúng các ID retired khỏi discovery; packument lịch sử, latest và dist của version đã served vẫn phục vụ project cũ. Maintainer giữ ledger, tag và tgz bất biến, kiểm replacement đã có packument trước khi nhận snapshot retirement. Doctor vẫn kiểm exact version của ID retired và trả thêm lifecycle/replacement để người kiểm biết hướng nâng cấp.
+
 ## Dùng trong project
 
 Thêm hai registry vào `Packages/manifest.json`, rồi khai báo gói theo version như gói Unity thường:
@@ -121,14 +129,14 @@ Tác giả hoàn thiện mô tả/hướng dẫn trong README và `[Unreleased]`
 
 ### Repo nhiều pack
 
-Tác giả monorepo tạo mỗi package trong một thư mục ngay dưới gốc. Ví dụ repo `FirebaseTools` có `Core` và `RemoteConfig`; mỗi dòng lệnh là một kế hoạch riêng, tác giả xem dry-run rồi thay bằng apply:
+Tác giả monorepo tạo mỗi package trong một thư mục ngay dưới gốc. Ví dụ repo `ExampleTools` có `Core` và `Network`; mỗi dòng lệnh là một kế hoạch riêng, tác giả xem dry-run rồi thay bằng apply:
 
 ```text
-python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/FirebaseTools --package com.riseon.firebase --namespace RiseOn.Firebase --path Core --version 1.0.0 --description "Firebase initialization for Unity developers" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --dry-run
-python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/FirebaseTools --package com.riseon.firebase.remoteconfig --namespace RiseOn.Firebase.RemoteConfig --path RemoteConfig --version 1.0.0 --description "Firebase Remote Config for Unity developers" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --add-package --dry-run
+python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/ExampleTools --package com.riseon.example --namespace RiseOn.Example --path Core --version 1.0.0 --description "Example initialization for Unity developers" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --dry-run
+python <clone-upm>/tools/riseon/cli.py init --root <repo-dich> --repo riseongamestudio/ExampleTools --package com.riseon.example.network --namespace RiseOn.Example.Network --path Network --version 1.0.0 --description "Example network utilities for Unity developers" --template-root <clone-template> --template-sha <40-hex-SHA> --tooling-sha <40-hex-SHA> --add-package --dry-run
 ```
 
-Tác giả chạy lệnh thứ hai sau khi apply Core. Init tạo README gốc liệt kê package, license gốc/từng pack và một workflow release cho cả repo. README cài Git dùng `https://github.com/riseongamestudio/FirebaseTools.git?path=/Core` hoặc `?path=/RemoteConfig`; metadata repository giữ đúng repo và directory. Tag từng pack là `com.riseon.firebase/<version>` hoặc `com.riseon.firebase.remoteconfig/<version>`. Tác giả truyền từng thư mục package bằng `--source` cho recipe sandbox; thư mục sâu hơn một cấp bị chặn.
+Tác giả chạy lệnh thứ hai sau khi apply Core. Init tạo README gốc liệt kê package, license gốc/từng pack và một workflow release cho cả repo. README cài Git dùng `https://github.com/riseongamestudio/ExampleTools.git?path=/Core` hoặc `?path=/Network`; metadata repository giữ đúng repo và directory. Tag từng pack là `com.riseon.example/<version>` hoặc `com.riseon.example.network/<version>`. Tác giả truyền từng thư mục package bằng `--source` cho recipe sandbox; thư mục sâu hơn một cấp bị chặn.
 
 ## Kiểm Index và phục hồi
 

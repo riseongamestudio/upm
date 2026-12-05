@@ -1,4 +1,4 @@
-# Code — revision 1
+# Code — revision 2
 
 Tác giả và reviewer áp luật này cho source do RiseOn sở hữu. Người bảo trì mirror giữ nguyên source/bytes của SDK hãng; profile vendor chỉ kiểm contract manifest/archive và không áp format studio lên SDK.
 
@@ -33,7 +33,13 @@ Tác giả ưu tiên kiểm `Application.platform` tường minh khi API compile
 
 Pack nhỏ có native code dùng core API + internal Install; Android và iOS mỗi assembly include cả Editor, tự đăng ký bằng runtime hook, kiểm runtime platform. Bootstrap assembly khai AlwaysLinkAssembly; trì hoãn JNI đến lần dùng. Reviewer kiểm stripped DLL/IL2CPP đầu ra riêng, không suy từ compile. Không xây thêm registry/interface/factory nếu nhu cầu nhỏ không cần.
 
-Tác giả liệt kê từng bước có thể lỗi × mã SDK × xử lý × bên đọc/ghi và kiểm đầu ra cuối. Nền tảng không hỗ trợ chặn build, giữ Editor preview hợp lệ. Không catch/timeout/fallback để giấu lỗi khởi động hay trả giá trị mặc định giả thành công. Timeout hữu hạn của CLI phải báo lỗi và dừng process do nó tạo.
+Tác giả liệt kê từng bước có thể lỗi × mã SDK × xử lý × bên đọc/ghi và kiểm đầu ra cuối. Các pack mobile tùy chọn Consent, Firebase, Analytics (Core và adapter), RemoteConfig, Ads và NativeAdMob cho phép build desktop/WebGL: validator trả trước các kiểm cấu hình chỉ dành mobile; mỗi pack runtime liên quan ghi đúng một log error khi khởi tạo trên target không hỗ trợ, giữ kết quả unsupported và không gọi SDK mobile. API tiếp theo không lặp log lỗi platform. Reviewer vẫn giữ Editor preview hợp lệ và hard failure cho lỗi cấu hình thật trên nền tảng được hỗ trợ, như SDK Android không phù hợp hoặc ID sai khi dịch vụ được bật.
+
+Tác giả phân biệt prerequisite giữa pack với readiness của chính dịch vụ: Consent chỉ chờ lần khởi tạo Firebase đầu tiên kết thúc, kể cả explicit failure hoặc unsupported; consumer Firebase vẫn chờ readiness thành công thật. Lỗi Firebase không biến thành thành công, game vẫn sở hữu kết quả và retry; SDK chưa phản hồi không được thả gate bằng timeout.
+
+Tác giả AppsFlyer dùng khóa trống làm opt-out trên Android/iOS; App Store ID trống làm opt-out riêng iOS. Validator ghi một info có lý do trên target đã tắt và không yêu cầu cấu hình dịch vụ đó; runtime giữ kết quả disabled, không gọi SDK hoặc dispatch. ID không rỗng nhưng sai khi dịch vụ bật vẫn là lỗi cấu hình. Reviewer phân biệt info opt-out trên mobile với error unsupported platform.
+
+Tác giả không catch/timeout/fallback để giấu lỗi khởi động hay trả giá trị mặc định giả thành công. Timeout hữu hạn của CLI phải báo lỗi và dừng process do nó tạo.
 
 Tác giả không giữ Obsolete shim, alias, overload cũ, FormerlySerializedAs hay MovedFrom để giữ tương thích. Đổi API thì đổi thẳng, major và migration trong CHANGELOG; serialized rename được sửa ở consumer bằng type/GUID, YAML key và prefab override propertyPath. Reviewer kiểm giữ giá trị và chạy lại migration không đổi gì.
 

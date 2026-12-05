@@ -3,6 +3,10 @@
 ## [Unreleased]
 
 - Người vận hành recovery Pages cùng snapshot nhận commit registry riêng cho upload đã kiểm, giữ nguyên bytes snapshot và tránh tái dùng deployment thất bại trước. Fixture kiểm hai upload qua CLI, SHA tồn tại thật và bước lưu/push commit trước deploy; không dùng hash ngoài lịch sử vì Pages trả 404.
+- Người vận hành Pages tiếp tục chờ đủ bốn trạng thái đồng bộ file/cập nhật Pages/CDN theo schema GitHub; timeout và lỗi terminal vẫn thất bại, receipt chỉ ghi sau `succeed`.
+- Registry maintainer khai lifecycle retirement riêng ownership trong `sources.json`. Discovery active loại `com.riseon.firebase.remoteconfig`, giữ packument/version/dist/ledger lịch sử và hướng dev sang `com.riseon.remoteconfig`; doctor báo replacement cho exact legacy. Maintainer nâng tooling dùng hợp đồng `load_sources` trả thêm mapping retirement, kiểm replacement đã served và chạy lại Index trên staging trước triển khai.
+- Dev nâng RemoteConfig gỡ ID retired, thêm `com.riseon.remoteconfig` từ 1.0.1, đổi using sang `RiseOn.RemoteConfig`; dev dùng Ads Core từ 6.0.0 cho integration mới. Dev giữ key ID/asset, không cài hai ID cùng GUID. Người phát hành xác minh các candidate đã served trước rollout consumer.
+- Tác giả/reviewer dùng chuẩn code revision 2: mobile pack tùy chọn cho desktop/WebGL qua và log lỗi unsupported một lần khi init; cấu hình sai trên target hỗ trợ vẫn chặn. Chuẩn phân biệt milestone Firebase với readiness và AppsFlyer opt-out với lỗi SDK. Người rollout pin công bố revision tooling đã review trước khi cập nhật caller/input/fingerprint đồng bộ.
 
 - Tác giả pack build DLL analyzer không kèm PDB nên parity không phụ thuộc runtime patch chạy compiler. Người tích hợp helper pin mới cập nhật fingerprint và build lại DLL qua staging; reviewer kiểm cùng golden hash trên Windows, Linux và macOS.
 

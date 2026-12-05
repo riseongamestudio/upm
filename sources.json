@@ -210,5 +210,8 @@
         "com.riseon.audio.scene": "Scene"
       }
     }
-  ]
+  ],
+  "retiredPackages": {
+    "com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig"
+  }
 }
