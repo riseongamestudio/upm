@@ -473,6 +473,20 @@ class InitTests(TemporaryFixture):
         self.assertEqual(before, {p: p.read_bytes() for p in before})
         self.assertFalse(release.git(self.root, "status", "--porcelain").stdout)
 
+    def test_windows_clone_preserves_pinned_launcher_bytes(self):
+        init_pack.initialize(self.args())
+        expected = (Path(__file__).resolve().parents[1] / "tools/riseon.py").read_bytes()
+        (self.root / "tools").mkdir()
+        (self.root / "tools/riseon.py").write_bytes(expected)
+        subprocess.run(["git", "init", "-b", "main", str(self.root)], capture_output=True, check=True)
+        for key, value in [("user.name", "Fixture"), ("user.email", "fixture@example.invalid"), ("core.autocrlf", "true")]:
+            release.git(self.root, "config", key, value)
+        release.git(self.root, "add", "--", ".")
+        release.git(self.root, "commit", "-m", "Initialize launcher fixture")
+        clone = Path(self.temp.name) / "windows clone"
+        subprocess.run(["git", "-c", "core.autocrlf=true", "clone", str(self.root), str(clone)], capture_output=True, check=True)
+        self.assertEqual((clone / "tools/riseon.py").read_bytes(), expected)
+
     def test_init_autocrlf_add_package_preserves_existing_guids(self):
         init_pack.initialize(self.args(path="Core"))
         meta = self.root / "Core/Runtime.meta"

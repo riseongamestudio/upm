@@ -154,7 +154,7 @@ def initialize(args):
     output[".github/workflows/release.yml"] = workflow(args.tooling_sha, "release")
     output[".github/workflows/lint.yml"] = workflow(args.tooling_sha, "lint")
     output["CONTRIBUTING.md"] = ("# Đóng góp\n\nTác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong CHANGELOG trước khi phát hành.\n").encode()
-    output[".gitattributes"] = b"*.cs -text whitespace=cr-at-eol\n"
+    output[".gitattributes"] = b"*.cs -text whitespace=cr-at-eol\n/tools/riseon.py -text\n"
     output[".editorconfig"] = b"root = true\n\n[*.cs]\ncharset = utf-8-bom\nend_of_line = crlf\ninsert_final_newline = false\n\n[*.{prefab,asset,unity,mat,controller,anim,overridecontroller,mask,playable,rendertexture,guiskin,physicmaterial,physicsmaterial2d,flare,lighting,terrainlayer,spriteatlas,preset,meta,uxml,uss}]\ncharset = utf-8\ninsert_final_newline = true\n"
     if args.path != ".":
         output["README.md"] = root_readme(settings)

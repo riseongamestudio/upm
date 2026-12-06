@@ -5,11 +5,19 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from riseon import asset_import
+from riseon.consumer import primary_assemblies
 from riseon.validate import read_archive
 from test_tooling import good, codes, tgz
 
 
 class AssetImportTests(unittest.TestCase):
+    def test_primary_dll_checks_leave_optional_integrations_to_unity(self):
+        inventory = [{"requirements": [{"namespace": "RiseOn.Fixture"}], "assemblies": [
+            {"name": "RiseOn.Fixture", "defineConstraints": ["ODIN_INSPECTOR"]},
+            {"name": "RiseOn.Fixture.Editor", "includePlatforms": ["Editor"]},
+            {"name": "RiseOn.Fixture.DOTween", "defineConstraints": ["ODIN_INSPECTOR", "DOTWEEN"]}]}]
+        self.assertEqual(primary_assemblies(inventory), ["RiseOn.Fixture", "RiseOn.Fixture.Editor"])
+
     def test_yaml_eof_matrix_and_csharp_scope(self):
         for eol in (b"\n", b"\r\n"):
             for bom in (b"", b"\xef\xbb\xbf"):

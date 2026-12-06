@@ -15,6 +15,14 @@ from .validate import Registry, read_archive
 ASSET_HARNESS = HARNESS.with_name("RiseOnAssetChecks.cs")
 
 
+def primary_assemblies(inventory):
+    namespaces = {r["namespace"] for package in inventory for r in package["requirements"]}
+    editor = [{"assemblies": [a for a in package["assemblies"] if a["name"] in {n + ".Editor" for n in namespaces}]}
+              for package in inventory]
+    # Optional integrations follow Unity's versionDefines; primary assemblies must always exist with Odin.
+    return sorted(namespaces | set(required_assemblies(editor, "Editor")))
+
+
 def registry_bytes(project, lock, output):
     registry, matched = Registry(), {}
     for name, item in lock.items():
@@ -106,7 +114,7 @@ def check(args):
         compiled = compiled and status == 1 and not list((project / "Assets").rglob("*Sirenix*.dll"))
         compiled = compiled and "ODIN_INSPECTOR" not in (project / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig")
     else:
-        required = required_assemblies(inventory, "Editor")
+        required = primary_assemblies(inventory)
         missing = [name for name in required if not (project / "Library/ScriptAssemblies" / (name + ".dll")).is_file()]
         compiled, details = status == 0 and not compiler and not missing, {"compiler": compiler, "missingAssemblies": missing, "requiredAssemblies": required}
     loaded = {}
