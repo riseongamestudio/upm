@@ -229,10 +229,10 @@
   "version": "2.0.0"
  },
  "com.riseon.iap": {
-  "date": "2026-12-05T01:01:35+00:00",
-  "description": "Unity IAP started on its own at launch from a catalog in the project settings: Google Play receipts checked, consumables given by a granter per product before they are confirmed, and what the account owns kept by the store and read through IapSdk",
+  "date": "2026-12-06T14:50:19+00:00",
+  "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants",
   "name": "com.riseon.iap",
-  "version": "4.1.2"
+  "version": "5.0.0"
  },
  "com.riseon.leaderboard": {
   "date": "2026-12-06T09:58:14+00:00",
