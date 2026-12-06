@@ -8679,6 +8679,14 @@
   "size": 36536,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.2.4/com.riseon.ads.admob-1.2.4.tgz"
  },
+ "com.riseon.ads.admob@1.2.5": {
+  "assetId": 841665100,
+  "integrity": "sha512-saL2udzCtgX+m4NaBcUKrJwvQEGtidTwFiPy498IDJ4BVwPMNy+XdRqJh25n6YKtrH39b1GJT5MhRl69cwdOXQ==",
+  "sha256": "807ef7b9cf165ea5dd5be0fcebe95efccc7f50a8aa7703927a5adbbbe2c7c05a",
+  "shasum": "798df6fb4059cb4a18f665f563cb21be896827af",
+  "size": 36675,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/1.2.5/com.riseon.ads.admob-1.2.5.tgz"
+ },
  "com.riseon.ads.levelplay@1.0.0": {
   "assetId": 799497981,
   "integrity": "sha512-Wcj/MOE70B/mZRmtDV5fdtRnjRfZqsRswkSWIyVxDtzVgr5RybD9XmTThuSkFNgtUvE6v2D1u4KPOxDdCXEJKA==",
@@ -8734,6 +8742,14 @@
   "shasum": "a08f9a1623f828af6f44a9740d1d5e8c4fb79776",
   "size": 31667,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.levelplay/1.2.3/com.riseon.ads.levelplay-1.2.3.tgz"
+ },
+ "com.riseon.ads.levelplay@1.2.4": {
+  "assetId": 841665065,
+  "integrity": "sha512-tTEJZ6SP8PBdaUvZfxdOmBzWPTuHKmyBTi1xucB5soZMi2Xz0ZtEE80v4HGq+Mb34YTy9cOjxH5Q1kbxmOByog==",
+  "sha256": "0a6491cd6bf115476419bb13f0a963c5f6fd964c9a3fb91250fed0a84002916c",
+  "shasum": "18904d2bd3932851b644ef4823b424f66ed92c7c",
+  "size": 31425,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.levelplay/1.2.4/com.riseon.ads.levelplay-1.2.4.tgz"
  },
  "com.riseon.ads.max@1.0.0": {
   "assetId": 799498767,
