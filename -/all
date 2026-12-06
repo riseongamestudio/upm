@@ -313,10 +313,10 @@
   "version": "2.0.3"
  },
  "com.riseon.utils.pause": {
-  "date": "2026-12-05T00:21:44+00:00",
+  "date": "2026-12-06T10:36:04+00:00",
   "description": "Independent gameplay and audio pause lifetimes with generated handler registration",
   "name": "com.riseon.utils.pause",
-  "version": "1.0.1"
+  "version": "1.0.2"
  },
  "com.riseon.utils.renderers": {
   "date": "2026-12-03T06:00:04+00:00",
