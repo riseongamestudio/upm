@@ -81,7 +81,8 @@ jobs:
     needs: build
     if: needs.build.outputs.deploy == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # deploy-pages allows 10 minutes; verification allows 11, plus job setup/receipt.
+    timeout-minutes: 25
     permissions:
       contents: write
       pages: write
