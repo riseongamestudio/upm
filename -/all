@@ -121,10 +121,10 @@
   "version": "3.0.1"
  },
  "com.riseon.ads": {
-  "date": "2026-12-05T22:01:55+00:00",
+  "date": "2026-12-06T16:17:13+00:00",
   "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains",
   "name": "com.riseon.ads",
-  "version": "6.1.0"
+  "version": "7.0.0"
  },
  "com.riseon.ads.admob": {
   "date": "2026-12-05T00:48:50+00:00",
@@ -247,10 +247,10 @@
   "version": "2.0.0"
  },
  "com.riseon.nativeadmob": {
-  "date": "2026-12-05T00:58:24+00:00",
+  "date": "2026-12-06T16:17:14+00:00",
   "description": "Native AdMob ads for Unity with full-screen, half-screen (collapsible) and in-feed layouts",
   "name": "com.riseon.nativeadmob",
-  "version": "2.0.3"
+  "version": "2.1.0"
  },
  "com.riseon.notifications": {
   "date": "2026-12-05T01:45:16+00:00",
