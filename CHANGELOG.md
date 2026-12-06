@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+- Người kiểm giữ sidecar Unity hợp lệ của tooling; validator miễn theo cặp nguồn/sidecar trong worktree, Git ref và archive, vẫn báo sidecar thật sự mồ côi. Người bảo trì không phát hành version package cho thay đổi tooling này.
+- Người bảo trì dùng `update-tooling --dry-run/--apply` để đồng bộ pin, launcher nguyên bytes, workflow/input và liên kết CONTRIBUTING từ Git revision đã review; người phát hành kiểm pin công khai riêng trước rollout.
+- Người kiểm tích hợp dùng `consumer-check --existing-project --allow-local-packages` trên bản chép với profile Odin đã cài; evidence phân biệt local/registry và project cũ, không thay gate consumer registry mới.
+
 - Probe Unity ghi kết quả lỗi và thoát mã 3 nếu khởi tạo cửa sổ thất bại; trường `phase=window-setup` giúp người chạy xác định bước chưa hoàn tất.
 
 - Người chạy hiddendesk nhận lỗi khi tên desktop chứa LF hoặc vượt 80 ký tự; probe Unity chỉ trả thành công khi hoàn tất toàn bộ chuỗi và mọi phép smoke đạt, đồng thời ghi bước chưa hoàn tất khi exception/timeout.

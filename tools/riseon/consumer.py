@@ -1,4 +1,4 @@
-"""Import and compile exact registry packages in a newly created Unity consumer."""
+"""Import registry consumers or explicitly inspect an existing integration project."""
 import base64
 import hashlib
 import json
@@ -59,20 +59,34 @@ def registry_bytes(project, lock, output):
     return matched
 
 
-def check(args):
+def _check(args):
     project, output = args.project.resolve(), args.output.resolve()
-    if project.exists() or output == project or output.is_relative_to(project):
-        raise ValueError("Consumer project must be new; evidence output must be outside it")
+    existing = args.existing_project
+    if output == project or output.is_relative_to(project):
+        raise ValueError("Evidence output must be outside the consumer project")
+    if existing:
+        if not (project / "Packages/manifest.json").is_file():
+            raise ValueError("--existing-project requires an existing Unity project")
+    elif project.exists():
+        raise ValueError("Consumer project must be new; use --existing-project for integration checks")
+    if args.allow_local_packages and not existing:
+        raise ValueError("--allow-local-packages requires --existing-project")
     manifest = config.json_object(args.manifest.read_bytes())
     dependencies = manifest.get("dependencies", {})
     if not dependencies or manifest.get("testables"):
         raise ValueError("Consumer requires dependencies and no testables")
     for name, version in dependencies.items():
+        if isinstance(version, str) and version.startswith("file:") and name.startswith("com.riseon.") and args.allow_local_packages:
+            continue
         semver.parse(version)
+    if existing and config.json_object((project / "Packages/manifest.json").read_bytes()) != manifest:
+        raise ValueError("Existing project manifest differs from --manifest; no files were replaced")
     if not any(name.startswith("com.riseon.") for name in dependencies):
         raise ValueError("Consumer requires a RiseOn package")
-    if args.profile == "odin" and not args.odin_source:
+    if args.profile == "odin" and not existing and not args.odin_source:
         raise ValueError("Odin consumer requires a licensed --odin-source")
+    if existing and args.odin_source:
+        raise ValueError("Existing project must already contain its Odin profile; omit --odin-source")
     if args.profile == "no-odin" and args.odin_source:
         raise ValueError("no-odin consumer cannot install Odin")
     output.mkdir(parents=True, exist_ok=True)
@@ -80,27 +94,37 @@ def check(args):
         raise ValueError("Evidence output already contains a consumer report")
     project.parent.mkdir(parents=True, exist_ok=True)
     unity = args.unity.resolve()
-    status = run_unity(unity, ["-createProject", str(project), "-quit"], output / "create.log", args.timeout)
-    if status:
-        raise ValueError("Consumer creation failed")
+    if not existing:
+        status = run_unity(unity, ["-createProject", str(project), "-quit"], output / "create.log", args.timeout)
+        if status:
+            raise ValueError("Consumer creation failed")
     version = (project / "ProjectSettings/ProjectVersion.txt").read_text(encoding="utf-8")
     if "m_EditorVersion: " + config.UNITY_VERSION + "\n" not in version:
         raise ValueError("Consumer Unity version differs from the pinned version")
-    (project / "Packages/manifest.json").write_bytes(args.manifest.read_bytes())
-    (project / "Packages/packages-lock.json").unlink(missing_ok=True)
+    if not existing:
+        (project / "Packages/manifest.json").write_bytes(args.manifest.read_bytes())
+        (project / "Packages/packages-lock.json").unlink(missing_ok=True)
+        if args.profile == "odin":
+            if not list(args.odin_source.rglob("Sirenix.OdinInspector.Attributes.dll")):
+                raise ValueError("Licensed Odin source is incomplete")
+            shutil.copytree(args.odin_source, project / "Assets/Plugins/Sirenix")
+            settings = project / "ProjectSettings/ProjectSettings.asset"
+            data, count = re.subn(rb"  scriptingDefineSymbols:(?: \{\})?\r?\n(?:    [^\r\n]*\r?\n)*",
+                                 b"  scriptingDefineSymbols:\n    Standalone: ODIN_INSPECTOR;ODIN_INSPECTOR_3\n", settings.read_bytes())
+            if count != 1:
+                raise ValueError("Expected one scriptingDefineSymbols block")
+            settings.write_bytes(data)
+    if existing and args.profile == "odin":
+        if not list((project / "Assets").rglob("Sirenix.OdinInspector.Attributes.dll")) or "ODIN_INSPECTOR" not in (project / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig"):
+            raise ValueError("Existing Odin project requires installed licensed Odin and ODIN_INSPECTOR")
     if args.profile == "odin":
-        if not list(args.odin_source.rglob("Sirenix.OdinInspector.Attributes.dll")):
-            raise ValueError("Licensed Odin source is incomplete")
-        shutil.copytree(args.odin_source, project / "Assets/Plugins/Sirenix")
-        settings = project / "ProjectSettings/ProjectSettings.asset"
-        data, count = re.subn(rb"  scriptingDefineSymbols:(?: \{\})?\r?\n(?:    [^\r\n]*\r?\n)*",
-                             b"  scriptingDefineSymbols:\n    Standalone: ODIN_INSPECTOR;ODIN_INSPECTOR_3\n", settings.read_bytes())
-        if count != 1:
-            raise ValueError("Expected one scriptingDefineSymbols block")
-        settings.write_bytes(data)
-        editor = project / "Assets/Editor"
-        editor.mkdir(parents=True, exist_ok=True)
-        (editor / ASSET_HARNESS.name).write_bytes(ASSET_HARNESS.read_bytes())
+        harness = project / "Assets/Editor" / ASSET_HARNESS.name
+        if harness.exists() and harness.read_bytes() != ASSET_HARNESS.read_bytes():
+            raise ValueError("Existing asset harness differs; choose a disposable project copy")
+        if not harness.exists():
+            harness.parent.mkdir(parents=True, exist_ok=True)
+            harness.write_bytes(ASSET_HARNESS.read_bytes())
+            args._added_harness = harness
     log = output / "import.log"
     status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", "win64" if sys.platform == "win32" else "osxuniversal" if sys.platform == "darwin" else "linux64", "-job-worker-count", "2", "-quit"], log, args.timeout)
     text = log.read_text(encoding="utf-8", errors="strict")
@@ -129,14 +153,26 @@ def check(args):
     lock = config.json_object((project / "Packages/packages-lock.json").read_bytes())
     _write(output / "lock.json", lock)
     for name, version in dependencies.items():
-        if name.startswith("com.riseon.") and lock["dependencies"].get(name, {}).get("version") != version:
+        if not name.startswith("com.riseon."):
+            continue
+        if version.startswith("file:") and args.allow_local_packages:
+            requested = (project / "Packages" / version[5:]).resolve()
+            actual = next((Path(item["root"]) for item in inventory if item["name"] == name), None)
+            if requested != actual:
+                failures.append("Requested local path differs from consumer lock: " + name)
+        elif lock["dependencies"].get(name, {}).get("version") != version:
             failures.append("Requested registry version differs from consumer lock: " + name)
+    local = {item["name"]: {"root": item["root"], "source": "local"} for item in inventory
+             if lock["dependencies"][item["name"]].get("source") == "local"}
+    if local and not args.allow_local_packages:
+        failures.append("Local RiseOn packages require --allow-local-packages")
+    registry_lock = {name: item for name, item in lock["dependencies"].items() if name not in local or not args.allow_local_packages}
     try:
-        matched = registry_bytes(project, lock["dependencies"], output)
+        matched = registry_bytes(project, registry_lock, output)
     except ValueError as error:
         matched = {}
         failures.append(str(error))
-    result = dict(ok=compiled and not failures, profile=args.profile, freshProject=True, unity=config.UNITY_VERSION,
+    result = dict(ok=compiled and not failures, profile=args.profile, freshProject=not existing, registryOnly=not local, localPackages=local, unity=config.UNITY_VERSION,
                   unityExitCode=status, compilerDiagnostics=details, assetImportErrors=failures, assets=loaded,
                   packages=matched, logSha256=hashlib.sha256(log.read_bytes()).hexdigest())
     _write(output / "consumer.json", result)
@@ -144,9 +180,21 @@ def check(args):
     return 0 if result["ok"] else 7
 
 
+def check(args):
+    args._added_harness = None
+    try:
+        return _check(args)
+    finally:
+        if args._added_harness:
+            args._added_harness.unlink(missing_ok=True)
+            Path(str(args._added_harness) + ".meta").unlink(missing_ok=True)
+
+
 def add_commands(commands):
     parser = commands.add_parser("consumer-check", help="Required clean registry consumer import/compile release gate")
     parser.add_argument("--project", type=Path, required=True)
+    parser.add_argument("--existing-project", action="store_true", help="Inspect an existing disposable integration project; not the fresh release gate")
+    parser.add_argument("--allow-local-packages", action="store_true", help="Allow RiseOn file: dependencies with --existing-project and label them separately")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--profile", choices=["odin", "no-odin"], required=True)

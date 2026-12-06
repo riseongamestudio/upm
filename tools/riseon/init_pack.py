@@ -60,6 +60,8 @@ def build(args):
         raise ReleaseError("E_INIT_TEMPLATE", "Missing whitelisted skeleton files: " + ", ".join(sorted(missing)), 3)
     prefix = "" if args.path == "." else args.path + "/"
     output, normalized = {path: files[path] for path in ROOT_FILES}, []
+    if ".npmignore" in files:
+        output[prefix + ".npmignore"] = files[".npmignore"]
     for path in FILES:
         data = files[path]
         if path.endswith(".cs") and bytes_format.inspect(data):

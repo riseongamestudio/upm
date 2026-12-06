@@ -295,14 +295,32 @@ def _androidlib_content(path):
     return any(parent.name.endswith(".androidlib") for parent in PurePosixPath(path).parents)
 
 
+def _tooling_path(path):
+    return path in ("riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md", "tools") or path.startswith("tools/")
+
+
 def _meta(files, prefix, report, source_kind):
-    relevant = {p for p in files if p.startswith(prefix) and (source_kind == "archive" or (p[len(prefix):] not in ("riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md") and not p[len(prefix):].startswith("tools/"))) and not any(x.startswith((".", "~")) or x.endswith("~") for x in p[len(prefix):].split("/"))}
+    # The same import policy applies to Git, filesystem and archive bytes.
+    paths = {p for p in files if p.startswith(prefix)}
+    present = paths | {prefix + str(parent) for p in paths
+                       for parent in PurePosixPath(p[len(prefix):]).parents if str(parent) != "."}
+    relevant = set()
+    for path in paths:
+        rel = path[len(prefix):]
+        if any(x.startswith((".", "~")) or x.endswith("~") for x in rel.split("/")):
+            continue
+        base = path[:-5] if path.endswith(".meta") else path
+        if _tooling_path(base[len(prefix):]) and (not path.endswith(".meta") or base in present):
+            continue
+        relevant.add(path)
     guids = {}
     dirs = set()
     for path in relevant:
         rel = path[len(prefix):]
         dirs.update(prefix + str(x) for x in PurePosixPath(rel).parents if str(x) != ".")
     for path in sorted(relevant | dirs):
+        if _tooling_path(path[len(prefix):]) and not path.endswith(".meta"):
+            continue
         # Unity imports an Android library folder as one plugin asset.
         if _androidlib_content(path):
             continue

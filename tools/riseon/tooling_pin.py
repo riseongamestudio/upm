@@ -8,7 +8,8 @@ import tarfile
 import urllib.error
 import urllib.request
 
-from .release import ReleaseError
+from .release import ReleaseError, atomic, dump, replace_text
+from .validate import read_ref
 
 MAX_ARCHIVE = 32 * 1024 * 1024
 MAX_CONTENT = 16 * 1024 * 1024
@@ -113,6 +114,76 @@ def verify(root):
             "sha256": digest, "callers": sorted(set(callers))}
 
 
+def update(args):
+    """Plan or apply a caller update from immutable, locally available Git bytes."""
+    if not re.fullmatch(r"[0-9a-f]{40}", args.tooling_sha):
+        raise ValueError("--tooling-sha must be a full commit SHA")
+    files = read_ref(args.tooling_root, args.tooling_sha)
+    digest = fingerprint(files, True)
+    for kind in ("lint", "release"):
+        workflow = files.get(f".github/workflows/pack-{kind}.yml", b"").decode("utf-8-sig")
+        if re.findall(r"TOOLING_DIGEST:\s*([0-9a-f]{64})", workflow) != [fingerprint(files, kind == "release")]:
+            raise ValueError("Pinned reusable workflow fingerprint differs: " + kind)
+    root = args.root.resolve()
+    pin_path = root / "riseon-tooling.json"
+    old_pin = json.loads(pin_path.read_bytes())
+    if old_pin.get("repository") != "riseongamestudio/upm" or not re.fullmatch(r"[0-9a-f]{40}", old_pin.get("commit", "")):
+        raise ValueError("Expected an existing immutable RiseOn tooling pin")
+    pin = dict(schemaVersion=1, repository="riseongamestudio/upm", commit=args.tooling_sha, sha256=digest)
+    output = {"riseon-tooling.json": dump(pin), "tools/riseon.py": files["tools/riseon.py"]}
+    kinds = set()
+    for path in sorted((root / ".github/workflows").glob("*.yml")):
+        data = path.read_bytes()
+        text = data.decode("utf-8-sig")
+        pattern = r"(uses:\s*riseongamestudio/upm/\.github/workflows/pack-(lint|release)\.yml@)[^\s#]+"
+        refs = re.findall(pattern, text)
+        if not refs:
+            continue
+        kinds.update(kind for _, kind in refs)
+        text = re.sub(pattern, lambda match: match[1] + args.tooling_sha, text)
+        text, count = re.subn(r"(tooling-sha:\s*)[^\s#]+", lambda match: match[1] + args.tooling_sha, text)
+        if not count:
+            raise ValueError("Caller workflow lacks tooling-sha: " + path.name)
+        output[path.relative_to(root).as_posix()] = replace_text(data, text)
+    if kinds != {"lint", "release"}:
+        raise ValueError("Expected both RiseOn lint and release callers")
+    attributes = root / ".gitattributes"
+    data = attributes.read_bytes() if attributes.exists() else b""
+    if "/tools/riseon.py -text" not in data.decode("utf-8-sig").splitlines():
+        output[".gitattributes"] = replace_text(data + b"\n", data.decode("utf-8-sig").rstrip() + "\n/tools/riseon.py -text\n")
+    contributing = root / "CONTRIBUTING.md"
+    if contributing.exists():
+        data = contributing.read_bytes()
+        text = data.decode("utf-8-sig").replace("https://github.com/riseongamestudio/upm/blob/" + old_pin["commit"] + "/",
+                                               "https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/")
+        output["CONTRIBUTING.md"] = replace_text(data, text)
+    previous, changes = {}, {}
+    for relative, content in output.items():
+        path = root / relative
+        if not path.resolve().is_relative_to(root) or any(parent.is_symlink() for parent in [path, *path.parents] if parent != root.parent):
+            raise ValueError("Caller destination must not use symlinks: " + relative)
+        previous[relative] = path.read_bytes() if path.exists() else None
+        if previous[relative] != content:
+            changes[relative] = content
+    written = []
+    if args.apply:
+        try:
+            for relative, content in changes.items():
+                atomic(root / relative, content)
+                written.append(relative)
+        except OSError:
+            for relative in reversed(written):
+                if previous[relative] is None:
+                    (root / relative).unlink()
+                else:
+                    atomic(root / relative, previous[relative])
+            raise
+    result = dict(ok=True, state="APPLIED" if args.apply else "DRY_RUN", commit=args.tooling_sha,
+                  sha256=digest, changedPaths=sorted(changes), publicVerified=False)
+    print(json.dumps(result, ensure_ascii=True, indent=2))
+    return 0
+
+
 def command(args):
     print(json.dumps(verify(args.root), ensure_ascii=True, indent=2))
     return 0
@@ -122,3 +193,12 @@ def add_commands(commands):
     parser = commands.add_parser("check-tooling-pin", help="Read-only public caller pin and bundle verification before push")
     parser.add_argument("--root", type=Path, required=True)
     parser.set_defaults(func=command)
+
+    updater = commands.add_parser("update-tooling", help="Update caller pin, launcher and workflows from a reviewed local Git revision")
+    updater.add_argument("--root", type=Path, required=True)
+    updater.add_argument("--tooling-root", type=Path, required=True)
+    updater.add_argument("--tooling-sha", required=True)
+    mode = updater.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--apply", action="store_true")
+    updater.set_defaults(func=update)

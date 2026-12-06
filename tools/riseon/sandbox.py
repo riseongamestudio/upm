@@ -203,7 +203,7 @@ def resolved_inventory(project, state):
                 code = source.read_text(encoding="utf-8-sig")
                 if not re.search(r"(?m)^#error " + re.escape(namespace) + r" needs Odin Inspector", code):
                     raise ValueError(f"Invalid resolved Requirements source: {source}")
-                aliases = [source.resolve().as_posix(), "Packages/" + name + "/" + source.relative_to(root).as_posix(), source.relative_to(project).as_posix()]
+                aliases = [source.resolve().as_posix(), "Packages/" + name + "/" + source.relative_to(root).as_posix(), source.relative_to(project).as_posix() if source.is_relative_to(project) else source.resolve().as_posix()]
                 requirements.append({"namespace": namespace, "paths": aliases})
             else:
                 assemblies.append(asm)

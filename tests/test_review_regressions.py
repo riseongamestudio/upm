@@ -68,14 +68,14 @@ class ValidatorRegressions(unittest.TestCase):
                 self.assertEqual(status, 3)
                 self.assertEqual(json.loads(output.getvalue())['diagnostics'][0]['code'], 'E_ARCHIVE')
 
-    def test_r07_archive_has_no_source_meta_exemption(self):
+    def test_r07_archive_uses_paired_tooling_meta_exemption(self):
         for path in ['tools/launcher.py', 'riseon-pack.json', 'riseon-tooling.json', 'CONTRIBUTING.md']:
             files = good(); files[path] = b'{}'
             if path == 'riseon-pack.json':
                 files[path] = encoded({'schemaVersion': 1, 'repository': 'riseongamestudio/Fixture', 'packages': [{'path': '.', 'name': 'com.riseon.fixture', 'namespace': 'RiseOn.Fixture'}]})
             self.assertNotIn('E_META', codes(files, source='anything.tgz', source_kind='ref'))
-            self.assertIn('E_META', codes(files, source='not-an-extension', source_kind='archive', release=True))
-        # Explicitly exported tooling is allowed only with complete metadata.
+            self.assertNotIn('E_META', codes(files, source='not-an-extension', source_kind='archive', release=True))
+        # Exported tooling uses the same optional paired metadata policy as source.
         files = good(); files['CONTRIBUTING.md'] = b'# Contribution'; files['CONTRIBUTING.md.meta'] = b'guid: 123456789012345678901234567890ab\n'
         self.assertNotIn('E_META', codes(files, source_kind='archive'))
         raw = tgz({'package/' + p: v for p, v in {**good(), 'tools/launcher.py': b'x'}.items()})
@@ -84,8 +84,8 @@ class ValidatorRegressions(unittest.TestCase):
             output = io.StringIO()
             with contextlib.redirect_stdout(output):
                 status = cli.main(['check', '--archive', str(path), '--release', '--repository', 'riseongamestudio/Fixture', '--expected-name', 'com.riseon.fixture', '--expected-version', '1.0.0'])
-            self.assertEqual(status, 3)
-            self.assertIn('E_META', {x['code'] for x in json.loads(output.getvalue())['diagnostics']})
+            self.assertEqual(status, 0)
+            self.assertNotIn('E_META', {x['code'] for x in json.loads(output.getvalue())['diagnostics']})
 
     def test_r08_authoritative_repository_in_both_workflow_commands(self):
         files = good(); files['riseon-pack.json'] = encoded({'schemaVersion': 1, 'repository': 'riseongamestudio/Fixture', 'packages': [{'path': '.', 'name': 'com.riseon.fixture', 'namespace': 'RiseOn.Fixture'}]})
