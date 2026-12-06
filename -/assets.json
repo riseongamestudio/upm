@@ -9975,6 +9975,14 @@
   "size": 13664,
   "url": "https://github.com/riseongamestudio/Propositions/releases/download/v2.1.0/com.riseon.propositions-2.1.0.tgz"
  },
+ "com.riseon.propositions@2.1.1": {
+  "assetId": 842227782,
+  "integrity": "sha512-q7jfHBU3nVK3VWSrG1A7frbwBFE8i07Ppp4P7aBN91rDeYlVeKcdsAXvrQB0hm+qSwLtXwrdEQL5ZrEtVG4/cw==",
+  "sha256": "9304a72adfc45b6beabd07b5dc37573cd891a3da45246943395402c6514fd97f",
+  "shasum": "493ff7bcd12a970066e2db7c0874749b2061ae7a",
+  "size": 13709,
+  "url": "https://github.com/riseongamestudio/Propositions/releases/download/v2.1.1/com.riseon.propositions-2.1.1.tgz"
+ },
  "com.riseon.remoteconfig@1.0.0": {
   "assetId": 833426877,
   "integrity": "sha512-jFo6qh+fF4aDvZefqjDAEcNUUKB6PBeHPFLQw/fwGn1EXCfw8U7cwAoH7Bdj+TMnBX7wQUeoCIlg2JPoNSd3KA==",
@@ -10230,6 +10238,14 @@
   "shasum": "47698e961118a82f0d110b1bb8161c0e25dbb2da",
   "size": 6281,
   "url": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.litmotion/2.0.0/com.riseon.utils.litmotion-2.0.0.tgz"
+ },
+ "com.riseon.utils.litmotion@2.0.1": {
+  "assetId": 842230875,
+  "integrity": "sha512-XRzdQmtEjsL4YNR2o2zOO7V/Q9zyqnk0QdY/pKHtGELsquL+dreopWsEmNRlG/3PussuGh6Q/xkiiSHCXDiOUA==",
+  "sha256": "12746173cead770047421eca451d197c11adba05290b65a067c8bdbcd3ad164e",
+  "shasum": "e2477e1d8c1089c744e9a6216e64af0da404b905",
+  "size": 6348,
+  "url": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.litmotion/2.0.1/com.riseon.utils.litmotion-2.0.1.tgz"
  },
  "com.riseon.utils.network@1.0.0": {
   "assetId": 799521104,

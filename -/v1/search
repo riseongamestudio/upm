@@ -354,10 +354,10 @@
   },
   {
    "package": {
-    "date": "2026-12-04T07:41:42+00:00",
+    "date": "2026-12-06T19:20:42+00:00",
     "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
     "name": "com.riseon.propositions",
-    "version": "2.1.0"
+    "version": "2.1.1"
    }
   },
   {
@@ -402,10 +402,10 @@
   },
   {
    "package": {
-    "date": "2026-12-03T05:57:40+00:00",
+    "date": "2026-12-06T19:20:42+00:00",
     "description": "LitMotion utilities: EaseExt, an ease or a hand-drawn curve, drawn on one row in the Inspector",
     "name": "com.riseon.utils.litmotion",
-    "version": "2.0.0"
+    "version": "2.0.1"
    }
   },
   {
