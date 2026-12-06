@@ -218,10 +218,10 @@
   },
   {
    "package": {
-    "date": "2026-12-02T17:49:48+00:00",
+    "date": "2026-12-06T14:52:12+00:00",
     "description": "Firebase Analytics, which Google calls Google Analytics, as a com.riseon.analytics service: events checked against Firebase's rules in the Editor, ad revenue as ad_impression, App Store purchases logged the way StoreKit 2 needs",
     "name": "com.riseon.analytics.firebase",
-    "version": "3.0.0"
+    "version": "4.0.0"
    }
   },
   {
