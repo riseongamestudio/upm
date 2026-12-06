@@ -8511,6 +8511,14 @@
   "size": 11647,
   "url": "https://github.com/riseongamestudio/AdImpression/releases/download/v3.0.1/com.riseon.adimpression-3.0.1.tgz"
  },
+ "com.riseon.adimpression@3.0.2": {
+  "assetId": 842220108,
+  "integrity": "sha512-k3Y04Qwnlptl2mEjkmaDbvLoIdgWupjrheOv2VOzdmIC8tMJVfkGvL8Q+yf33auqTFyYeERiqHJwxcwQQWBhLw==",
+  "sha256": "9731a4535b5c512dbf0b14ff84c02536c2ebfcc407afe321528ff92973f5bb4e",
+  "shasum": "3938a3510dcc8a9ddfdd793f464b66f35450c5e9",
+  "size": 11719,
+  "url": "https://github.com/riseongamestudio/AdImpression/releases/download/v3.0.2/com.riseon.adimpression-3.0.2.tgz"
+ },
  "com.riseon.ads.admob.native@1.0.0": {
   "assetId": 799496938,
   "integrity": "sha512-zVoKk22RkLlqhukRzbVRLVkiYorbL+XasBSElyiHBLfKEPDdDXiNwLANhAmRY8gtmsNfOtaf48Z4JmhxI6x5Ow==",
