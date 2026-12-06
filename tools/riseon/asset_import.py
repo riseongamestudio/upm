@@ -19,6 +19,7 @@ def errors(text):
         r"Asset import failed", r"Importer.*(?:failed|error)", r"Import(?:er)?\s+Error",
         r"Error\(s\).*import", r"Error while importing", r"Failed to load.*(?:asset|prefab)",
         r"(?:UXML|USS).*\b(?:error|exception)\b", r"\b(?:error|exception)\b.*(?:UXML|USS)",
+        r"Unable to update following assemblies:", r"\[API Updater\].*\b(?:error|failed)\b",
     )
     return [line for line in text.splitlines() if any(re.search(p, line, re.I) for p in patterns)]
 

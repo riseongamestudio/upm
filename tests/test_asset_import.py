@@ -45,7 +45,9 @@ class AssetImportTests(unittest.TestCase):
     def test_unity_zero_exit_does_not_hide_import_errors(self):
         for line in ("Unable to parse file Packages/foo.prefab: [Parser Failure at line 501]",
                      "Failed to import Assets/foo.asset", "Error while importing Assets/foo.mat",
-                     "UXML import error: invalid attribute", "Failed to load asset: foo"):
+                     "UXML import error: invalid attribute", "Failed to load asset: foo",
+                     "Unable to update following assemblies:Assets/Plugins/Sirenix.dll (Error = 131)",
+                     "[API Updater] Update finished with error in 6238 ms"):
             self.assertTrue(asset_import.errors(line))
             with self.assertRaises(ValueError):
                 asset_import.require_clean("Unity exit code 0\n" + line)
