@@ -23,7 +23,8 @@ namespace RiseOn.Sandbox {
                 foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Where(value => value.name.StartsWith("com.riseon.", StringComparison.Ordinal))) {
                     foreach (var file in Directory.GetFiles(package.resolvedPath, "*", SearchOption.AllDirectories)) {
                         var relative = file.Substring(package.resolvedPath.Length + 1).Replace('\\', '/');
-                        if (relative.Split('/').Any(part => part.StartsWith(".") || part.EndsWith("~")) || !extensions.Contains(Path.GetExtension(file))) continue;
+                        if (relative.Split('/').Any(part => part.StartsWith(".") || part.EndsWith("~"))) continue;
+                        if (!extensions.Contains(Path.GetExtension(file)) && !IsYaml(file)) continue;
                         var path = "Packages/" + package.name + "/" + relative;
                         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
                         if (AssetDatabase.LoadAllAssetsAtPath(path).Length == 0) throw new InvalidOperationException("Failed to load asset: " + path);
@@ -42,6 +43,13 @@ namespace RiseOn.Sandbox {
                 Application.logMessageReceived -= Capture;
                 if (resultPath.Length != 0) File.WriteAllText(resultPath, JsonUtility.ToJson(report, true));
                 EditorApplication.Exit(report.ok ? 0 : 7);
+            }
+
+            static bool IsYaml(string path) {
+                using var input = File.OpenRead(path);
+                var header = new byte[8];
+                var count = input.Read(header, 0, header.Length);
+                return System.Text.Encoding.UTF8.GetString(header, 0, count).TrimStart((char)0xfeff).StartsWith("%YAML", StringComparison.Ordinal);
             }
 
             void Capture(string condition, string stack, LogType type) {
