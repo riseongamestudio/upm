@@ -10391,6 +10391,14 @@
   "size": 17201,
   "url": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.renderers/1.1.1/com.riseon.utils.renderers-1.1.1.tgz"
  },
+ "com.riseon.utils.renderers@1.1.2": {
+  "assetId": 842234576,
+  "integrity": "sha512-4MxV+fH6BxWwARiCQKG+Ni4ljl+cnn3B42wPjl7hNbBjn51w5+r6N9rXR9Q6EWLfYmAk3bLKF3BG0+s9SanB8g==",
+  "sha256": "da307968aaff96dbc4eccbb184f8685129c22a8462e6ed5bf0c43e3354599576",
+  "shasum": "78b7d0859b8d86de4a6cc3feb96356116e68292a",
+  "size": 17266,
+  "url": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.renderers/1.1.2/com.riseon.utils.renderers-1.1.2.tgz"
+ },
  "com.riseon.utils.ui@1.0.0": {
   "assetId": 799525046,
   "integrity": "sha512-DxOuarK7hn+ohRrkhXkqleIeJgkT15EhMFQatUXjN5zfjtmWboSW+3LO2HRvR5DYnULojT+fpmb7t2KX0ESf9A==",
@@ -10806,5 +10814,13 @@
   "shasum": "b8610cd5b3e99fe879228b84f2bfa4943c4b340f",
   "size": 31047,
   "url": "https://github.com/riseongamestudio/Wipe2D/releases/download/v2.0.0/com.riseon.wipe2d-2.0.0.tgz"
+ },
+ "com.riseon.wipe2d@2.0.1": {
+  "assetId": 842231954,
+  "integrity": "sha512-DaaY308tOCg9QqJeAWh3XGeINQCKVm75ZDmVRs+zDGGRDiwGOnH90v0jIYLWU/qODCQDIJvj3qWHsVi1Wa8ILA==",
+  "sha256": "b3b9d2803dc1f4315b17a4b7c76ca84c56a315a3927a74695ab72a641acdf8b9",
+  "shasum": "12119ec2128827a40a678311b196cce872733572",
+  "size": 31146,
+  "url": "https://github.com/riseongamestudio/Wipe2D/releases/download/v2.0.1/com.riseon.wipe2d-2.0.1.tgz"
  }
 }
