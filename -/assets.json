@@ -9903,6 +9903,14 @@
   "size": 81524,
   "url": "https://github.com/riseongamestudio/Outline2D/releases/download/v3.0.1/com.riseon.outline2d-3.0.1.tgz"
  },
+ "com.riseon.outline2d@3.0.2": {
+  "assetId": 842223711,
+  "integrity": "sha512-Mbu3EgKqUZpEUNas6jnuAtjWwr2f6l1Ex3HsJaeYlss9zkNFo7hGEjrCaBMbVjeaGBYXk1FwqVeuAVmdcU4FoQ==",
+  "sha256": "0df110b44899e6db49968e18b532beca424b6d357a165152b31fd59783804b88",
+  "shasum": "2ed10c2eee9e0aaebc0a5432c0613babb27eb58a",
+  "size": 81631,
+  "url": "https://github.com/riseongamestudio/Outline2D/releases/download/v3.0.2/com.riseon.outline2d-3.0.2.tgz"
+ },
  "com.riseon.propositions@1.0.0": {
   "assetId": 799509425,
   "integrity": "sha512-2XjQLy28WnDzQ3T893t3pq5CdR3uIhYDkHUHoESl+h1ojGCZWQ8pnpBCausDYksMXI4AQPSNxN+/l6yRo3cj7g==",
@@ -10718,6 +10726,14 @@
   "shasum": "f043a0b4a0ccd636f7539b72bb9c24dda4c33212",
   "size": 15080,
   "url": "https://github.com/riseongamestudio/Vibration/releases/download/v3.0.0/com.riseon.vibration-3.0.0.tgz"
+ },
+ "com.riseon.vibration@3.1.0": {
+  "assetId": 842227057,
+  "integrity": "sha512-D52pR4e54Kxl8kW2MEgqgWLuKx5qKSgtrgo8H8NE3Yx7M8OI1fp6PUsGgCl8Kmawjl4oLUIAMVHAJxCy/tsGLQ==",
+  "sha256": "57466858a9d9c5c4a8a190ef3e5ae3ce4a804c7b9f7600c7a31104fea73fb99c",
+  "shasum": "81ed680e383d61d2c4b45ea2807e827d26092868",
+  "size": 15458,
+  "url": "https://github.com/riseongamestudio/Vibration/releases/download/v3.1.0/com.riseon.vibration-3.1.0.tgz"
  },
  "com.riseon.wipe2d@1.0.0": {
   "assetId": 799528313,

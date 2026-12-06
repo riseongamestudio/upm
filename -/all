@@ -259,10 +259,10 @@
   "version": "1.1.3"
  },
  "com.riseon.outline2d": {
-  "date": "2026-12-03T06:07:28+00:00",
+  "date": "2026-12-06T19:19:31+00:00",
   "description": "Outline the merged silhouette of a group of renderers (sprites, meshes such as Spine skeletons) or UI Graphics, expanded exactly like Select > Modify > Expand, over an optional soft drop shadow, with a fixed texel budget and a performance profile: capture on demand or at an interval, exact on worker threads or fast on the GPU, asynchronous or in the same frame",
   "name": "com.riseon.outline2d",
-  "version": "3.0.1"
+  "version": "3.0.2"
  },
  "com.riseon.propositions": {
   "date": "2026-12-04T07:41:42+00:00",
@@ -331,10 +331,10 @@
   "version": "2.1.0"
  },
  "com.riseon.vibration": {
-  "date": "2026-12-02T17:56:55+00:00",
+  "date": "2026-12-06T19:19:31+00:00",
   "description": "Short vibrations for Android and iOS through one static call: light, medium and heavy levels, or your own pulses and patterns",
   "name": "com.riseon.vibration",
-  "version": "3.0.0"
+  "version": "3.1.0"
  },
  "com.riseon.wipe2d": {
   "date": "2026-12-02T18:10:01+00:00",
