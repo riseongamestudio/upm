@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "1.0.0"
+  "latest": "2.0.0"
  },
  "name": "com.riseon.data",
  "time": {
   "1.0.0": "2026-12-04T22:31:40+00:00",
-  "modified": "2026-12-04T22:31:40+00:00"
+  "2.0.0": "2026-12-06T10:11:31+00:00",
+  "modified": "2026-12-06T10:11:31+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -35,6 +36,34 @@
    },
    "unity": "6000.3",
    "version": "1.0.0"
+  },
+  "2.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.bootstrapper": "3.0.0",
+    "com.riseon.debug": "3.0.0",
+    "com.riseon.serializables": "2.3.1",
+    "com.riseon.utils": "5.1.1",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
+   "displayName": "RiseOn Data",
+   "dist": {
+    "integrity": "sha512-fLSb9qBr1rchXnbDHEw7HzDgFbJ2VOSKi+vWSGeIPx32jyzXEtdiv9ZspmY4c+8D9vbsxxD4bH5wlfbqBUxknA==",
+    "shasum": "5d4658b0562773152ad7fc9de05675913e10f0f0",
+    "tarball": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data/2.0.0/com.riseon.data-2.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Data/blob/com.riseon.data/2.0.0/Core/README.md",
+   "name": "com.riseon.data",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Data.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.0"
   }
  }
 }

@@ -266,10 +266,10 @@
   },
   {
    "package": {
-    "date": "2026-12-04T22:31:40+00:00",
+    "date": "2026-12-06T10:11:31+00:00",
     "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
     "name": "com.riseon.data",
-    "version": "1.0.0"
+    "version": "2.0.0"
    }
   },
   {
