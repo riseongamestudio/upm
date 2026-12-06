@@ -290,10 +290,10 @@
   },
   {
    "package": {
-    "date": "2026-12-05T00:31:04+00:00",
-    "description": "Starts Firebase on its own at launch: App Check and log level from the project settings, the Google Play services check, and any failure handed to one handler in the game",
+    "date": "2026-12-06T13:37:07+00:00",
+    "description": "Firebase initialization through FirebaseInit.Boot with explicit retry and Editor simulation",
     "name": "com.riseon.firebase",
-    "version": "4.1.0"
+    "version": "5.0.0"
    }
   },
   {
