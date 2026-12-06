@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.1.0"
+  "latest": "2.1.1"
  },
  "name": "com.riseon.utils.ui",
  "time": {
@@ -14,7 +14,8 @@
   "1.1.0": "2026-12-02T17:03:12+00:00",
   "2.0.0": "2026-12-04T10:56:39+00:00",
   "2.1.0": "2026-12-04T20:18:04+00:00",
-  "modified": "2026-12-04T20:18:04+00:00"
+  "2.1.1": "2026-12-06T19:23:48+00:00",
+  "modified": "2026-12-06T19:23:48+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -235,6 +236,32 @@
    },
    "unity": "6000.3",
    "version": "2.1.0"
+  },
+  "2.1.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.utils": "5.1.1",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "UGUI utilities: safe-area content containers, layout helpers, raycast blockers and Image color utilities",
+   "displayName": "RiseOn Utils UI",
+   "dist": {
+    "integrity": "sha512-s5QcTxhDLeYUfhGktxOB+DpjxBMDt7ljKq20HZj/M+UkVXqsM0PE7RjwNBBJ1phuVKeJvKGtmMCsg02yuCfkng==",
+    "shasum": "0a50f45bb441c717e9ed5688f089d76b6b0eb0cd",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils.ui/2.1.1/com.riseon.utils.ui-2.1.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils.ui/2.1.1/UI/README.md",
+   "name": "com.riseon.utils.ui",
+   "repository": {
+    "directory": "UI",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Utils.git"
+   },
+   "unity": "6000.3",
+   "version": "2.1.1"
   }
  }
 }
