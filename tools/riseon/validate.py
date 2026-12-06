@@ -17,7 +17,7 @@ import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
 
-from . import REVISION, bytes_format, config, dotnet_sdk, markdown, semver
+from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, semver
 
 
 @dataclass
@@ -662,6 +662,9 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
             if not repository:
                 report.add("E_CONFIG", "riseon-pack.json", "Specify repository owner/repo using config or --repository")
             for path, data in files.items():
+                if path.startswith(prefix):
+                    for offset, message in asset_import.inspect(data):
+                        report.add("E_UNITY_YAML_EOF", path, message, line=data[:offset].count(b"\n") + 1, byte_offset=offset)
                 if not path.startswith(prefix) or not path.endswith(".cs"):
                     continue
                 for issue in bytes_format.inspect(data):

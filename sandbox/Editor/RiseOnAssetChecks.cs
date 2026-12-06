@@ -1,0 +1,59 @@
+﻿using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.PackageManager;
+using UnityEngine;
+
+namespace RiseOn.Sandbox {
+    internal static class RiseOnAssetChecks {
+        public static void Run() {
+            var report = new Result();
+            var args = Environment.GetCommandLineArgs();
+            var resultPath = "";
+            var errors = new List<string>();
+            Application.logMessageReceived += Capture;
+            try {
+                var index = Array.IndexOf(args, "-riseonAssetResult");
+                if (index < 0 || index + 1 >= args.Length) throw new ArgumentException("Missing -riseonAssetResult");
+                resultPath = args[index + 1];
+                var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".prefab", ".asset", ".unity", ".mat", ".controller", ".anim", ".overridecontroller", ".mask", ".playable", ".rendertexture", ".guiskin", ".physicmaterial", ".physicsmaterial2d", ".flare", ".lighting", ".terrainlayer", ".spriteatlas", ".preset", ".uxml", ".uss" };
+                var assets = new List<string>();
+                foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Where(value => value.name.StartsWith("com.riseon.", StringComparison.Ordinal))) {
+                    foreach (var file in Directory.GetFiles(package.resolvedPath, "*", SearchOption.AllDirectories)) {
+                        var relative = file.Substring(package.resolvedPath.Length + 1).Replace('\\', '/');
+                        if (relative.Split('/').Any(part => part.StartsWith(".") || part.EndsWith("~")) || !extensions.Contains(Path.GetExtension(file))) continue;
+                        var path = "Packages/" + package.name + "/" + relative;
+                        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+                        if (AssetDatabase.LoadAllAssetsAtPath(path).Length == 0) throw new InvalidOperationException("Failed to load asset: " + path);
+                        assets.Add(path);
+                    }
+                }
+                report.assets = assets.ToArray();
+                if (errors.Count != 0) throw new InvalidOperationException(string.Join("\n", errors));
+                report.ok = true;
+            }
+            catch (Exception error) {
+                report.error = error.ToString();
+                global::UnityEngine.Debug.LogException(error);
+            }
+            finally {
+                Application.logMessageReceived -= Capture;
+                if (resultPath.Length != 0) File.WriteAllText(resultPath, JsonUtility.ToJson(report, true));
+                EditorApplication.Exit(report.ok ? 0 : 7);
+            }
+
+            void Capture(string condition, string stack, LogType type) {
+                if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert) errors.Add(condition);
+            }
+        }
+
+        [Serializable]
+        private sealed class Result {
+            public bool ok;
+            public string error;
+            public string[] assets = Array.Empty<string>();
+        }
+    }
+}

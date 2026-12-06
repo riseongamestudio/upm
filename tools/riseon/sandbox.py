@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import config, semver
+from . import asset_import, config, semver
 from .validate import read_worktree
 
 UNITY_VERSION = config.UNITY_VERSION
@@ -300,6 +300,7 @@ def check(args):
         status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", editor_target(), "-standaloneBuildSubtarget", "Player", "-quit"], import_log, args.timeout)
         if status:
             raise ValueError(f"Unity resolve/Editor import failed ({status}); log: {import_log}")
+        asset_import.require_clean(import_log.read_text(encoding="utf-8", errors="strict"))
         for target in targets:
             log = project / (target + ".log")
             result_path = project / ("compile-" + target + ".json")
@@ -320,6 +321,7 @@ def check(args):
             _write(project / "required-assemblies.json", {"assemblies": expected})
             status = run_unity(unity, arguments, log, args.timeout)
             detail = config.json_object(result_path.read_bytes()) if result_path.exists() else {}
+            asset_import.require_clean(log.read_text(encoding="utf-8", errors="strict"))
             actual = detail.get("assemblies")
             complete = isinstance(actual, list) and all(isinstance(x, str) for x in actual) and set(expected).issubset({Path(x).name.removesuffix(".dll") for x in actual})
             results.append({"target": target, "ok": status == 0 and detail.get("ok") is True and detail.get("target") == target and complete,

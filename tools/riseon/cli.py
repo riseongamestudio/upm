@@ -74,13 +74,14 @@ def create_parser():
     lint.add_argument("--annotations", type=Path)
     lint.add_argument("--github-annotations", action="store_true")
     lint.set_defaults(func=check)
-    from . import sandbox, init_pack, release, upgrade_game, tooling_pin, analyzers
+    from . import sandbox, init_pack, release, upgrade_game, tooling_pin, analyzers, consumer
     sandbox.add_commands(commands)
     init_pack.add_commands(commands)
     release.add_commands(commands)
     upgrade_game.add_commands(commands)
     tooling_pin.add_commands(commands)
     analyzers.add_commands(commands)
+    consumer.add_commands(commands)
     return parser
 
 

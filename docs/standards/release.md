@@ -42,3 +42,13 @@ Nguồn để reviewer đối chiếu: [SemVer 2.0.0](https://semver.org/), [Com
 Người bảo trì công cụ dùng Roslyn từ `$(MSBuildSDKsPath)` đặt `global.json` ở gốc repo: SDK cùng netX.Y với TargetFramework, `allowPrerelease: false`, rollForward tối đa latestFeature. Nếu chỉ setup-dotnet cài SDK mà thiếu pin này, `dotnet run` vẫn có thể chọn SDK mới hơn của runner và gây CS1705. Validator nguồn báo E_DOTNET_SDK; archive package không chứa công cụ được miễn kiểm này.
 
 Người phát hành MAX dùng mapping mặc định `com.applovin` → `https://unity.packages.applovin.com`; EDM bắc cầu vẫn lấy từ OpenUPM. Sandbox tạo registry AppLovin riêng. Không gửi scope này tới OpenUPM và không đổi phiên bản dependency để né lỗi mapping.
+
+
+Người phát hành bắt buộc kiểm consumer mới từ registry bằng `consumer-check` cho cả `--profile odin` và `--profile no-odin`, với manifest exact version, không `file:` hoặc testables. Lưu evidence ngoài project, dùng Unity 6000.3.19f1 batchmode có timeout. Profile Odin phải compile đủ assembly và force-import/load mọi asset Unity của closure RiseOn; profile không Odin chỉ chấp nhận đúng lỗi Requirements. Mọi lỗi parse/import asset chặn nghiệm thu dù Unity exit 0. `SERVED_VERIFIED` về phân phối không thay cổng consumer này.
+
+```text
+python <clone-upm>/tools/riseon/cli.py consumer-check --manifest <manifest.json> --project <project-moi> --output <evidence> --profile odin --odin-source <licensed-Sirenix> --unity <Unity.exe> --timeout 900
+python <clone-upm>/tools/riseon/cli.py consumer-check --manifest <manifest.json> --project <project-moi-khong-Odin> --output <evidence-khong-Odin> --profile no-odin --unity <Unity.exe> --timeout 900
+```
+
+Tác giả chỉ áp BOM/CRLF/không newline cuối cho `.cs`. Asset YAML Unity phải có newline cuối (LF hoặc CRLF); không chuẩn hóa bằng helper C#. Validator raw tag/archive và CI báo `E_UNITY_YAML_EOF` trước upload khi thiếu newline cuối.

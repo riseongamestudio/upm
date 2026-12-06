@@ -174,6 +174,7 @@ class SandboxPlatformRegressions(unittest.TestCase):
                     expected += ['RiseOn.Consent.Platforms.' + ('IOS' if target == 'iOS' else target)]
                 for missing in [None, *expected]:
                     def run(unity, arguments, log, timeout):
+                        Path(log).write_bytes(b"Import completed successfully\n")
                         if '-riseonResult' not in arguments or target == 'Editor':
                             self.assertEqual(arguments[arguments.index('-buildTarget') + 1], sandbox.editor_target())
                             self.assertEqual(arguments[arguments.index('-standaloneBuildSubtarget') + 1], 'Player')

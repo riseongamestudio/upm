@@ -191,6 +191,7 @@ class SandboxRegressions(unittest.TestCase):
                 for missing in required + [None]:
                     actual = [name + ('.dll' if target != 'Editor' else '') for name in required if name != missing] + ['Unity.Mathematics.dll']
                     def run(unity, arguments, log, timeout):
+                        Path(log).write_bytes(b"Import completed successfully\n")
                         if '-riseonResult' in arguments:
                             Path(arguments[arguments.index('-riseonResult') + 1]).write_bytes(encoded({'ok': True, 'target': target, 'assemblies': actual}))
                         return 0

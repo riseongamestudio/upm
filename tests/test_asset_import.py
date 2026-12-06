@@ -1,0 +1,48 @@
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from riseon import asset_import
+from riseon.validate import read_archive
+from test_tooling import good, codes, tgz
+
+
+class AssetImportTests(unittest.TestCase):
+    def test_yaml_eof_matrix_and_csharp_scope(self):
+        for eol in (b"\n", b"\r\n"):
+            for bom in (b"", b"\xef\xbb\xbf"):
+                data = bom + eol.join((b"%YAML 1.1", b"MonoBehaviour:", b"  m_EditorClassIdentifier:"))
+                self.assertTrue(asset_import.inspect(data))
+                self.assertEqual(asset_import.inspect(data + eol), [])
+        self.assertEqual(asset_import.inspect(b"\xef\xbb\xbfclass Foo {}"), [])
+        self.assertEqual(asset_import.inspect(b"<UXML />"), [])
+
+    def test_raw_archive_blocks_bad_yaml_before_publish(self):
+        for folder in (".", "Core"):
+            prefix = "" if folder == "." else folder + "/"
+            files = good(folder)
+            path = prefix + "Runtime/Loading.prefab"
+            files[path] = b"%YAML 1.1\nMonoBehaviour:\n  m_EditorClassIdentifier:"
+            files[path + ".meta"] = b"fileFormatVersion: 2\nguid: 12345678901234567890123456789012\n"
+            self.assertIn("E_UNITY_YAML_EOF", codes(files))
+            with tempfile.TemporaryDirectory() as directory:
+                archive = Path(directory) / "fixture.tgz"
+                archive.write_bytes(tgz({"package/" + key.removeprefix(prefix): value for key, value in files.items()}))
+                self.assertIn("E_UNITY_YAML_EOF", codes(read_archive(archive)))
+            files[path] += b"\n"
+            self.assertNotIn("E_UNITY_YAML_EOF", codes(files))
+
+    def test_unity_zero_exit_does_not_hide_import_errors(self):
+        for line in ("Unable to parse file Packages/foo.prefab: [Parser Failure at line 501]",
+                     "Failed to import Assets/foo.asset", "Error while importing Assets/foo.mat",
+                     "UXML import error: invalid attribute", "Failed to load asset: foo"):
+            self.assertTrue(asset_import.errors(line))
+            with self.assertRaises(ValueError):
+                asset_import.require_clean("Unity exit code 0\n" + line)
+        asset_import.require_clean("Start importing foo using PrefabImporter\nImport completed successfully")
+
+
+if __name__ == "__main__":
+    unittest.main()
