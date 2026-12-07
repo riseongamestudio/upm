@@ -194,10 +194,10 @@
   },
   {
    "package": {
-    "date": "2026-12-06T16:22:57+00:00",
+    "date": "2026-12-07T05:05:15+00:00",
     "description": "AppLovin MAX provider for com.riseon.ads: banner, MRec, interstitial, rewarded and app open",
     "name": "com.riseon.ads.max",
-    "version": "1.3.4"
+    "version": "1.3.5"
    }
   },
   {
@@ -330,10 +330,10 @@
   },
   {
    "package": {
-    "date": "2026-12-06T16:17:14+00:00",
+    "date": "2026-12-07T05:05:15+00:00",
     "description": "Native AdMob ads for Unity with full-screen, half-screen (collapsible) and in-feed layouts",
     "name": "com.riseon.nativeadmob",
-    "version": "2.1.0"
+    "version": "2.1.1"
    }
   },
   {
