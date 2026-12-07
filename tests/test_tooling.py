@@ -117,7 +117,7 @@ class BytesTests(unittest.TestCase):
         import re
         root = Path(__file__).resolve().parents[1]
         paths = sorted((root / "tools/riseon").glob("*.py")) + sorted((root / "sandbox").rglob("*.cs")) + [root / "sandbox/sandbox.json", root / "tools/riseon/requirements.txt"]
-        paths = paths[:-2] + sorted((p for p in (root / "tools/analyzers").rglob("*") if p.is_file()), key=lambda p: p.as_posix()) + [root / "tools/riseon.py"] + paths[-2:]
+        paths = paths[:-2] + sorted((p for p in (root / "tools/analyzers").rglob("*") if p.is_file()), key=lambda p: p.as_posix()) + [root / "tools/hiddendesk" / name for name in ("UnityLifetime.cs", "hiddendesk.cs", "hiddendesk.ps1")] + [root / "tools/unity.py", root / "tools/riseon.py"] + paths[-2:]
         digest = hashlib.sha256()
         for path in paths:
             digest.update(path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")

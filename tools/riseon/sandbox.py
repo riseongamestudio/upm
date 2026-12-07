@@ -3,14 +3,13 @@ import json
 import os
 import re
 import shutil
-import signal
-import subprocess
 import sys
 from pathlib import Path
 
 from . import asset_import, compiler_log, config, semver
 from .file_identity import file_identity
 from .git_process import run_git
+from .unity_process import run_unity as launch_unity
 from .validate import read_directory, read_worktree
 
 UNITY_VERSION = config.UNITY_VERSION
@@ -20,20 +19,10 @@ HARNESS = Path(__file__).resolve().parents[2] / "sandbox/Editor/RiseOnPackChecks
 def run_unity(unity, arguments, log, timeout):
     if timeout <= 0:
         raise ValueError("Timeout must be positive")
-    kwargs = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
-    log = Path(log)
-    with log.with_suffix(".stdout.log").open("wb") as output:
-        process = subprocess.Popen([str(unity), "-batchmode", "-nographics", *arguments, "-logFile", str(log)],
-                                   stdout=output, stderr=subprocess.STDOUT, **kwargs)
-        try:
-            return process.wait(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            if os.name == "nt":
-                subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"], capture_output=True, timeout=30)
-            else:
-                os.killpg(process.pid, signal.SIGKILL)
-            process.wait(timeout=30)
-            raise ValueError(f"Unity timed out after {timeout}s; log: {log}")
+    status = launch_unity(unity, ["-batchmode", "-nographics", *arguments], log, timeout)
+    if status == 124:
+        raise ValueError(f"Unity timed out after {timeout}s; log: {log}")
+    return status
 
 
 def _write(path, value):

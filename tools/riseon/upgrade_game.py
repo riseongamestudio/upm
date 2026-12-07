@@ -2,7 +2,6 @@
 import difflib
 import json
 import re
-import subprocess
 import urllib.error
 import urllib.parse
 from pathlib import Path
@@ -10,6 +9,7 @@ from pathlib import Path
 from . import compiler_log, config, semver, sandbox
 from .file_identity import file_identity
 from .git_process import run_git
+from .unity_process import read_version
 from .release import atomic, dump, filter_bytes, sha
 from .validate import Registry, valid_dependencies
 
@@ -471,9 +471,9 @@ def apply_upgrade(args, plan):
     if not args.unity.is_file():
         fail("E_UNITY_VERSION", "Unity executable is unavailable", 4)
     # Verify the executable before writing to the game, including license errors.
-    version_result = subprocess.run([str(args.unity), "-version"], capture_output=True, timeout=30)
-    if version_result.returncode or plan["unity"] not in version_result.stdout.decode("utf-8", "replace").split():
-        fail("E_UNITY_VERSION", "Unity executable must match ProjectVersion exactly", 4)
+    version_code, version_text, version_log = read_version(args.unity)
+    if version_code or plan["unity"] not in version_text.split():
+        fail("E_UNITY_VERSION", "Unity executable must match ProjectVersion exactly; inspect " + str(version_log), 4)
     reports = external(args.report_dir, root)
     if reports.exists():
         fail("E_REPORT", "Use a new report directory", 4)

@@ -95,6 +95,8 @@ Người phát hành MAX dùng mapping mặc định `com.applovin` → `https:/
 
 Người phát hành bắt buộc kiểm consumer mới từ registry bằng `consumer-check` cho cả `--profile odin` và `--profile no-odin`, với manifest exact version, không `file:` hoặc testables. Lưu evidence ngoài project, dùng Unity 6000.3.19f1 batchmode có timeout. Profile Odin phải compile đủ assembly và force-import/load mọi asset Unity của closure RiseOn; profile không Odin chỉ chấp nhận đúng lỗi Requirements. Mọi lỗi parse/import asset chặn nghiệm thu dù Unity exit 0. `SERVED_VERIFIED` về phân phối không thay cổng consumer này.
 
+Tác giả và reviewer harness khởi mọi phase Unity qua [launcher chung](../../tools/hiddendesk/README.md), gồm createProject, kiểm version, resolve, compile, EditMode/PlayMode và build. Mỗi invocation giữ Editor/UPM log và receipt riêng; không tái dùng canonical log, retry để bỏ lượt hỏng hoặc dùng `taskkill /T`/dừng theo tên để dọn Unity. Licensing Client dùng chung không thuộc quyền cleanup của invocation. Mã process health 126 chặn nghiệm thu dù Editor và XML báo thành công. Lưu cả lượt hỏng và termination ledger; trace không có caller ngoài harness thì không được khẳng định ai đã dừng process.
+
 ```text
 python <clone-upm>/tools/riseon/cli.py consumer-check --manifest <manifest.json> --project <project-moi> --output <evidence> --profile odin --odin-source <licensed-Sirenix> --unity <Unity.exe> --timeout 900
 python <clone-upm>/tools/riseon/cli.py consumer-check --manifest <manifest.json> --project <project-moi-khong-Odin> --output <evidence-khong-Odin> --profile no-odin --unity <Unity.exe> --timeout 900

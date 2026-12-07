@@ -1,0 +1,62 @@
+﻿using System;
+using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+
+public static class UnityProcessFixture {
+    [StructLayout(LayoutKind.Sequential,CharSet=CharSet.Unicode)] struct Startup {
+        public int cb; public string reserved,desktop,title; public int x,y,a,b,c,d,fill,flags;
+        public short show,bytes; public IntPtr reserved2,stdin,stdout,stderr;
+    }
+    [StructLayout(LayoutKind.Sequential)] struct Info { public IntPtr process,thread; public uint pid,tid; }
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool CreateProcess(string app,StringBuilder line,IntPtr a,IntPtr b,bool inherit,uint flags,IntPtr env,string cwd,ref Startup startup,out Info info);
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int kind);
+    [DllImport("kernel32.dll")] static extern bool SetHandleInformation(IntPtr handle,uint mask,uint flags);
+    [DllImport("kernel32.dll")] static extern bool SetStdHandle(int kind,IntPtr handle);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CreateFile(string path,uint access,uint share,IntPtr security,uint creation,uint flags,IntPtr template);
+    static string Value(string[] args,string name,string fallback) {
+        int index=Array.IndexOf(args,name); return index>=0 && index+1<args.Length?args[index+1]:fallback;
+    }
+    static void Child(string name,string arguments,string executable) {
+        string exe=executable??Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name+".exe");
+        var startup=new Startup {cb=Marshal.SizeOf(typeof(Startup)),flags=0x100,stdout=GetStdHandle(-11),stderr=GetStdHandle(-12)};
+        var info=new Info();
+        if(!CreateProcess(exe,new StringBuilder("\""+exe+"\" "+arguments),IntPtr.Zero,IntPtr.Zero,true,0x08000000,IntPtr.Zero,null,ref startup,out info)) throw new System.ComponentModel.Win32Exception();
+        Console.WriteLine(name+"_PID="+info.pid); Console.Out.Flush();
+        CloseHandle(info.thread); CloseHandle(info.process);
+    }
+    public static int Main(string[] args) {
+        try {
+            string name=Path.GetFileNameWithoutExtension(Process.GetCurrentProcess().MainModule.FileName);
+            if(name!="Unity") {
+                Console.WriteLine("CHILD_OUTPUT "+name);
+                if(Array.IndexOf(args,"--flood")>=0) {
+                    Thread.Sleep(600);
+                    for(int i=0;i<64;i++) Console.WriteLine(new String('x',1024));
+                    Console.WriteLine("CHILD_OUTPUT_DRAINED"); Console.Out.Flush();
+                }
+                Thread.Sleep(int.Parse(Value(args,"--life","20000")));
+                return int.Parse(Value(args,"--exit","0"));
+            }
+            string log=Value(args,"-logFile","-");
+            if(log!="-") {
+                IntPtr handle=CreateFile(log,0xC0000000,3,IntPtr.Zero,2,0,IntPtr.Zero);
+                if(handle==new IntPtr(-1)) return 127;
+                SetHandleInformation(handle,1,1); SetStdHandle(-11,handle); SetStdHandle(-12,handle);
+                Console.SetOut(new StreamWriter(Console.OpenStandardOutput()){AutoFlush=true});
+            }
+            if(Array.IndexOf(args,"--children")>=0) {
+                string service=Value(args,"--service-exe",null);
+                Child("Unity.Licensing.Client",service==null?"--life 20000":"--namedPipe "+Value(args,"--pipe","Unity-LicenseClient-fixture"),service);
+                Child("UnityPackageManager", "--life "+Value(args,"--upm-life","20000")+" --exit "+Value(args,"--upm-exit","0")+(Array.IndexOf(args,"--upm-flood")>=0?" --flood":""),null);
+            }
+            Console.WriteLine("FIXTURE_UNITY_OUTPUT"); Console.Out.Flush();
+            if(Array.IndexOf(args,"--ipc-error")>=0) Console.WriteLine("IPCStream (Upm-"+Process.GetCurrentProcess().Id+"): IPC stream failed to read (Not connected)");
+            Thread.Sleep(int.Parse(Value(args,"--life","500")));
+            return int.Parse(Value(args,"--exit","0"));
+        } catch(Exception error) { Console.Error.WriteLine(error); return 9; }
+    }
+}

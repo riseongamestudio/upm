@@ -17,7 +17,7 @@ try {
     [IO.Directory]::CreateDirectory($logDirectory) | Out-Null
     $logPath = Join-Path $logDirectory ('run-{0}-{1}.jsonl' -f (Get-Date -Format 'yyyyMMdd-HHmmss-fff'),$PID)
     if (-not ('HiddenDesk.Runner' -as [type])) {
-        Add-Type -Path (Join-Path $PSScriptRoot 'hiddendesk.cs') -ReferencedAssemblies System.Web.Extensions
+        Add-Type -Path @((Join-Path $PSScriptRoot 'hiddendesk.cs'),(Join-Path $PSScriptRoot 'UnityLifetime.cs')) -ReferencedAssemblies System.Web.Extensions
     }
     Write-Output "Hidden desktop log: $logPath"
     $result = [HiddenDesk.Runner]::Run($exePath,$Args,$Desktop,$TimeoutSec,$workPath,$logPath,(-not $RootOnly.IsPresent))

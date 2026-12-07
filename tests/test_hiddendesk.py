@@ -30,7 +30,7 @@ class HiddenDeskTests(unittest.TestCase):
                     (Join-Path (Get-Location) $path), [ref]$tokens, [ref]$errors)
                 if ($errors.Count) { throw ($errors | Out-String) }
             }
-            Add-Type -Path tools/hiddendesk/hiddendesk.cs -ReferencedAssemblies System.Web.Extensions
+            Add-Type -Path @('tools/hiddendesk/hiddendesk.cs','tools/hiddendesk/UnityLifetime.cs') -ReferencedAssemblies System.Web.Extensions
             if (-not ('HiddenDesk.Runner' -as [type])) { throw 'Runner type missing' }
         """)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

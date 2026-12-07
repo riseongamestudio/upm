@@ -37,6 +37,7 @@ def public_files(pin):
                 relative = "/".join(parts[1:])
                 selected = (re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", relative) or
                             relative.startswith("tools/analyzers/") or relative == "tools/riseon.py" or
+                            relative in ("tools/unity.py", "tools/hiddendesk/UnityLifetime.cs", "tools/hiddendesk/hiddendesk.cs", "tools/hiddendesk/hiddendesk.ps1") or
                             (relative.startswith("sandbox/") and relative.endswith(".cs")) or
                             relative in ("sandbox/sandbox.json", "tools/riseon/requirements.txt", "pack_release.py",
                                          ".github/workflows/pack-lint.yml", ".github/workflows/pack-release.yml"))
@@ -64,6 +65,9 @@ def fingerprint(files, publisher):
     paths = sorted(p for p in files if re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", p))
     paths += sorted(p for p in files if p.startswith("sandbox/") and p.endswith(".cs"))
     paths += sorted(p for p in files if p.startswith("tools/analyzers/"))
+    if "tools/riseon/unity_process.py" in files:
+        paths += ["tools/hiddendesk/" + name for name in ("UnityLifetime.cs", "hiddendesk.cs", "hiddendesk.ps1")]
+        paths += ["tools/unity.py"]
     paths += ["tools/riseon.py"] if "tools/riseon.py" in files else []
     paths += ["sandbox/sandbox.json", "tools/riseon/requirements.txt"] + (["pack_release.py"] if publisher else [])
     if not paths or "tools/riseon/cli.py" not in paths:

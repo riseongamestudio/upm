@@ -326,12 +326,7 @@ class UpgradeTests(unittest.TestCase):
         write(root, up.LOCK, dump({"dependencies": self.lock}))
 
     def apply(self, args, plan, unity=None):
-        original_run = subprocess.run
-        def run(cmd, **kwargs):
-            if cmd == [str(args.unity), "-version"]:
-                return subprocess.CompletedProcess(cmd, 0, (config.UNITY_VERSION + "\n").encode(), b"")
-            return original_run(cmd, **kwargs)
-        with patch.object(up.subprocess, "run", side_effect=run), patch.object(up, "invoke_unity", side_effect=unity or self.fake_unity):
+        with patch.object(up, "read_version", return_value=(0, config.UNITY_VERSION + "\n", self.base / "version.log")), patch.object(up, "invoke_unity", side_effect=unity or self.fake_unity):
             return up.apply_upgrade(args, plan)
 
     def test_transaction_only_commits_approved_root_and_unity_lock(self):

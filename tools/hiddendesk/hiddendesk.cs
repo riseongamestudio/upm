@@ -17,6 +17,7 @@ public static class Runner {
         public short show, reservedBytes; public IntPtr reserved2, stdin, stdout, stderr;
     }
     [StructLayout(LayoutKind.Sequential)] struct ProcessInfo { public IntPtr process,thread; public uint pid,tid; }
+    [StructLayout(LayoutKind.Sequential)] struct StartupInfoEx { public StartupInfo startup; public IntPtr attributes; }
     [StructLayout(LayoutKind.Sequential)] struct BasicLimits {
         public long processTime,jobTime; public uint flags; public UIntPtr minWorking,maxWorking;
         public uint activeLimit; public UIntPtr affinity; public uint priority,scheduling;
@@ -35,6 +36,10 @@ public static class Runner {
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
     [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool GetUserObjectInformation(IntPtr obj,int index,StringBuilder value,int length,out int needed);
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool CreateProcess(string app,StringBuilder command,IntPtr pa,IntPtr ta,bool inherit,uint flags,IntPtr env,string cwd,ref StartupInfo startup,out ProcessInfo info);
+    [DllImport("kernel32.dll",EntryPoint="CreateProcessW",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool CreateProcessEx(string app,StringBuilder command,IntPtr pa,IntPtr ta,bool inherit,uint flags,IntPtr env,string cwd,ref StartupInfoEx startup,out ProcessInfo info);
+    [DllImport("kernel32.dll",SetLastError=true)] static extern bool InitializeProcThreadAttributeList(IntPtr list,int count,uint flags,ref IntPtr size);
+    [DllImport("kernel32.dll",SetLastError=true)] static extern bool UpdateProcThreadAttribute(IntPtr list,uint flags,IntPtr attribute,IntPtr value,IntPtr size,IntPtr previous,IntPtr returned);
+    [DllImport("kernel32.dll")] static extern void DeleteProcThreadAttributeList(IntPtr list);
     [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr CreateJobObject(IntPtr security,string name);
     [DllImport("kernel32.dll",SetLastError=true)] static extern bool SetInformationJobObject(IntPtr job,int type,ref ExtendedLimits info,uint size);
     [DllImport("kernel32.dll",SetLastError=true)] static extern bool AssignProcessToJobObject(IntPtr job,IntPtr process);
@@ -55,6 +60,25 @@ public static class Runner {
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
 
     static Exception Error(string action) { return new Win32Exception(Marshal.GetLastWin32Error(),action); }
+    static bool CreateUnity(string exe,StringBuilder command,string cwd,StartupInfo startup,out ProcessInfo process) {
+        IntPtr size=IntPtr.Zero,list=IntPtr.Zero,handles=IntPtr.Zero; bool initialized=false;
+        try {
+            InitializeProcThreadAttributeList(IntPtr.Zero,1,0,ref size);
+            list=Marshal.AllocHGlobal(size);
+            if(!InitializeProcThreadAttributeList(list,1,0,ref size)) throw Error("InitializeProcThreadAttributeList");
+            initialized=true;
+            handles=Marshal.AllocHGlobal(IntPtr.Size); Marshal.WriteIntPtr(handles,startup.stdout);
+            // Restrict inheritance to the output pipe, including when the caller redirected stdout to a file.
+            if(!UpdateProcThreadAttribute(list,0,new IntPtr(0x20002),handles,new IntPtr(IntPtr.Size),IntPtr.Zero,IntPtr.Zero)) throw Error("UpdateProcThreadAttribute HANDLE_LIST");
+            startup.cb=Marshal.SizeOf(typeof(StartupInfoEx));
+            var extended=new StartupInfoEx {startup=startup,attributes=list};
+            return CreateProcessEx(exe,command,IntPtr.Zero,IntPtr.Zero,true,0x80004,IntPtr.Zero,cwd,ref extended,out process);
+        } finally {
+            if(initialized) DeleteProcThreadAttributeList(list);
+            if(list!=IntPtr.Zero) Marshal.FreeHGlobal(list);
+            if(handles!=IntPtr.Zero) Marshal.FreeHGlobal(handles);
+        }
+    }
     static string ObjectName(IntPtr handle) {
         if(handle==IntPtr.Zero) return null;
         int needed; var text=new StringBuilder(512);
@@ -105,6 +129,8 @@ public static class Runner {
     public static int Run(string exe,string args,string desktop,int timeout,string cwd,string logPath,bool waitForTree) {
         IntPtr desk=IntPtr.Zero,job=IntPtr.Zero; ProcessInfo process=new ProcessInfo();
         bool assigned=false,finished=false; var timer=Stopwatch.StartNew();
+        bool unity=String.Equals(Path.GetFileName(exe),"Unity.exe",StringComparison.OrdinalIgnoreCase);
+        UnityLifetime lifetime=null;
         Thread foregroundThread=null; var stopForeground=new ManualResetEvent(false);
         int foregroundSamples=0,foregroundChanges=0; long foregroundMaxGapMs=0;
         var json=new JavaScriptSerializer();
@@ -136,21 +162,32 @@ public static class Runner {
                 desk=CreateDesktop(desktop,IntPtr.Zero,IntPtr.Zero,0,0x1FF,IntPtr.Zero);
                 if(desk==IntPtr.Zero) throw Error("CreateDesktop");
                 job=CreateJobObject(IntPtr.Zero,null); if(job==IntPtr.Zero) throw Error("CreateJobObject");
-                var limits=new ExtendedLimits(); limits.basic.flags=0x2000; // KILL_ON_JOB_CLOSE; no breakaway.
+                // Unity's children include a licensing service shared by other Editors.
+                // Only the root belongs to this job; owned children use retained handles.
+                var limits=new ExtendedLimits(); limits.basic.flags=unity?0x3000u:0x2000u;
                 if(!SetInformationJobObject(job,9,ref limits,(uint)Marshal.SizeOf(limits))) throw Error("SetInformationJobObject");
                 var startup=new StartupInfo(); startup.cb=Marshal.SizeOf(startup); startup.desktop="WinSta0\\"+desktop;
+                if(unity) {
+                    lifetime=new UnityLifetime(args,cwd,logPath,write); args=lifetime.Arguments;
+                    startup.flags=0x100; startup.stdout=startup.stderr=lifetime.OutputHandle;
+                }
                 var command=new StringBuilder("\""+exe+"\""+(String.IsNullOrEmpty(args)?"":" "+args));
-                if(!CreateProcess(exe,command,IntPtr.Zero,IntPtr.Zero,false,4,IntPtr.Zero,cwd,ref startup,out process)) throw Error("CreateProcess");
+                bool created=unity?CreateUnity(exe,command,cwd,startup,out process):CreateProcess(exe,command,IntPtr.Zero,IntPtr.Zero,false,4,IntPtr.Zero,cwd,ref startup,out process);
+                if(!created) throw Error("CreateProcess");
                 // Assign while suspended, before the root can create any descendants.
                 if(!AssignProcessToJobObject(job,process.process)) throw Error("AssignProcessToJobObject");
                 assigned=true;
                 write(new {kind="process",pid=process.pid,tid=process.tid});
+                if(lifetime!=null) lifetime.Started(process.pid,process.process);
                 if(ResumeThread(process.thread)==UInt32.MaxValue) throw Error("ResumeThread");
                 CloseHandle(process.thread); process.thread=IntPtr.Zero;
                 long next=0,nextThreads=0; int samples=0,changed=0,leaks=0,hiddenSeen=0; bool timedOut=false;
-                var known=new HashSet<uint>(); known.Add(process.pid); bool rootCleanup=false;
+                var known=new HashSet<uint>(); known.Add(process.pid); bool rootCleanup=false; uint cleanupCode=0;
                 while(true) {
-                    var ids=Pids(job); foreach(uint id in ids) known.Add(id);
+                    var ids=Pids(job);
+                    if(lifetime!=null) ids.AddRange(lifetime.Sample());
+                    foreach(uint id in ids) known.Add(id);
+                    if(lifetime!=null) foreach(uint id in lifetime.ObservedPids) known.Add(id);
                     long now=timer.ElapsedMilliseconds;
                     if(now>=next) {
                         IntPtr foreground=GetForegroundWindow(); uint foregroundPid; GetWindowThreadProcessId(foreground,out foregroundPid);
@@ -162,23 +199,30 @@ public static class Runner {
                     }
                     if(now>=nextThreads) { write(new {kind="processes",entries=Processes(ids)}); nextThreads=now+1000; }
                     if(ids.Count==0) break;
-                    if(!waitForTree && !rootCleanup && WaitForSingleObject(process.process,0)==0) {
+                    if((unity || !waitForTree) && !rootCleanup && WaitForSingleObject(process.process,0)==0) {
                         uint code; if(!GetExitCodeProcess(process.process,out code)) throw Error("GetExitCodeProcess");
                         write(new {kind="rootExited",rootExitCode=code,cleanupPids=ids});
                         if(!TerminateJobObject(job,code)) throw Error("TerminateJobObject (root exit cleanup)");
-                        rootCleanup=true;
+                        rootCleanup=true; cleanupCode=code;
                     }
+                    if(rootCleanup && lifetime!=null && !timedOut) lifetime.Cleanup(cleanupCode,"root exited");
                     if(timeout>0 && now>=timeout*1000L && !timedOut) {
                         timedOut=true; write(new {kind="timeout",pids=ids});
+                        write(new {kind="terminationRequested",actorPid=Process.GetCurrentProcess().Id,api="TerminateJobObject",pids=Pids(job),exitCode=124,reason="timeout"});
                         if(!TerminateJobObject(job,124)) throw Error("TerminateJobObject");
+                        if(lifetime!=null) lifetime.Cleanup(124,"timeout");
                     }
+                    if(timedOut && lifetime!=null) lifetime.Cleanup(124,"timeout");
+                    if(timedOut && now>=timeout*1000L+30000 && ids.Count!=0) throw new TimeoutException("Owned processes did not exit during the 30-second cleanup budget");
                     Thread.Sleep(5);
                 }
                 uint rootExit;
                 if(!GetExitCodeProcess(process.process,out rootExit)) throw Error("GetExitCodeProcess");
                 int result=timedOut ? 124 : unchecked((int)rootExit);
+                if(result==0 && lifetime!=null && lifetime.Unhealthy) result=126;
+                if(result==0 && lifetime!=null && lifetime.LogHasIpcFailure()) result=126;
                 stopForeground.Set(); foregroundThread.Join();
-                write(new {kind="summary",rootPid=process.pid,rootExitCode=rootExit,exitCode=result,timedOut=timedOut,samples=samples,foregroundChangedSamples=changed,foregroundSamples=foregroundSamples,foregroundChanges=foregroundChanges,foregroundMaxGapMs=foregroundMaxGapMs,userWindowObservations=leaks,hiddenWindowObservations=hiddenSeen,knownPids=known,remainingJobPids=Pids(job)});
+                write(new {kind="summary",rootPid=process.pid,rootExitCode=rootExit,exitCode=result,timedOut=timedOut,samples=samples,foregroundChangedSamples=changed,foregroundSamples=foregroundSamples,foregroundChanges=foregroundChanges,foregroundMaxGapMs=foregroundMaxGapMs,userWindowObservations=leaks,hiddenWindowObservations=hiddenSeen,knownPids=known,remainingJobPids=Pids(job),sharedPids=lifetime==null?null:lifetime.SharedPids});
                 finished=true;
                 return result;
             } catch(Exception e) { write(new {kind="error",error=e.ToString()}); throw; }
@@ -186,6 +230,7 @@ public static class Runner {
                 stopForeground.Set(); if(foregroundThread!=null) foregroundThread.Join(); stopForeground.Dispose();
                 if(!finished && process.process!=IntPtr.Zero) {
                     if(assigned) TerminateJobObject(job,125); else TerminateProcess(process.process,125);
+                    if(lifetime!=null) lifetime.Cleanup(125,"launcher error");
                 }
                 if(assigned && job!=IntPtr.Zero) {
                     // Keep our desktop reference until every process in our job has exited.
@@ -194,6 +239,7 @@ public static class Runner {
                 if(process.thread!=IntPtr.Zero) CloseHandle(process.thread);
                 if(process.process!=IntPtr.Zero) CloseHandle(process.process);
                 if(job!=IntPtr.Zero) CloseHandle(job);
+                if(lifetime!=null) lifetime.Dispose();
                 if(desk!=IntPtr.Zero) write(new {kind="desktopClosed",success=CloseDesktop(desk)});
             }
         }

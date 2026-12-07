@@ -1,0 +1,155 @@
+"""Launch Unity with invocation evidence and a shared-service-safe lifetime."""
+import json
+import datetime
+import os
+from pathlib import Path
+import select
+import subprocess
+import time
+import tempfile
+import uuid
+
+
+def _write(path, value):
+    Path(path).write_text(json.dumps(value, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
+
+
+def read_version(unity):
+    directory = Path(tempfile.mkdtemp(prefix="riseon-unity-version-"))
+    log = directory / "version.log"
+    code = run_unity(unity, ["-version"], log, 30)
+    return code, log.read_text(encoding="utf-8", errors="replace") if log.exists() else "", log
+
+
+def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None):
+    """Return the real exit status (124 for timeout); never retry or accept failure.
+
+    The requested log remains a convenience copy for existing report readers.
+    Immutable log/evidence paths live in a new directory for every invocation.
+    """
+    if timeout <= 0:
+        raise ValueError("Timeout must be positive")
+    unity, log = Path(unity).resolve(), Path(log).resolve()
+    arguments = list(map(str, arguments))
+    if any(x.lower() in {"-logfile", "-upmlogfile"} for x in arguments):
+        raise ValueError("Pass logs through the launcher, not additional Unity arguments")
+    directory = log.parent / "unity-invocations" / uuid.uuid4().hex
+    directory.mkdir(parents=True)
+    receipt_path = directory / "process.json"
+    receipt = dict(unity=str(unity), arguments=arguments, requestedLog=str(log), timeout=timeout,
+                   startedUtc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    _write(receipt_path, receipt)
+    started = time.monotonic()
+    try:
+        if os.name == "nt":
+            from .win_process import Trace, file_lockers
+            script = Path(__file__).resolve().parents[1] / "hiddendesk/hiddendesk.ps1"
+            command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+                       "-File", str(script), "-Exe", str(unity), "-Args",
+                       subprocess.list2cmdline([*arguments, "-logFile", str(log)]),
+                       "-WorkDir", str(Path(cwd).resolve() if cwd else unity.parent),
+                       "-LogDir", str(directory), "-Desktop", "unity-" + directory.name,
+                       "-TimeoutSec", str(int(max(1, timeout))), "-RootOnly"]
+            receipt["command"] = command
+            _write(receipt_path, receipt)
+            with Trace(directory / "processes.jsonl"), (directory / "launcher.stdout.log").open("xb") as output:
+                # C# uses STARTUPINFOEX HANDLE_LIST: this file is never inherited by Unity.
+                process = subprocess.Popen(command, env=env, stdout=output, stderr=subprocess.STDOUT,
+                                           creationflags=subprocess.CREATE_NO_WINDOW, close_fds=True)
+                receipt["launcherPid"] = process.pid
+                _write(receipt_path, receipt)
+                try:
+                    code = process.wait(timeout=timeout + 60)
+                except subprocess.TimeoutExpired:
+                    receipt["termination"] = dict(actorPid=os.getpid(), targetPid=process.pid,
+                        api="Popen.kill (launcher only)", reason="launcher exceeded Unity deadline plus 60s")
+                    _write(receipt_path, receipt)
+                    # Closing the launcher kills only the root Job. Licensing is outside it.
+                    process.kill()
+                    process.wait(timeout=30)
+                    code = 124
+            traces = list(directory.glob("run-*.jsonl"))
+            for trace in traces:
+                entries = [json.loads(line)["data"] for line in trace.read_text(encoding="utf-8").splitlines()]
+                receipt["hiddenLog"] = str(trace)
+                logs = next((x for x in entries if x["kind"] == "unityLogs"), None)
+                if logs:
+                    receipt.update(log=logs["log"], upmLog=logs["upmLog"])
+                summary = next((x for x in entries if x["kind"] == "summary"), None)
+                if summary:
+                    receipt.update(unityPid=summary["rootPid"], unityExitCode=summary["rootExitCode"])
+                else:
+                    root = next((x for x in entries if x["kind"] == "process"), None)
+                    exited = next((x for x in entries if x["kind"] == "rootExited"), None)
+                    if root:
+                        receipt["unityPid"] = root["pid"]
+                    if exited:
+                        receipt["unityExitCode"] = exited["rootExitCode"]
+            if code:
+                receipt["fileLockers"] = file_lockers(log)
+                receipt["ownerLockers"] = file_lockers(str(log) + ".owner")
+        else:
+            physical = directory / "unity.log"
+            upm = directory / "upm.log"
+            command = [str(unity), *arguments, "-logFile", "-", "-upmLogFile", str(upm)]
+            receipt.update(command=command, log=str(physical), upmLog=str(upm))
+            _write(receipt_path, receipt)
+            with physical.open("xb") as output:
+                process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                           env=env, cwd=cwd, start_new_session=True, close_fds=True)
+                receipt["unityPid"] = process.pid
+                _write(receipt_path, receipt)
+                descriptor = process.stdout.fileno()
+                os.set_blocking(descriptor, False)
+                timed_out = False
+                try:
+                    while True:
+                        if process.poll() is None and time.monotonic() - started >= timeout:
+                            receipt["termination"] = dict(actorPid=os.getpid(), targetPid=process.pid,
+                                api="Popen.kill (root only)", reason="Unity timeout")
+                            _write(receipt_path, receipt)
+                            process.kill()
+                            timed_out = True
+                        # Never wait for EOF from shared services that inherited the pipe.
+                        ready, _, _ = select.select([descriptor], [], [], 0.02)
+                        if ready:
+                            data = os.read(descriptor, 65536)
+                            if data:
+                                output.write(data)
+                        if process.poll() is not None:
+                            while True:
+                                try:
+                                    data = os.read(descriptor, 65536)
+                                except BlockingIOError:
+                                    break
+                                if not data:
+                                    break
+                                output.write(data)
+                            break
+                    process.wait(timeout=30)
+                    receipt["unityExitCode"] = process.returncode
+                    code = 124 if timed_out else process.returncode
+                finally:
+                    process.stdout.close()
+                    if process.poll() is None:
+                        process.kill()
+                        process.wait(timeout=30)
+            # Fail on an evidence publication error; the canonical log remains intact.
+            log.write_bytes(physical.read_bytes())
+        if code == 0:
+            with Path(receipt["log"]).open(encoding="utf-8", errors="replace") as output:
+                if any("IPCStream (Upm-" in line and "failed to read (Not connected)" in line for line in output):
+                    receipt["processHealthFailure"] = "UPM IPC disconnected"
+                    code = 126
+        receipt["exitCode"] = code
+        return code
+    except Exception as error:
+        receipt["error"] = f"{type(error).__name__}: {error}"
+        if os.name == "nt":
+            from .win_process import file_lockers
+            receipt["fileLockers"] = file_lockers(log)
+        raise
+    finally:
+        receipt["seconds"] = time.monotonic() - started
+        _write(receipt_path, receipt)
+        _write(log.with_suffix(log.suffix + ".process.json"), {**receipt, "receipt": str(receipt_path)})
