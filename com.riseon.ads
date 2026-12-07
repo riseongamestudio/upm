@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "7.0.0"
+  "latest": "7.0.1"
  },
  "name": "com.riseon.ads",
  "time": {
@@ -15,7 +15,8 @@
   "6.0.0": "2026-12-05T00:36:29+00:00",
   "6.1.0": "2026-12-05T22:01:55+00:00",
   "7.0.0": "2026-12-06T16:17:13+00:00",
-  "modified": "2026-12-06T16:17:13+00:00"
+  "7.0.1": "2026-12-07T05:01:29+00:00",
+  "modified": "2026-12-07T05:01:29+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -297,6 +298,36 @@
    },
    "unity": "6000.3",
    "version": "7.0.0"
+  },
+  "7.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.bootstrapper": "3.0.1",
+    "com.riseon.consent": "5.0.0",
+    "com.riseon.serializables": "3.0.0",
+    "com.riseon.utils": "5.1.3",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains",
+   "displayName": "RiseOn Ads",
+   "dist": {
+    "integrity": "sha512-2FXgmP8kKPWvDqxEQGAzvq41bBe5FFReGLgEFYWP9aNhgl+593PvlcSNmXYm+YwmQn5TORmw6a7wPQV2IUxUMw==",
+    "shasum": "fcde84b245adb847404d83a7af428ce3195054db",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads/7.0.1/com.riseon.ads-7.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads/7.0.1/Core/README.md",
+   "name": "com.riseon.ads",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Ads.git"
+   },
+   "unity": "6000.3",
+   "version": "7.0.1"
   }
  }
 }
