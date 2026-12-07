@@ -8,6 +8,7 @@ import urllib.parse
 from pathlib import Path
 
 from . import compiler_log, config, semver, sandbox
+from .file_identity import file_identity
 from .release import atomic, dump, filter_bytes, sha
 from .validate import Registry, valid_dependencies
 
@@ -46,7 +47,7 @@ def project_path(root, relative):
     if (Path(relative).is_absolute() or ".." in Path(relative).parts
             or relative != Path(relative).as_posix()
             or any(part.startswith(".") for part in Path(relative).parts)
-            or not path.resolve().is_relative_to(root.resolve())
+            or not file_identity(path.absolute(), root).is_relative_to(file_identity(root.absolute(), root))
             or any(p.is_symlink() or p.is_junction() if hasattr(p, "is_junction") else p.is_symlink()
                    for p in [path, *path.parents] if p != root and p.is_relative_to(root))):
         fail("E_PATH", "Unsafe project path", 2)
@@ -265,7 +266,7 @@ def blockers(root):
 def make_plan(root, names, version=None, registry=None):
     root = Path(root).resolve()
     top = Path(git(root, "rev-parse", "--show-toplevel").stdout.decode().strip()).resolve()
-    if root != top:
+    if file_identity(root, root) != file_identity(top, root):
         fail("E_PROJECT", "Unity project must be the Git root", 4)
     manifest, lock = read_json(root / MANIFEST), read_json(root / LOCK)
     direct, locked = manifest.get("dependencies"), lock.get("dependencies")
@@ -331,7 +332,7 @@ def make_plan(root, names, version=None, registry=None):
 
 def external(path, root):
     path = Path(path).resolve()
-    if path.is_relative_to(root):
+    if file_identity(path, root).is_relative_to(file_identity(root, root)):
         fail("E_OUTPUT", "Reports and review files must be outside the game project", 2)
     return path
 
@@ -363,6 +364,7 @@ def review_changes(root, plan, review_path):
                 or not isinstance(note.get("apiAndData"), str) or not note["apiAndData"].strip()):
             fail("E_MIGRATION_REQUIRED", "Review complete old-to-new changelog/API/data interval: " + name, 7)
     changes = {}
+    identities = set()
     if not isinstance(review.get("files", []), list):
         fail("E_REVIEW", "files must be an array", 2)
     for item in review.get("files", []):
@@ -370,8 +372,10 @@ def review_changes(root, plan, review_path):
             fail("E_REVIEW", "Invalid reviewed replacement", 2)
         rel = item["path"]
         path = project_path(root, rel)
-        if not allowed_change(rel) or rel in changes:
+        identity = file_identity(path, root)
+        if not allowed_change(rel) or identity in identities:
             fail("E_REVIEW", "Replacement must be an explicit Assets file or package manager settings", 2)
+        identities.add(identity)
         before = sha(path.read_bytes()) if path.is_file() else None
         if before != item["beforeSha256"]:
             fail("E_MIGRATION_PRECONDITION", "Replacement before hash differs: " + rel, 7)
@@ -383,12 +387,14 @@ def review_changes(root, plan, review_path):
     if not isinstance(rules, list):
         fail("E_REVIEW", "migrations must be an array", 2)
     migrated, counts = migrate(root, rules)
-    if set(migrated) & set(changes):
+    if {file_identity(p, root) for p in migrated} & identities:
         fail("E_MIGRATION_PRECONDITION", "A file cannot have both YAML and manual replacements", 7)
     changes.update(migrated)
+    identities.update(file_identity(p, root) for p in migrated)
     generated = review.get("generated", [])
     if (not isinstance(generated, list) or any(not isinstance(p, str) or not allowed_change(p) for p in generated)
-            or len(set(generated)) != len(generated) or set(generated) & set(changes)):
+            or len({file_identity(p, root) for p in generated}) != len(generated)
+            or {file_identity(p, root) for p in generated} & identities):
         fail("E_REVIEW", "Invalid generated-file allowlist", 2)
     for rel in generated:
         project_path(root, rel)

@@ -9,6 +9,7 @@ import sys
 import urllib.request
 
 from . import asset_import, compiler_log, config, semver
+from .file_identity import file_identity
 from .sandbox import HARNESS, no_odin_errors, required_assemblies, resolved_inventory, run_unity, _write
 from .validate import Registry, read_archive
 
@@ -62,7 +63,7 @@ def registry_bytes(project, lock, output):
 def _check(args):
     project, output = args.project.resolve(), args.output.resolve()
     existing = args.existing_project
-    if output == project or output.is_relative_to(project):
+    if file_identity(output, project).is_relative_to(file_identity(project, project)):
         raise ValueError("Evidence output must be outside the consumer project")
     if existing:
         if not (project / "Packages/manifest.json").is_file():
@@ -134,7 +135,7 @@ def _check(args):
     expected = [r for package in inventory for r in package["requirements"]]
     compiler = compiler_log.errors(text)
     if args.profile == "no-odin":
-        compiled, details = no_odin_errors(text, expected)
+        compiled, details = no_odin_errors(text, expected, project)
         compiled = compiled and status == 1 and not list((project / "Assets").rglob("*Sirenix*.dll"))
         compiled = compiled and "ODIN_INSPECTOR" not in (project / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig")
     else:
@@ -156,9 +157,9 @@ def _check(args):
         if not name.startswith("com.riseon."):
             continue
         if version.startswith("file:") and args.allow_local_packages:
-            requested = (project / "Packages" / version[5:]).resolve()
+            requested = project / "Packages" / version[5:]
             actual = next((Path(item["root"]) for item in inventory if item["name"] == name), None)
-            if requested != actual:
+            if actual is None or file_identity(requested, project) != file_identity(actual, project):
                 failures.append("Requested local path differs from consumer lock: " + name)
         elif lock["dependencies"].get(name, {}).get("version") != version:
             failures.append("Requested registry version differs from consumer lock: " + name)

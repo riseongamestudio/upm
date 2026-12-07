@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Người kiểm consumer/sandbox đối chiếu diagnostic no-Odin và nguồn local theo danh tính file, nhận đường dẫn tương đối theo project, symlink/junction, tên ngắn và khác hoa/thường trên Windows; các kiểm tra phạm vi thư mục dùng chung helper. File khác và lỗi compiler thật vẫn bị chặn.
+
 - Người kiểm sandbox có Odin dùng đầy đủ SDK từ `--odin-source` dù thư mục hoặc DLL bị Git ignore, giữ kiểm an toàn và budget của nguồn; snapshot package vẫn theo policy Git. Người nghiệm thu đọc hướng dẫn no-Odin theo đúng diagnostic, inventory, exit, termination và import gate hiện tại cùng giới hạn phân loại log.
 
 - Người kiểm worktree dùng tập file Git đã track hoặc chưa bị ignore, giữ kiểm file đã track khớp ignore và sidecar mồ côi thật; cache Python/sidecar bị ignore không còn gây E_META giả. Launcher và entrypoint publisher tắt bytecode trước import.

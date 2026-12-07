@@ -6,6 +6,7 @@ import re
 import urllib.parse
 
 from . import bytes_format, config, semver
+from .file_identity import file_identity
 from .release import ReleaseError, atomic, dump, git, output_command, replace_text, sha, urls
 from .validate import read_ref
 
@@ -134,7 +135,7 @@ def initialize(args):
         old_settings = config.load(existing.read_bytes())
         if old_settings["repository"] != args.repo:
             raise ReleaseError("E_INIT_REPOSITORY", "Existing repository differs")
-        matching = [p for p in old_settings["packages"] if p["name"] == args.package or p["path"] == args.path]
+        matching = [p for p in old_settings["packages"] if p["name"] == args.package or file_identity(p["path"], root) == file_identity(args.path, root)]
         if matching:
             if matching != settings["packages"]:
                 raise ReleaseError("E_INIT_COLLISION", "Existing package ID/path differs")
@@ -164,7 +165,7 @@ def initialize(args):
     old, changes = {}, {}
     for relative, data in output.items():
         destination = root / relative
-        if not destination.resolve().is_relative_to(root):
+        if not file_identity(destination, root).is_relative_to(file_identity(root, root)):
             raise ReleaseError("E_INIT_PATH", f"Destination escapes root: {relative}")
         for parent in [destination, *destination.parents]:
             if parent == root.parent:
@@ -186,7 +187,7 @@ def initialize(args):
     if args.dry_run or not changes:
         return dict(state, state="DRY_RUN" if args.dry_run else "ALREADY_INITIALIZED")
     journal = root / ".riseon-state/init.json"
-    if not journal.resolve().is_relative_to(root) or journal.parent.is_symlink() or journal.is_symlink():
+    if not file_identity(journal, root).is_relative_to(file_identity(root, root)) or journal.parent.is_symlink() or journal.is_symlink():
         raise ReleaseError("E_INIT_PATH", "Transaction journal must stay within destination root")
     if journal.exists():
         prior = config.json_object(journal.read_bytes())

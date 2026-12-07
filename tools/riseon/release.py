@@ -15,6 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from .file_identity import file_identity
 from . import config, semver
 from .validate import Registry, read_archive, read_ref, validate_files
 
@@ -673,7 +674,7 @@ def _release_command(args):
         for path, data in worktree_changes.items():
             if (root / path).is_symlink():
                 raise ReleaseError("E_METADATA_DIFF", f"Symlink metadata is not allowed: {path}")
-            if not (root / path).resolve().is_relative_to(root):
+            if not file_identity(path, root).is_relative_to(file_identity(root, root)):
                 raise ReleaseError("E_METADATA_DIFF", f"Metadata escapes repository: {path}")
             existing = (root / path).read_bytes()
             if existing != data and sha(existing) != state["before"][path]:

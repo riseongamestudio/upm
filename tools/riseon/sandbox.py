@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from . import asset_import, compiler_log, config, semver
+from .file_identity import file_identity
 from .validate import read_directory, read_worktree
 
 UNITY_VERSION = config.UNITY_VERSION
@@ -71,10 +72,10 @@ def create(args):
     names = set()
     for source in sources:
         source = Path(source).resolve()
-        if output == source or output.is_relative_to(source):
+        if file_identity(output, output).is_relative_to(file_identity(source, output)):
             raise ValueError("Sandbox must be outside every source package")
         repo = subprocess.run(["git", "-C", str(source), "rev-parse", "--show-toplevel"], capture_output=True, timeout=30)
-        if repo.returncode == 0 and output.is_relative_to(Path(os.fsdecode(repo.stdout).strip()).resolve()):
+        if repo.returncode == 0 and file_identity(output, output).is_relative_to(file_identity(os.fsdecode(repo.stdout).strip(), source)):
             raise ValueError("Sandbox must be outside the source Git repository")
         snapshot = read_worktree(source)
         if "package.json" not in snapshot:
@@ -90,7 +91,7 @@ def create(args):
         if args.profile != "odin":
             raise ValueError("no-odin profile cannot install Odin")
         odin_source = args.odin_source.resolve()
-        if output == odin_source or output.is_relative_to(odin_source):
+        if file_identity(output, output).is_relative_to(file_identity(odin_source, output)):
             raise ValueError("Sandbox must be outside licensed Odin source")
         odin = read_directory(odin_source)
         if not any(p.endswith("Sirenix.OdinInspector.Attributes.dll") for p in odin) or not any(p.endswith("Sirenix.OdinInspector.Editor.dll") for p in odin):
@@ -203,7 +204,10 @@ def resolved_inventory(project, state):
                 code = source.read_text(encoding="utf-8-sig")
                 if not re.search(r"(?m)^#error " + re.escape(namespace) + r" needs Odin Inspector", code):
                     raise ValueError(f"Invalid resolved Requirements source: {source}")
-                aliases = [source.resolve().as_posix(), "Packages/" + name + "/" + source.relative_to(root).as_posix(), source.relative_to(project).as_posix() if source.is_relative_to(project) else source.resolve().as_posix()]
+                source_key, project_key = file_identity(source, project), file_identity(project, project)
+                aliases = [source.resolve().as_posix(), "Packages/" + name + "/" + source.relative_to(root).as_posix(),
+                           source_key.relative_to(project_key).as_posix() if source_key.is_relative_to(project_key)
+                           else source.resolve().as_posix()]
                 requirements.append({"namespace": namespace, "paths": aliases})
             else:
                 assemblies.append(asm)
@@ -246,15 +250,18 @@ def required_assemblies(inventory, target):
                    and all(possible(clause) for clause in asm.get("defineConstraints", []))})
 
 
-def no_odin_errors(text, expected):
+def no_odin_errors(text, expected, project):
     errors, found = compiler_log.errors(text), set()
+    if not errors:
+        return False, errors
+    identities = {(x["namespace"], file_identity(path, project)) for x in expected for path in x["paths"]}
     for line in errors:
         match = compiler_log.ERROR.fullmatch(line)
         requirement = re.search(r"\b(RiseOn\.[A-Za-z0-9_.]+) needs Odin Inspector\b", match["message"])
         if match["code"] != "CS1029" or not requirement:
             return False, errors
-        path, namespace = match["path"].replace("\\", "/"), requirement[1]
-        if not any(x["namespace"] == namespace and path in x["paths"] for x in expected):
+        path, namespace = file_identity(match["path"], project), requirement[1]
+        if (namespace, path) not in identities:
             return False, errors
         found.add(namespace)
     return bool(errors) and found == {x["namespace"] for x in expected}, errors
@@ -277,7 +284,7 @@ def check(args):
         inventory = resolved_inventory(project, state)
         expected = [r for package in inventory for r in package["requirements"]]
         text = log.read_bytes().decode("utf-8", errors="strict")
-        ok, errors = no_odin_errors(text, expected)
+        ok, errors = no_odin_errors(text, expected, project)
         failures = asset_import.errors(text)
         termination = "Exiting without the bug reporter. Application will terminate with return code 1"
         ok = ok and status == 1 and termination in text and bool(expected) and not failures

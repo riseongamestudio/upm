@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 import test_review_regressions
+from riseon.file_identity import file_identity
 
 
 class CanonicalPathTests(unittest.TestCase):
@@ -21,14 +22,13 @@ class CanonicalPathTests(unittest.TestCase):
             try:
                 inventory = test_review_regressions.SandboxRegressions().inventory(alias)
                 self.assertEqual(len(inventory), 3)
-                self.assertTrue(all(Path(item["root"]).is_relative_to(project) for item in inventory))
+                self.assertTrue(all(file_identity(item["root"], project).is_relative_to(file_identity(project, project)) for item in inventory))
                 for item in inventory:
                     for requirement in item["requirements"]:
-                        self.assertTrue(Path(requirement["paths"][0]).is_relative_to(project))
+                        self.assertTrue(file_identity(requirement["paths"][0], project).is_relative_to(file_identity(project, project)))
             finally:
                 if os.name == "nt":
                     alias.rmdir()
                 else:
                     alias.unlink()
-
 

@@ -37,19 +37,19 @@ class CompilerLogTests(unittest.TestCase):
         diagnostics = compiler_log.errors(text)
         self.assertEqual(len(diagnostics), 1)
         path = compiler_log.ERROR.fullmatch(diagnostics[0])["path"].replace("\\", "/")
-        self.assertEqual(sandbox.no_odin_errors(text, [{"namespace": "RiseOn.Localization", "paths": [path]}]), (True, diagnostics))
+        self.assertEqual(sandbox.no_odin_errors(text, [{"namespace": "RiseOn.Localization", "paths": [path]}], Path.cwd()), (True, diagnostics))
 
     def test_no_odin_accepts_only_expected_requirements_even_with_noise(self):
         path = "Packages/com.riseon.fixture/Editor/Requirements/OdinInspector.cs"
         expected = [{"namespace": "RiseOn.Fixture", "paths": [path]}]
         line = path + "(4,8): error CS1029: #error: 'RiseOn.Fixture needs Odin Inspector.'"
-        self.assertEqual(sandbox.no_odin_errors(NOISE + line, expected), (True, [line]))
+        self.assertEqual(sandbox.no_odin_errors(NOISE + line, expected, Path.cwd()), (True, [line]))
         for extra in ("Assets/source.cs(1,2): error CS0246: Missing type",
                       "Assets/source.cs(1,2): error CS1029: Another #error",
                       "Other/OdinInspector.cs(1,2): error CS1029: RiseOn.Fixture needs Odin Inspector"):
-            self.assertFalse(sandbox.no_odin_errors(line + "\n" + extra, expected)[0])
-        self.assertFalse(sandbox.no_odin_errors(NOISE, expected)[0])
-        self.assertFalse(sandbox.no_odin_errors(line, [*expected, {"namespace": "RiseOn.Other", "paths": []}])[0])
+            self.assertFalse(sandbox.no_odin_errors(line + "\n" + extra, expected, Path.cwd())[0])
+        self.assertFalse(sandbox.no_odin_errors(NOISE, expected, Path.cwd())[0])
+        self.assertFalse(sandbox.no_odin_errors(line, [*expected, {"namespace": "RiseOn.Other", "paths": []}], Path.cwd())[0])
         self.assertTrue(asset_import.errors("Failed to import Assets/broken.asset"))
 
     def test_consumer_no_odin_keeps_noise_out_but_rejects_real_errors(self):

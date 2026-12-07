@@ -8,6 +8,7 @@ import tarfile
 import urllib.error
 import urllib.request
 
+from .file_identity import file_identity
 from .release import ReleaseError, atomic, dump, replace_text
 from .validate import read_ref
 
@@ -160,7 +161,8 @@ def update(args):
     previous, changes = {}, {}
     for relative, content in output.items():
         path = root / relative
-        if not path.resolve().is_relative_to(root) or any(parent.is_symlink() for parent in [path, *path.parents] if parent != root.parent):
+        if (not file_identity(path, root).is_relative_to(file_identity(root, root))
+                or any(parent.is_symlink() for parent in [path, *path.parents] if parent != root.parent)):
             raise ValueError("Caller destination must not use symlinks: " + relative)
         previous[relative] = path.read_bytes() if path.exists() else None
         if previous[relative] != content:

@@ -285,10 +285,10 @@ class DependencyTests(unittest.TestCase):
 class SandboxTests(unittest.TestCase):
     def test_no_odin_only_expected_errors(self):
         line = "LocalPackages/com.riseon.fixture/Editor/Requirements/OdinInspector.cs(2,8): error CS1029: #error: 'RiseOn.Fixture needs Odin Inspector.'"
-        self.assertTrue(no_odin_errors(line, [{"namespace": "RiseOn.Fixture", "paths": ["LocalPackages/com.riseon.fixture/Editor/Requirements/OdinInspector.cs"]}])[0])
-        self.assertFalse(no_odin_errors(line + "\nfoo.cs(1,1): error CS0246: Missing type", [{"namespace": "RiseOn.Fixture", "paths": ["LocalPackages/com.riseon.fixture/Editor/Requirements/OdinInspector.cs"]}])[0])
-        self.assertFalse(no_odin_errors("", ["RiseOn.Fixture"])[0])
-        self.assertFalse(no_odin_errors(line, [{"namespace": "RiseOn.Other", "paths": []}])[0])
+        self.assertTrue(no_odin_errors(line, [{"namespace": "RiseOn.Fixture", "paths": ["LocalPackages/com.riseon.fixture/Editor/Requirements/OdinInspector.cs"]}], Path.cwd())[0])
+        self.assertFalse(no_odin_errors(line + "\nfoo.cs(1,1): error CS0246: Missing type", [{"namespace": "RiseOn.Fixture", "paths": ["LocalPackages/com.riseon.fixture/Editor/Requirements/OdinInspector.cs"]}], Path.cwd())[0])
+        self.assertFalse(no_odin_errors("", ["RiseOn.Fixture"], Path.cwd())[0])
+        self.assertFalse(no_odin_errors(line, [{"namespace": "RiseOn.Other", "paths": []}], Path.cwd())[0])
 
 
 if __name__ == "__main__":

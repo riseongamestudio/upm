@@ -9,8 +9,7 @@ import sys
 import urllib.parse
 
 # The Index consumer contract is also used to inspect exact downloaded archives.
-if str(Path(__file__).resolve().parents[2]) not in sys.path:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import index as registry_index
 from tools.riseon import config, semver
 

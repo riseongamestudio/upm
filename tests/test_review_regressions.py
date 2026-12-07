@@ -154,18 +154,18 @@ class SandboxRegressions(unittest.TestCase):
             expected = [r for x in inventory for r in x['requirements']]
             lines = [r['paths'][1] + "(2,8): error CS1029: #error: '" + r['namespace'] + " needs Odin Inspector.'" for r in expected]
             self.assertEqual(len(expected), 3)
-            self.assertTrue(sandbox.no_odin_errors('\n'.join(lines), expected)[0])
-            self.assertFalse(sandbox.no_odin_errors('\n'.join(lines[:-1]), expected)[0])
-            self.assertFalse(sandbox.no_odin_errors('\n'.join(lines) + '\nOther/Editor/Requirements/OdinInspector.cs(2,8): error CS1029: RiseOn.Child needs Odin Inspector', expected)[0])
+            self.assertTrue(sandbox.no_odin_errors('\n'.join(lines), expected, project)[0])
+            self.assertFalse(sandbox.no_odin_errors('\n'.join(lines[:-1]), expected, project)[0])
+            self.assertFalse(sandbox.no_odin_errors('\n'.join(lines) + '\nOther/Editor/Requirements/OdinInspector.cs(2,8): error CS1029: RiseOn.Child needs Odin Inspector', expected, project)[0])
 
     def test_r03_non_compiler_logs_do_not_become_compiler_diagnostics(self):
         expected = [{'namespace': 'RiseOn.Fixture', 'paths': ['Packages/com.riseon.fixture/Editor/Requirements/OdinInspector.cs']}]
         line = expected[0]['paths'][0] + '(2,8): error CS1029: RiseOn.Fixture needs Odin Inspector'
         for extra in ['error: assembly Foo has incompatible references', 'Fatal Error: license system failed', '[Package Manager] Error resolving packages', 'Importer failed: source', 'Unhandled Exception: broken', 'Aborting batchmode due to failure']:
-            self.assertEqual(sandbox.no_odin_errors(line + '\n' + extra, expected), (True, [line]), extra)
+            self.assertEqual(sandbox.no_odin_errors(line + '\n' + extra, expected, Path.cwd()), (True, [line]), extra)
         warning = '[Licensing::Module] Error: Access token is unavailable; failed to update'
-        self.assertEqual(sandbox.no_odin_errors(line + '\n' + warning, expected), (True, [line]))
-        self.assertTrue(sandbox.no_odin_errors(line + '\n' + warning + '\n[Licensing::Client] Successfully updated license, isAsync: True', expected)[0])
+        self.assertEqual(sandbox.no_odin_errors(line + '\n' + warning, expected, Path.cwd()), (True, [line]))
+        self.assertTrue(sandbox.no_odin_errors(line + '\n' + warning + '\n[Licensing::Client] Successfully updated license, isAsync: True', expected, Path.cwd())[0])
 
     def test_r03_requires_compiler_exit_and_termination(self):
         with tempfile.TemporaryDirectory() as folder:

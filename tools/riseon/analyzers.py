@@ -10,6 +10,7 @@ import uuid
 import xml.etree.ElementTree as ET
 
 from . import bytes_format, config
+from .file_identity import file_identity
 
 ASSETS = Path(__file__).resolve().parents[1] / "analyzers"
 SDK = "8.0.408"
@@ -220,7 +221,9 @@ def static_check(files, settings, report, selected=None, source_kind="worktree",
 def run_checks(root, files, settings, *, dotnet="dotnet", selected=None, baseline=None, export_directory=None):
     from .validate import Report
     report = Report("analyzers")
-    if export_directory is not None and Path(export_directory).resolve().is_relative_to(Path(root).resolve()):
+    root_key = file_identity(Path(root).absolute(), root)
+    export_key = file_identity(Path(export_directory).absolute(), root) if export_directory is not None else None
+    if export_key is not None and export_key.is_relative_to(root_key):
         raise ValueError("Export analyzer artifacts outside checkout")
     static_check(files, settings, report, selected, require_output=export_directory is None)
     if report.exit_code:
@@ -229,11 +232,11 @@ def run_checks(root, files, settings, *, dotnet="dotnet", selected=None, baselin
     if selected and not any(p["name"] == selected for p in settings["packages"]):
         report.add("E_ANALYZER_CONFIG", "riseon-pack.json", "Selected package not found")
     results = []
-    if Path(tempfile.gettempdir()).resolve().is_relative_to(Path(root).resolve()):
+    if file_identity(tempfile.gettempdir(), root).is_relative_to(root_key):
         raise ValueError("Analyzer temporary directory must be outside checkout (change TEMP/TMP)")
     with tempfile.TemporaryDirectory(prefix="riseon-analyzers-") as temporary:
         stage = Path(temporary).resolve()
-        if stage.is_relative_to(Path(root).resolve()):
+        if file_identity(stage, root).is_relative_to(root_key):
             raise ValueError("Analyzer temporary directory must be outside checkout (change TEMP/TMP)")
         repo, helper = stage / "repo", stage / "tooling"
         repo.mkdir()
@@ -300,7 +303,7 @@ def run_checks(root, files, settings, *, dotnet="dotnet", selected=None, baselin
                 report.add("E_ANALYZER_TEST", prefix + entry["testProject"], "Roslyn semantic tests failed; see steps")
             elif export_directory is not None:
                 destination = Path(export_directory).resolve() / prefix / entry["output"]
-                if not destination.resolve().is_relative_to(Path(export_directory).resolve()):
+                if not file_identity(destination, root).is_relative_to(export_key):
                     raise ValueError("Artifact destination escapes export directory")
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 destination.write_bytes(built.read_bytes())
@@ -337,7 +340,7 @@ def scaffold_files(pack, scope):
 
 def command_check(args):
     from .validate import read_ref, read_worktree
-    if args.json_output and args.json_output.resolve().is_relative_to(args.root.resolve()):
+    if args.json_output and file_identity(args.json_output.absolute(), args.root).is_relative_to(file_identity(args.root.absolute(), args.root)):
         raise ValueError("Keep analyzer reports outside checkout")
     exporting = args.analyzer_command == "build"
     baseline = {} if exporting and not args.ref else read_ref(args.root, args.ref or "HEAD")
@@ -381,7 +384,7 @@ def command_scaffold(args):
     if args.apply:
         for path, data in output.items():
             destination = args.root / path
-            if not destination.resolve().is_relative_to(args.root.resolve()):
+            if not file_identity(destination.absolute(), args.root).is_relative_to(file_identity(args.root.absolute(), args.root)):
                 raise ValueError("Scaffold destination escapes root")
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(data)
