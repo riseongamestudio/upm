@@ -10231,6 +10231,14 @@
   "size": 47720,
   "url": "https://github.com/riseongamestudio/RemoteConfig/releases/download/v2.0.1/com.riseon.remoteconfig-2.0.1.tgz"
  },
+ "com.riseon.remoteconfig@2.0.2": {
+  "assetId": 847203239,
+  "integrity": "sha512-3OxjfP3qempVyKuDWuDLr7artD1H3Bb+7r7d2Xc7d+8l6zGF97CBNR2A41TMNubi5eQiNiCLFI3V8NxX/eJupg==",
+  "sha256": "1835f32bec712ff13b693857549317e9783de036d52a2b827d821ed77e44b603",
+  "shasum": "77121a1e498fa605d3b5ea0c6c81dbc98165ce37",
+  "size": 47306,
+  "url": "https://github.com/riseongamestudio/RemoteConfig/releases/download/v2.0.2/com.riseon.remoteconfig-2.0.2.tgz"
+ },
  "com.riseon.scene@1.0.0": {
   "assetId": 831352642,
   "integrity": "sha512-1ao3SciNSzf4bEzbVqAg77Vo7xHeR/RNXSmT+aJPGv4A1zZ/kUlRoRd1GhHSGZBen9TDBYWi0ts+LpLKIsU51A==",
