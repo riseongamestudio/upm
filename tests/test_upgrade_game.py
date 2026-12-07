@@ -11,9 +11,11 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from riseon.git_process import run_git
 from riseon import config, upgrade_game as up, yaml_migration as yaml
 from riseon.release import dump, sha
 from riseon.validate import Registry
+from tooling_test_support import checkout_snapshot
 
 NAME = "com.riseon.fixture"
 OTHER = "com.riseon.other"
@@ -46,13 +48,10 @@ class UpgradeTests(unittest.TestCase):
         write(self.root, "ProjectSettings/ProjectVersion.txt", "m_EditorVersion: " + config.UNITY_VERSION + "\n")
         write(self.root, "ProjectSettings/ProjectSettings.asset", "bundleVersion: 1.0\nAndroidBundleVersionCode: 17\n")
         write(self.root, ".gitignore", "Temp/\nLibrary/\n")
-        subprocess.run(["git", "init", "-b", "main", str(self.root)], check=True, capture_output=True)
+        run_git("init", "-b", "main", str(self.root), check=True, capture_output=True)
         up.git(self.root, "config", "user.name", "Fixture")
         up.git(self.root, "config", "user.email", "fixture@example.invalid")
         up.git(self.root, "config", "core.autocrlf", "false")
-        # Keep background Git housekeeping out of byte-for-byte read-only assertions.
-        up.git(self.root, "config", "maintenance.auto", "false")
-        up.git(self.root, "config", "gc.auto", "0")
         self.commit()
 
     def save(self):
@@ -67,7 +66,7 @@ class UpgradeTests(unittest.TestCase):
         def fetch(url):
             name = url.split("?")[0].rsplit("/", 1)[-1]
             return self.docs.get(name, {"name": name, "versions": {}})
-        return Registry(up.mappings(self.manifest), fetch=fetch)
+        return Registry(up.mappings(self.manifest), fetch=fetch, sleep=lambda _: None)
 
     def plan(self, **kwargs):
         return up.make_plan(self.root, [NAME], registry=self.registry(), **kwargs)
@@ -78,12 +77,12 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, expected)
 
     def test_plan_is_read_only_and_uses_exact_scope(self):
-        before = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        before = checkout_snapshot(self.root)
         plan = self.plan()
         self.assertTrue(plan["readOnly"])
         self.assertTrue(plan["packages"][0]["ok"])
         self.assertEqual(plan["packages"][0]["target"], "2.0.0")
-        after = {p.relative_to(self.root): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        after = checkout_snapshot(self.root)
         self.assertEqual(before, after)
         merged = up.mappings({"scopedRegistries": self.manifest["scopedRegistries"] + [
             {"url": up.RISEON, "scopes": ["com.riseon"]},
@@ -558,7 +557,7 @@ PrefabInstance:
         import urllib.error
         def failed(url):
             raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
-        registry = Registry(up.mappings(self.manifest), fetch=failed)
+        registry = Registry(up.mappings(self.manifest), fetch=failed, sleep=lambda _: None)
         plan = up.make_plan(self.root, [NAME], version="2.0.0", registry=registry)
         self.assertEqual(plan["packages"][0]["error"], "E_NETWORK")
 

@@ -70,7 +70,7 @@ class ReleaseRegressions(unittest.TestCase):
             payload = json.loads(output.getvalue())
             self.assertEqual(payload['diagnostics'][0]['code'], 'E_ARCHIVE')
             self.assertEqual(json.loads(report.read_bytes()), payload)
-            self.assertIn('E_ARCHIVE', annotations.read_text())
+            self.assertIn('E_ARCHIVE', annotations.read_text(encoding="utf-8"))
 
     def test_r2_04_deep_json(self):
         deep = b'{"extra":' + b'[' * 1100 + b'0' + b']' * 1100 + b'}'

@@ -16,6 +16,7 @@ import urllib.parse
 import urllib.request
 
 from .file_identity import file_identity
+from .git_process import run_git
 from . import config, semver
 from .validate import Registry, read_archive, read_ref, validate_files
 
@@ -38,7 +39,8 @@ def redact(message):
 
 def run(command, *, root=None, check=True, env=None, input=None):
     try:
-        result = subprocess.run(command, cwd=root, env=env, input=input, capture_output=True, timeout=120)
+        runner = (lambda command, **kwargs: run_git(*command[1:], **kwargs)) if command[0] == "git" else subprocess.run
+        result = runner(command, cwd=root, env=env, input=input, capture_output=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ReleaseError("E_COMMAND", f"{command[0]}: {type(error).__name__}", 5) from error
     if check and result.returncode:

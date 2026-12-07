@@ -2,13 +2,13 @@
 import contextlib
 import io
 from pathlib import Path
-import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from test_tooling import encoded, good, write
+from riseon.git_process import run_git
 from riseon import config, sandbox
 from riseon.validate import read_directory, read_worktree
 
@@ -29,7 +29,7 @@ class SandboxSourceTests(unittest.TestCase):
                 write(repo / "pack", {**good(), "ignored-source.txt": b"omit from package"})
                 with (repo / ".gitignore").open("ab") as ignore:
                     ignore.write(b"ignored-source.txt\n")
-                subprocess.run(["git", "init", "-q", str(repo)], check=True, capture_output=True, timeout=30)
+                run_git("init", "-q", str(repo), check=True, capture_output=True, timeout=30)
                 self.assertEqual(read_worktree(sdk), {} if rule.startswith("/") else
                                  {p: data for p, data in sdk_files.items() if not p.endswith(".dll")})
                 self.assertEqual(read_directory(sdk), sdk_files)
@@ -58,7 +58,7 @@ class SandboxSourceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             write(root, {".gitignore": b"*.pass\n", "sdk/credential.pass": b"fixture"})
-            subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True, timeout=30)
+            run_git("init", "-q", str(root), check=True, capture_output=True, timeout=30)
             self.assertEqual(read_worktree(root / "sdk"), {})
             with patch.object(Path, "read_bytes", side_effect=AssertionError("must reject before reading")):
                 with self.assertRaisesRegex(ValueError, "Credential-like"):

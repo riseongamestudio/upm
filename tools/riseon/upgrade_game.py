@@ -9,6 +9,7 @@ from pathlib import Path
 
 from . import compiler_log, config, semver, sandbox
 from .file_identity import file_identity
+from .git_process import run_git
 from .release import atomic, dump, filter_bytes, sha
 from .validate import Registry, valid_dependencies
 
@@ -29,8 +30,7 @@ def fail(code, message, exit_code=3):
 
 
 def git(root, *args, check=True):
-    result = subprocess.run(["git", "--no-optional-locks", "-C", str(root), *args],
-                            capture_output=True, timeout=60)
+    result = run_git(*args, root=root, capture_output=True, timeout=60)
     if check and result.returncode:
         fail("E_GIT", "Git command failed: " + args[0], 4)
     return result

@@ -10,7 +10,7 @@ class BuiltinDependencyTests(unittest.TestCase):
         def fetch(url):
             self.fail('Builtin unexpectedly fetched: '+url)
         report=Report('fixture')
-        Registry(fetch=fetch).check({'com.unity.ugui':'2.0.0'},report,'package.json')
+        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.ugui':'2.0.0'},report,'package.json')
         self.assertEqual(report.exit_code,0)
         self.assertEqual(config.UNITY_BUILTIN_PACKAGES['com.unity.ugui']['dependencies'],{
             'com.unity.modules.ui':'1.0.0','com.unity.modules.imgui':'1.0.0'})
@@ -24,7 +24,7 @@ class BuiltinDependencyTests(unittest.TestCase):
             version=versions[name]
             return {'name':name,'versions':{version:{'name':name,'version':version,'dependencies':{}}}}
         report=Report('fixture')
-        Registry(fetch=fetch).check({'com.unity.render-pipelines.universal':'17.3.0'},report,'package.json')
+        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.render-pipelines.universal':'17.3.0'},report,'package.json')
         self.assertEqual(report.diagnostics,[])
         self.assertEqual(set(calls),{'com.unity.burst','com.unity.mathematics','com.unity.collections','com.unity.searcher'})
 
@@ -35,7 +35,7 @@ class BuiltinDependencyTests(unittest.TestCase):
                 calls.append(url)
                 return {'name':'com.unity.ugui','versions':{}}
             report=Report('fixture')
-            Registry(fetch=fetch).check({'com.unity.ugui':version},report,'package.json')
+            Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.ugui':version},report,'package.json')
             self.assertEqual(report.diagnostics[0].code,'E_DEP_MISSING')
             self.assertEqual(len(calls),1)
 
@@ -44,7 +44,7 @@ class BuiltinDependencyTests(unittest.TestCase):
             name=url.rsplit('/',1)[-1]
             return {'name':name,'versions':{}}
         report=Report('fixture')
-        Registry(fetch=fetch).check({'com.unity.render-pipelines.universal':'17.3.0'},report,'package.json')
+        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.render-pipelines.universal':'17.3.0'},report,'package.json')
         self.assertTrue(report.diagnostics)
         self.assertTrue(all(d.code=='E_DEP_MISSING' for d in report.diagnostics))
 
@@ -56,6 +56,6 @@ class BuiltinDependencyTests(unittest.TestCase):
             return {'name':name,'versions':{'5.4.3':{'name':name,'version':'5.4.3',
                     'dependencies':{'com.unity.ugui':'1.0.0'}}}}
         report=Report('fixture')
-        Registry(fetch=fetch).check({'com.unity.purchasing':'5.4.3'},report,'package.json')
+        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.purchasing':'5.4.3'},report,'package.json')
         self.assertEqual(report.diagnostics,[])
         self.assertEqual(len(calls),1)

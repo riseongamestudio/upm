@@ -1,4 +1,5 @@
 import io
+import gzip
 import json
 from pathlib import Path
 import sys
@@ -32,10 +33,10 @@ class ToolingPinTests(unittest.TestCase):
         folder = self.root / ".github/workflows"
         folder.mkdir(parents=True)
         self.caller = folder / "lint.yml"
-        self.caller.write_text(f"uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@{self.sha}\nwith:\n  tooling-sha: {self.sha}\n")
+        self.caller.write_text(f"uses: riseongamestudio/upm/.github/workflows/pack-lint.yml@{self.sha}\nwith:\n  tooling-sha: {self.sha}\n", encoding="utf-8")
 
     def write_pin(self):
-        (self.root / "riseon-tooling.json").write_text(json.dumps(self.manifest))
+        (self.root / "riseon-tooling.json").write_text(json.dumps(self.manifest), encoding="utf-8")
 
     def verify(self):
         with patch.object(pin, "public_files", return_value=self.files):
@@ -50,9 +51,9 @@ class ToolingPinTests(unittest.TestCase):
             pin.verify(self.root)
 
     def test_caller_or_input_pin_mismatch_is_rejected_before_http(self):
-        original = self.caller.read_text()
+        original = self.caller.read_text(encoding="utf-8")
         for text in (original.replace("@" + self.sha, "@" + "b" * 40), original.replace("tooling-sha: " + self.sha, "tooling-sha: " + "b" * 40)):
-            self.caller.write_text(text)
+            self.caller.write_text(text, encoding="utf-8")
             with patch.object(pin, "public_files") as network, self.assertRaisesRegex(ReleaseError, "E_TOOLING_PIN"):
                 pin.verify(self.root)
             network.assert_not_called()
@@ -103,7 +104,7 @@ class ToolingPinTests(unittest.TestCase):
     def test_public_archive_read_and_duplicate_rejection(self):
         for duplicate in (False, True):
             output = io.BytesIO()
-            with tarfile.open(fileobj=output, mode="w:gz") as archive:
+            with tarfile.open(fileobj=output, mode="w") as archive:
                 directories = {"upm-sha"}
                 for name in self.files:
                     directories.update(parent.as_posix() for parent in Path("upm-sha", name).parents if parent.as_posix() != ".")
@@ -111,17 +112,17 @@ class ToolingPinTests(unittest.TestCase):
                     item = tarfile.TarInfo(name + "/")
                     item.type = tarfile.DIRTYPE
                     archive.addfile(item)
-                for name, value in list(self.files.items()) + ([("pack_release.py", b"duplicate")] if duplicate else []):
+                for name, value in sorted(self.files.items()) + ([("pack_release.py", b"duplicate")] if duplicate else []):
                     item = tarfile.TarInfo("upm-sha/" + name)
                     item.size = len(value)
                     archive.addfile(item, io.BytesIO(value))
-            with patch.object(pin.urllib.request, "urlopen", return_value=io.BytesIO(output.getvalue())):
+            with patch.object(pin.urllib.request, "urlopen", return_value=io.BytesIO(gzip.compress(output.getvalue(), mtime=0))):
                 if duplicate:
                     with self.assertRaisesRegex(ReleaseError, "E_TOOLING_ARCHIVE"):
                         pin.public_files(self.manifest)
                 else:
                     self.assertEqual(pin.public_files(self.manifest), self.files)
-                    with patch.object(pin.urllib.request, "urlopen", return_value=io.BytesIO(output.getvalue())):
+                    with patch.object(pin.urllib.request, "urlopen", return_value=io.BytesIO(gzip.compress(output.getvalue(), mtime=0))):
                         self.assertEqual(pin.verify(self.root)["state"], "PUBLIC_TOOLING_VERIFIED")
 
     def test_network_failure_is_not_verified(self):

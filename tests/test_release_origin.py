@@ -132,7 +132,7 @@ class EffectiveOriginTests(flow.TemporaryFixture):
             else:
                 release.verify_origin(self.root, flow.REPO)
         self.assertEqual(local.read_bytes(), before)
-        self.assertTrue(all(c.args[0][0] == "git" and c.args[0][3:5] == ["remote", "get-url"] for c in commands.call_args_list))
+        self.assertTrue(all(c.args[0][0] == "git" and c.args[0][c.args[0].index("remote"):c.args[0].index("remote") + 2] == ["remote", "get-url"] for c in commands.call_args_list))
 
     def test_custom_core_ssh_command_fails_without_running_it(self):
         release.git(self.root, "config", "remote.origin.url", "git@github-riseon:" + flow.REPO)

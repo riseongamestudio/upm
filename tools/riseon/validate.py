@@ -5,7 +5,6 @@ import io
 import json
 import os
 import re
-import subprocess
 import tarfile
 import tempfile
 import time
@@ -17,6 +16,7 @@ import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
 
+from .git_process import run_git
 from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, semver
 
 
@@ -73,7 +73,7 @@ def safe_path(name):
 
 
 def _git(repo, *args):
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, check=True, timeout=120).stdout
+    return run_git(*args, root=repo, capture_output=True, check=True, timeout=120).stdout
 
 
 def read_worktree(root):
@@ -142,15 +142,14 @@ def read_ref(root, ref):
     # Check sizes before asking Git to materialize any blob.
     if not objects:
         return {}
-    sizes = subprocess.run(
-        ["git", "-C", str(root), "cat-file", "--batch-check=%(objectsize)"],
+    sizes = run_git("cat-file", "--batch-check=%(objectsize)", root=root,
         input=b"\n".join(objects) + b"\n", capture_output=True, check=True, timeout=120).stdout
     values = [int(x) for x in sizes.splitlines()]
     if any(x > config.MAX_FILE_BYTES for x in values) or sum(values) > config.MAX_TOTAL_BYTES:
         raise ValueError("Git blob budget exceeded")
     if not objects:
         return {}
-    data = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"],
+    data = run_git("cat-file", "--batch", root=root,
         input=b"\n".join(objects) + b"\n", capture_output=True, check=True, timeout=120).stdout
     files, offset = {}, 0
     for path in paths:

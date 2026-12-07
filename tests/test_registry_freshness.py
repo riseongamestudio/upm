@@ -20,7 +20,7 @@ class RegistryFreshnessTests(unittest.TestCase):
         def fetch(url):
             calls.append(url)
             return document(url!=URL)
-        registry=Registry(fetch=fetch);report=Report('fixture')
+        registry=Registry(fetch=fetch, sleep=lambda _: None);report=Report('fixture')
         registry.check({NAME:'2.0.0'},report,'package.json')
         self.assertEqual(report.diagnostics,[])
         self.assertEqual(calls[0],URL)
@@ -41,7 +41,7 @@ class RegistryFreshnessTests(unittest.TestCase):
                 calls.append(url)
                 if url==URL:raise urllib.error.HTTPError(url,status,'fixture',{},None)
                 return document(True)
-            report=Report('fixture');Registry(fetch=fetch).check({NAME:'2.0.0'},report,'package.json')
+            report=Report('fixture');Registry(fetch=fetch, sleep=lambda _: None).check({NAME:'2.0.0'},report,'package.json')
             self.assertEqual(report.exit_code,0 if status==404 else 5)
             self.assertEqual(len(calls),2 if status==404 else 1)
 
@@ -71,7 +71,7 @@ class RegistryFreshnessTests(unittest.TestCase):
     def test_bad_refresh_schema_or_identity_stays_fatal(self):
         for bad in ({}, {'name':NAME,'versions':{'2.0.0':{'name':'com.riseon.other','version':'2.0.0'}}}):
             def fetch(url):return document(False) if url==URL else bad
-            report=Report('fixture');Registry(fetch=fetch).check({NAME:'2.0.0'},report,'package.json')
+            report=Report('fixture');Registry(fetch=fetch, sleep=lambda _: None).check({NAME:'2.0.0'},report,'package.json')
             self.assertEqual(report.exit_code,5)
 
     def test_http_fetch_revalidates_and_release_status_uses_same_lookup(self):

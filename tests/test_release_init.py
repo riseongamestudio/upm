@@ -18,8 +18,10 @@ from unittest.mock import patch
 
 from test_tooling import good, write
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from riseon.git_process import run_git
 from riseon import bytes_format, init_pack, release
 from riseon.validate import read_ref
+from tooling_test_support import checkout_snapshot
 
 REPO = "riseongamestudio/Fixture"
 NAME = "com.riseon.fixture"
@@ -36,7 +38,7 @@ def fixture(root, folder="."):
     files["riseon-pack.json"] = release.dump({"schemaVersion": 1, "repository": REPO,
         "packages": [{"name": NAME, "path": folder, "namespace": "RiseOn.Fixture"}]})
     write(root, files)
-    subprocess.run(["git", "init", "-b", "main", str(root)], check=True, capture_output=True)
+    run_git("init", "-b", "main", str(root), check=True, capture_output=True)
     for key, value in [("user.name", "Fixture"), ("user.email", "fixture@example.invalid"), ("core.autocrlf", "false")]:
         release.git(root, "config", key, value)
     release.git(root, "add", "--", *files)
@@ -86,7 +88,8 @@ class PublisherTests(TemporaryFixture):
 
     @staticmethod
     def real_run(command, **kwargs):
-        return subprocess.run(command, cwd=kwargs.get("root"), capture_output=True, check=kwargs.get("check", True), timeout=120)
+        runner = (lambda command, **options: run_git(*command[1:], **options)) if command[0] == "git" else subprocess.run
+        return runner(command, cwd=kwargs.get("root"), capture_output=True, check=kwargs.get("check", True), timeout=120)
 
     def fake_run(self, command, **kwargs):
         self.commands.append(command)
@@ -263,7 +266,7 @@ class PublisherTests(TemporaryFixture):
         state = json.loads(receipt.read_bytes())
         self.assertEqual(state["state"], "ASSET_PUBLISHED")
         self.assertEqual(state["indexState"], "INDEX_REQUEST_FAILED")
-        self.assertNotIn("fixture-token", receipt.read_text())
+        self.assertNotIn("fixture-token", receipt.read_text(encoding="utf-8"))
 
     def test_custom_registry_mapping_shared_by_raw_archive_and_existing_asset(self):
         files = dict(self.files)
@@ -375,7 +378,7 @@ class InitTests(TemporaryFixture):
         skeleton["README.md"] = b"\xef\xbb\xbf" + skeleton["README.md"].replace(b"\n", b"\r\n")
         skeleton[".gitignore"] = b".riseon-state/\n.riseon-cache/\n"
         write(self.template, skeleton)
-        subprocess.run(["git", "init", "-b", "main", str(self.template)], capture_output=True, check=True)
+        run_git("init", "-b", "main", str(self.template), capture_output=True, check=True)
         for key, value in [("user.name", "Fixture"), ("user.email", "fixture@example.invalid"), ("core.autocrlf", "false")]:
             release.git(self.template, "config", key, value)
         release.git(self.template, "add", "--", *skeleton)
@@ -450,10 +453,10 @@ class InitTests(TemporaryFixture):
                 self.assertEqual(list(self.root.iterdir()), [path])
 
     def git_checkout(self):
-        subprocess.run(["git", "init", "-b", "main", str(self.root)], capture_output=True, check=True)
+        run_git("init", "-b", "main", str(self.root), capture_output=True, check=True)
         for key, value in [("user.name", "Fixture"), ("user.email", "fixture@example.invalid"), ("core.autocrlf", "true")]:
             release.git(self.root, "config", key, value)
-        files = [p for p in self.root.rglob("*") if p.is_file() and ".git" not in p.parts and ".riseon-state" not in p.parts]
+        files = sorted(p for p in self.root.rglob("*") if p.is_file() and ".git" not in p.parts and ".riseon-state" not in p.parts)
         for path in files:
             if path.suffix != ".cs":
                 path.write_bytes(path.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", b"\r\n"))
@@ -465,12 +468,12 @@ class InitTests(TemporaryFixture):
         init_pack.initialize(self.args())
         (self.root / "Runtime.meta").write_bytes(b"guid: unique-guid\r\n")
         self.git_checkout()
-        before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file() and ".git" not in p.parts}
+        before = checkout_snapshot(self.root)
         for dry_run in (True, False):
             state = init_pack.initialize(self.args(dry_run=dry_run))
             self.assertFalse(state["files"])
             self.assertEqual(state["state"], "DRY_RUN" if dry_run else "ALREADY_INITIALIZED")
-        self.assertEqual(before, {p: p.read_bytes() for p in before})
+        self.assertEqual(before, checkout_snapshot(self.root))
         self.assertFalse(release.git(self.root, "status", "--porcelain").stdout)
 
     def test_windows_clone_preserves_pinned_launcher_bytes(self):
@@ -478,13 +481,13 @@ class InitTests(TemporaryFixture):
         expected = (Path(__file__).resolve().parents[1] / "tools/riseon.py").read_bytes()
         (self.root / "tools").mkdir()
         (self.root / "tools/riseon.py").write_bytes(expected)
-        subprocess.run(["git", "init", "-b", "main", str(self.root)], capture_output=True, check=True)
+        run_git("init", "-b", "main", str(self.root), capture_output=True, check=True)
         for key, value in [("user.name", "Fixture"), ("user.email", "fixture@example.invalid"), ("core.autocrlf", "true")]:
             release.git(self.root, "config", key, value)
         release.git(self.root, "add", "--", ".")
         release.git(self.root, "commit", "-m", "Initialize launcher fixture")
         clone = Path(self.temp.name) / "windows clone"
-        subprocess.run(["git", "-c", "core.autocrlf=true", "clone", str(self.root), str(clone)], capture_output=True, check=True)
+        run_git("-c", "core.autocrlf=true", "clone", str(self.root), str(clone), capture_output=True, check=True)
         self.assertEqual((clone / "tools/riseon.py").read_bytes(), expected)
 
     def test_init_autocrlf_add_package_preserves_existing_guids(self):
@@ -768,13 +771,10 @@ class ReleaseFlowTests(TemporaryFixture):
 
     def check_converted_release(self):
         before = {p: (self.root / p).read_bytes() for p in ("package.json", "README.md", "CHANGELOG.md")}
-        gitdir = Path(self.real_git(self.root, "rev-parse", "--absolute-git-dir").stdout.decode().strip())
-        objects = set((gitdir / "objects").rglob("*"))
-        index = (gitdir / "index").read_bytes()
+        checkout = checkout_snapshot(self.root)
         planned = release.release_command(self.args(dry_run=True))
         self.assertEqual(planned["before"], {p: release.sha(data) for p, data in before.items()})
-        self.assertEqual(index, (gitdir / "index").read_bytes())
-        self.assertEqual(objects, set((gitdir / "objects").rglob("*")))
+        self.assertEqual(checkout, checkout_snapshot(self.root))
         self.assertFalse(release.journal_path(self.root, NAME, "1.0.1").exists())
         self.assertEqual(before, {p: (self.root / p).read_bytes() for p in before})
         self.failure_phase = "after-commit"

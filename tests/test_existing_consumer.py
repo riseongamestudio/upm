@@ -36,7 +36,7 @@ class ExistingConsumerTests(unittest.TestCase):
                 self.assertNotIn("-createProject", arguments)
                 log.write_bytes(b"Import completed successfully\n")
                 if "-riseonAssetResult" in arguments:
-                    Path(arguments[arguments.index("-riseonAssetResult") + 1]).write_text('{"ok": true}')
+                    Path(arguments[arguments.index("-riseonAssetResult") + 1]).write_text('{"ok": true}', encoding="utf-8")
                 return 0
             with patch.object(consumer, "run_unity", side_effect=unity) as run, patch.object(consumer, "registry_bytes", return_value={}) as registry:
                 self.assertEqual(consumer.check(args), 0)
@@ -59,7 +59,7 @@ class ExistingConsumerTests(unittest.TestCase):
                 if case == "odin-source": args.odin_source = Path(temp)
                 if case == "manifest":
                     args.manifest = Path(temp) / "other.json"
-                    args.manifest.write_text('{"dependencies":{"com.riseon.fixture":"1.0.0"}}')
+                    args.manifest.write_text('{"dependencies":{"com.riseon.fixture":"1.0.0"}}', encoding="utf-8")
                 with patch.object(consumer, "run_unity") as run, self.assertRaises(ValueError):
                     consumer.check(args)
                 run.assert_not_called()

@@ -91,7 +91,7 @@ class ValidatorRegressions(unittest.TestCase):
         files = good(); files['riseon-pack.json'] = encoded({'schemaVersion': 1, 'repository': 'riseongamestudio/Fixture', 'packages': [{'path': '.', 'name': 'com.riseon.fixture', 'namespace': 'RiseOn.Fixture'}]})
         report = validate_files(files, repository='riseongamestudio/Other')
         self.assertTrue({'E_CONFIG', 'E_REPOSITORY', 'E_DOC_URL'}.issubset({x.code for x in report.diagnostics}))
-        workflow = Path('.github/workflows/pack-lint.yml').read_text(encoding='utf-8')
+        workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/pack-lint.yml').read_text(encoding='utf-8')
         commands = [line for line in workflow.splitlines() if 'run: python .upm/tools/riseon/cli.py check' in line]
         self.assertEqual(len(commands), 2)
         self.assertTrue(all('--repository "$GITHUB_REPOSITORY"' in line for line in commands))
@@ -105,7 +105,7 @@ class ValidatorRegressions(unittest.TestCase):
     def test_r10_module_contract(self):
         calls = []
         for name, version, valid in [('com.unity.modules.androidjni', '1.0.0', True), ('com.unity.modules.doesnotexist', '1.0.0', False), ('com.unity.modules.audio', '2.0.0', False)]:
-            report = Report('fixture'); Registry(fetch=lambda url: calls.append(url)).check({name: version}, report, 'package.json')
+            report = Report('fixture'); Registry(fetch=lambda url: calls.append(url), sleep=lambda _: None).check({name: version}, report, 'package.json')
             self.assertEqual(report.exit_code == 0, valid)
         self.assertEqual(calls, [])
         self.assertIn('com.unity.modules.audio', config.UNITY_MODULES)

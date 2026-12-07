@@ -1,10 +1,10 @@
 import hashlib
 from pathlib import Path
-import subprocess
 import tempfile
 import unittest
 
 from test_tooling import good, tgz, write
+from riseon.git_process import run_git
 from riseon.validate import read_archive, read_ref, read_worktree, validate_files
 
 
@@ -87,9 +87,9 @@ class AndroidLibraryTests(unittest.TestCase):
             repo = Path(directory, "repo")
             repo.mkdir()
             write(repo, files)
-            subprocess.run(["git", "init", "-q", str(repo)], check=True, timeout=30)
-            subprocess.run(["git", "-C", str(repo), "-c", "core.autocrlf=false", "add", "--", *files], check=True, timeout=30, capture_output=True)
-            subprocess.run(["git", "-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], check=True, timeout=30)
+            run_git("init", "-q", str(repo), check=True, timeout=30)
+            run_git("-C", str(repo), "-c", "core.autocrlf=false", "add", "--", *files, check=True, timeout=30, capture_output=True)
+            run_git("-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture", check=True, timeout=30)
             archive = Path(directory, "fixture.tgz")
             archive.write_bytes(tgz({"package/" + p: data for p, data in files.items()}))
             for kind, actual in (("worktree", read_worktree(repo)), ("ref", read_ref(repo, "HEAD")), ("archive", read_archive(archive))):

@@ -1,6 +1,7 @@
 """Exercise archive readers and cold launchers with real bundle bytes."""
 import importlib.util
 import io
+import gzip
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -12,10 +13,12 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from riseon.git_process import run_git
 from riseon import analyzers as ana, tooling_pin
 from riseon.release import ReleaseError
 from test_analyzers import fixture
 from test_tooling import write
+from tooling_test_support import checkout_snapshot as snapshot
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("canonical_launcher", ROOT / "tools/riseon.py")
@@ -25,7 +28,7 @@ SPEC.loader.exec_module(launcher)
 
 def archive_bytes(files, extra=()):
     output = io.BytesIO()
-    with tarfile.open(fileobj=output, mode="w:gz") as archive:
+    with tarfile.open(fileobj=output, mode="w") as archive:
         directories = {"upm-sha"}
         for name in files:
             directories.update(str(parent) for parent in PurePosixPath("upm-sha", name).parents if str(parent) != ".")
@@ -33,13 +36,13 @@ def archive_bytes(files, extra=()):
             item = tarfile.TarInfo(name + "/")
             item.type = tarfile.DIRTYPE
             archive.addfile(item)
-        for name, value in files.items():
+        for name, value in sorted(files.items()):
             item = tarfile.TarInfo("upm-sha/" + name)
             item.size = len(value)
             archive.addfile(item, io.BytesIO(value))
         for item, value in extra:
             archive.addfile(item, io.BytesIO(value) if value is not None else None)
-    return output.getvalue()
+    return gzip.compress(output.getvalue(), mtime=0)
 
 
 class ToolingBootstrapTests(unittest.TestCase):
@@ -68,11 +71,10 @@ class ToolingBootstrapTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             write(root / "source", dict(self.files, **{".gitattributes": b"* -text\n"}))
-            subprocess.run(["git", "init", "-q", str(root / "source")], check=True, capture_output=True)
-            subprocess.run(["git", "-C", str(root / "source"), "add", "."], check=True, capture_output=True)
-            subprocess.run(["git", "-C", str(root / "source"), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-                            "commit", "-qm", "fixture"], check=True, capture_output=True)
-            data = subprocess.check_output(["git", "-C", str(root / "source"), "archive", "--format=tar.gz", "--prefix=upm-sha/", "HEAD"])
+            run_git("init", "-q", str(root / "source"), check=True, capture_output=True)
+            run_git("-C", str(root / "source"), "add", ".", check=True, capture_output=True)
+            run_git("-C", str(root / "source"), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture", check=True, capture_output=True)
+            data = run_git("-C", str(root / "source"), "archive", "--format=tar.gz", "--prefix=upm-sha/", "HEAD", check=True, stdout=subprocess.PIPE).stdout
             with tarfile.open(fileobj=io.BytesIO(data), mode="r:gz") as archive:
                 self.assertTrue(any(member.isdir() and member.name.startswith("upm-sha/tools/analyzers/") for member in archive))
             with patch.object(launcher.urllib.request, "urlopen", return_value=io.BytesIO(data)):
@@ -144,10 +146,9 @@ class ToolingBootstrapTests(unittest.TestCase):
             files["tools/riseon.py"] = self.files["tools/riseon.py"]
             files["riseon-tooling.json"] = json.dumps(self.pin).encode()
             write(root, files)
-            subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
-            subprocess.run(["git", "-C", str(root), "add", "."], check=True, capture_output=True)
-            subprocess.run(["git", "-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
-                            "commit", "-qm", "fixture"], check=True, capture_output=True)
+            run_git("init", "-q", str(root), check=True, capture_output=True)
+            run_git("-C", str(root), "add", ".", check=True, capture_output=True)
+            run_git("-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture", check=True, capture_output=True)
             before = snapshot(root)
             data = archive_bytes(self.files)
             for arguments in (["check", "--root", str(root), "--all", "--worktree"],
@@ -158,10 +159,6 @@ class ToolingBootstrapTests(unittest.TestCase):
                     network.assert_called_once()
                 self.assertEqual(snapshot(root), before)
                 self.assertFalse((root / ".riseon-cache").exists())
-
-
-def snapshot(root):
-    return {p.relative_to(root).as_posix(): p.read_bytes() if p.is_file() else None for p in root.rglob("*")}
 
 
 if __name__ == "__main__":

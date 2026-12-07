@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 
 from test_tooling import write
+from tooling_test_support import checkout_snapshot
 import test_tooling_pin
 from riseon import tooling_pin
 from riseon.cli import create_parser
@@ -31,10 +32,10 @@ class ToolingUpdateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             args, files = self.fixture(root)
-            before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            before = checkout_snapshot(root)
             with patch.object(tooling_pin, "read_ref", return_value=files), contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(tooling_pin.update(args), 0)
-                self.assertEqual(before, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()})
+                self.assertEqual(before, checkout_snapshot(root))
                 args.apply = True
                 self.assertEqual(tooling_pin.update(args), 0)
                 output = io.StringIO()
@@ -62,7 +63,7 @@ class ToolingUpdateTests(unittest.TestCase):
             root = Path(temp)
             args, files = self.fixture(root)
             args.apply = True
-            before = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            before = checkout_snapshot(root)
             actual = tooling_pin.atomic
             count = 0
             def fail_once(path, content):
@@ -73,4 +74,4 @@ class ToolingUpdateTests(unittest.TestCase):
                 actual(path, content)
             with patch.object(tooling_pin, "read_ref", return_value=files), patch.object(tooling_pin, "atomic", side_effect=fail_once), self.assertRaises(OSError):
                 tooling_pin.update(args)
-            self.assertEqual(before, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()})
+            self.assertEqual(before, checkout_snapshot(root))

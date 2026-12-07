@@ -10,6 +10,7 @@ from pathlib import Path
 
 from . import asset_import, compiler_log, config, semver
 from .file_identity import file_identity
+from .git_process import run_git
 from .validate import read_directory, read_worktree
 
 UNITY_VERSION = config.UNITY_VERSION
@@ -74,7 +75,7 @@ def create(args):
         source = Path(source).resolve()
         if file_identity(output, output).is_relative_to(file_identity(source, output)):
             raise ValueError("Sandbox must be outside every source package")
-        repo = subprocess.run(["git", "-C", str(source), "rev-parse", "--show-toplevel"], capture_output=True, timeout=30)
+        repo = run_git("rev-parse", "--show-toplevel", root=source, capture_output=True, timeout=30)
         if repo.returncode == 0 and file_identity(output, output).is_relative_to(file_identity(os.fsdecode(repo.stdout).strip(), source)):
             raise ValueError("Sandbox must be outside the source Git repository")
         snapshot = read_worktree(source)

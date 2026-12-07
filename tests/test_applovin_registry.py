@@ -22,7 +22,7 @@ class AppLovinRegistryTests(unittest.TestCase):
             deps = {"com.google.external-dependency-manager": "1.2.182"} if name == "com.applovin.mediation.ads" else {}
             return {"name": name, "versions": {version: {"name": name, "version": version, "dependencies": deps}}}
         report = Report("fixture")
-        Registry(fetch=fetch).check({"com.applovin.mediation.ads": "8.6.5"}, report, "Max/package.json")
+        Registry(fetch=fetch, sleep=lambda _: None).check({"com.applovin.mediation.ads": "8.6.5"}, report, "Max/package.json")
         self.assertEqual(report.diagnostics, [])
         self.assertEqual(calls, ["https://unity.packages.applovin.com/com.applovin.mediation.ads",
                                  "https://package.openupm.com/com.google.external-dependency-manager"])
@@ -33,7 +33,7 @@ class AppLovinRegistryTests(unittest.TestCase):
             calls.append(url)
             return {"name": "com.applovin.mediation.ads", "versions": {}}
         report = Report("fixture")
-        Registry(fetch=fetch).check({"com.applovin.mediation.ads": "8.6.5"}, report, "package.json")
+        Registry(fetch=fetch, sleep=lambda _: None).check({"com.applovin.mediation.ads": "8.6.5"}, report, "package.json")
         self.assertEqual([d.code for d in report.diagnostics], ["E_DEP_MISSING"])
         self.assertEqual(calls, ["https://unity.packages.applovin.com/com.applovin.mediation.ads"])
 

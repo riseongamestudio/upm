@@ -1,11 +1,11 @@
 ﻿"""Unity-generated tooling sidecars follow their source in every reader."""
 import hashlib
 from pathlib import Path
-import subprocess
 import tempfile
 import unittest
 
 from test_tooling import good, write, tgz
+from riseon.git_process import run_git
 from riseon.validate import _meta, Report, read_worktree, read_ref, read_archive
 
 
@@ -22,9 +22,9 @@ class ToolingMetaTests(unittest.TestCase):
                 files.update({".gitignore": b"__pycache__/\n**/__pycache__.meta\n",
                               prefix + "tools/riseon.py": b"# launcher\n"})
                 write(root, files)
-                subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
-                subprocess.run(["git", "-C", str(root), "add", "."], check=True, capture_output=True)
-                subprocess.run(["git", "-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], check=True, capture_output=True)
+                run_git("init", "-q", str(root), check=True, capture_output=True)
+                run_git("-C", str(root), "add", ".", check=True, capture_output=True)
+                run_git("-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture", check=True, capture_output=True)
                 write(root, {prefix + "tools/__pycache__/riseon.pyc": b"cache",
                              prefix + "tools/__pycache__.meta": sidecar("cache")})
                 archive = Path(temp) / "fixture.tgz"
@@ -42,7 +42,7 @@ class ToolingMetaTests(unittest.TestCase):
                 _meta(read_worktree(root), prefix, report, "worktree")
                 self.assertEqual([(d.path, d.message) for d in report.diagnostics], [(orphan, "Orphan .meta")])
                 # Force-tracked ignored artifacts remain visible, just as in a ref/archive.
-                subprocess.run(["git", "-C", str(root), "add", "-f", prefix + "tools/__pycache__.meta"], check=True, capture_output=True)
+                run_git("-C", str(root), "add", "-f", prefix + "tools/__pycache__.meta", check=True, capture_output=True)
                 self.assertIn(prefix + "tools/__pycache__.meta", read_worktree(root))
 
     def test_worktree_has_no_name_based_exclusions_and_respects_deletions(self):
@@ -51,8 +51,8 @@ class ToolingMetaTests(unittest.TestCase):
             files = {"tools/__pycache__/source.py": b"source", "Library/source.txt": b"source"}
             write(root, files)
             self.assertEqual(read_worktree(root), files)
-            subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
-            subprocess.run(["git", "-C", str(root), "add", "."], check=True, capture_output=True)
+            run_git("init", "-q", str(root), check=True, capture_output=True)
+            run_git("-C", str(root), "add", ".", check=True, capture_output=True)
             self.assertEqual(read_worktree(root), files)
             (root / "Library/source.txt").unlink()
             self.assertEqual(read_worktree(root), {"tools/__pycache__/source.py": b"source"})
@@ -75,9 +75,9 @@ class ToolingMetaTests(unittest.TestCase):
                             files[prefix + orphan + ".meta"] = sidecar(orphan)
                     root = Path(temp) / "source"
                     write(root, files)
-                    subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
-                    subprocess.run(["git", "-C", str(root), "add", "."], check=True, capture_output=True)
-                    subprocess.run(["git", "-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], check=True, capture_output=True)
+                    run_git("init", "-q", str(root), check=True, capture_output=True)
+                    run_git("-C", str(root), "add", ".", check=True, capture_output=True)
+                    run_git("-C", str(root), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture", check=True, capture_output=True)
                     archive = Path(temp) / "fixture.tgz"
                     archive.write_bytes(tgz({"package/" + p.removeprefix(prefix): v for p, v in files.items()}))
                     for kind, snapshot, base in (("worktree", read_worktree(root), prefix), ("ref", read_ref(root, "HEAD"), prefix), ("archive", read_archive(archive), "")):

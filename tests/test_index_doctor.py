@@ -1,5 +1,6 @@
 """Offline consumer/deployment/doctor contract regressions; no remote writes."""
 import io
+import gzip
 import json
 import os
 from pathlib import Path
@@ -23,14 +24,14 @@ SITE = "https://registry.test"
 def archive(name=NAME, version="1.0.0", entries=None):
     out = io.BytesIO()
     values = {"package/package.json":index.encoded({"name":name, "version":version, "dependencies":{}})} if entries is None else entries
-    with tarfile.open(fileobj=out, mode="w:gz") as tar:
-        for path, data in values.items():
+    with tarfile.open(fileobj=out, mode="w") as tar:
+        for path, data in sorted(values.items()):
             info = tarfile.TarInfo(path)
             if data is None:
                 info.type, info.linkname, data = tarfile.SYMTYPE, "../outside", b""
             info.size = len(data)
             tar.addfile(info, io.BytesIO(data))
-    return out.getvalue()
+    return gzip.compress(out.getvalue(), mtime=0)
 
 
 def asset(version="1.0.0", identity=1, data=None, name=NAME):
@@ -305,7 +306,7 @@ class IndexTests(FixtureBase, unittest.TestCase):
             code = index.main([str(self.site),"--staging",str(self.root/"cli"),"--sources",str(self.sources),"--bootstrap","--report",str(report)])
         self.assertEqual(code,0)
         self.assertEqual(json.loads(report.read_bytes())["exitCode"],8)
-        self.assertIn("partial=1",output.read_text())
+        self.assertIn("partial=1",output.read_text(encoding="utf-8"))
 
 
 class HttpTests(unittest.TestCase):

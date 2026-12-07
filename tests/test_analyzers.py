@@ -14,6 +14,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from riseon.git_process import run_git
 from riseon import analyzers as ana, bytes_format, config, tooling_pin
 from riseon.cli import main
 from riseon.validate import Report, read_ref, read_worktree, validate_files
@@ -252,14 +253,14 @@ class AnalyzerBuildTests(unittest.TestCase):
                              "DLL must contain only the reproducible marker, without CodeView/PDB checksum metadata")
             self.assertFalse((Path(initial) / "Generator~/bin/Release/netstandard2.0/RiseOn.Scene.Analyzers.pdb").exists())
             write(root, files)
-            subprocess.run(["git", "init", "-q", root], check=True)
-            subprocess.run(["git", "-C", root, "add", "."], check=True, capture_output=True)
-            subprocess.run(["git", "-C", root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], check=True)
+            run_git("init", "-q", root, check=True)
+            run_git("-C", root, "add", ".", check=True, capture_output=True)
+            run_git("-C", root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture", check=True)
             baseline = read_ref(root, "HEAD")
             before = read_worktree(root)
             result = ana.run_checks(root, files, settings, dotnet=dotnet, baseline=baseline)
             self.assertTrue(result["ok"], json.dumps(result, indent=2))
-            self.assertEqual(result["analyzers"][0]["builtSha256"], (FIXTURE / "binary-sha256.txt").read_text().strip(), "Pinned fixture DLL must be identical on Windows and Linux")
+            self.assertEqual(result["analyzers"][0]["builtSha256"], (FIXTURE / "binary-sha256.txt").read_text(encoding="utf-8").strip(), "Pinned fixture DLL must be identical on Windows and Linux")
             self.assertIn("cases passed", result["analyzers"][0]["steps"][-1]["log"])
             print("Analyzer fixture SHA-256: " + result["analyzers"][0]["builtSha256"] + "; " + result["analyzers"][0]["steps"][-1]["log"].strip())
             self.assertEqual(read_worktree(root), before)

@@ -15,7 +15,7 @@ import pages_verify as pages
 
 class PagesVerificationTests(unittest.TestCase):
     def test_failed_deploy_reuses_the_successful_build_output(self):
-        workflow = yaml.load((Path(__file__).resolve().parents[1] / ".github/workflows/index.yml").read_text(),
+        workflow = yaml.load((Path(__file__).resolve().parents[1] / ".github/workflows/index.yml").read_text(encoding="utf-8"),
                              Loader=yaml.BaseLoader)
         build, deploy = (workflow["jobs"][name] for name in ("build", "deploy"))
         self.assertEqual(deploy["needs"], "build")
@@ -42,7 +42,7 @@ class PagesVerificationTests(unittest.TestCase):
             (root / "com.fixture").write_bytes(b"packument")
             (root / "vendor-sdk").write_bytes(b"vendor packument")
             revision = pages.index.revision(pages.index.snapshot_files(root))
-            (root / "-/revision.json").write_text(json.dumps({"revision": revision}))
+            (root / "-/revision.json").write_text(json.dumps({"revision": revision}), encoding="utf-8")
             (root / "-/deployed.json").write_bytes(b"old receipt")
             files = pages.expected_files(root, revision)
             self.assertEqual(set(files), {"com.fixture", "vendor-sdk", "-/revision.json"})

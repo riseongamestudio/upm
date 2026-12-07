@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import io
+import gzip
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -14,6 +15,7 @@ import urllib.error
 import urllib.parse
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from riseon.git_process import run_git
 from riseon import bytes_format, config, semver
 from riseon.sandbox import no_odin_errors
 from riseon.validate import Registry, Report, read_archive, read_ref, read_worktree, validate_files
@@ -66,8 +68,8 @@ def write(root, files):
 
 def tgz(members):
     stream = io.BytesIO()
-    with tarfile.open(fileobj=stream, mode="w:gz") as archive:
-        for name, data in members.items():
+    with tarfile.open(fileobj=stream, mode="w") as archive:
+        for name, data in sorted(members.items()):
             member = tarfile.TarInfo(name)
             if data is None:
                 member.type = tarfile.SYMTYPE
@@ -76,7 +78,7 @@ def tgz(members):
             else:
                 member.size = len(data)
                 archive.addfile(member, io.BytesIO(data))
-    return stream.getvalue()
+    return gzip.compress(stream.getvalue(), mtime=0)
 
 
 class SemVerTests(unittest.TestCase):
@@ -217,9 +219,9 @@ class SourceTests(unittest.TestCase):
     def test_raw_git_worktree_archive_spaces_unicode(self):
         with tempfile.TemporaryDirectory(prefix="riseon space é ") as root:
             files = good(); write(root, files)
-            subprocess.run(["git", "init", "-q", root], check=True)
-            subprocess.run(["git", "-C", root, "-c", "core.autocrlf=true", "add", "."], check=True)
-            subprocess.run(["git", "-C", root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture"], check=True)
+            run_git("init", "-q", root, check=True)
+            run_git("-C", root, "-c", "core.autocrlf=true", "add", ".", check=True)
+            run_git("-C", root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "-qm", "fixture", check=True)
             self.assertEqual(read_worktree(root), files)
             self.assertEqual(read_ref(root, "HEAD"), files)
             with self.assertRaises(subprocess.CalledProcessError):
@@ -258,7 +260,7 @@ class DependencyTests(unittest.TestCase):
             name = url.rsplit("/", 1)[-1]; calls.append(name)
             return {"name": name, "versions": {"1.0.0": {"name": name, "version": "1.0.0", "dependencies": {"com.riseon.child": "1.0.0"}}}}
         report = Report("fixture")
-        Registry(fetch=fetch).check({"com.riseon.parent": "1.0.0"}, report, "package.json")
+        Registry(fetch=fetch, sleep=lambda _: None).check({"com.riseon.parent": "1.0.0"}, report, "package.json")
         self.assertEqual(report.exit_code, 0)
         self.assertEqual(calls, ["com.riseon.parent", "com.riseon.child"])
 
@@ -267,14 +269,14 @@ class DependencyTests(unittest.TestCase):
             def fetch(url):
                 raise urllib.error.HTTPError(url, status, "fixture", {}, None)
             report = Report("fixture")
-            Registry(fetch=fetch).check({"com.riseon.missing": "1.0.0"}, report, "package.json")
+            Registry(fetch=fetch, sleep=lambda _: None).check({"com.riseon.missing": "1.0.0"}, report, "package.json")
             with self.subTest(status=status):
                 self.assertEqual(report.diagnostics[0].code, "E_DEP_MISSING" if status == 404 else "E_DEP_FETCH")
                 self.assertEqual(report.exit_code, 3 if status == 404 else 5)
 
     def test_timeout_missing_schema(self):
         for fetch in [lambda url: {}, lambda url: (_ for _ in ()).throw(TimeoutError())]:
-            report = Report("fixture"); Registry(fetch=fetch).check({"com.riseon.fixture": "1.0.0"}, report, "package.json")
+            report = Report("fixture"); Registry(fetch=fetch, sleep=lambda _: None).check({"com.riseon.fixture": "1.0.0"}, report, "package.json")
             self.assertEqual(report.exit_code, 5)
 
     def test_longest_scope(self):
