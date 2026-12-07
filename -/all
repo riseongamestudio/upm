@@ -175,10 +175,10 @@
   "version": "2.0.0"
  },
  "com.riseon.audio.scene": {
-  "date": "2026-12-06T10:44:53+00:00",
+  "date": "2026-12-07T03:57:33+00:00",
   "description": "SceneId-based background music adapter for RiseOn Audio and Scene",
   "name": "com.riseon.audio.scene",
-  "version": "1.0.1"
+  "version": "2.0.0"
  },
  "com.riseon.auth": {
   "date": "2026-12-07T03:33:34+00:00",
