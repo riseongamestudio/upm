@@ -77,11 +77,12 @@ def _git(repo, *args):
 
 
 def read_worktree(root):
-    """Read the proposed Git snapshot, or the full source when outside Git."""
+    """Read current bytes of Git index members, or full source outside Git."""
     root = Path(root).resolve()
     if any((parent / ".git").exists() for parent in (root, *root.parents)):
-        # Keep tracked files even when ignored; include new files Git would accept.
-        paths = set(_git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", ".").decode("utf-8", errors="strict").split("\0")) - {""}
+        # The index defines ownership; workspace checkouts/caches are not sources.
+        # Staged additions and ignored tracked files still use their current bytes.
+        paths = set(_git(root, "ls-files", "--cached", "-z", "--", ".").decode("utf-8", errors="strict").split("\0")) - {""}
         return _read_source_paths(root, paths)
     return read_directory(root)
 

@@ -15,7 +15,7 @@ Scaffold tạo project `Generator~/`, project test `Generator~/Tests/`, hai lock
 
 Tác giả dùng .NET SDK **8.0.408**, Python 3.11+ và requirements của tooling. Project import props từ bundle đã pin; props compile helper trực tiếp vào DLL pack, target netstandard2.0, C#9, Roslyn **4.3.0**, deterministic, PathMap ổn định và `DebugType=none` cho DLL analyzer. Tác giả giữ cấu hình này để DLL không chứa ID/checksum Portable PDB phụ thuộc runtime chạy compiler; SDK pin không khóa runtime patch mà host chọn. DLL analyzer không có PDB để debug vào source; diagnostic vẫn trỏ tới source của consumer. Test là executable net8.0 dùng Roslyn 4.3.0. Tác giả không thêm dependency DLL helper/Roslyn/Unity SDK vào package Unity.
 
-Tác giả cập nhật inventory và danh sách `inputs` sau khi sửa source, rồi review fingerprints trước khi ghi manifest:
+Trong repo Git, tác giả chạy `git add` cho file mới do scaffold tạo và các source/input mới trước khi fingerprint hoặc build. Index xác định file thuộc pack; các lệnh worktree đọc bytes hiện tại, gồm thay đổi chưa stage của file đã track. Tác giả cập nhật inventory và danh sách `inputs` sau khi sửa source, rồi review fingerprints trước khi ghi manifest:
 
 ```powershell
 python <upm>/tools/riseon/cli.py analyzers fingerprint --root <repo-pack> --pack com.riseon.scene --dry-run

@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Người kiểm pack ở gốc hoặc monorepo không bị checkout tooling, cache hay thư mục tạm chưa track trong workspace làm lỗi lint. Fixture chạy lệnh reusable lint với checkout lồng thật trên cả hai layout và giữ kiểm bytes hiện tại của nguồn đã stage/track.
+
 - Người chạy analyzer không còn bị dotnet first-run thêm thư mục tạm vào PATH tài khoản hay tạo chứng chỉ phát triển; cấu hình NuGet được cô lập. Lệnh riseon tự xóa một lần mỗi máy đúng mục PATH/profile do analyzer cũ tạo khi thư mục đã mất, giữ nguyên các mục khác và báo số mục đã dọn. Test bảo vệ cài đặt tài khoản trước/sau công cụ thật.
 
 - Người dùng tooling chạy Git qua helper tắt auto gc/maintenance và optional locks cho từng tiến trình, không sửa cấu hình checkout; fixture so HEAD, refs, index, status và cây làm việc nên không báo lỗi khi Git đổi lock hoặc cách lưu object.
@@ -10,7 +12,7 @@
 
 - Người kiểm sandbox có Odin dùng đầy đủ SDK từ `--odin-source` dù thư mục hoặc DLL bị Git ignore, giữ kiểm an toàn và budget của nguồn; snapshot package vẫn theo policy Git. Người nghiệm thu đọc hướng dẫn no-Odin theo đúng diagnostic, inventory, exit, termination và import gate hiện tại cùng giới hạn phân loại log.
 
-- Người kiểm worktree dùng tập file Git đã track hoặc chưa bị ignore, giữ kiểm file đã track khớp ignore và sidecar mồ côi thật; cache Python/sidecar bị ignore không còn gây E_META giả. Launcher và entrypoint publisher tắt bytecode trước import.
+- Người kiểm worktree dùng tập file Git thuộc Git index, gồm file mới đã stage, giữ kiểm file đã track khớp ignore và sidecar mồ côi thật; cache Python/sidecar bị ignore không còn gây E_META giả. Launcher và entrypoint publisher tắt bytecode trước import.
 - Người phát hành nhận diagnostic C# đúng định dạng trong consumer/sandbox/upgrade; nhiễu Unity ILPP như “Pipe is broken” không còn làm no-Odin đỏ giả. Kiểm exit code, Requirements, assembly và import asset vẫn chạy riêng.
 
 - Người kiểm giữ sidecar Unity hợp lệ của tooling; validator miễn theo cặp nguồn/sidecar trong worktree, Git ref và archive, vẫn báo sidecar thật sự mồ côi. Người bảo trì không phát hành version package cho thay đổi tooling này.

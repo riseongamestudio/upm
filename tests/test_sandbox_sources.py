@@ -30,6 +30,7 @@ class SandboxSourceTests(unittest.TestCase):
                 with (repo / ".gitignore").open("ab") as ignore:
                     ignore.write(b"ignored-source.txt\n")
                 run_git("init", "-q", str(repo), check=True, capture_output=True, timeout=30)
+                run_git("add", ".", root=repo, check=True, capture_output=True, timeout=30)
                 self.assertEqual(read_worktree(sdk), {} if rule.startswith("/") else
                                  {p: data for p, data in sdk_files.items() if not p.endswith(".dll")})
                 self.assertEqual(read_directory(sdk), sdk_files)

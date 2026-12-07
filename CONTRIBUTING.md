@@ -19,7 +19,7 @@ Tài liệu này dành cho tác giả pack, reviewer và người bảo trì too
 }
 ```
 
-4. Tác giả kiểm worktree và bytes Git độc lập:
+4. Tác giả dùng `git add` để đưa file nguồn mới vào index trước khi kiểm worktree. Trong repo Git, index xác định file thuộc pack; validator đọc bytes hiện tại của các file đó, gồm thay đổi chưa stage và bỏ file đã xóa. File đã track vẫn được kiểm dù khớp ignore hoặc nằm trong thư mục có tên cache/temp. Checkout tooling, cache và file tạm chưa track trong workspace không thuộc nguồn pack. Thư mục nguồn được chọn ngoài Git được đọc đầy đủ. Tác giả kiểm worktree và bytes Git độc lập:
 
 Người dùng PowerShell tạo thư mục báo cáo ngoài repo bằng thư mục tạm của hệ thống:
 
@@ -56,5 +56,7 @@ Tác giả pack có analyzer đọc [hướng dẫn analyzer](docs/analyzers.md)
 Người kiểm helper bằng .NET SDK 8.0.408 đặt `RISEON_ANALYZER_DOTNET` thành đường dẫn dotnet trước khi chạy unittest để bật fixture build/parity/Roslyn thật; CI bật biến này trên Windows, Linux và macOS. Người sửa build giữ `DebugType=none` của analyzer để ID/checksum PDB không đưa runtime patch của compiler vào DLL; chỉ cập nhật golden hash sau khi so bytes giữa Windows local và các runner CI.
 
 Người sửa tooling cài `python -m pip install -r tools/riseon/requirements.txt`, rồi chạy `python -m unittest discover -s tests -v`. CI chạy fixture trên Windows, Linux và macOS, Python 3.11. Người dùng pack gọi reusable `pack-lint.yml` tại SHA của tooling đã duyệt; workflow nhận `tooling-sha` trùng SHA đó, kiểm checkout đúng pin và fingerprint source/harness/requirements đã ghi trong workflow. Reviewer kiểm `uses: ...@<SHA>` và `tooling-sha` dùng cùng SHA trong caller. PR/push lint chỉ có `contents: read`, không nhận secret và không dùng `pull_request_target`.
+
+Người sửa bộ đọc nguồn hoặc reusable workflow giữ fixture `test_ci_checkout` trong toàn suite `tools/test_fixtures.py`. Fixture dựng workspace consumer như CI: pack đã commit ở gốc/monorepo, checkout tooling lồng theo đường dẫn trong workflow và cache/thư mục tạm chưa track ở cả workspace lẫn pack. Fixture chạy lệnh kiểm raw ref và worktree lấy trực tiếp từ workflow, kiểm report và xác nhận checkout không đổi. Reviewer yêu cầu fixture này đỏ khi thêm lại nguồn chưa track, đồng thời giữ phép thử lỗi bytes và file mới đã stage; chỉ lặp suite trên nhiều OS không thay thế được cấu trúc workspace này.
 
 Bộ tooling cung cấp validator/harness, init và publisher. Người phát hành dùng [init/release CLI](README.md#phát-hành-pack-của-riseon); publisher gọi cùng validator cho **raw tag và tgz cuối trước create/upload**; người bảo trì index nhập `semver.parse`, `semver.version_order`, `semver.asset_identity` từ module chung. Người bảo trì index kiểm tích hợp parser và consumer contract trước khi coi toàn bộ pipeline hoàn chỉnh; publisher không chứng minh Index/Pages đã chạy.

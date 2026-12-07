@@ -35,9 +35,10 @@ class ToolingMetaTests(unittest.TestCase):
                     report = Report("fixture")
                     _meta(snapshot, base, report, "worktree")
                     self.assertEqual(report.diagnostics, [])
-                # Untracked orphans must be checked before they are committed.
+                # Staged orphans must be checked before they are committed.
                 orphan = prefix + "tools/missing.py.meta"
                 write(root, {orphan: sidecar(orphan)})
+                run_git("add", orphan, root=root, check=True, capture_output=True)
                 report = Report("worktree")
                 _meta(read_worktree(root), prefix, report, "worktree")
                 self.assertEqual([(d.path, d.message) for d in report.diagnostics], [(orphan, "Orphan .meta")])
