@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "5.0.1"
+  "latest": "5.1.0"
  },
  "name": "com.riseon.iap",
  "time": {
@@ -16,7 +16,8 @@
   "4.1.2": "2026-12-05T01:01:35+00:00",
   "5.0.0": "2026-12-06T14:50:19+00:00",
   "5.0.1": "2026-12-07T05:06:26+00:00",
-  "modified": "2026-12-07T05:06:26+00:00"
+  "5.1.0": "2026-12-07T18:19:01+00:00",
+  "modified": "2026-12-07T18:19:01+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -316,6 +317,35 @@
    },
    "unity": "6000.3",
    "version": "5.0.1"
+  },
+  "5.1.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.bootstrapper": "3.1.0",
+    "com.riseon.utils": "5.1.3",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.purchasing": "5.4.3"
+   },
+   "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants",
+   "displayName": "RiseOn IAP",
+   "dist": {
+    "integrity": "sha512-JcT6LEkEczKNHkBzgWd5ZpQ2MwIGfIi6DZEKdI3DFLu2BdjTFQXV7I9g7DqwLygnYiw6Vv4Or0jIdXQPDUmVrQ==",
+    "shasum": "754c4bc230df1e4367559e87b3f2cc5f80819550",
+    "tarball": "https://github.com/riseongamestudio/IAP/releases/download/v5.1.0/com.riseon.iap-5.1.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/IAP/blob/v5.1.0/README.md",
+   "name": "com.riseon.iap",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/IAP.git"
+   },
+   "unity": "6000.3",
+   "version": "5.1.0"
   }
  }
 }
