@@ -103,10 +103,10 @@
   "version": "2.3.0"
  },
  "com.riseon.achievement": {
-  "date": "2026-12-07T03:42:26+00:00",
+  "date": "2026-12-07T20:29:23+00:00",
   "description": "Typed local achievements committed through RiseOn Data.",
   "name": "com.riseon.achievement",
-  "version": "1.0.2"
+  "version": "1.0.3"
  },
  "com.riseon.achievement.cloud": {
   "date": "2026-12-07T04:00:41+00:00",
