@@ -9167,6 +9167,14 @@
   "size": 49454,
   "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/4.0.0/com.riseon.analytics-4.0.0.tgz"
  },
+ "com.riseon.analytics@4.0.1": {
+  "assetId": 843979297,
+  "integrity": "sha512-OFPk+lmL/aLsMdpMmGNwz7B60jVpMATSy2FswznHPN6Ig0WLuQSKCEqkdce9fBx0CFeZprbcmebW2lVEAsAVSA==",
+  "sha256": "2f6637c4e17ca1281d084dfe524752f4b37308dbfc7e985d8bdb608709c03fc8",
+  "shasum": "4e4662a7e74f06dd369e3a9873f188bd89d7d284",
+  "size": 50484,
+  "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/4.0.1/com.riseon.analytics-4.0.1.tgz"
+ },
  "com.riseon.audio.scene@1.0.0": {
   "assetId": 834421211,
   "integrity": "sha512-S7QxwvpZERYPNzpL/BKkB7uu8/VGf4Zw8AOry9vDl7F9wv3/aXuRwKA+FPppK6rIUTp5sAnXnMJB4uGotmwHlQ==",
@@ -9662,6 +9670,14 @@
   "shasum": "86ab21a41702be693398344dbf5293b7bd50e679",
   "size": 30148,
   "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/5.0.0/com.riseon.firebase-5.0.0.tgz"
+ },
+ "com.riseon.firebase@5.0.1": {
+  "assetId": 843976231,
+  "integrity": "sha512-Wxa9WggS6KSgTuoBU2HFnu8/RxzoPyGBndP5ggFsGuGVmalcACFN74m6PjkCBNl6Ybq+Fqtsth0q9tB3SvwwNg==",
+  "sha256": "1d0e38423e7f75523d77c5f666c7dca48da8f8f50b26e8b8d220e587bd500727",
+  "shasum": "1abc465402e69f7b1fec435abc189c23855aa404",
+  "size": 30626,
+  "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/5.0.1/com.riseon.firebase-5.0.1.tgz"
  },
  "com.riseon.friends@1.0.0": {
   "assetId": 836845340,
