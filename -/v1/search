@@ -298,10 +298,10 @@
   },
   {
    "package": {
-    "date": "2026-12-06T09:54:40+00:00",
+    "date": "2026-12-07T03:45:52+00:00",
     "description": "Platform friends, explicit consent, and native friend request UI",
     "name": "com.riseon.friends",
-    "version": "2.0.0"
+    "version": "2.0.1"
    }
   },
   {

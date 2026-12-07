@@ -9599,6 +9599,14 @@
   "size": 63719,
   "url": "https://github.com/riseongamestudio/Friends/releases/download/v2.0.0/com.riseon.friends-2.0.0.tgz"
  },
+ "com.riseon.friends@2.0.1": {
+  "assetId": 843740440,
+  "integrity": "sha512-GWMZGftJe6tUbUX0/iaxWb8WB7VMHXPR2PSBgYKk+M00OzQgHCBuBrCwFnN9ToMBQ5s+qH+mlxacWzoBazyniw==",
+  "sha256": "00b1f40d2c61aece2c02df0cd138ad8682a10077f75664156271a652a060efc2",
+  "shasum": "50e916aa08cf6b997f356e994cc0129536aa83e1",
+  "size": 63821,
+  "url": "https://github.com/riseongamestudio/Friends/releases/download/v2.0.1/com.riseon.friends-2.0.1.tgz"
+ },
  "com.riseon.iap@1.0.0": {
   "assetId": 799505249,
   "integrity": "sha512-4F2AWQHJLb12E2rhSdDt5fZRAtOuFxIBRzyIg+pIyRcZGfNJ/vbAsfDo0GR5XAHQoDfvl8ErJnX0Xa1R9CMboQ==",
