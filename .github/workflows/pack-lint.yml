@@ -8,6 +8,11 @@ on:
         required: true
 permissions:
   contents: read
+env:
+  DOTNET_ADD_GLOBAL_TOOLS_TO_PATH: 'false'
+  DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
+  DOTNET_NOLOGO: '1'
+  DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -29,7 +34,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: b4e09831a6eda07cd74f3b2df0920a67df459e4f8dcf122b79bba8afd9393ccc
+          TOOLING_DIGEST: 6dc68dc06f98b3e77f4bda6097d66461450f1f88363d158e2db6cc7da96ba0e6
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess

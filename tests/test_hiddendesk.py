@@ -4,11 +4,15 @@ import os
 from pathlib import Path
 import subprocess
 import unittest
+from tooling_test_support import guard_user_wide_state
 
 
 @unittest.skipUnless(os.name == "nt", "HiddenDesk requires Windows PowerShell 5.1")
 class HiddenDeskTests(unittest.TestCase):
     root = Path(__file__).resolve().parents[1]
+
+    def setUp(self):
+        guard_user_wide_state(self)
 
     def powershell(self, *arguments):
         return subprocess.run(

@@ -19,6 +19,8 @@ from riseon import analyzers as ana, bytes_format, config, tooling_pin
 from riseon.cli import main
 from riseon.validate import Report, read_ref, read_worktree, validate_files
 from test_tooling import good, write
+from tooling_test_support import guard_user_wide_state
+from riseon.dotnet_process import ISOLATION, dotnet_env
 
 FIXTURE = Path(__file__).parent / "fixtures/analyzers"
 PACK = {"name": "com.riseon.scene", "path": ".", "namespace": "RiseOn.Scene"}
@@ -200,6 +202,17 @@ class AnalyzerContractTests(unittest.TestCase):
                 self.assertEqual(after[entry["output"] + ".meta"], metadata)
                 self.assertEqual(errors(after, config.load(after["riseon-pack.json"])), {"E_ANALYZER_MISSING"})
 
+    def test_every_dotnet_call_suppresses_user_wide_first_run_writes(self):
+        files, settings, _ = fixture()
+        hostile = {key: "true" if value == "false" else "0" for key, value in ISOLATION.items()}
+        self.assertEqual({key: dotnet_env(hostile, **hostile)[key] for key in ISOLATION}, ISOLATION)
+        with tempfile.TemporaryDirectory() as root, patch.dict(os.environ, hostile):
+            with patch.object(ana.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, b"9.0.321\n", b"")) as run:
+                ana.run_checks(root, files, settings)
+            env = run.call_args.kwargs["env"]
+            self.assertEqual({key: env[key] for key in ISOLATION}, ISOLATION)
+            self.assertTrue(env["DOTNET_CLI_HOME"])
+
     def test_wrong_sdk_or_checkout_temp_fails_before_build(self):
         files, settings, _ = fixture()
         with tempfile.TemporaryDirectory() as root:
@@ -213,6 +226,9 @@ class AnalyzerContractTests(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get("RISEON_ANALYZER_DOTNET"), "Set RISEON_ANALYZER_DOTNET for SDK 8.0.408 integration")
 class AnalyzerBuildTests(unittest.TestCase):
+    def setUp(self):
+        guard_user_wide_state(self)
+
     def test_new_scaffold_can_build_and_export_without_an_existing_dll(self):
         with tempfile.TemporaryDirectory(prefix="riseon-scaffold-") as root, tempfile.TemporaryDirectory(prefix="riseon-export-") as exported:
             files = good(name=PACK["name"], namespace=PACK["namespace"])
@@ -233,7 +249,7 @@ class AnalyzerBuildTests(unittest.TestCase):
             write(initial, files)
             props = ["-p:RiseOnAnalyzerTooling=" + ana.ASSETS.as_posix(), "-p:RiseOnAnalyzerRepositoryRoot=" + Path(initial).as_posix()]
             # First produce an independent baseline, then check a clean fake Git checkout.
-            result = subprocess.run([dotnet, "build", entry["project"], "-c", "Release", *props], cwd=initial, capture_output=True, timeout=300)
+            result = subprocess.run([dotnet, "build", entry["project"], "-c", "Release", *props], cwd=initial, env=dotnet_env(), capture_output=True, timeout=300)
             self.assertEqual(result.returncode, 0, (result.stdout + result.stderr).decode(errors="replace"))
             files[entry["output"]] = (Path(initial) / "Generator~/bin/Release/netstandard2.0/RiseOn.Scene.Analyzers.dll").read_bytes()
             # PDB identities include the compiler host runtime, even with a pinned SDK.

@@ -1,8 +1,13 @@
 """Compare checkout semantics without observing Git's private storage layout."""
 import os
 from pathlib import Path
+import sys
 
 from riseon.git_process import run_git
+from riseon.user_state import PROFILES
+
+WINDOWS = sys.platform == "win32"
+PATHS_DIRECTORY = Path("/etc/paths.d")
 
 
 def checkout_snapshot(root):
@@ -35,3 +40,64 @@ def checkout_snapshot(root):
                 result.check_returncode()
             state[key] = (result.returncode, result.stdout)
     return {"git": state, "files": files}
+
+
+def registry_state(winreg, location):
+    try:
+        key = winreg.OpenKey(winreg.HKEY_CURRENT_USER, location)
+    except FileNotFoundError:
+        return None
+    state = {}
+    with key:
+        index = 0
+        while True:
+            try:
+                name, value, kind = winreg.EnumValue(key, index)
+            except OSError as error:
+                if getattr(error, "winerror", None) != 259:
+                    raise
+                break
+            state[name] = (value, kind)
+            index += 1
+        index = 0
+        while True:
+            try:
+                name = winreg.EnumKey(key, index)
+            except OSError as error:
+                if getattr(error, "winerror", None) != 259:
+                    raise
+                break
+            state[name + "\\"] = registry_state(winreg, location + "\\" + name)
+            index += 1
+    return state
+
+
+def user_wide_state():
+    """Settings outside a tool's own directories that a CLI could persist."""
+    state = {}
+    if WINDOWS:
+        import winreg
+        for location in ("Environment", r"Software\Unity Technologies", r"Software\Microsoft\SystemCertificates"):
+            state["HKCU\\" + location] = registry_state(winreg, location)
+    home = Path.home()
+    names = (*PROFILES, ".gitconfig", ".config/git/config", ".nuget/NuGet/NuGet.Config",
+             ".config/NuGet/NuGet.Config", ".config/unity3d/prefs",
+             "Library/Preferences/com.unity3d.UnityEditor5.x.plist")
+    for name in names:
+        path = home / name
+        state[name] = path.read_bytes() if path.is_file() else None
+    for name in (".aspnet/https", ".dotnet/corefx/cryptography/x509stores"):
+        directory = home / name
+        state[name] = {p.relative_to(directory).as_posix(): p.read_bytes()
+                       for p in directory.rglob("*") if p.is_file()} if directory.is_dir() else None
+    if WINDOWS and os.environ.get("APPDATA"):
+        path = Path(os.environ["APPDATA"]) / "NuGet/NuGet.Config"
+        state["NuGet.Config"] = path.read_bytes() if path.is_file() else None
+    paths = PATHS_DIRECTORY
+    state[str(paths)] = {entry.name: entry.read_bytes() for entry in paths.iterdir()} if paths.is_dir() else None
+    return state
+
+
+def guard_user_wide_state(test):
+    before = user_wide_state()
+    test.addCleanup(lambda: test.assertEqual(user_wide_state(), before, "Tool changed user-wide settings"))

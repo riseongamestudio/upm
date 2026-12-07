@@ -45,6 +45,14 @@ Tác giả không giữ Obsolete shim, alias, overload cũ, FormerlySerializedAs
 
 Tool Editor chỉ làm tác động đã công bố cho nút; thay đổi code/data khác cần hành động riêng. Tính năng yêu cầu luôn có thì không thêm toggle. Settings của SDK đọc/ghi trực tiếp asset SDK; ngoại lệ AdMob App ID tại Consent cần đồng bộ/cảnh báo lệch/chặn build. Tác giả ghi nguồn vendor/community cho default theo use case, ghi rõ điều chưa đo.
 
+## Cài đặt chung của máy và tài khoản
+
+Tooling, test và lệnh kiểm không đổi PATH hoặc biến môi trường tài khoản (`HKCU\Environment`), profile shell (`~/.profile`, `~/.zprofile`, `~/.bashrc`…), `/etc/paths.d`, kho chứng chỉ, Unity EditorPrefs/registry hay `git config --global`. Biến môi trường và cấu hình Git chỉ áp dụng cho tiến trình con. Harness Unity và launcher PowerShell/sh cũng tuân thủ luật này.
+
+Người gọi dotnet dùng `riseon.dotnet_process.dotnet_env`: helper ép `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`, `DOTNET_GENERATE_ASPNET_CERTIFICATE=false`, `DOTNET_NOLOGO=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, cô lập HOME/APPDATA và cấu hình/cache NuGet. Caller không được ghi đè các cờ chặn first-run. Test gọi công cụ thật dùng `guard_user_wide_state` trong `tests/tooling_test_support.py`; fixture registry giả lập và profile tạm phải chứng minh guard đỏ khi state đổi. `test_process_policy.py` kiểm các điểm gọi dotnet và script thuộc tooling.
+
+Lệnh riseon tự sửa một lần trên mỗi máy, ghi dấu trong cache tài khoản của tooling: chỉ xóa mục PATH hoặc dòng `export PATH` hoàn chỉnh trỏ tới `<TEMP>/riseon-analyzers-<8 ký tự ngẫu nhiên>/home/.dotnet/tools` đã mất. Đây là sửa state do bản tooling đã phát hành tạo, không phải quyền sửa cấu hình tùy ý. Người dùng không cần chạy lệnh dọn riêng. Cleanup giữ mục còn tồn tại, mọi mục khác, byte profile không thuộc tooling và kiểu giá trị registry; Windows phát `WM_SETTINGCHANGE`. Dòng báo số mục đã dọn ghi vào stderr để stdout JSON vẫn hợp lệ.
+
 ## Ranh giới validator
 
 Validator kiểm kiểu các trường asmdef đã hỗ trợ: mảng string, các cờ boolean và name/expression/define string trong mỗi versionDefines ([định dạng Unity](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/assembly-definition-files/file-format)). Người chạy nhận E_JSON/E_CONFIG đúng file khi độ lồng JSON vượt khả năng parser Python; validator không tăng recursion limit hay thay dữ liệu bằng object mặc định.

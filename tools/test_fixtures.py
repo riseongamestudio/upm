@@ -14,6 +14,8 @@ class TimedResult(unittest.TextTestResult):
         self.durations = []
 
     def startTest(self, test):
+        from tooling_test_support import guard_user_wide_state
+        guard_user_wide_state(test)
         self.started = time.perf_counter()
         super().startTest(test)
 
@@ -25,6 +27,9 @@ class TimedResult(unittest.TextTestResult):
 if __name__ == "__main__":
     root = Path(__file__).resolve().parents[1]
     sys.path.insert(0, str(root))
+    sys.path.insert(0, str(root / "tools"))
+    from riseon.user_state import repair_legacy_path
+    repair_legacy_path()
     suite = unittest.defaultTestLoader.discover(str(root / "tests"))
     result = unittest.TextTestRunner(verbosity=2, resultclass=TimedResult).run(suite)
     print("\nSlowest fixtures (seconds):", flush=True)

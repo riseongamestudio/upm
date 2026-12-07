@@ -91,6 +91,8 @@ def main(argv=None):
     if sys.version_info < (3, 11):
         parser.error("Python 3.11+ is required")
     try:
+        from .user_state import repair_legacy_path
+        repair_legacy_path()
         return args.func(args)
     except (ValueError, OSError, EOFError, tarfile.TarError, subprocess.SubprocessError) as error:
         from .release import redact

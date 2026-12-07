@@ -10,6 +10,7 @@ import uuid
 import xml.etree.ElementTree as ET
 
 from . import bytes_format, config
+from .dotnet_process import dotnet_env
 from .file_identity import file_identity
 
 ASSETS = Path(__file__).resolve().parents[1] / "analyzers"
@@ -241,8 +242,8 @@ def run_checks(root, files, settings, *, dotnet="dotnet", selected=None, baselin
         repo, helper = stage / "repo", stage / "tooling"
         repo.mkdir()
         (repo / "global.json").write_bytes(json.dumps(SDK_PIN).encode())
-        env = dict(os.environ, DOTNET_CLI_HOME=str(stage / "home"), DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
-                   DOTNET_CLI_TELEMETRY_OPTOUT="1", NUGET_XMLDOC_MODE="skip")
+        env = dotnet_env(DOTNET_CLI_HOME=str(stage / "home"), DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1",
+                         NUGET_XMLDOC_MODE="skip")
         def run(args):
             return subprocess.run([str(dotnet), *args], cwd=repo, env=env, capture_output=True, timeout=300)
         if entries:

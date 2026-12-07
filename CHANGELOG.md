@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Người chạy analyzer không còn bị dotnet first-run thêm thư mục tạm vào PATH tài khoản hay tạo chứng chỉ phát triển; cấu hình NuGet được cô lập. Lệnh riseon tự xóa một lần mỗi máy đúng mục PATH/profile do analyzer cũ tạo khi thư mục đã mất, giữ nguyên các mục khác và báo số mục đã dọn. Test bảo vệ cài đặt tài khoản trước/sau công cụ thật.
+
 - Người dùng tooling chạy Git qua helper tắt auto gc/maintenance và optional locks cho từng tiến trình, không sửa cấu hình checkout; fixture so HEAD, refs, index, status và cây làm việc nên không báo lỗi khi Git đổi lock hoặc cách lưu object.
 
 - Người kiểm consumer/sandbox đối chiếu diagnostic no-Odin và nguồn local theo danh tính file, nhận đường dẫn tương đối theo project, symlink/junction, tên ngắn và khác hoa/thường trên Windows; các kiểm tra phạm vi thư mục dùng chung helper. File khác và lỗi compiler thật vẫn bị chặn.

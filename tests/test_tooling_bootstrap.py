@@ -18,7 +18,7 @@ from riseon import analyzers as ana, tooling_pin
 from riseon.release import ReleaseError
 from test_analyzers import fixture
 from test_tooling import write
-from tooling_test_support import checkout_snapshot as snapshot
+from tooling_test_support import checkout_snapshot as snapshot, guard_user_wide_state
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("canonical_launcher", ROOT / "tools/riseon.py")
@@ -133,6 +133,7 @@ class ToolingBootstrapTests(unittest.TestCase):
 
     @unittest.skipUnless(os.environ.get("RISEON_ANALYZER_DOTNET"), "set RISEON_ANALYZER_DOTNET for locked cold-launcher build")
     def test_cold_check_and_analyzers_check_leave_checkout_unchanged(self):
+        guard_user_wide_state(self)
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder) / "pack"
             files, settings, entry = fixture()
