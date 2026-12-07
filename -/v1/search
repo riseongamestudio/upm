@@ -210,10 +210,10 @@
   },
   {
    "package": {
-    "date": "2026-12-06T14:53:37+00:00",
+    "date": "2026-12-07T05:14:52+00:00",
     "description": "AppsFlyer as a com.riseon.analytics service: started after the consent flow with the TCF data the consent form wrote, the dev key and App Store id from the project settings, ad revenue and purchases in AppsFlyer's own shapes",
     "name": "com.riseon.analytics.appsflyer",
-    "version": "3.0.0"
+    "version": "3.0.1"
    }
   },
   {
@@ -362,10 +362,10 @@
   },
   {
    "package": {
-    "date": "2026-12-06T13:41:05+00:00",
+    "date": "2026-12-07T05:14:53+00:00",
     "description": "Typed Remote Config values through RemoteConfigInit.Boot, live updates and explicit key generation",
     "name": "com.riseon.remoteconfig",
-    "version": "2.0.0"
+    "version": "2.0.1"
    }
   },
   {

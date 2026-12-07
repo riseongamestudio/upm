@@ -9031,6 +9031,14 @@
   "size": 18241,
   "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.appsflyer/3.0.0/com.riseon.analytics.appsflyer-3.0.0.tgz"
  },
+ "com.riseon.analytics.appsflyer@3.0.1": {
+  "assetId": 843990525,
+  "integrity": "sha512-VPHW1uwbt1AWH+IKV9uS6uFVI5wPjVKcUMirHeO4hANe4diJlAGn9tMQgv8HYAibRqR801zjHjuUcq9Kl6lnHA==",
+  "sha256": "cf10eb7de5e63ec561084185995d0ab8223947e24e18f4b3fd2c2059654a627a",
+  "shasum": "94a33444fb62366d1b7fc50c090569871a3d06f5",
+  "size": 18268,
+  "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.appsflyer/3.0.1/com.riseon.analytics.appsflyer-3.0.1.tgz"
+ },
  "com.riseon.analytics.firebase@1.0.0": {
   "assetId": 799501544,
   "integrity": "sha512-Q8f6B3P7kIc7oZdvQQGQoy++v484E7mI2iTfSv1YTcEyfxXqIlU/TG/Bs8grxJcJ0lY4sTuvYEXjjbfDAj92xA==",
@@ -10190,6 +10198,14 @@
   "shasum": "129fffbe7fc31eb5f438e32b1e6854c7a037659b",
   "size": 46574,
   "url": "https://github.com/riseongamestudio/RemoteConfig/releases/download/v2.0.0/com.riseon.remoteconfig-2.0.0.tgz"
+ },
+ "com.riseon.remoteconfig@2.0.1": {
+  "assetId": 843993250,
+  "integrity": "sha512-/vTcgbKVXfFqg29j38Nb180swynQmxZGwv4dbxp8tdtkYSjDnyXBl/Sm4ErN68V1XzPJdUXDouz43ID46ZrE3Q==",
+  "sha256": "f5462e46ae2c959d1129752197bd6cf43ee4c0fadf13dac69dd3e1ebdc5ba7e9",
+  "shasum": "c3c16889f71cc254ff39bc5810a878ba7136662d",
+  "size": 47720,
+  "url": "https://github.com/riseongamestudio/RemoteConfig/releases/download/v2.0.1/com.riseon.remoteconfig-2.0.1.tgz"
  },
  "com.riseon.scene@1.0.0": {
   "assetId": 831352642,
