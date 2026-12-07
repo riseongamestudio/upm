@@ -258,10 +258,10 @@
   },
   {
    "package": {
-    "date": "2026-12-06T13:34:56+00:00",
+    "date": "2026-12-07T04:31:05+00:00",
     "description": "Consent through ConsentSdk.Boot: UMP, privacy notice and iOS tracking decisions",
     "name": "com.riseon.consent",
-    "version": "5.0.0"
+    "version": "5.0.1"
    }
   },
   {
