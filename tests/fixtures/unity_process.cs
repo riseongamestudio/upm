@@ -55,6 +55,7 @@ public static class UnityProcessFixture {
             }
             Console.WriteLine("FIXTURE_UNITY_OUTPUT"); Console.Out.Flush();
             if(Array.IndexOf(args,"--ipc-error")>=0) Console.WriteLine("IPCStream (Upm-"+Process.GetCurrentProcess().Id+"): IPC stream failed to read (Not connected)");
+            if(Array.IndexOf(args,"--server-shutdown")>=0) Console.WriteLine("[Package Manager] Server process was shutdown");
             Thread.Sleep(int.Parse(Value(args,"--life","500")));
             return int.Parse(Value(args,"--exit","0"));
         } catch(Exception error) { Console.Error.WriteLine(error); return 9; }

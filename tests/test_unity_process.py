@@ -178,6 +178,15 @@ class UnityLifetimeTests(unittest.TestCase):
         self.clean_service(log)
         self.assertIn("CHILD_OUTPUT_DRAINED", log.read_text())
 
+    def test_status_one_requires_shutdown_acknowledgement_and_no_ipc_loss(self):
+        for label, extra, expected in (("normal", ["--server-shutdown"], 0), ("unacknowledged", [], 126),
+                                       ("lost-ipc", ["--server-shutdown", "--ipc-error"], 126)):
+            with self.subTest(label=label):
+                log = self.case / (label + ".log")
+                code = run_unity(self.root / "Unity.exe", ["--children", "--life", "1500", "--upm-life", "200", "--upm-exit", "1", *extra], log, 15)
+                self.clean_service(log)
+                self.assertEqual(code, expected)
+
     def test_launcher_death_preserves_shared_service_and_releases_physical_logs(self):
         from riseon.win_process import K, file_lockers
         script = Path(__file__).resolve().parents[1] / "tools/hiddendesk/hiddendesk.ps1"

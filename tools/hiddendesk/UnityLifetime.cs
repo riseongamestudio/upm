@@ -51,6 +51,7 @@ public sealed class UnityLifetime : IDisposable {
     uint root;
     long rootCreated;
     bool disposed,publish;
+    bool upmExitOne;
     Stopwatch cleanupTimer;
     long nextDiscovery;
     public readonly string Arguments,LogPath,UpmLogPath;
@@ -158,17 +159,21 @@ public sealed class UnityLifetime : IDisposable {
         }
         output.Flush();
     }
-    public bool LogHasIpcFailure() {
+    public bool LogHasUpmFailure() {
         Drain();
+        bool shutdown=false,ipcFailure=false;
         using(var stream=new FileStream(LogPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
         using(var reader=new StreamReader(stream,Encoding.UTF8,true)) {
             string line;
             while((line=reader.ReadLine())!=null) {
-                if(line.Contains("IPCStream (Upm-") && line.Contains("failed to read (Not connected)")) {
-                    write(new {kind="processHealthFailure",source="Unity log",log=LogPath,reason="UPM IPC disconnected"});
-                    return true;
-                }
+                if(line.Contains("[Package Manager] Server process was shutdown")) shutdown=true;
+                if(line.Contains("IPCStream (Upm-") && line.Contains("failed to read (Not connected)")) ipcFailure=true;
             }
+        }
+        if(ipcFailure || (upmExitOne && !shutdown)) {
+            write(new {kind="processHealthFailure",source="Unity log",log=LogPath,
+                reason=ipcFailure?"UPM IPC disconnected":"UPM exit 1 without a shutdown acknowledgement"});
+            return true;
         }
         return false;
     }
@@ -213,7 +218,8 @@ public sealed class UnityLifetime : IDisposable {
                 uint code; long created,exited,kernel,user;
                 if(!GetExitCodeProcess(child.handle,out code) || !GetProcessTimes(child.handle,out created,out exited,out kernel,out user)) throw Error("Read child exit");
                 child.exited=true;
-                if(String.Equals(child.name,"UnityPackageManager.exe",StringComparison.OrdinalIgnoreCase) && !child.terminated && code!=0 && code!=100) {
+                    if(String.Equals(child.name,"UnityPackageManager.exe",StringComparison.OrdinalIgnoreCase) && !child.terminated && code==1) upmExitOne=true;
+                    if(String.Equals(child.name,"UnityPackageManager.exe",StringComparison.OrdinalIgnoreCase) && !child.terminated && code!=0 && code!=1 && code!=100) {
                     Unhealthy=true;
                     write(new {kind="processHealthFailure",pid=child.pid,name=child.name,exitCode=code});
                 }
