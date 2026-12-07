@@ -77,26 +77,47 @@ def _git(repo, *args):
 
 
 def read_worktree(root):
+    """Read the proposed Git snapshot, or the full source when outside Git."""
     root = Path(root).resolve()
-    files, total = {}, 0
-    ignored = {".git", ".upm", ".riseon-cache", "Library", "Temp", "Logs", "obj", "node_modules", "__pycache__"}
+    if any((parent / ".git").exists() for parent in (root, *root.parents)):
+        # Keep tracked files even when ignored; include new files Git would accept.
+        paths = set(_git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", ".").decode("utf-8", errors="strict").split("\0")) - {""}
+        return _read_source_paths(root, paths)
+    return read_directory(root)
+
+
+def read_directory(root):
+    """Read an explicitly selected physical source without applying Git ignores."""
+    root = Path(root).resolve()
+    paths = set()
     for folder, dirs, leaves in os.walk(root, followlinks=False):
         for name in dirs + leaves:
-            if (Path(folder) / name).is_symlink():
-                raise ValueError(f"Symlink is not allowed: {(Path(folder) / name).relative_to(root)}")
-        dirs[:] = [x for x in dirs if x not in ignored]
-        for name in leaves:
             path = Path(folder) / name
-            rel = path.relative_to(root).as_posix()
-            if secret_path(rel):
-                raise ValueError(f"Credential-like file is not allowed: {rel}")
-            if not safe_path(rel):
-                raise ValueError(f"Invalid source path: {rel}")
-            size = path.stat().st_size
-            total += size
-            if size > config.MAX_FILE_BYTES or total > config.MAX_TOTAL_BYTES or len(files) >= config.MAX_FILES:
-                raise ValueError("Source budget exceeded")
-            files[rel] = path.read_bytes()
+            if path.is_symlink():
+                raise ValueError(f"Symlink is not allowed: {path.relative_to(root)}")
+        paths.update((Path(folder) / name).relative_to(root).as_posix() for name in leaves)
+    return _read_source_paths(root, paths)
+
+
+def _read_source_paths(root, paths):
+    files, total = {}, 0
+    for rel in sorted(paths):
+        if not safe_path(rel):
+            raise ValueError(f"Invalid source path: {rel}")
+        path = root / rel
+        if any(p.is_symlink() for p in (path, *path.parents) if p != root.parent):
+            raise ValueError(f"Symlink is not allowed: {rel}")
+        if not path.exists():
+            continue  # A tracked deletion is absent from the proposed snapshot.
+        if not path.is_file():
+            raise ValueError(f"Non-regular source path: {rel}")
+        if secret_path(rel):
+            raise ValueError(f"Credential-like file is not allowed: {rel}")
+        size = path.stat().st_size
+        total += size
+        if size > config.MAX_FILE_BYTES or total > config.MAX_TOTAL_BYTES or len(files) >= config.MAX_FILES:
+            raise ValueError("Source budget exceeded")
+        files[rel] = path.read_bytes()
     return files
 
 

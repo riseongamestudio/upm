@@ -8,8 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from . import asset_import, config, semver
-from .validate import read_worktree
+from . import asset_import, compiler_log, config, semver
+from .validate import read_directory, read_worktree
 
 UNITY_VERSION = config.UNITY_VERSION
 HARNESS = Path(__file__).resolve().parents[2] / "sandbox/Editor/RiseOnPackChecks.cs"
@@ -92,7 +92,7 @@ def create(args):
         odin_source = args.odin_source.resolve()
         if output == odin_source or output.is_relative_to(odin_source):
             raise ValueError("Sandbox must be outside licensed Odin source")
-        odin = read_worktree(odin_source)
+        odin = read_directory(odin_source)
         if not any(p.endswith("Sirenix.OdinInspector.Attributes.dll") for p in odin) or not any(p.endswith("Sirenix.OdinInspector.Editor.dll") for p in odin):
             raise ValueError("Licensed Odin source is incomplete (Attributes/Editor DLL required)")
     # All validation precedes creation; partial project remains available on Unity failure.
@@ -247,31 +247,17 @@ def required_assemblies(inventory, target):
 
 
 def no_odin_errors(text, expected):
-    pattern = re.compile(r"^(.*?)\(\d+,\d+\): error CS1029:.*?['\"]?(RiseOn\.[A-Za-z0-9_.]+) needs Odin Inspector")
-    errors, found = [], set()
-    # These exact compiler summaries carry no additional failure. Everything else fails closed.
-    summaries = [r"Scripts have compiler errors\.", r"## Script Compilation Error for: Csc .+", r"\*\*\* Tundra build failed \(.+", r"Exiting without the bug reporter\. Application will terminate with return code 1"]
-    advisories = {
-        "[Licensing::Module] LicensingClient has failed validation; ignoring",
-        "[Licensing::Module] Error: Access token is unavailable; failed to update",
-    }
-    licensed = "[Licensing::Client] Successfully updated license, isAsync: True" in text
-    lines = text.splitlines()
-    for line in lines:
-        line = line.strip()
-        match = pattern.search(line)
-        if match:
-            errors.append(line)
-            path = match[1].replace("\\", "/")
-            if not any(x["namespace"] == match[2] and path in x["paths"] for x in expected):
-                return False, errors
-            found.add(match[2])
-        elif re.search(r"(?i)(?<![\w-])(error[s]?|fail(?:ed|ure)?|fatal|exception|abort(?:ed|ing)?)(?![\w-])", line):
-            if (licensed and line in advisories) or any(re.fullmatch(p, line) for p in summaries):
-                continue
-            errors.append(line)
-    compiler_only = all(pattern.search(line) for line in errors)
-    return bool(errors) and compiler_only and found == {x["namespace"] for x in expected}, errors
+    errors, found = compiler_log.errors(text), set()
+    for line in errors:
+        match = compiler_log.ERROR.fullmatch(line)
+        requirement = re.search(r"\b(RiseOn\.[A-Za-z0-9_.]+) needs Odin Inspector\b", match["message"])
+        if match["code"] != "CS1029" or not requirement:
+            return False, errors
+        path, namespace = match["path"].replace("\\", "/"), requirement[1]
+        if not any(x["namespace"] == namespace and path in x["paths"] for x in expected):
+            return False, errors
+        found.add(namespace)
+    return bool(errors) and found == {x["namespace"] for x in expected}, errors
 
 
 def check(args):
@@ -292,9 +278,11 @@ def check(args):
         expected = [r for package in inventory for r in package["requirements"]]
         text = log.read_bytes().decode("utf-8", errors="strict")
         ok, errors = no_odin_errors(text, expected)
+        failures = asset_import.errors(text)
         termination = "Exiting without the bug reporter. Application will terminate with return code 1"
-        ok = ok and status == 1 and termination in text and bool(expected)
-        results.append({"target": "no-odin", "ok": ok, "unityExitCode": status, "compilerErrors": errors, "inventory": inventory, "log": str(log)})
+        ok = ok and status == 1 and termination in text and bool(expected) and not failures
+        results.append({"target": "no-odin", "ok": ok, "unityExitCode": status, "compilerErrors": errors,
+                        "assetImportErrors": failures, "inventory": inventory, "log": str(log)})
     else:
         import_log = project / "resolve.log"
         status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", editor_target(), "-standaloneBuildSubtarget", "Player", "-quit"], import_log, args.timeout)

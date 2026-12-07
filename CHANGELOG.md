@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+- Người kiểm sandbox có Odin dùng đầy đủ SDK từ `--odin-source` dù thư mục hoặc DLL bị Git ignore, giữ kiểm an toàn và budget của nguồn; snapshot package vẫn theo policy Git. Người nghiệm thu đọc hướng dẫn no-Odin theo đúng diagnostic, inventory, exit, termination và import gate hiện tại cùng giới hạn phân loại log.
+
+- Người kiểm worktree dùng tập file Git đã track hoặc chưa bị ignore, giữ kiểm file đã track khớp ignore và sidecar mồ côi thật; cache Python/sidecar bị ignore không còn gây E_META giả. Launcher và entrypoint publisher tắt bytecode trước import.
+- Người phát hành nhận diagnostic C# đúng định dạng trong consumer/sandbox/upgrade; nhiễu Unity ILPP như “Pipe is broken” không còn làm no-Odin đỏ giả. Kiểm exit code, Requirements, assembly và import asset vẫn chạy riêng.
+
 - Người kiểm giữ sidecar Unity hợp lệ của tooling; validator miễn theo cặp nguồn/sidecar trong worktree, Git ref và archive, vẫn báo sidecar thật sự mồ côi. Người bảo trì không phát hành version package cho thay đổi tooling này.
 - Người bảo trì dùng `update-tooling --dry-run/--apply` để đồng bộ pin, launcher nguyên bytes, workflow/input và liên kết CONTRIBUTING từ Git revision đã review; người phát hành kiểm pin công khai riêng trước rollout.
 - Người kiểm tích hợp dùng `consumer-check --existing-project --allow-local-packages` trên bản chép với profile Odin đã cài; evidence phân biệt local/registry và project cũ, không thay gate consumer registry mới.

@@ -158,13 +158,13 @@ class SandboxRegressions(unittest.TestCase):
             self.assertFalse(sandbox.no_odin_errors('\n'.join(lines[:-1]), expected)[0])
             self.assertFalse(sandbox.no_odin_errors('\n'.join(lines) + '\nOther/Editor/Requirements/OdinInspector.cs(2,8): error CS1029: RiseOn.Child needs Odin Inspector', expected)[0])
 
-    def test_r03_non_cs_errors_and_recovered_license(self):
+    def test_r03_non_compiler_logs_do_not_become_compiler_diagnostics(self):
         expected = [{'namespace': 'RiseOn.Fixture', 'paths': ['Packages/com.riseon.fixture/Editor/Requirements/OdinInspector.cs']}]
         line = expected[0]['paths'][0] + '(2,8): error CS1029: RiseOn.Fixture needs Odin Inspector'
         for extra in ['error: assembly Foo has incompatible references', 'Fatal Error: license system failed', '[Package Manager] Error resolving packages', 'Importer failed: source', 'Unhandled Exception: broken', 'Aborting batchmode due to failure']:
-            self.assertFalse(sandbox.no_odin_errors(line + '\n' + extra, expected)[0], extra)
+            self.assertEqual(sandbox.no_odin_errors(line + '\n' + extra, expected), (True, [line]), extra)
         warning = '[Licensing::Module] Error: Access token is unavailable; failed to update'
-        self.assertFalse(sandbox.no_odin_errors(line + '\n' + warning, expected)[0])
+        self.assertEqual(sandbox.no_odin_errors(line + '\n' + warning, expected), (True, [line]))
         self.assertTrue(sandbox.no_odin_errors(line + '\n' + warning + '\n[Licensing::Client] Successfully updated license, isAsync: True', expected)[0])
 
     def test_r03_requires_compiler_exit_and_termination(self):

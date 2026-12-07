@@ -1,4 +1,8 @@
 """Fetch and verify the pinned RiseOn bundle before delegating to its CLI."""
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 from contextlib import ExitStack
 import hashlib
@@ -9,7 +13,6 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
-import sys
 import tarfile
 import tempfile
 import urllib.request

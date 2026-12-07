@@ -1,0 +1,3 @@
+Unexpected exception in HttpConnection.ProcessRequestsAsync.
+      System.IO.IOException: Pipe is broken.
+Library\PackageCache\com.riseon.localization@5356a30ab7d8\Editor\Requirements\OdinInspector.cs(4,8): error CS1029: #error: 'RiseOn.Localization needs Odin Inspector. Install it from the Asset Store.'

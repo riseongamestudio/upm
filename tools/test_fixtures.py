@@ -1,6 +1,9 @@
 """Run the complete fixture suite and report its slowest tests on every CI OS."""
-from pathlib import Path
 import sys
+
+sys.dont_write_bytecode = True
+
+from pathlib import Path
 import time
 import unittest
 

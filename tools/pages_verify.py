@@ -1,9 +1,12 @@
 """Require the public registry to serve the saved revision and exact registry bytes."""
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import json
 from pathlib import Path
 import re
-import sys
 import time
 import urllib.error
 import urllib.parse

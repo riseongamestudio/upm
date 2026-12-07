@@ -8,7 +8,7 @@ import shutil
 import sys
 import urllib.request
 
-from . import asset_import, config, semver
+from . import asset_import, compiler_log, config, semver
 from .sandbox import HARNESS, no_odin_errors, required_assemblies, resolved_inventory, run_unity, _write
 from .validate import Registry, read_archive
 
@@ -132,7 +132,7 @@ def _check(args):
     state = {"packages": [{"name": name} for name in dependencies if name.startswith("com.riseon.")]}
     inventory = resolved_inventory(project, state)
     expected = [r for package in inventory for r in package["requirements"]]
-    compiler = re.findall(r"^.*error CS\d+:.*$", text, re.M)
+    compiler = compiler_log.errors(text)
     if args.profile == "no-odin":
         compiled, details = no_odin_errors(text, expected)
         compiled = compiled and status == 1 and not list((project / "Assets").rglob("*Sirenix*.dll"))

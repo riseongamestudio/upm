@@ -7,7 +7,7 @@ import urllib.error
 import urllib.parse
 from pathlib import Path
 
-from . import config, semver, sandbox
+from . import compiler_log, config, semver, sandbox
 from .release import atomic, dump, filter_bytes, sha
 from .validate import Registry, valid_dependencies
 
@@ -418,8 +418,9 @@ def unity_log_errors(text):
                      if line.startswith("[Licensing::Client] Successfully updated license, isAsync: True")), default=-1)
     advisories = {"[Licensing::Module] LicensingClient has failed validation; ignoring",
                   "[Licensing::Module] Error: Access token is unavailable; failed to update"}
-    pattern = re.compile(r"(?i)(error CS\d+|scripts have compiler errors|Aborting batchmode|\b(?:error|exception):|licens(?:e|ing).*fail)")
-    return [line for i, line in enumerate(lines) if pattern.search(line)
+    pattern = re.compile(r"(?i)(scripts have compiler errors|Aborting batchmode|\b(?:error|exception):|licens(?:e|ing).*fail)")
+    compiler = set(compiler_log.errors(text))
+    return [line for i, line in enumerate(lines) if (line.strip() in compiler or pattern.search(line))
             and not (line.strip() in advisories and i < recovered)]
 
 

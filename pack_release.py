@@ -1,9 +1,12 @@
 """Direct publisher entry point; always validates tagged Git bytes and the final archive."""
+import sys
+
+sys.dont_write_bytecode = True
+
 import argparse
 import json
 import os
 from pathlib import Path
-import sys
 import subprocess
 import tarfile
 

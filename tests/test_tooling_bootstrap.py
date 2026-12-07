@@ -49,6 +49,21 @@ class ToolingBootstrapTests(unittest.TestCase):
         cls.pin = {"schemaVersion": 1, "repository": "riseongamestudio/upm", "commit": "a" * 40,
                    "sha256": tooling_pin.fingerprint(cls.files, True)}
 
+    def test_plain_python_launcher_disables_bytecode_before_imports_and_in_child(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write(root, {"tools/riseon.py": self.files["tools/riseon.py"],
+                         "riseon-tooling.json": json.dumps(self.pin).encode(),
+                         "tools/argparse.py": b"import sys, sysconfig\nfrom pathlib import Path\nassert sys.dont_write_bytecode\nexec(compile((Path(sysconfig.get_path('stdlib')) / 'argparse.py').read_bytes(), __file__, 'exec'))\n"})
+            write(root / ".riseon-cache" / self.pin["commit"], self.files)
+            before = snapshot(root)
+            environment = {k: v for k, v in os.environ.items() if k not in {"PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX"}}
+            for arguments in (["bootstrap"], ["--version"]):
+                result = subprocess.run([sys.executable, str(root / "tools/riseon.py"), *arguments],
+                                        env=environment, capture_output=True, timeout=60)
+                self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+                self.assertEqual(snapshot(root), before)
+
     def test_git_archive_directories_download_and_verify(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
