@@ -9783,6 +9783,14 @@
   "size": 108467,
   "url": "https://github.com/riseongamestudio/Localization/releases/download/v2.0.0/com.riseon.localization-2.0.0.tgz"
  },
+ "com.riseon.localization@2.0.1": {
+  "assetId": 843886809,
+  "integrity": "sha512-SgV4IgACldiKkyfPPDx/BUUAQk3Na5sO/EFcQPcEuWzYA7VmpsnaXInr/xf+YU41I54Gva7Y13a/uPFvPOVhmA==",
+  "sha256": "2ca0a48de9f23182f552567efd11fbd302c6cab2a35d2854a37654e8fddf9fca",
+  "shasum": "5356a30ab7d8779d7650040d56b368c2bb9fd952",
+  "size": 108693,
+  "url": "https://github.com/riseongamestudio/Localization/releases/download/v2.0.1/com.riseon.localization-2.0.1.tgz"
+ },
  "com.riseon.nativeadmob@1.0.0": {
   "assetId": 799506053,
   "integrity": "sha512-Fncnml7HGzPO1OZi9nUXIzecBcJSzVh/9dvz9v0PERYBTfHBsnLmbibD3WXFfK9t6RSPi2/HGlJVaHodnEEdrQ==",
