@@ -53,6 +53,8 @@ Người gọi dotnet dùng `riseon.dotnet_process.dotnet_env`: helper ép `DOTN
 
 Lệnh riseon tự sửa một lần trên mỗi máy, ghi dấu trong cache tài khoản của tooling: chỉ xóa mục PATH hoặc dòng `export PATH` hoàn chỉnh trỏ tới `<TEMP>/riseon-analyzers-<8 ký tự ngẫu nhiên>/home/.dotnet/tools` đã mất. Đây là sửa state do bản tooling đã phát hành tạo, không phải quyền sửa cấu hình tùy ý. Người dùng không cần chạy lệnh dọn riêng. Cleanup giữ mục còn tồn tại, mọi mục khác, byte profile không thuộc tooling và kiểu giá trị registry; Windows phát `WM_SETTINGCHANGE`. Dòng báo số mục đã dọn ghi vào stderr để stdout JSON vẫn hợp lệ.
 
+Người viết test thực sự khởi chạy Unity truyền `unity=True` cho guard để so thêm EditorPrefs/registry Unity; chọn môi trường không có Editor khác cùng ghi state. Suite chỉ chạy dotnet/Git/PowerShell Add-Type giữ guard mặc định, vì Unity bên ngoài vẫn cập nhật session/license/project state khi suite không chạy. Guard báo tên phần thay đổi, không in nội dung registry có thể chứa credential.
+
 ## Ranh giới validator
 
 Validator kiểm kiểu các trường asmdef đã hỗ trợ: mảng string, các cờ boolean và name/expression/define string trong mỗi versionDefines ([định dạng Unity](https://docs.unity.com/en-us/engine/6000.3/manual/programming-environment/script-compilation/assembly-definition-files/file-format)). Người chạy nhận E_JSON/E_CONFIG đúng file khi độ lồng JSON vượt khả năng parser Python; validator không tăng recursion limit hay thay dữ liệu bằng object mặc định.

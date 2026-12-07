@@ -162,3 +162,29 @@ class UserStateTests(unittest.TestCase):
         with patch.object(registry, "EnumValue", side_effect=PermissionError("denied")):
             with self.assertRaises(PermissionError):
                 support.registry_state(registry, "Environment")
+
+    def test_real_unity_guard_detects_preferences_without_dumping_values(self):
+        registry = FakeRegistry()
+        key = r"Software\Unity Technologies"
+        registry.data[key] = {"Preference": ("private-before", registry.REG_SZ)}
+        with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
+            class Probe(unittest.TestCase):
+                def runTest(probe):
+                    support.guard_user_wide_state(probe, unity=True)
+                    registry.SetValueEx(key, "Preference", 0, registry.REG_SZ, "private-after")
+            result = unittest.TestResult()
+            Probe().run(result)
+            self.assertEqual(len(result.failures), 1, result.errors)
+            message = result.failures[0][1]
+            self.assertIn("Tool changed user-wide settings", message)
+            self.assertNotIn("private-before", message)
+            self.assertNotIn("private-after", message)
+
+    def test_unrelated_live_unity_does_not_change_dotnet_guard_scope(self):
+        registry = FakeRegistry()
+        key = r"Software\Unity Technologies"
+        registry.data[key] = {"Session": ("before", registry.REG_SZ)}
+        with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
+            before = support.user_wide_state()
+            registry.SetValueEx(key, "Session", 0, registry.REG_SZ, "after")
+            self.assertEqual(support.user_wide_state(), before)

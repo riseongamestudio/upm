@@ -72,17 +72,21 @@ def registry_state(winreg, location):
     return state
 
 
-def user_wide_state():
+def user_wide_state(*, unity=False):
     """Settings outside a tool's own directories that a CLI could persist."""
     state = {}
     if WINDOWS:
         import winreg
-        for location in ("Environment", r"Software\Unity Technologies", r"Software\Microsoft\SystemCertificates"):
+        locations = ["Environment", r"Software\Microsoft\SystemCertificates"]
+        if unity:
+            locations.append(r"Software\Unity Technologies")
+        for location in locations:
             state["HKCU\\" + location] = registry_state(winreg, location)
     home = Path.home()
     names = (*PROFILES, ".gitconfig", ".config/git/config", ".nuget/NuGet/NuGet.Config",
-             ".config/NuGet/NuGet.Config", ".config/unity3d/prefs",
-             "Library/Preferences/com.unity3d.UnityEditor5.x.plist")
+             ".config/NuGet/NuGet.Config")
+    if unity:
+        names += (".config/unity3d/prefs", "Library/Preferences/com.unity3d.UnityEditor5.x.plist")
     for name in names:
         path = home / name
         state[name] = path.read_bytes() if path.is_file() else None
@@ -98,6 +102,13 @@ def user_wide_state():
     return state
 
 
-def guard_user_wide_state(test):
-    before = user_wide_state()
-    test.addCleanup(lambda: test.assertEqual(user_wide_state(), before, "Tool changed user-wide settings"))
+def guard_user_wide_state(test, *, unity=False):
+    # Opt into Unity only when the test actually launches it. Unrelated live
+    # Editors refresh session/license/project state even while this suite is idle.
+    before = user_wide_state(unity=unity)
+    def compare():
+        after = user_wide_state(unity=unity)
+        changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
+        # Registry values can contain credentials: report names, never contents.
+        test.assertFalse(changed, "Tool changed user-wide settings: " + ", ".join(changed))
+    test.addCleanup(compare)
