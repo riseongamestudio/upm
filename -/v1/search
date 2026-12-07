@@ -274,10 +274,10 @@
   },
   {
    "package": {
-    "date": "2026-12-06T10:16:08+00:00",
+    "date": "2026-12-07T03:52:50+00:00",
     "description": "Whole-snapshot cloud reconciliation for RiseOn Data using Play Games Saved Games and GameKit.",
     "name": "com.riseon.data.cloud",
-    "version": "2.0.0"
+    "version": "2.0.1"
    }
   },
   {
