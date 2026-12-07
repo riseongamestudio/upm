@@ -202,10 +202,10 @@
   },
   {
    "package": {
-    "date": "2026-12-07T05:08:18+00:00",
+    "date": "2026-12-07T20:13:40+00:00",
     "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each started through its BootStep after declared prerequisites and taking only the events the project settings send it",
     "name": "com.riseon.analytics",
-    "version": "4.0.1"
+    "version": "4.0.2"
    }
   },
   {
