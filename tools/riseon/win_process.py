@@ -31,6 +31,7 @@ for name, args, result in (
     ("GetExitCodeProcess", [W.HANDLE, C.POINTER(W.DWORD)], W.BOOL),
     ("GetProcessTimes", [W.HANDLE, *([C.POINTER(C.c_ulonglong)] * 4)], W.BOOL),
     ("WaitForSingleObject", [W.HANDLE, W.DWORD], W.DWORD),
+    ("GetShortPathNameW", [W.LPCWSTR, W.LPWSTR, W.DWORD], W.DWORD),
 ):
     function = getattr(K, name)
     function.argtypes, function.restype = args, result
@@ -79,6 +80,29 @@ def command_line(handle):
     return C.wstring_at(value.text, value.length // 2)
 
 
+def restart_manager_path(path):
+    """RM's legacy file query rejects paths over MAX_PATH, even extended paths.
+
+    Identity and evidence keep the physical long name. Only this legacy API
+    receives an existing 8.3 alias when available; never treat an API error as
+    proof that a file has no lockers.
+    """
+    path = str(physical_path(path, Path.cwd()))
+    if len(path) >= 260:
+        buffer = C.create_unicode_buffer(32768)
+        extended = path if path.startswith('\\\\?\\') else '\\\\?\\UNC\\' + path[2:] if path.startswith('\\\\') else '\\\\?\\' + path
+        size = K.GetShortPathNameW(extended, buffer, len(buffer))
+        if 0 < size < len(buffer):
+            short = buffer.value
+            if short.startswith('\\\\?\\UNC\\'):
+                short = '\\\\' + short[8:]
+            elif short.startswith('\\\\?\\'):
+                short = short[4:]
+            if len(short) < 260:
+                return short
+    return path
+
+
 def file_lockers(path):
     """Restart Manager query only; never request shutdown or restart."""
     class Unique(C.Structure):
@@ -93,7 +117,7 @@ def file_lockers(path):
     if error:
         return {"error": error}
     try:
-        files = (W.LPCWSTR * 1)(str(physical_path(path, Path.cwd())))
+        files = (W.LPCWSTR * 1)(restart_manager_path(path))
         error = rm.RmRegisterResources(session, 1, files, 0, None, 0, None)
         if error:
             return {"error": error}

@@ -84,8 +84,8 @@ class UnityLifetimeTests(unittest.TestCase):
         cls.root = Path(cls.directory.name)
         fixture = Path(__file__).parent / "fixtures/unity_process.cs"
         script = cls.root / "compile.ps1"
-        script.write_text("$ErrorActionPreference='Stop'\nAdd-Type -Path '" + str(fixture) +
-                          "' -OutputAssembly '" + str(cls.root / "Unity.exe") + "' -OutputType ConsoleApplication\n")
+        script.write_text("$ErrorActionPreference='Stop'\nAdd-Type -Path '" + str(fixture).replace("'", "''") +
+                          "' -OutputAssembly '" + str(cls.root / "Unity.exe").replace("'", "''") + "' -OutputType ConsoleApplication\n", encoding='utf-8-sig')
         result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script)],
                                 capture_output=True, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW)
         if result.returncode:
@@ -191,6 +191,53 @@ class UnityLifetimeTests(unittest.TestCase):
         self.assertEqual(K.WaitForSingleObject(handle,0), 258)
         return pid, times(handle)[0]
 
+    def assert_unlocked(self, path):
+        from riseon.win_process import file_lockers
+        result = file_lockers(path)
+        self.assertEqual(result.get('error'), 0, (str(path), result))
+        self.assertEqual(result.get('lockers'), [], (str(path), result))
+
+    def test_long_paths_report_real_lockers_in_python_and_native_launcher(self):
+        directory = tempfile.TemporaryDirectory(prefix='g_unityenv-long-rm-')
+        self.addCleanup(directory.cleanup)
+        folder = Path(directory.name)
+        while len(str(folder)) < 320:
+            folder /= 'Long directory component for Restart Manager'
+        folder.mkdir(parents=True, exist_ok=True)
+        log = folder / 'locked.log'
+        log.write_text('fixture')
+        if len(str(short_path(log))) >= 260:
+            self.skipTest('Volume has no usable 8.3 alias for a path longer than Restart Manager MAX_PATH')
+        child = subprocess.Popen([sys.executable, '-c',
+            'import sys; f=open(sys.argv[1],"rb"); print("ready",flush=True); sys.stdin.buffer.read(); f.close()', str(log)],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
+        def stop():
+            if not child.stdin.closed:
+                child.stdin.close()
+            child.wait(timeout=10)
+            child.stdout.close()
+        self.addCleanup(stop)
+        self.assertEqual(child.stdout.readline().strip(), b'ready')
+        from riseon.win_process import file_lockers
+        result = file_lockers(log)
+        self.assertEqual(result.get('error'), 0, result)
+        self.assertIn(child.pid, [row['pid'] for row in result['lockers']], result)
+        script = self.case / 'native-lockers.ps1'
+        sources = Path(__file__).resolve().parents[1] / 'tools/hiddendesk'
+        quote = lambda path: str(path).replace("'", "''")
+        script.write_text("$ErrorActionPreference='Stop'\nAdd-Type -Path @('" + quote(sources / 'hiddendesk.cs') + "','" + quote(sources / 'UnityLifetime.cs') + "') -ReferencedAssemblies System.Web.Extensions\n"
+            "$type=[HiddenDesk.Runner].Assembly.GetType('HiddenDesk.UnityLifetime')\n"
+            "$result=$type.GetMethod('Lockers',[Reflection.BindingFlags]'NonPublic,Static').Invoke($null,@('" + quote(log) + "'))\n"
+            "Write-Output ((New-Object System.Web.Script.Serialization.JavaScriptSerializer).Serialize($result))\n", encoding='utf-8-sig')
+        native = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', str(script)],
+            capture_output=True, text=True, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW)
+        self.assertEqual(native.returncode, 0, native.stdout + native.stderr)
+        result = json.loads(native.stdout)
+        self.assertEqual(result.get('error'), 0, result)
+        self.assertIn(child.pid, [row['pid'] for row in result['lockers']], result)
+        stop()
+        self.assert_unlocked(log)
+
     def test_short_temp_preserves_lifetime_and_normalizes_native_paths(self):
         directory = tempfile.TemporaryDirectory(prefix="Long Windows alias regression ")
         self.addCleanup(directory.cleanup)
@@ -233,7 +280,7 @@ class UnityLifetimeTests(unittest.TestCase):
         check = long_root / 'identity.ps1'
         sources = [script.with_name(name) for name in ('hiddendesk.cs', 'UnityLifetime.cs')]
         check.write_text("$ErrorActionPreference='Stop'\nAdd-Type -Path @('" + "','".join(map(str, sources)) + "') -ReferencedAssemblies System.Web.Extensions\n"
-            "if ([HiddenDesk.PathIdentity]::Key('" + variant + "/missing/tail') -cne [HiddenDesk.PathIdentity]::Key('" + str(long_root / 'missing/tail') + "')) { exit 19 }\n")
+            "if ([HiddenDesk.PathIdentity]::Key('" + variant.replace("'", "''") + "/missing/tail') -cne [HiddenDesk.PathIdentity]::Key('" + str(long_root / 'missing/tail').replace("'", "''") + "')) { exit 19 }\n", encoding='utf-8-sig')
         result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', str(check)],
             capture_output=True, text=True, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -263,9 +310,9 @@ class UnityLifetimeTests(unittest.TestCase):
         self.assertEqual(run_unity(self.root / "Unity.exe", ["--children"], log, 15), 0)
         pid, _ = self.clean_service(log)
         receipt = json.loads(log.with_suffix(".log.process.json").read_text())
-        self.assertEqual(file_lockers(receipt["log"])["lockers"], [])
-        self.assertEqual(file_lockers(log)["lockers"], [])
-        self.assertEqual(file_lockers(Path(receipt["receipt"]).parent / "launcher.stdout.log")["lockers"], [])
+        self.assert_unlocked(receipt["log"])
+        self.assert_unlocked(log)
+        self.assert_unlocked(Path(receipt["receipt"]).parent / "launcher.stdout.log")
         self.assertIn("FIXTURE_UNITY_OUTPUT", log.read_text())
         events = [json.loads(x)["data"] for x in Path(receipt["hiddenLog"]).read_text().splitlines()]
         stopped = [x for x in events if x["kind"] == "childStopped" and x["name"] == "UnityPackageManager.exe"]
@@ -409,8 +456,8 @@ class UnityLifetimeTests(unittest.TestCase):
                 self.assertEqual(K.WaitForSingleObject(handles[0], 5000), 0)
                 self.clean_service(logs[0])
                 output.close()
-                self.assertEqual(file_lockers(logs[0])["lockers"], [])
-                self.assertEqual(file_lockers(self.case / "launcher.log")["lockers"], [])
+                self.assert_unlocked(logs[0])
+                self.assert_unlocked(self.case / "launcher.log")
             finally:
                 if process.poll() is None:
                     process.kill()

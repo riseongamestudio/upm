@@ -69,7 +69,7 @@ internal sealed class UnityLifetime : IDisposable {
         uint session; uint error=RmStartSession(out session,0,new StringBuilder(33));
         if(error!=0) return new {error=error};
         try {
-            error=RmRegisterResources(session,1,new[]{PathIdentity.Resolve(path)},0,IntPtr.Zero,0,IntPtr.Zero);
+            error=RmRegisterResources(session,1,new[]{PathIdentity.RestartManagerPath(path)},0,IntPtr.Zero,0,IntPtr.Zero);
             if(error!=0) return new {error=error};
             uint needed,count=0,reasons=0;
             error=RmGetList(session,out needed,ref count,null,ref reasons);

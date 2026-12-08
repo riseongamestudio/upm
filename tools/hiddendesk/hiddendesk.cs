@@ -15,11 +15,30 @@ public static class PathIdentity {
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CreateFileW(string path,uint access,uint share,IntPtr security,uint disposition,uint flags,IntPtr template);
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern uint GetFinalPathNameByHandleW(IntPtr handle,StringBuilder path,uint size,uint flags);
     [DllImport("kernel32.dll",SetLastError=true)] static extern bool CloseHandle(IntPtr handle);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern uint GetShortPathNameW(string path,StringBuilder value,uint size);
+    static string Extended(string path) {
+        if(path.Length<260 || path.StartsWith(@"\\?\",StringComparison.Ordinal)) return path;
+        return path.StartsWith(@"\\",StringComparison.Ordinal)?@"\\?\UNC\"+path.Substring(2):@"\\?\"+path;
+    }
+    internal static string RestartManagerPath(string path) {
+        string physical=Resolve(path);
+        if(physical.Length>=260) {
+            var buffer=new StringBuilder(32768);
+            uint size=GetShortPathNameW(Extended(physical),buffer,(uint)buffer.Capacity);
+            if(size>0 && size<buffer.Capacity) {
+                string value=buffer.ToString();
+                if(value.StartsWith(@"\\?\UNC\",StringComparison.OrdinalIgnoreCase)) value=@"\\"+value.Substring(8);
+                else if(value.StartsWith(@"\\?\",StringComparison.Ordinal)) value=value.Substring(4);
+                if(value.Length<260) return value;
+            }
+        }
+        return physical;
+    }
     public static string Resolve(string path) {
         string current=Path.GetFullPath(path.Replace('/', '\\'));
         var tail=new Stack<string>();
         while(true) {
-            IntPtr handle=CreateFileW(current,0,7,IntPtr.Zero,3,0x02000000,IntPtr.Zero);
+            IntPtr handle=CreateFileW(Extended(current),0,7,IntPtr.Zero,3,0x02000000,IntPtr.Zero);
             if(handle!=new IntPtr(-1)) {
                 try {
                     var buffer=new StringBuilder(32768);
