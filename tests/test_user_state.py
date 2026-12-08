@@ -215,15 +215,16 @@ class UserStateTests(unittest.TestCase):
             registry.SetValueEx(key, "Session", 0, registry.REG_SZ, "after")
             self.assertEqual(support.user_wide_state(), before)
 
-    def test_unity_guard_allows_only_measured_native_values(self):
+    def test_unity_guard_allows_direct_editorprefs_values(self):
         registry = FakeRegistry()
         root = r"Software\Unity Technologies"
         editor = root + r"\Unity Editor 5.x"
         registry.data[root] = {}
-        # Keep the observed names independent of the implementation allowlist.
+        # Include SDK and arbitrary values, independent of the guard implementation.
         names = ("LastUsedProjectPath_h2772598384", "kProjectBasePath_h4113231939",
                  "kWorkspacePath_h3086459462", "unity.editor_session_count_h4143765000",
-                 "unity.editor_sessionid_h3190307865", "UnityConnectUrlConfiguration_h3045770047")
+                 "unity.editor_sessionid_h3190307865", "UnityConnectUrlConfiguration_h3045770047",
+                 "com.applovin.last_update_check_time_v2_h151898779", "FakeEditorPreference")
         with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
             for name in names:
                 for operation in ("add", "change", "delete"):
@@ -244,15 +245,13 @@ class UserStateTests(unittest.TestCase):
                             raw = support.user_wide_state(unity=True)
                             self.assertIn(name, raw["HKCU\\" + root]["Unity Editor 5.x\\"])
 
-    def test_unity_guard_rejects_other_values_and_same_names_in_other_keys(self):
+    def test_unity_guard_reports_protected_value_names(self):
         registry = FakeRegistry()
         root = r"Software\Unity Technologies"
         editor = root + r"\Unity Editor 5.x"
         registry.data.update({root: {}, editor: {}, root + r"\Unity Hub": {}, editor + r"\Preferences": {}})
         permitted = "LastUsedProjectPath_h2772598384"
-        targets = [(editor, name) for name in ("Preference", "License", "RecentlyUsedProjectPaths",
-                   "LastUsedProjectPath_h123", permitted + "_backup", "unity.editor_sessionid_extra_h3190307865")]
-        targets += [(key, permitted) for key in (root, root + r"\Unity Hub", editor + r"\Preferences")]
+        targets = [(key, permitted) for key in (root, root + r"\Unity Hub", editor + r"\Preferences")]
         targets += [("Environment", "Path"), (r"Software\Microsoft\SystemCertificates", "Certificate")]
         registry.data[r"Software\Microsoft\SystemCertificates"] = {}
         with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
@@ -276,5 +275,47 @@ class UserStateTests(unittest.TestCase):
                         self.assertFalse(result.errors, result.errors)
                         self.assertEqual(len(result.failures), 1)
                         self.assertIn("Tool changed user-wide settings", result.failures[0][1])
+                        self.assertIn(key + "\\" + name, result.failures[0][1])
                         self.assertNotIn("private-before", result.failures[0][1])
                         self.assertNotIn("private-after", result.failures[0][1])
+
+
+    def test_unity_guard_ignores_only_equivalent_unix_editorprefs_files(self):
+        for name in support.UNITY_PREFS_FILES:
+            path = self.home / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            for operation in ("add", "change", "delete"):
+                with self.subTest(name=name, operation=operation):
+                    if operation == "add":
+                        path.unlink(missing_ok=True)
+                    else:
+                        path.write_bytes(b"private-before")
+                    def change():
+                        if operation == "delete":
+                            path.unlink()
+                        else:
+                            path.write_bytes(b"private-after")
+                    probe = unittest.FunctionTestCase(change)
+                    support.guard_user_wide_state(probe, unity=True)
+                    self.assertTrue(support.finish_user_wide_guard(probe)["ok"])
+
+    def test_unity_guard_allows_editorprefs_key_creation_without_hiding_child_keys(self):
+        registry = FakeRegistry()
+        root = r"Software\Unity Technologies"
+        editor = root + r"\Unity Editor 5.x"
+        with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
+            def create():
+                registry.data[root] = {}
+                registry.data[editor] = {"FakeEditorPreference": ("private", registry.REG_SZ)}
+            probe = unittest.FunctionTestCase(create)
+            support.guard_user_wide_state(probe, unity=True)
+            self.assertTrue(support.finish_user_wide_guard(probe)["ok"])
+            child = editor + r"\ProtectedChild"
+            def create_child():
+                registry.data[child] = {"ProtectedValue": ("private", registry.REG_SZ)}
+            probe = unittest.FunctionTestCase(create_child)
+            support.guard_user_wide_state(probe, unity=True)
+            report = support.finish_user_wide_guard(probe)
+            self.assertFalse(report["ok"])
+            self.assertIn("HKCU\\" + child + "\\ProtectedValue", report["changedNames"])
+            self.assertNotIn("private", str(report))

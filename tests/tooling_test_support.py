@@ -8,17 +8,10 @@ from riseon.user_state import PROFILES
 
 WINDOWS = sys.platform == "win32"
 PATHS_DIRECTORY = Path("/etc/paths.d")
-# Native startup/shutdown writes observed with Unity 6000.3.19f1, including
-# empty projects and concurrent imports. Scope these to this exact Editor key.
+# EditorPrefs are shared by every live Editor and editor package. Ignore only
+# direct values in this exact key during Unity runs, never its child keys.
 UNITY_EDITOR_KEY = "Unity Editor 5.x\\"
-UNITY_PROJECT_VALUES = frozenset({
-    "LastUsedProjectPath_h2772598384",
-    "kProjectBasePath_h4113231939",
-    "kWorkspacePath_h3086459462",
-    "unity.editor_session_count_h4143765000",
-    "unity.editor_sessionid_h3190307865",
-    "UnityConnectUrlConfiguration_h3045770047",
-})
+UNITY_PREFS_FILES = (".config/unity3d/prefs", "Library/Preferences/com.unity3d.UnityEditor5.x.plist")
 
 
 def checkout_snapshot(root):
@@ -97,7 +90,7 @@ def user_wide_state(*, unity=False):
     names = (*PROFILES, ".gitconfig", ".config/git/config", ".nuget/NuGet/NuGet.Config",
              ".config/NuGet/NuGet.Config")
     if unity:
-        names += (".config/unity3d/prefs", "Library/Preferences/com.unity3d.UnityEditor5.x.plist")
+        names += UNITY_PREFS_FILES
     for name in names:
         path = home / name
         state[name] = path.read_bytes() if path.is_file() else None
@@ -113,6 +106,32 @@ def user_wide_state(*, unity=False):
     return state
 
 
+def changed_setting_names(before, after, prefix=""):
+    """Return changed leaf paths, including additions/deletions, without values."""
+    if isinstance(before, dict) or isinstance(after, dict):
+        old = before if isinstance(before, dict) else {}
+        new = after if isinstance(after, dict) else {}
+        names = []
+        for key in sorted(old.keys() | new.keys()):
+            path = prefix + key
+            left, right = old.get(key), new.get(key)
+            if key not in old or key not in new or left != right:
+                names.extend(changed_setting_names(left, right, path + ("" if path.endswith("\\") else "\\")))
+        return names or ([prefix.rstrip("\\")] if before != after else [])
+    return [prefix.rstrip("\\")] if before != after else []
+
+
+def finish_user_wide_guard(test):
+    """Finish an external command's FunctionTestCase and retain guard diagnostics."""
+    import unittest
+    result = unittest.TestResult()
+    test.run(result)
+    return {"ok": result.wasSuccessful(),
+            "changedNames": getattr(test, "user_wide_state_changes", []),
+            "failures": [message for _, message in result.failures],
+            "errors": [message for _, message in result.errors]}
+
+
 def guard_user_wide_state(test, *, unity=False):
     def snapshot():
         state = user_wide_state(unity=unity)
@@ -121,16 +140,24 @@ def guard_user_wide_state(test, *, unity=False):
             if isinstance(registry, dict):
                 editor = registry.get(UNITY_EDITOR_KEY)
                 if isinstance(editor, dict):
-                    for name in UNITY_PROJECT_VALUES:
-                        editor.pop(name, None)
+                    protected = {name: value for name, value in editor.items() if name.endswith("\\")}
+                    if protected:
+                        registry[UNITY_EDITOR_KEY] = protected
+                    else:
+                        registry.pop(UNITY_EDITOR_KEY)
+                if not registry:
+                    state[r"HKCU\Software\Unity Technologies"] = None
+            for name in UNITY_PREFS_FILES:
+                state.pop(name, None)
         return state
 
-    # Unity itself writes the measured project/session values. Tooling must not
-    # write them; every other value, subkey, and account setting stays protected.
+    # Tooling itself must never write EditorPrefs; enforce that by code review.
+    # Other account state remains protected even while Unity is running.
     before = snapshot()
     def compare():
         after = snapshot()
-        changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
+        changed = changed_setting_names(before, after)
+        test.user_wide_state_changes = changed
         # Registry values can contain credentials: report names, never contents.
         test.assertFalse(changed, "Tool changed user-wide settings: " + ", ".join(changed))
     test.addCleanup(compare)
