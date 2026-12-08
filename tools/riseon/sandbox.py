@@ -157,7 +157,7 @@ def resolved_inventory(project, state):
         version = item["version"]
         if item.get("source") == "local" and version.startswith("file:"):
             roots = [(project / "Packages" / version[5:]).resolve()]
-        elif item.get("source") == "registry":
+        elif item.get("source") in ("registry", "local-tarball"):
             roots = list((project / "Library/PackageCache").glob(name + "@*"))
         else:
             raise ValueError(f"Unsupported resolved RiseOn package source: {name}")
@@ -166,7 +166,7 @@ def resolved_inventory(project, state):
             manifest_path = root / "package.json"
             if manifest_path.is_file():
                 manifest = config.json_object(manifest_path.read_bytes())
-                if manifest.get("name") == name and (item.get("source") == "local" or manifest.get("version") == version):
+                if manifest.get("name") == name and (item.get("source") in ("local", "local-tarball") or manifest.get("version") == version):
                     matches.append(root)
         if len(matches) != 1:
             raise ValueError(f"Expected one resolved package directory: {name}@{version}")

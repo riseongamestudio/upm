@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import shutil
 import sys
+import tarfile
 import urllib.request
 
 from . import asset_import, compiler_log, config, semver
@@ -60,6 +61,62 @@ def registry_bytes(project, lock, output):
     return matched
 
 
+def archive_inputs(project, dependencies, existing, allowed):
+    """Snapshot declared tarballs before Unity runs; folders remain integration-only."""
+    archives = {}
+    for name, version in dependencies.items():
+        if not name.startswith("com.riseon.") or not isinstance(version, str) or not version.startswith("file:"):
+            continue
+        if not allowed:
+            raise ValueError("Local RiseOn packages require --allow-local-packages")
+        path = (project / "Packages" / version[5:]).resolve()
+        if path.is_file() and path.suffix == ".tgz":
+            try:
+                files = read_archive(path)
+            except (OSError, EOFError, tarfile.TarError) as error:
+                raise ValueError("Invalid consumer archive: " + name) from error
+            manifest = config.json_object(files.get("package.json", b"{}"))
+            if manifest.get("name") != name:
+                raise ValueError("Archive package name differs from requested dependency: " + name)
+            semver.parse(manifest.get("version"))
+            archives[name] = dict(path=path, files=files, version=manifest["version"],
+                                  sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+                                  fingerprint=hashlib.md5(path.read_bytes()).hexdigest())
+        elif not existing:
+            raise ValueError("Fresh consumers allow only file: .tgz archives, not local directories")
+    return archives
+
+
+def archive_bytes(project, lock, inventory, archives):
+    matched = {}
+    for name, archive in archives.items():
+        item = lock.get(name, {})
+        if item.get("source") != "local-tarball" or not item.get("version", "").startswith("file:"):
+            raise ValueError("Expected local-tarball lock source: " + name)
+        requested = (project / "Packages" / item["version"][5:]).resolve()
+        if file_identity(requested, project) != file_identity(archive["path"], project):
+            raise ValueError("Resolved archive path differs from request: " + name)
+        if hashlib.sha256(archive["path"].read_bytes()).hexdigest() != archive["sha256"]:
+            raise ValueError("Archive changed during consumer import: " + name)
+        root = next((Path(x["root"]) for x in inventory if x["name"] == name), None)
+        if root is None:
+            raise ValueError("Archive package is absent from resolved inventory: " + name)
+        for relative, expected in archive["files"].items():
+            actual = (root / relative).read_bytes()
+            if relative == "package.json":
+                value = config.json_object(actual)
+                fingerprint = value.pop("_fingerprint", None)
+                if fingerprint != archive["fingerprint"] or value != config.json_object(expected):
+                    raise ValueError("Cached archive manifest mismatch: " + name)
+            elif actual != expected:
+                raise ValueError("Cached archive asset bytes mismatch: " + name + "/" + relative)
+            if asset_import.inspect(expected):
+                raise ValueError("Invalid archive YAML EOF: " + name + "/" + relative)
+        matched[name] = dict(version=archive["version"], files=len(archive["files"]),
+                             sha256=archive["sha256"], source="local-tarball")
+    return matched
+
+
 def _check(args):
     project, output = args.project.resolve(), args.output.resolve()
     existing = args.existing_project
@@ -70,8 +127,6 @@ def _check(args):
             raise ValueError("--existing-project requires an existing Unity project")
     elif project.exists():
         raise ValueError("Consumer project must be new; use --existing-project for integration checks")
-    if args.allow_local_packages and not existing:
-        raise ValueError("--allow-local-packages requires --existing-project")
     manifest = config.json_object(args.manifest.read_bytes())
     dependencies = manifest.get("dependencies", {})
     if not dependencies or manifest.get("testables"):
@@ -80,6 +135,7 @@ def _check(args):
         if isinstance(version, str) and version.startswith("file:") and name.startswith("com.riseon.") and args.allow_local_packages:
             continue
         semver.parse(version)
+    archives = archive_inputs(project, dependencies, existing, args.allow_local_packages)
     if existing and config.json_object((project / "Packages/manifest.json").read_bytes()) != manifest:
         raise ValueError("Existing project manifest differs from --manifest; no files were replaced")
     if not any(name.startswith("com.riseon.") for name in dependencies):
@@ -160,19 +216,24 @@ def _check(args):
         if not name.startswith("com.riseon."):
             continue
         if version.startswith("file:") and args.allow_local_packages:
+            if name in archives:
+                continue
             requested = project / "Packages" / version[5:]
             actual = next((Path(item["root"]) for item in inventory if item["name"] == name), None)
             if actual is None or file_identity(requested, project) != file_identity(actual, project):
                 failures.append("Requested local path differs from consumer lock: " + name)
         elif lock["dependencies"].get(name, {}).get("version") != version:
             failures.append("Requested registry version differs from consumer lock: " + name)
-    local = {item["name"]: {"root": item["root"], "source": "local"} for item in inventory
-             if lock["dependencies"][item["name"]].get("source") == "local"}
+    local = {item["name"]: {"root": item["root"], "source": lock["dependencies"][item["name"]]["source"]} for item in inventory
+             if lock["dependencies"][item["name"]].get("source") in ("local", "local-tarball")}
     if local and not args.allow_local_packages:
         failures.append("Local RiseOn packages require --allow-local-packages")
+    if not existing and set(local) != set(archives):
+        failures.append("Fresh consumer local packages differ from declared archives")
     registry_lock = {name: item for name, item in lock["dependencies"].items() if name not in local or not args.allow_local_packages}
     try:
         matched = registry_bytes(project, registry_lock, output)
+        matched.update(archive_bytes(project, lock["dependencies"], inventory, archives))
     except ValueError as error:
         matched = {}
         failures.append(str(error))
@@ -199,7 +260,7 @@ def add_commands(commands):
     parser = commands.add_parser("consumer-check", help="Required clean registry consumer import/compile release gate")
     parser.add_argument("--project", type=Path, required=True)
     parser.add_argument("--existing-project", action="store_true", help="Inspect an existing disposable integration project; not the fresh release gate")
-    parser.add_argument("--allow-local-packages", action="store_true", help="Allow RiseOn file: dependencies with --existing-project and label them separately")
+    parser.add_argument("--allow-local-packages", action="store_true", help="Allow file: .tgz in fresh consumers; local directories require --existing-project")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--profile", choices=["odin", "no-odin"], required=True)

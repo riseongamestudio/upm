@@ -21,8 +21,9 @@ namespace RiseOn.Sandbox {
                 var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".prefab", ".asset", ".unity", ".mat", ".controller", ".anim", ".overridecontroller", ".mask", ".playable", ".rendertexture", ".guiskin", ".physicmaterial", ".physicsmaterial2d", ".flare", ".lighting", ".terrainlayer", ".spriteatlas", ".preset", ".uxml", ".uss" };
                 var assets = new List<string>();
                 foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Where(value => value.name.StartsWith("com.riseon.", StringComparison.Ordinal))) {
-                    foreach (var file in Directory.GetFiles(package.resolvedPath, "*", SearchOption.AllDirectories)) {
-                        var relative = file.Substring(package.resolvedPath.Length + 1).Replace('\\', '/');
+                    var diskRoot = DiskPath(package.resolvedPath);
+                    foreach (var file in Directory.GetFiles(diskRoot, "*", SearchOption.AllDirectories)) {
+                        var relative = file.Substring(diskRoot.Length + 1).Replace('\\', '/');
                         if (relative.Split('/').Any(part => part.StartsWith(".") || part.EndsWith("~"))) continue;
                         if (!extensions.Contains(Path.GetExtension(file)) && !IsYaml(file)) continue;
                         var path = "Packages/" + package.name + "/" + relative;
@@ -43,7 +44,7 @@ namespace RiseOn.Sandbox {
                 Application.logMessageReceived -= Capture;
 // Harness report and asset inspection IO is not player save data.
 #pragma warning disable RODA001
-                if (resultPath.Length != 0) File.WriteAllText(resultPath, JsonUtility.ToJson(report, true));
+                if (resultPath.Length != 0) File.WriteAllText(DiskPath(resultPath), JsonUtility.ToJson(report, true));
 #pragma warning restore RODA001
                 EditorApplication.Exit(report.ok ? 0 : 7);
             }
@@ -51,11 +52,18 @@ namespace RiseOn.Sandbox {
             static bool IsYaml(string path) {
 // Harness report and asset inspection IO is not player save data.
 #pragma warning disable RODA001
-                using var input = File.OpenRead(path);
+                using var input = File.OpenRead(DiskPath(path));
 #pragma warning restore RODA001
                 var header = new byte[8];
                 var count = input.Read(header, 0, header.Length);
                 return System.Text.Encoding.UTF8.GetString(header, 0, count).TrimStart((char)0xfeff).StartsWith("%YAML", StringComparison.Ordinal);
+            }
+
+            static string DiskPath(string path) {
+                if (Path.DirectorySeparatorChar != '\\') return path;
+                path = path.Replace('/', '\\');
+                if (path.StartsWith(@"\\?\", StringComparison.Ordinal)) return path;
+                return path.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + path.Substring(2) : @"\\?\" + path;
             }
 
             void Capture(string condition, string stack, LogType type) {
