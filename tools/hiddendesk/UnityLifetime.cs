@@ -8,7 +8,7 @@ using System.Text;
 
 namespace HiddenDesk {
 // Unity's licensing service is shared across Editors. A process tree is not an ownership boundary.
-public sealed class UnityLifetime : IDisposable {
+internal sealed class UnityLifetime : IDisposable {
     [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] struct ProcessEntry {
         public uint size,usage,pid; public UIntPtr heap; public uint module,threads,parent;
         public int priority; public uint flags;
@@ -42,7 +42,7 @@ public sealed class UnityLifetime : IDisposable {
     [DllImport("shell32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CommandLineToArgvW(string command,out int count);
     [DllImport("kernel32.dll")] static extern IntPtr LocalFree(IntPtr memory);
 
-    sealed class Child { public uint pid,parent; public IntPtr handle; public long created; public bool shared,exited,terminated,terminationAttempted; public string name; }
+    sealed class Child { internal uint pid,parent,exitCode; internal IntPtr handle; internal long created,exitedFileTime; internal bool shared,exited,terminated,terminationAttempted; internal string name; }
     readonly Dictionary<uint,Child> children=new Dictionary<uint,Child>();
     readonly Action<object> write;
     readonly FileStream output,aliasLock;
@@ -51,14 +51,13 @@ public sealed class UnityLifetime : IDisposable {
     uint root;
     long rootCreated;
     bool disposed,publish;
-    bool upmExitOne;
     Stopwatch cleanupTimer;
     long nextDiscovery;
-    public readonly string Arguments,LogPath,UpmLogPath;
-    public IntPtr OutputHandle { get { return pipeWrite; } }
-    public bool Unhealthy { get; private set; }
-    public List<uint> ObservedPids { get { return new List<uint>(children.Keys); } }
-    public List<uint> SharedPids { get {
+    internal readonly string Arguments;
+    readonly string LogPath,UpmLogPath;
+    internal IntPtr OutputHandle { get { return pipeWrite; } }
+    internal List<uint> ObservedPids { get { return new List<uint>(children.Keys); } }
+    internal List<uint> SharedPids { get {
         var result=new List<uint>();
         foreach(var child in children.Values) if(child.shared && !child.exited) result.Add(child.pid);
         return result;
@@ -97,7 +96,7 @@ public sealed class UnityLifetime : IDisposable {
         }
         text.Append('\\',slashes*2); return text.Append('"').ToString();
     }
-    public UnityLifetime(string arguments,string cwd,string launcherLog,Action<object> writer) {
+    internal UnityLifetime(string arguments,string cwd,string launcherLog,Action<object> writer) {
         write=writer;
         try {
             int count; IntPtr argv=CommandLineToArgvW("Unity.exe "+arguments,out count);
@@ -137,13 +136,13 @@ public sealed class UnityLifetime : IDisposable {
             publish=true;
         } catch(Exception error) { LogFileError(error); Dispose(); throw; }
     }
-    public void Started(uint pid,IntPtr handle) {
+    internal void Started(uint pid,IntPtr handle) {
         root=pid; long exited,kernel,user;
         if(!GetProcessTimes(handle,out rootCreated,out exited,out kernel,out user)) throw Error("GetProcessTimes root");
         CloseHandle(pipeWrite); pipeWrite=IntPtr.Zero;
         write(new {kind="unityRoot",pid=pid,createdFileTime=rootCreated});
     }
-    public void Drain() {
+    void Drain() {
         if(pipeRead==IntPtr.Zero || output==null) return;
         uint available;
         if(!PeekNamedPipe(pipeRead,IntPtr.Zero,0,IntPtr.Zero,out available,IntPtr.Zero)) {
@@ -159,8 +158,11 @@ public sealed class UnityLifetime : IDisposable {
         }
         output.Flush();
     }
-    public bool LogHasUpmFailure() {
+    internal bool LogHasUpmFailure(IntPtr rootHandle) {
         Drain();
+        long created,rootExited,kernel,user;
+        if(!GetProcessTimes(rootHandle,out created,out rootExited,out kernel,out user) || rootExited==0) throw Error("Read root exit time");
+        write(new {kind="unityRootStopped",pid=root,createdFileTime=created,exitedFileTime=rootExited});
         bool shutdown=false,ipcFailure=false;
         using(var stream=new FileStream(LogPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
         using(var reader=new StreamReader(stream,Encoding.UTF8,true)) {
@@ -170,14 +172,24 @@ public sealed class UnityLifetime : IDisposable {
                 if(line.Contains("IPCStream (Upm-") && line.Contains("failed to read (Not connected)")) ipcFailure=true;
             }
         }
-        if(ipcFailure || (upmExitOne && !shutdown)) {
+        bool failed=ipcFailure;
+        if(ipcFailure) {
             write(new {kind="processHealthFailure",source="Unity log",log=LogPath,
-                reason=ipcFailure?"UPM IPC disconnected":"UPM exit 1 without a shutdown acknowledgement"});
-            return true;
+                reason="UPM IPC disconnected"});
         }
-        return false;
+        foreach(var child in children.Values) {
+            if(!String.Equals(child.name,"UnityPackageManager.exe",StringComparison.OrdinalIgnoreCase) || !child.exited || child.terminated || child.exitCode==0) continue;
+            // Status 100 means parent loss only when native exit times prove the order.
+            if(child.exitCode==100 && child.exitedFileTime>rootExited) continue;
+            if((child.exitCode==1 || child.exitCode==100) && shutdown) continue;
+            failed=true;
+            write(new {kind="processHealthFailure",pid=child.pid,name=child.name,exitCode=child.exitCode,
+                createdFileTime=child.created,exitedFileTime=child.exitedFileTime,rootExitedFileTime=rootExited,
+                reason=(child.exitCode==1 || child.exitCode==100)?"UPM exited without a shutdown acknowledgement or proven parent loss":"Abnormal UPM exit"});
+        }
+        return failed;
     }
-    public List<uint> Sample() {
+    internal List<uint> Sample() {
         Drain();
         if(Stopwatch.GetTimestamp()>=nextDiscovery) {
             nextDiscovery=Stopwatch.GetTimestamp()+Stopwatch.Frequency/20;
@@ -218,17 +230,13 @@ public sealed class UnityLifetime : IDisposable {
                 uint code; long created,exited,kernel,user;
                 if(!GetExitCodeProcess(child.handle,out code) || !GetProcessTimes(child.handle,out created,out exited,out kernel,out user)) throw Error("Read child exit");
                 child.exited=true;
-                    if(String.Equals(child.name,"UnityPackageManager.exe",StringComparison.OrdinalIgnoreCase) && !child.terminated && code==1) upmExitOne=true;
-                    if(String.Equals(child.name,"UnityPackageManager.exe",StringComparison.OrdinalIgnoreCase) && !child.terminated && code!=0 && code!=1 && code!=100) {
-                    Unhealthy=true;
-                    write(new {kind="processHealthFailure",pid=child.pid,name=child.name,exitCode=code});
-                }
+                child.exitCode=code; child.exitedFileTime=exited;
                 write(new {kind="childStopped",pid=child.pid,parentPid=child.parent,name=child.name,exitCode=code,createdFileTime=created,exitedFileTime=exited,shared=child.shared});
             } else if(!child.shared) active.Add(child.pid);
         }
         return active;
     }
-    public void Cleanup(uint code,string reason) {
+    internal void Cleanup(uint code,string reason) {
         Drain();
         if(reason=="root exited") {
             if(cleanupTimer==null) cleanupTimer=Stopwatch.StartNew();

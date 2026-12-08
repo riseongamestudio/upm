@@ -14,6 +14,9 @@ public static class UnityProcessFixture {
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool CreateProcess(string app,StringBuilder line,IntPtr a,IntPtr b,bool inherit,uint flags,IntPtr env,string cwd,ref Startup startup,out Info info);
     [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
     [DllImport("kernel32.dll")] static extern IntPtr GetStdHandle(int kind);
+    [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll")] static extern IntPtr GetThreadDesktop(uint thread);
+    [DllImport("user32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern bool GetUserObjectInformation(IntPtr handle,int index,StringBuilder name,uint size,out uint needed);
     [DllImport("kernel32.dll")] static extern bool SetHandleInformation(IntPtr handle,uint mask,uint flags);
     [DllImport("kernel32.dll")] static extern bool SetStdHandle(int kind,IntPtr handle);
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CreateFile(string path,uint access,uint share,IntPtr security,uint creation,uint flags,IntPtr template);
@@ -54,8 +57,17 @@ public static class UnityProcessFixture {
                 Child("UnityPackageManager", "--life "+Value(args,"--upm-life","20000")+" --exit "+Value(args,"--upm-exit","0")+(Array.IndexOf(args,"--upm-flood")>=0?" --flood":""),null);
             }
             Console.WriteLine("FIXTURE_UNITY_OUTPUT"); Console.Out.Flush();
+            if(Array.IndexOf(args,"--check-desktop")>=0) {
+                var desktop=new StringBuilder(256); uint needed;
+                if(!GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()),2,desktop,512,out needed)) throw new System.ComponentModel.Win32Exception();
+                string expected=Environment.GetEnvironmentVariable("RISEON_UNITY_DESKTOP");
+                Console.WriteLine("DESKTOP_EXPECTED="+expected+" ACTUAL="+desktop+" SENTINEL="+Environment.GetEnvironmentVariable("FIXTURE_SENTINEL"));
+                if(String.IsNullOrEmpty(expected) || expected!=desktop.ToString()) return 8;
+            }
             if(Array.IndexOf(args,"--ipc-error")>=0) Console.WriteLine("IPCStream (Upm-"+Process.GetCurrentProcess().Id+"): IPC stream failed to read (Not connected)");
             if(Array.IndexOf(args,"--server-shutdown")>=0) Console.WriteLine("[Package Manager] Server process was shutdown");
+            string release=Value(args,"--wait-file",null);
+            if(release!=null) while(!File.Exists(release)) Thread.Sleep(10);
             Thread.Sleep(int.Parse(Value(args,"--life","500")));
             return int.Parse(Value(args,"--exit","0"));
         } catch(Exception error) { Console.Error.WriteLine(error); return 9; }

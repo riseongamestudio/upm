@@ -219,8 +219,7 @@ public static class Runner {
                 uint rootExit;
                 if(!GetExitCodeProcess(process.process,out rootExit)) throw Error("GetExitCodeProcess");
                 int result=timedOut ? 124 : unchecked((int)rootExit);
-                if(result==0 && lifetime!=null && lifetime.Unhealthy) result=126;
-                if(result==0 && lifetime!=null && lifetime.LogHasUpmFailure()) result=126;
+                if(result==0 && lifetime!=null && lifetime.LogHasUpmFailure(process.process)) result=126;
                 stopForeground.Set(); foregroundThread.Join();
                 write(new {kind="summary",rootPid=process.pid,rootExitCode=rootExit,exitCode=result,timedOut=timedOut,samples=samples,foregroundChangedSamples=changed,foregroundSamples=foregroundSamples,foregroundChanges=foregroundChanges,foregroundMaxGapMs=foregroundMaxGapMs,userWindowObservations=leaks,hiddenWindowObservations=hiddenSeen,knownPids=known,remainingJobPids=Pids(job),sharedPids=lifetime==null?null:lifetime.SharedPids});
                 finished=true;

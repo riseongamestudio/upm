@@ -187,6 +187,39 @@ class UnityLifetimeTests(unittest.TestCase):
                 self.clean_service(log)
                 self.assertEqual(code, expected)
 
+    def test_status_100_requires_native_parent_loss_or_acknowledged_shutdown(self):
+        for label, root_life, upm_life, extra, expected in (
+                ("early", "1500", "200", [], 126),
+                ("late", "500", "1200", [], 0),
+                ("early-ack", "1500", "200", ["--server-shutdown"], 0),
+                ("early-ipc", "1500", "200", ["--server-shutdown", "--ipc-error"], 126),
+                ("late-ipc", "500", "1200", ["--ipc-error"], 126)):
+            with self.subTest(label=label):
+                log = self.case / (label + ".log")
+                code = run_unity(self.root / "Unity.exe", ["--children", "--life", root_life,
+                    "--upm-life", upm_life, "--upm-exit", "100", *extra], log, 15)
+                self.clean_service(log)
+                self.assertEqual(code, expected)
+                receipt = json.loads(log.with_suffix(".log.process.json").read_text())
+                self.assertEqual(receipt["unityExitCode"], 0)
+                events = [json.loads(x)["data"] for x in Path(receipt["hiddenLog"]).read_text().splitlines()]
+                upm = next(x for x in events if x["kind"] == "childStopped" and x["name"] == "UnityPackageManager.exe")
+                root = next(x for x in events if x["kind"] == "unityRootStopped")
+                self.assertEqual(upm["exitCode"], 100)
+                self.assertEqual(upm["exitedFileTime"] > root["exitedFileTime"], label.startswith("late"))
+                self.assertFalse(any(x["kind"] == "terminationRequested" and x.get("pid") == upm["pid"] for x in events))
+
+    def test_capture_marker_matches_native_desktop_and_preserves_caller_environment(self):
+        log = self.case / "unity.log"
+        env = dict(os.environ, RISEON_UNITY_DESKTOP="stale-caller-marker", FIXTURE_SENTINEL="capture-output")
+        self.assertEqual(run_unity(self.root / "Unity.exe", ["--check-desktop"], log, 15, env=env), 0)
+        self.assertEqual(env["RISEON_UNITY_DESKTOP"], "stale-caller-marker")
+        receipt = json.loads(log.with_suffix(".log.process.json").read_text())
+        events = [json.loads(x)["data"] for x in Path(receipt["hiddenLog"]).read_text().splitlines()]
+        start = next(x for x in events if x["kind"] == "start")
+        self.assertNotIn(start["desktop"].lower(), {start["callerDesktop"].lower(), start["inputDesktop"].lower()})
+        self.assertIn("DESKTOP_EXPECTED=" + start["desktop"] + " ACTUAL=" + start["desktop"] + " SENTINEL=capture-output", log.read_text())
+
     def test_launcher_death_preserves_shared_service_and_releases_physical_logs(self):
         from riseon.win_process import K, file_lockers
         script = Path(__file__).resolve().parents[1] / "tools/hiddendesk/hiddendesk.ps1"
@@ -238,14 +271,20 @@ class UnityLifetimeTests(unittest.TestCase):
 
     def test_concurrent_alias_collision_is_reported_before_second_root_launch(self):
         log = self.case / "unity.log"
+        release = self.case / "release"
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
-            first = pool.submit(run_unity, self.root / "Unity.exe", ["--life", "2500"], log, 15)
-            deadline = time.monotonic() + 10
-            while not list(self.case.glob("unity-runs/*/unity.log")):
-                if time.monotonic() >= deadline:
-                    self.fail("First invocation did not acquire its log")
-                time.sleep(.02)
-            self.assertEqual(run_unity(self.root / "Unity.exe", [], log, 15), 125)
+            first = pool.submit(run_unity, self.root / "Unity.exe", ["--life", "0", "--wait-file", str(release)], log, 15)
+            try:
+                while True:
+                    logs = list(self.case.glob("unity-runs/*/unity.log"))
+                    if logs and "FIXTURE_UNITY_OUTPUT" in logs[0].read_text():
+                        break
+                    if first.done():
+                        self.fail("First invocation finished before the fixture was ready: " + str(first.result()))
+                    time.sleep(.02)
+                self.assertEqual(run_unity(self.root / "Unity.exe", [], log, 15), 125)
+            finally:
+                release.touch()
             self.assertEqual(first.result(timeout=20), 0)
         receipts = [json.loads(path.read_text()) for path in self.case.glob("unity-invocations/*/process.json")]
         blocked = next(x for x in receipts if x["exitCode"] == 125)
