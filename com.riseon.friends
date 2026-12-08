@@ -1,13 +1,14 @@
 {
  "dist-tags": {
-  "latest": "2.0.1"
+  "latest": "3.0.0"
  },
  "name": "com.riseon.friends",
  "time": {
   "1.0.0": "2026-12-05T13:42:57+00:00",
   "2.0.0": "2026-12-06T09:54:40+00:00",
   "2.0.1": "2026-12-07T03:45:52+00:00",
-  "modified": "2026-12-07T03:45:52+00:00"
+  "3.0.0": "2026-12-08T15:21:29+00:00",
+  "modified": "2026-12-08T15:21:29+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -108,6 +109,39 @@
    },
    "unity": "6000.3",
    "version": "2.0.1"
+  },
+  "3.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.google.play.games": "2.3.0",
+    "com.riseon.auth": "3.0.0",
+    "com.riseon.bootstrapper": "4.0.0",
+    "com.riseon.debug": "3.0.1",
+    "com.riseon.utils": "6.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0"
+   },
+   "description": "Platform friends, explicit consent, and native friend request UI",
+   "displayName": "RiseOn Friends",
+   "dist": {
+    "integrity": "sha512-Xf0eKrj2U0omtVuwCI0EWz+hgohhp5hSwgc9OehUjexUGUNnObZ/n7v46oelp6oImlWa30xZfVjoBBRWcdaRWQ==",
+    "shasum": "946de7fbc10d15782575f6776440a3e13e43f7a1",
+    "tarball": "https://github.com/riseongamestudio/Friends/releases/download/v3.0.0/com.riseon.friends-3.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Friends/blob/v3.0.0/README.md",
+   "name": "com.riseon.friends",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Friends.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.0"
   }
  }
 }
