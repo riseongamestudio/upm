@@ -57,7 +57,11 @@ class FakeRegistry:
         return name, value, kind
 
     def EnumKey(self, key, index):
-        raise exhausted()
+        prefix = key + "\\"
+        children = sorted({name[len(prefix):].split("\\")[0] for name in self.data if name.startswith(prefix)})
+        if index >= len(children):
+            raise exhausted()
+        return children[index]
 
 
 class UserStateTests(unittest.TestCase):
@@ -210,3 +214,67 @@ class UserStateTests(unittest.TestCase):
             before = support.user_wide_state()
             registry.SetValueEx(key, "Session", 0, registry.REG_SZ, "after")
             self.assertEqual(support.user_wide_state(), before)
+
+    def test_unity_guard_allows_only_measured_native_values(self):
+        registry = FakeRegistry()
+        root = r"Software\Unity Technologies"
+        editor = root + r"\Unity Editor 5.x"
+        registry.data[root] = {}
+        # Keep the observed names independent of the implementation allowlist.
+        names = ("LastUsedProjectPath_h2772598384", "kProjectBasePath_h4113231939",
+                 "kWorkspacePath_h3086459462", "unity.editor_session_count_h4143765000",
+                 "unity.editor_sessionid_h3190307865", "UnityConnectUrlConfiguration_h3045770047")
+        with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
+            for name in names:
+                for operation in ("add", "change", "delete"):
+                    with self.subTest(name=name, operation=operation):
+                        registry.data[editor] = {} if operation == "add" else {name: ("private-before", registry.REG_SZ)}
+                        class Probe(unittest.TestCase):
+                            def runTest(probe):
+                                support.guard_user_wide_state(probe, unity=True)
+                                if operation == "delete":
+                                    del registry.data[editor][name]
+                                else:
+                                    registry.SetValueEx(editor, name, 0, registry.REG_SZ, "private-after")
+                        result = unittest.TestResult()
+                        Probe().run(result)
+                        self.assertTrue(result.wasSuccessful(), result.failures or result.errors)
+                        # Diagnostic snapshots retain even the permitted values.
+                        if operation != "delete":
+                            raw = support.user_wide_state(unity=True)
+                            self.assertIn(name, raw["HKCU\\" + root]["Unity Editor 5.x\\"])
+
+    def test_unity_guard_rejects_other_values_and_same_names_in_other_keys(self):
+        registry = FakeRegistry()
+        root = r"Software\Unity Technologies"
+        editor = root + r"\Unity Editor 5.x"
+        registry.data.update({root: {}, editor: {}, root + r"\Unity Hub": {}, editor + r"\Preferences": {}})
+        permitted = "LastUsedProjectPath_h2772598384"
+        targets = [(editor, name) for name in ("Preference", "License", "RecentlyUsedProjectPaths",
+                   "LastUsedProjectPath_h123", permitted + "_backup", "unity.editor_sessionid_extra_h3190307865")]
+        targets += [(key, permitted) for key in (root, root + r"\Unity Hub", editor + r"\Preferences")]
+        targets += [("Environment", "Path"), (r"Software\Microsoft\SystemCertificates", "Certificate")]
+        registry.data[r"Software\Microsoft\SystemCertificates"] = {}
+        with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
+            for key, name in targets:
+                for operation in ("add", "change", "delete"):
+                    with self.subTest(key=key, name=name, operation=operation):
+                        registry.data[key].pop(name, None)
+                        if operation != "add":
+                            registry.data[key][name] = ("private-before", registry.REG_SZ)
+                        class Probe(unittest.TestCase):
+                            def runTest(probe):
+                                support.guard_user_wide_state(probe, unity=True)
+                                # A simultaneous permitted write cannot hide a protected write.
+                                registry.SetValueEx(editor, permitted, 0, registry.REG_SZ, operation)
+                                if operation == "delete":
+                                    del registry.data[key][name]
+                                else:
+                                    registry.SetValueEx(key, name, 0, registry.REG_SZ, "private-after")
+                        result = unittest.TestResult()
+                        Probe().run(result)
+                        self.assertFalse(result.errors, result.errors)
+                        self.assertEqual(len(result.failures), 1)
+                        self.assertIn("Tool changed user-wide settings", result.failures[0][1])
+                        self.assertNotIn("private-before", result.failures[0][1])
+                        self.assertNotIn("private-after", result.failures[0][1])

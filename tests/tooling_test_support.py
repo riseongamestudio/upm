@@ -8,6 +8,17 @@ from riseon.user_state import PROFILES
 
 WINDOWS = sys.platform == "win32"
 PATHS_DIRECTORY = Path("/etc/paths.d")
+# Native startup/shutdown writes observed with Unity 6000.3.19f1, including
+# empty projects and concurrent imports. Scope these to this exact Editor key.
+UNITY_EDITOR_KEY = "Unity Editor 5.x\\"
+UNITY_PROJECT_VALUES = frozenset({
+    "LastUsedProjectPath_h2772598384",
+    "kProjectBasePath_h4113231939",
+    "kWorkspacePath_h3086459462",
+    "unity.editor_session_count_h4143765000",
+    "unity.editor_sessionid_h3190307865",
+    "UnityConnectUrlConfiguration_h3045770047",
+})
 
 
 def checkout_snapshot(root):
@@ -103,11 +114,22 @@ def user_wide_state(*, unity=False):
 
 
 def guard_user_wide_state(test, *, unity=False):
-    # Opt into Unity only when the test actually launches it. Unrelated live
-    # Editors refresh session/license/project state even while this suite is idle.
-    before = user_wide_state(unity=unity)
+    def snapshot():
+        state = user_wide_state(unity=unity)
+        if unity:
+            registry = state.get(r"HKCU\Software\Unity Technologies")
+            if isinstance(registry, dict):
+                editor = registry.get(UNITY_EDITOR_KEY)
+                if isinstance(editor, dict):
+                    for name in UNITY_PROJECT_VALUES:
+                        editor.pop(name, None)
+        return state
+
+    # Unity itself writes the measured project/session values. Tooling must not
+    # write them; every other value, subkey, and account setting stays protected.
+    before = snapshot()
     def compare():
-        after = user_wide_state(unity=unity)
+        after = snapshot()
         changed = sorted(key for key in before.keys() | after.keys() if before.get(key) != after.get(key))
         # Registry values can contain credentials: report names, never contents.
         test.assertFalse(changed, "Tool changed user-wide settings: " + ", ".join(changed))

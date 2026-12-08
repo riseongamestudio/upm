@@ -47,13 +47,22 @@ Tool Editor chỉ làm tác động đã công bố cho nút; thay đổi code/d
 
 ## Cài đặt chung của máy và tài khoản
 
-Tooling, test và lệnh kiểm không đổi PATH hoặc biến môi trường tài khoản (`HKCU\Environment`), profile shell (`~/.profile`, `~/.zprofile`, `~/.bashrc`…), `/etc/paths.d`, kho chứng chỉ, Unity EditorPrefs/registry hay `git config --global`. Biến môi trường và cấu hình Git chỉ áp dụng cho tiến trình con. Harness Unity và launcher PowerShell/sh cũng tuân thủ luật này.
+Tooling, test và lệnh kiểm không tự ghi PATH hoặc biến môi trường tài khoản (`HKCU\Environment`), profile shell (`~/.profile`, `~/.zprofile`, `~/.bashrc`…), `/etc/paths.d`, kho chứng chỉ, Unity EditorPrefs/registry hay `git config --global`. Biến môi trường và cấu hình Git chỉ áp dụng cho tiến trình con. Harness Unity và launcher PowerShell/sh cũng tuân thủ luật này. Unity Editor được phép tự ghi đúng tập value project/session liệt kê dưới đây khi mở/đóng project; tooling/test không tự ghi vào các value đó.
 
 Người gọi dotnet dùng `riseon.dotnet_process.dotnet_env`: helper ép `DOTNET_ADD_GLOBAL_TOOLS_TO_PATH=false`, `DOTNET_GENERATE_ASPNET_CERTIFICATE=false`, `DOTNET_NOLOGO=1`, `DOTNET_CLI_TELEMETRY_OPTOUT=1`, cô lập HOME/APPDATA và cấu hình/cache NuGet. Caller không được ghi đè các cờ chặn first-run. Test gọi công cụ thật dùng `guard_user_wide_state` trong `tests/tooling_test_support.py`; fixture registry giả lập và profile tạm phải chứng minh guard đỏ khi state đổi. `test_process_policy.py` kiểm các điểm gọi dotnet và script thuộc tooling.
 
 Lệnh riseon tự sửa một lần trên mỗi máy, ghi dấu trong cache tài khoản của tooling: chỉ xóa mục PATH hoặc dòng `export PATH` hoàn chỉnh trỏ tới `<TEMP>/riseon-analyzers-<8 ký tự ngẫu nhiên>/home/.dotnet/tools` đã mất. Đây là sửa state do bản tooling đã phát hành tạo, không phải quyền sửa cấu hình tùy ý. Người dùng không cần chạy lệnh dọn riêng. Cleanup giữ mục còn tồn tại, mọi mục khác, byte profile không thuộc tooling và kiểu giá trị registry; Windows phát `WM_SETTINGCHANGE`. Dòng báo số mục đã dọn ghi vào stderr để stdout JSON vẫn hợp lệ.
 
-Người viết test thực sự khởi chạy Unity truyền `unity=True` cho guard để so thêm EditorPrefs/registry Unity; chọn môi trường không có Editor khác cùng ghi state. Suite chỉ chạy dotnet/Git/PowerShell Add-Type giữ guard mặc định, vì Unity bên ngoài vẫn cập nhật session/license/project state khi suite không chạy. Guard báo tên phần thay đổi, không in nội dung registry có thể chứa credential.
+Người viết test thực sự khởi chạy Unity truyền `unity=True` cho guard để so thêm EditorPrefs/registry Unity; chọn môi trường không có Editor khác cùng ghi state. Trên Windows, guard bỏ qua đúng sáu tên value dưới `HKCU\Software\Unity Technologies\Unity Editor 5.x`, đo bằng Unity **6000.3.19f1** với project rỗng, mở lại project và nhiều project compile song song:
+
+- `LastUsedProjectPath_h2772598384`
+- `kProjectBasePath_h4113231939`
+- `kWorkspacePath_h3086459462`
+- `unity.editor_session_count_h4143765000`
+- `unity.editor_sessionid_h3190307865`
+- `UnityConnectUrlConfiguration_h3045770047`
+
+Ngoại lệ chỉ áp dụng cho các tên đầy đủ tại đúng key trên; mọi value/key khác, gồm license, Hub, preferences người dùng, cùng Environment/profile/cert/NuGet vẫn được so sánh. Registry snapshot chẩn đoán giữ cả sáu value; guard chỉ loại chúng khi so sánh. Suite chỉ chạy dotnet/Git/PowerShell Add-Type giữ guard mặc định, vì Unity bên ngoài vẫn cập nhật session/license/project state khi suite không chạy. Guard báo tên phần thay đổi, không in nội dung registry có thể chứa credential.
 
 ## Ranh giới validator
 
