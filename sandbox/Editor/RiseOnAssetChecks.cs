@@ -41,12 +41,18 @@ namespace RiseOn.Sandbox {
             }
             finally {
                 Application.logMessageReceived -= Capture;
+// Harness report and asset inspection IO is not player save data.
+#pragma warning disable RODA001
                 if (resultPath.Length != 0) File.WriteAllText(resultPath, JsonUtility.ToJson(report, true));
+#pragma warning restore RODA001
                 EditorApplication.Exit(report.ok ? 0 : 7);
             }
 
             static bool IsYaml(string path) {
+// Harness report and asset inspection IO is not player save data.
+#pragma warning disable RODA001
                 using var input = File.OpenRead(path);
+#pragma warning restore RODA001
                 var header = new byte[8];
                 var count = input.Read(header, 0, header.Length);
                 return System.Text.Encoding.UTF8.GetString(header, 0, count).TrimStart((char)0xfeff).StartsWith("%YAML", StringComparison.Ordinal);

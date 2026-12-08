@@ -3,6 +3,7 @@ import contextlib
 import io
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -138,6 +139,27 @@ class UserStateTests(unittest.TestCase):
         self.assertEqual(env["HOME"], str(self.home))
         self.assertEqual(env["APPDATA"], str(self.home / "AppData/Roaming"))
         self.assertEqual(env["NUGET_PACKAGES"], str(self.home / ".nuget/packages"))
+
+    def test_dotnet_home_exists_before_sdk_folder_lookup(self):
+        home = self.root / "new-sdk" / "home"
+        self.assertFalse(home.exists())
+        env = dotnet_env(DOTNET_CLI_HOME=str(home))
+        self.assertTrue(Path(env["HOME"]).is_dir())
+        self.assertEqual(Path(env["HOME"]), home.absolute())
+        self.assertEqual(Path(env["DOTNET_CLI_HOME"]), home.absolute())
+
+    def test_dotnet_home_preserves_the_supplied_symlink_spelling(self):
+        target = self.root / "physical"
+        target.mkdir()
+        link = self.root / "alias"
+        if sys.platform == "win32":
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True, timeout=30)
+        else:
+            link.symlink_to(target, target_is_directory=True)
+        env = dotnet_env(DOTNET_CLI_HOME=str(link / "home"))
+        self.assertTrue((target / "home").is_dir())
+        self.assertEqual(env["HOME"], str(link / "home"))
+        self.assertEqual(env["APPDATA"], str(link / "home/AppData/Roaming"))
 
     def test_guard_detects_real_profile_and_paths_file_changes_and_mock_registry_writes(self):
         registry = FakeRegistry("original")

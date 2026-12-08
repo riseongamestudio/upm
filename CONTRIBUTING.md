@@ -4,7 +4,7 @@ Tài liệu này dành cho tác giả pack, reviewer và người bảo trì too
 
 ## Trước khi gửi thay đổi
 
-1. Tác giả đọc [code](docs/standards/code.md), [Editor UI](docs/standards/editor-ui.md), [tài liệu](docs/standards/documentation.md), [phát hành](docs/standards/release.md) và [quyền](docs/access.md).
+1. Tác giả đọc [code](docs/standards/code.md), [module tùy chọn](docs/standards/modules.md), [Editor UI](docs/standards/editor-ui.md), [tài liệu](docs/standards/documentation.md), [phát hành](docs/standards/release.md) và [quyền](docs/access.md).
 2. Tác giả dùng Python 3.11+ và clone UPM tại revision đã pin. Người chạy cài dependency đã ghim bằng `python -m pip install -r <clone-upm>/tools/riseon/requirements.txt` trước khi gọi CLI; trên Linux dùng `python3 -m pip`. Người dùng Windows gọi Python trực tiếp trong PowerShell; người dùng Linux gọi cùng CLI bằng `python3`.
 3. Tác giả khai `riseon-pack.json` trong repo pack. Repo một pack dùng `path: "."`; monorepo chỉ hỗ trợ thư mục một cấp. Cấu hình phải khớp `package.json`, tree và namespace thực tế:
 

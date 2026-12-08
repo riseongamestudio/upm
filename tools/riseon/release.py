@@ -537,6 +537,8 @@ def release_status(root, repository, name, version, *, registry=None):
     registry = dependency_registry(files, registry)
     if remote_commit(repository, tag) != commit:
         raise ReleaseError("E_REMOTE_CONFLICT", "Remote tag differs from local tag", 4)
+    from . import ci
+    state.update(ci.verify(repository, commit, tag, files))
     validate(files, repository, folder, name, version, tag, registry=registry)
     remote_release = api(repository, "releases/tags/" + urllib.parse.quote(tag, safe=""), absent=True)
     if not remote_release:
@@ -719,6 +721,13 @@ def _release_command(args):
         policy = api(repository, "branches/" + urllib.parse.quote(branch, safe=""))
         if policy.get("protected") is not False:
             raise ReleaseError("E_BRANCH_POLICY", "Branch policy changed; prepare/review a PR before tagging")
+    from . import prepush
+    # Rebuild evidence on every resume; a journal flag is not proof of a green SHA.
+    state["prepush"] = prepush.verify(root, tag=tag, expected_sha=state["commit"])
+    if (state["prepush"].get("ok") is not True or state["prepush"].get("sha") != state["commit"]
+            or state["prepush"].get("state") != "PREPUSH_VERIFIED"):
+        raise ReleaseError("E_PREPUSH_SHA", "Missing green prepush evidence for the commit to push", 4)
+    atomic(journal, dump(state))
     local_tag = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}", check=False)
     if local_tag.returncode == 0 and local_tag.stdout.decode().strip() != state["commit"]:
         raise ReleaseError("E_REMOTE_CONFLICT", "Local tag points to another commit")

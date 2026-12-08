@@ -1,13 +1,16 @@
 """Pinned analyzer scaffolding, byte-only validation and isolated binary parity."""
+import argparse
 import hashlib
 import json
 import os
+import posixpath
 from pathlib import Path, PurePosixPath
 import re
 import subprocess
 import tempfile
 import uuid
 import xml.etree.ElementTree as ET
+
 
 from . import bytes_format, config
 from .dotnet_process import dotnet_env
@@ -412,6 +415,38 @@ def command_fingerprint(args):
         (args.root / "riseon-pack.json").write_bytes((json.dumps(settings, indent=2) + "\n").encode())
     print(json.dumps({"ok": True, "state": "UPDATED" if args.apply else "DRY_RUN", "analyzers": updates}, indent=2))
     return 0
+
+
+def execution_projects(files, argv, cwd="."):
+    """Use the command's own parser to identify the tests it will execute."""
+    class Parser(argparse.ArgumentParser):
+        def error(self, message):
+            raise ValueError(message)
+
+        def exit(self, status=0, message=None):
+            raise ValueError(message or "Command exits without executing tests")
+
+        def _print_message(self, message, file=None):
+            pass
+
+    parser = Parser(add_help=False, allow_abbrev=False)
+    add_commands(parser.add_subparsers(required=True))
+    try:
+        args = parser.parse_args(argv)
+    except ValueError:
+        return set()
+    if args.func is not command_check or args.ref not in (None, "HEAD"):
+        return set()
+    root = str(args.root) if any(a == "--root" or a.startswith("--root=") for a in argv) else "."
+    if posixpath.normpath(cwd + "/" + root.replace("\\", "/")) != ".":
+        return set()
+    result = set()
+    for pack in json.loads(files.get("riseon-pack.json", b'{}')).get("packages", []):
+        if args.pack is not None and pack.get("name") != args.pack:
+            continue
+        prefix = "" if pack["path"] == "." else pack["path"] + "/"
+        result.update(prefix + entry["testProject"] for entry in pack.get("analyzers", []))
+    return result
 
 
 def add_commands(commands):

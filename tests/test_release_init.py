@@ -19,7 +19,7 @@ from unittest.mock import patch
 from test_tooling import good, write
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from riseon.git_process import run_git
-from riseon import bytes_format, init_pack, release
+from riseon import bytes_format, init_pack, release, prepush
 from riseon.validate import read_ref
 from tooling_test_support import checkout_snapshot
 
@@ -74,6 +74,10 @@ class PublisherTests(TemporaryFixture):
         self.remote = {"assets": [self.asset], "draft": False, "prerelease": False}
         self.commands = []
         self.runs = {"workflow_runs": []}
+        self.ci_runs = {"total_count": 2, "workflow_runs": [
+            {"id": i, "name": "Fixture CI", "path": ".github/workflows/ci.yml", "event": "push",
+             "head_sha": self.commit, "head_branch": ref, "status": "completed", "conclusion": "success",
+             "html_url": f"https://github.com/{REPO}/actions/runs/{i}"} for i, ref in enumerate(("main", "v1.0.0"), 1)]}
         self.real_git = release.git
         self.patch_git = patch.object(release, "git", side_effect=self.fake_git)
         self.patch_git.start(); self.addCleanup(self.patch_git.stop)
@@ -99,6 +103,8 @@ class PublisherTests(TemporaryFixture):
                 value = {"object": {"type": "commit", "sha": self.commit}}
             elif "/releases/assets/" in endpoint:
                 return completed(self.data)
+            elif "/actions/runs?" in endpoint:
+                value = self.ci_runs
             elif "/actions/workflows/" in endpoint:
                 value = self.runs
             elif "/releases/tags/" in endpoint:
@@ -603,6 +609,10 @@ class ReleaseFlowTests(TemporaryFixture):
         self.real_atomic = release.atomic
         self.real_validate = release.validate
         self.validation = []
+        self.prepush = patch.object(prepush, "verify", side_effect=lambda root, **kwargs: {
+            "ok": True, "state": "PREPUSH_VERIFIED", "sha": release.current(root)})
+        self.prepush_mock = self.prepush.start()
+        self.addCleanup(self.prepush.stop)
         for attr, side in [("git", self.fake_git), ("remote_ref", self.fake_remote), ("api", self.fake_api),
                            ("registry_version", lambda *a: None), ("release_status", lambda *a: self.status),
                            ("atomic", self.fake_atomic), ("validate", self.validate)]:
@@ -672,6 +682,7 @@ class ReleaseFlowTests(TemporaryFixture):
     def test_release_only_metadata_one_tag_two_pushes_and_hash_journal(self):
         result = release.release_command(self.args())
         self.assertEqual(result["servedState"], "SERVED_VERIFIED")
+        self.prepush_mock.assert_called_once_with(self.root, tag="v1.0.1", expected_sha=release.current(self.root))
         diff = self.real_git(self.root, "diff", "--name-only", self.base, "HEAD").stdout.decode().splitlines()
         self.assertEqual(set(diff), {"package.json", "README.md", "CHANGELOG.md"})
         self.assertEqual([c[0] for c in self.commands].count("tag"), 1)
@@ -917,6 +928,13 @@ class ReleaseFlowTests(TemporaryFixture):
         self.status.update(indexState="INDEXED", servedState="SERVED_VERIFIED")
         release.release_command(self.args(resume=True))
         self.assertFalse(any(c[0] in ("commit", "tag", "push") for c in self.commands[len(before):]))
+
+    def test_failed_prepush_blocks_tag_and_both_pushes_including_resume(self):
+        self.prepush_mock.side_effect = release.ReleaseError("E_PREPUSH_FAILED", "macos parity failed", 3)
+        for resume in (False, True):
+            with self.assertRaisesRegex(release.ReleaseError, "macos parity failed"):
+                release.release_command(self.args(resume=resume))
+            self.assertFalse(any(c[0] in ("tag", "push") for c in self.commands))
 
     def test_remote_tag_conflict_stops_without_force(self):
         self.failure_phase = "push-tag"

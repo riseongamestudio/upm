@@ -4,7 +4,28 @@
 
 - Người kiểm pack ở gốc hoặc monorepo không bị checkout tooling, cache hay thư mục tạm chưa track trong workspace làm lỗi lint. Fixture chạy lệnh reusable lint với checkout lồng thật trên cả hai layout và giữ kiểm bytes hiện tại của nguồn đã stage/track.
 
+- Tác giả chạy console contract bằng dotnet run ngay cả khi project cài Test SDK/adapter; prepush không coi các package đó là bằng chứng Main đã chạy. Home giữ nguyên alias đã khai trên macOS.
+
+- Người chạy .NET trên Unix dùng home đã tạo trước khi SDK tra thư mục hệ thống; NuGet không còn ghi `.local/share` tương đối vào checkout khi home mới chưa tồn tại.
+
+- Tác giả dùng `dotnet run` cho console contract; lint/prepush chỉ tính `dotnet test` khi project khai test SDK và framework/adapter VSTest được hỗ trợ. Command exit 0 nhưng không chạy `Main` không còn cấp coverage giả.
+
+- Tác giả không nhận coverage từ `dotnet --help`/list-only hoặc glob trong project path. Adapter analyzer dùng parser CLI canonical cho option/root/ref/package, giữ đường report có quote của reusable workflow.
+
+- Tác giả không còn được cấp coverage contract từ docstring Python, function chưa gọi hay control flow shell. Lint phân tích AST Python và command shell tĩnh, yêu cầu command trực tiếp khi không chứng minh được việc thực thi.
+
+- Người chạy prepush nhận evidence transport cho cả lượt thành công và lỗi, gồm mã phiên, checksum payload, dấu mốc thực thi và native exit/stdout/stderr đã che credential. Cổng kiểm đủ từng command theo thứ tự và đúng job/ref/OS trước khi cấp bằng chứng xanh.
+
 - Người chạy analyzer không còn bị dotnet first-run thêm thư mục tạm vào PATH tài khoản hay tạo chứng chỉ phát triển; cấu hình NuGet được cô lập. Lệnh riseon tự xóa một lần mỗi máy đúng mục PATH/profile do analyzer cũ tạo khi thư mục đã mất, giữ nguyên các mục khác và báo số mục đã dọn. Test bảo vệ cài đặt tài khoản trước/sau công cụ thật.
+- Người bảo trì dùng môi trường .NET cô lập cho từng job/step prepush và analyzer, khóa first-run dù host/workflow ghi đè env; fixture SDK thật kiểm home mới cùng PATH, profile, NuGet và chứng chỉ tài khoản trước/sau.
+
+- Người kiểm consumer không còn nhận lỗi import giả khi Unity nối thông báo Curl ngay sau trace importer; lỗi import thật vẫn bị chặn, kể cả trên cùng dòng. Mỗi job prepush cũng có home và cache pip/NuGet riêng, không thừa hưởng output từ home/cache của job trước.
+
+- Người phát hành chỉ nhận prepush xanh khi đủ ba lượt mỗi OS tại cùng SHA; từng job dùng checkout/venv/thư mục tạm riêng, giữ chia sẻ giữa step cùng job. Lint và prepush cùng đánh giá điều kiện step, kể cả reusable theo pin, nên step bị bỏ qua không tính coverage test.
+
+- Người phát hành chạy prepush trên mọi OS của workflow trước tag/push, kể cả khi resume; CLI kiểm mọi run push tag/main tại SHA phát hành trước `SERVED_VERIFIED`, báo run đỏ/chờ và không coi lỗi API là pass.
+- Tác giả nối mọi project test/contract vào workflow push; lint và prepush chặn project bị bỏ quên. Reviewer áp quy ước module tùy chọn/pack riêng; lint chặn dependency RiseOn vừa bắt buộc vừa là điều kiện presence-gated của module.
+- Người kiểm consumer nhận lỗi khi harness tự phát warning; report/asset IO của harness chỉ suppress RODA001 tại đúng thao tác, giữ analyzer của pack cho code consumer.
 
 - Người dùng tooling chạy Git qua helper tắt auto gc/maintenance và optional locks cho từng tiến trình, không sửa cấu hình checkout; fixture so HEAD, refs, index, status và cây làm việc nên không báo lỗi khi Git đổi lock hoặc cách lưu object.
 

@@ -74,6 +74,18 @@ Người rollout caller/template chạy `python <clone-upm>/tools/riseon/cli.py 
 
 ## Phát hành pack của RiseOn
 
+Tác giả chạy console contract bằng `dotnet run --project <literal.csproj>` để thực thi assertion trong `Main`. `dotnet test <literal.csproj>` chỉ cấp coverage cho project VSTest không khai OutputType hoặc khai Library, có `Sdk="Microsoft.NET.Sdk"`, `Microsoft.NET.Test.Sdk` và cặp framework/adapter NUnit + NUnit3TestAdapter, xunit + xunit.runner.visualstudio hoặc MSTest.TestFramework + MSTest.TestAdapter khai trực tiếp, vô điều kiện. `IsTestProject=true` riêng lẻ hay exit 0 không chứng minh test đã chạy. Project dùng imported props/targets, custom SDK, điều kiện MSBuild, asset exclusion hay cấu hình MTP chưa có adapter bị từ chối coverage; tác giả dùng command thực thi được hỗ trợ thay vì suy từ tên thư mục. Cùng quy tắc áp dụng cho command trực tiếp, script shell và subprocess Python.
+
+Người chạy prepush giữ `transport.json` của cả lượt xanh và đỏ: mã phiên, checksum payload, dấu mốc job/command/cleanup và native exit/stdout/stderr đã che credential. Cổng đối chiếu từng command đúng thứ tự cùng job/ref/OS; report thiếu hoặc hỏng chặn phát hành và chỉ rõ đường dẫn diagnostics.
+
+Người bảo trì chạy mọi tiến trình .NET qua `dotnet_env`, kể cả worker prepush và analyzer: home/config/cache thuộc từng job, không thêm tools vào PATH tài khoản và không tạo development certificate. Worker áp lại bảo vệ sau env của host/workflow; các giá trị CI khác vẫn giữ nguyên. Test chạy công cụ thật dùng `guard_user_wide_state` để so PATH, profile, cấu hình NuGet và kho chứng chỉ trước/sau; chỉ kiểm Unity EditorPrefs khi test thực sự mở Unity.
+
+Người chạy chỉ nhận `PREPUSH_VERIFIED` sau ba lượt đầy đủ trên mỗi OS tại cùng SHA; từng lượt dùng checkout, venv, thư mục tạm và bản chép cache riêng cho từng job/matrix/ref. Các step trong cùng job dùng chung output. Cổng giữ env analyzer của CI, gồm `RISEON_ANALYZER_DOTNET`; một lượt đỏ hoặc thiếu job đều chặn. Điều kiện `steps.if` được đánh giá theo OS/matrix/ref như lúc lập inventory; step false không chạy và không tính coverage, điều kiện chưa có adapter làm lint dừng.
+
+Người phát hành bắt buộc chạy `python <clone-upm>/tools/riseon/cli.py prepush --root <repo-pack> --tag <tag-du-kien>` cho SHA đã commit trước mỗi push. Lệnh bung mọi workflow/job/matrix và reusable theo pin, chạy Windows local và macOS/Linux qua host riêng khai trong `~/.riseon/prepush.json` hoặc `RISEON_PREPUSH_CONFIG` ngoài repo. Thiếu host, thiếu lệnh local tương đương hoặc bất kỳ OS đỏ đều chặn; không commit địa chỉ máy. `release`/`--resume` gọi cùng cổng trước tag/push. Xem [cấu hình host và hợp đồng prepush](docs/standards/release.md#prepush-bắt-buộc).
+
+Người phát hành chỉ nhận hoàn tất `SERVED_VERIFIED` khi checksum/metadata/URL served đúng và mọi push workflow của repo pack tại SHA tag trên tag lẫn `main` đã completed + success (skipped hợp lệ). Run đang chờ trả exit 6 kèm danh sách để `--resume`; run đỏ trả exit 4 với tên, ID và link; lỗi API không thành pass. Commit `main` mới xanh không thay kết quả của SHA tag cũ.
+
 | Repo | Tag |
 |---|---|
 | Một pack, ở gốc repo | `v<version>`, ví dụ `v1.0.2` |

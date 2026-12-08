@@ -134,6 +134,7 @@ def _check(args):
     inventory = resolved_inventory(project, state)
     expected = [r for package in inventory for r in package["requirements"]]
     compiler = compiler_log.errors(text)
+    warnings = compiler_log.harness_warnings(text)
     if args.profile == "no-odin":
         compiled, details = no_odin_errors(text, expected, project)
         compiled = compiled and status == 1 and not list((project / "Assets").rglob("*Sirenix*.dll"))
@@ -148,7 +149,9 @@ def _check(args):
         force_log = output / "force-import.log"
         force_status = run_unity(unity, ["-projectPath", str(project), "-executeMethod", "RiseOn.Sandbox.RiseOnAssetChecks.Run",
                                  "-riseonAssetResult", str(asset_result), "-job-worker-count", "2"], force_log, args.timeout)
-        failures += asset_import.errors(force_log.read_text(encoding="utf-8", errors="strict"))
+        force_text = force_log.read_text(encoding="utf-8", errors="strict")
+        failures += asset_import.errors(force_text)
+        warnings += compiler_log.harness_warnings(force_text)
         loaded = json.loads(asset_result.read_bytes()) if asset_result.exists() else {}
         compiled = force_status == 0 and loaded.get("ok") is True
     lock = config.json_object((project / "Packages/packages-lock.json").read_bytes())
@@ -173,7 +176,8 @@ def _check(args):
     except ValueError as error:
         matched = {}
         failures.append(str(error))
-    result = dict(ok=compiled and not failures, profile=args.profile, freshProject=not existing, registryOnly=not local, localPackages=local, unity=config.UNITY_VERSION,
+    result = dict(ok=compiled and not failures and not warnings, profile=args.profile, freshProject=not existing, registryOnly=not local, localPackages=local, unity=config.UNITY_VERSION,
+                  harnessWarnings=warnings,
                   unityExitCode=status, compilerDiagnostics=details, assetImportErrors=failures, assets=loaded,
                   packages=matched, logSha256=hashlib.sha256(log.read_bytes()).hexdigest())
     _write(output / "consumer.json", result)

@@ -26,7 +26,10 @@ namespace RiseOn.Sandbox {
             var targetName = Value(args, "-riseonTarget");
             var resultPath = Value(args, "-riseonResult");
             var report = new Result { target = targetName };
+// Harness report and asset inspection IO is not player save data.
+#pragma warning disable RODA001
             var expected = JsonUtility.FromJson<Result>(File.ReadAllText(Value(args, "-riseonExpected"))).assemblies;
+#pragma warning restore RODA001
             try {
                 if (EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Editor compilation failed.");
                 var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
@@ -61,7 +64,10 @@ namespace RiseOn.Sandbox {
                 report.error = error.ToString();
                 global::UnityEngine.Debug.LogException(error);
             }
+// Harness report and asset inspection IO is not player save data.
+#pragma warning disable RODA001
             File.WriteAllText(resultPath, JsonUtility.ToJson(report, true));
+#pragma warning restore RODA001
             EditorApplication.Exit(report.ok ? 0 : 7);
 
             static string Value(string[] arguments, string name) {

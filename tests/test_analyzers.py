@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
@@ -51,6 +52,20 @@ def fixture(folder="."):
     files[prefix + entry["output"]] = b"MZ fixture binary; integration replaces with real build"
     files["riseon-pack.json"] = json.dumps(settings).encode()
     files["global.json"] = json.dumps(ana.SDK_PIN).encode()
+    files[".github/workflows/analyzers.yml"] = b"""name: Analyzer checks
+on: [push, pull_request]
+jobs:
+  analyzers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.408'
+      - run: python tools/riseon.py analyzers check --root . --ref HEAD
+"""
     if folder == ".":
         files["global.json.meta"] = b"fileFormatVersion: 2\nguid: 1234567890abcdef1234567890abcdef\n"
     return files, settings, entry
@@ -249,7 +264,7 @@ class AnalyzerBuildTests(unittest.TestCase):
             write(initial, files)
             props = ["-p:RiseOnAnalyzerTooling=" + ana.ASSETS.as_posix(), "-p:RiseOnAnalyzerRepositoryRoot=" + Path(initial).as_posix()]
             # First produce an independent baseline, then check a clean fake Git checkout.
-            result = subprocess.run([dotnet, "build", entry["project"], "-c", "Release", *props], cwd=initial, env=dotnet_env(), capture_output=True, timeout=300)
+            result = subprocess.run([dotnet, "build", entry["project"], "-c", "Release", *props], cwd=initial, env=dotnet_env(DOTNET_CLI_HOME=str(Path(initial) / "home")), capture_output=True, timeout=300)
             self.assertEqual(result.returncode, 0, (result.stdout + result.stderr).decode(errors="replace"))
             files[entry["output"]] = (Path(initial) / "Generator~/bin/Release/netstandard2.0/RiseOn.Scene.Analyzers.dll").read_bytes()
             # PDB identities include the compiler host runtime, even with a pinned SDK.

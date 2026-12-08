@@ -2,7 +2,50 @@
 
 Tác giả chuẩn bị thay đổi; reviewer duyệt API/data/semver và bằng chứng; người giữ quyền phát hành thực hiện remote action. Bộ lệnh `check` chỉ đọc nguồn và HTTP GET khi được yêu cầu. Người vận hành không coi việc chạy validator là quyền push/tag/upload/deploy.
 
-## Contract chung
+Người phát hành chỉ nhận `SERVED_VERIFIED` khi asset/registry đúng bytes và mọi workflow run của repo pack do push tag hoặc push `main` tại chính SHA của tag đều `completed` với conclusion `success` hoặc `skipped`. Run ở SHA khác không thay bằng chứng của tag. CLI đọc toàn bộ trang Actions qua GitHub API GET; lỗi mạng/API, response thiếu hoặc chưa thấy run bắt buộc đều không thành pass. Run còn chạy/chưa xuất hiện trả exit 6 với danh sách để người chạy kiểm lại rồi `--resume`; run đỏ trả exit 4 kèm tên workflow, run ID và URL. Cổng này dùng chung cho `release`, `release --resume` và `release-status`.
+
+## Prepush bắt buộc
+
+Tác giả chạy console contract bằng `dotnet run --project <literal.csproj>` để thực thi assertion trong `Main`. `dotnet test <literal.csproj>` chỉ cấp coverage cho project VSTest không khai OutputType hoặc khai Library, có `Sdk="Microsoft.NET.Sdk"`, `Microsoft.NET.Test.Sdk` và cặp framework/adapter NUnit + NUnit3TestAdapter, xunit + xunit.runner.visualstudio hoặc MSTest.TestFramework + MSTest.TestAdapter khai trực tiếp, vô điều kiện. `IsTestProject=true` riêng lẻ hay exit 0 không chứng minh test đã chạy. Project dùng imported props/targets, custom SDK, điều kiện MSBuild, asset exclusion hay cấu hình MTP chưa có adapter bị từ chối coverage; tác giả dùng command thực thi được hỗ trợ thay vì suy từ tên thư mục. Cùng quy tắc áp dụng cho command trực tiếp, script shell và subprocess Python.
+
+Người chạy giữ đường dẫn `transport.json` của từng phiên native trong evidence prepush. Transport dùng các bản ghi JSON có mã phiên, số thứ tự và checksum payload; stdout chỉ dành cho giao thức, output thư viện đi vào stderr, output command nằm trong report. Worker ghi dấu mốc bootstrap, payload, job, command và cleanup. CLI lưu đầy đủ exit/stdout/stderr đã che credential kể cả khi timeout, host không khởi động hoặc report hỏng; lỗi không bị thay bằng một lần retry xanh. Reviewer kiểm đúng từng command theo thứ tự cùng workflow/job/matrix/ref/OS, không chỉ nhãn `JOB_VERIFIED`.
+
+Tác giả khai test/contract bằng command trực tiếp trong workflow hoặc script có thực thi tĩnh được hỗ trợ. Lint dùng `shlex` cho command shell không có control flow; Python dùng AST và chỉ nhận lời gọi subprocess có argv/cwd literal, truyền lỗi bằng `check=True`, `check_call` hoặc `check_output`. Docstring, function chưa gọi, nhánh điều kiện, đổi thư mục/alias và lệnh động không cấp coverage. Khi gặp `E_TEST_WORKFLOW`, tác giả đưa lệnh test trực tiếp vào step thay vì thêm comment hoặc chuỗi chứa tên project; lint không suy đoán chương trình tùy ý sẽ chạy gì.
+
+Tác giả gọi script bằng interpreter rõ ràng (`python`, `pwsh -File`, `bash`, `cmd /c`); PowerShell có thể gọi trực tiếp `.ps1`/`.cmd`. Lint theo interpreter thực, không chọn ngôn ngữ từ đuôi file. Khối shell dùng lệnh ngoài tập process tĩnh hoặc trộn script gọi trực tiếp với lệnh khác phải tách test thành step riêng.
+
+Tác giả dùng `dotnet run --project <literal.csproj>` hoặc `dotnet test <literal.csproj>` để cấp coverage trực tiếp. Parser argument hỗ trợ configuration/framework/runtime/verbosity/architecture/OS và no-build/no-restore; option khác, application arguments, glob và biến trong project path cần adapter. Help/list-only không cấp coverage. Các option thực thi theo [hợp đồng dotnet run của Microsoft](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run). Analyzer dùng chính parser CLI canonical để phân biệt check/build với help, sai ref/root hoặc package được chọn. Đường report `"$RUNNER_TEMP/<tên>"` được nhận như argument vận hành có quote, không thay đổi inventory test.
+
+Người bảo trì chạy mọi tiến trình .NET qua `dotnet_env`, kể cả worker prepush và analyzer: home/config/cache thuộc từng job, không thêm tools vào PATH tài khoản và không tạo development certificate. Worker áp lại bảo vệ sau env của host/workflow; các giá trị CI khác vẫn giữ nguyên. Test chạy công cụ thật dùng `guard_user_wide_state` để so PATH, profile, cấu hình NuGet và kho chứng chỉ trước/sau; chỉ kiểm Unity EditorPrefs khi test thực sự mở Unity.
+
+Người chạy chỉ nhận `PREPUSH_VERIFIED` sau ba lượt đầy đủ trên mỗi OS tại cùng SHA; từng lượt dùng checkout, venv, thư mục tạm và bản chép cache riêng cho từng job/matrix/ref. Các step trong cùng job dùng chung output. Cổng giữ env analyzer của CI, gồm `RISEON_ANALYZER_DOTNET`; một lượt đỏ hoặc thiếu job đều chặn. Điều kiện `steps.if` được đánh giá theo OS/matrix/ref như lúc lập inventory; step false không chạy và không tính coverage, điều kiện chưa có adapter làm lint dừng.
+
+Tác giả commit thay đổi đã review, rồi chạy `python <clone-upm>/tools/riseon/cli.py prepush --root <repo> --tag <tag-du-kien>`. Lệnh đọc mọi `.github/workflows/*.yml`/`*.yaml`, bung từng job và matrix, theo reusable UPM tại SHA đầy đủ của `uses`. `--plan` chỉ xuất inventory, không tạo bằng chứng xanh. Lệnh đánh giá guard repo/ref khai tĩnh, ghi rõ job được skipped; điều kiện chưa hỗ trợ làm lint dừng. Workflow lọc path được kiểm bảo thủ khi chưa có đầy đủ diff của lần push. Cú pháp chưa có adapter làm lint/prepush dừng để người bảo trì bổ sung hợp đồng, không bỏ qua job.
+
+Tác giả khai lệnh local bằng các bước `run` trong workflow và các script chúng gọi. Adapter thực thi checkout trong thư mục tạm; kiểm Python 3.11 và SDK .NET exact của setup; cache/upload artifact chỉ là bước vận hành. Action khác hoặc job không có lệnh validation tương đương báo `E_WORKFLOW`/`E_PREPUSH_LINT`. Bước publisher dùng `pack_release.py --dry-run` để kiểm raw Git và tgz; prepush không publish. Reviewer giữ command, shell, env và SDK theo CI; thay workflow phải chạy lại prepush.
+
+Người chạy Windows kiểm Windows local. Người chạy khai host macOS/Linux riêng trong `~/.riseon/prepush.json`, hoặc đặt `RISEON_PREPUSH_CONFIG` trỏ file ngoài repo. Không commit IP, tên máy, key hay file cấu hình. Ví dụ cấu trúc file, tác giả thay placeholder bằng cấu hình cá nhân:
+
+```json
+{
+  "schemaVersion": 1,
+  "hosts": {
+    "windows": {"python": "C:/Python311/python.exe", "path": ["C:/sdk/dotnet"]},
+    "macos": {"transport": ["ssh", "-o", "BatchMode=yes", "my-mac"], "python": "/path/to/python3.11", "path": ["/path/to/dotnet"]},
+    "linux": {"transport": ["wsl", "-d", "my-distro"], "python": "/path/to/python3.11", "path": ["/path/to/dotnet"], "pipArgs": ["--no-index", "--find-links", "/path/to/wheels"]}
+  }
+}
+```
+
+Người chạy có thể khai `nugetCache` trỏ cache chỉ đọc để worker chép vào thư mục tạm, `env` cho cấu hình công cụ và `timeout` hữu hạn cho host. Worker tạo venv/checkout riêng trên đúng OS, chạy lệnh bằng shell native, ghi thời gian từng OS rồi xóa thư mục tạm kể cả khi lỗi. Máy Mac không cần lệnh `timeout`. Thiếu host cho bất kỳ OS nào của CI, sai OS/SDK, một command đỏ hoặc evidence thiếu job đều chặn push.
+
+CLI lưu evidence theo SHA trong Git directory `riseon/prepush/`. `release` và mọi `--resume` chạy lại prepush cho chính commit sắp tag/push trước khi tạo tag hoặc push ref; không dùng cờ xanh cũ trong journal để cho push. Người đẩy code trực tiếp cũng phải chạy prepush cho SHA sắp push. Người bảo trì không coi prepush xanh là quyền push trong phiên chỉ được commit local.
+
+Tác giả nối mọi project test/contract trong repo, gồm `.csproj` dưới `Tests~` hoặc `Generator~/Tests`, vào workflow push bằng `dotnet run --project` hoặc `dotnet test` (trực tiếp hoặc qua script). Lint nhận cả project khai `IsTestProject`, `IsTestingPlatformApplication` hoặc test SDK/framework dù tên project không chứa Test/Contract, và đối chiếu lệnh theo working-directory. Restore/build hoặc nhắc tên trong comment không tính là chạy test. `E_TEST_WORKFLOW` chặn project không có workflow thực thi; prepush chạy chính các command đó trên từng OS của job. Analyzer test đã khai được tính qua lệnh `analyzers check` thực thi chúng.
+
+Người bảo trì harness chỉ suppress `RODA001` cục bộ quanh File IO dùng đọc asset/ghi report; đó không phải dữ liệu save người chơi. Không miễn toàn assembly hay tắt analyzer của pack. `consumer-check` chặn mọi compiler/analyzer warning có vị trí source thuộc harness trong cả import và force-import, kể cả warning mới từ pack khác. Tác giả giữ analyzer bắt IO save trong code consumer thật.
+
+Tác giả chọn module/pack mở rộng theo [quy ước module](modules.md), gồm compile/test có và không có pack tùy chọn.
 
 Một pack ở gốc dùng `v<version>`; monorepo một cấp dùng `<package-name>/<version>`. Asset là `<package-name>-<version>.tgz`, regular files dưới `package/`, manifest name/version trùng tag/asset. `documentationUrl` single là `https://github.com/<owner>/<repo>/blob/v<version>/README.md`; mono là `https://github.com/<owner>/<repo>/blob/<name>/<version>/<folder>/README.md`. Repository metadata là object `type: git`, URL HTTPS `.git`, thêm `directory` đúng folder cho mono. Registry tĩnh không có endpoint publish; không thêm publishConfig trỏ registry này.
 

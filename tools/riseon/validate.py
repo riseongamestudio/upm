@@ -308,6 +308,12 @@ def _gate(files, prefix, namespace, report):
                     report.add("E_ASMDEF", path, "versionDefines entries must contain string name, expression and define")
                 elif not re.fullmatch(r"[A-Z][A-Z0-9_]*_SUPPORT_[A-Z0-9_]+", symbol):
                     report.add("R_DEFINE", path, f"Review pack-owned define naming: {symbol!r}", "review")
+                if (isinstance(define, dict) and isinstance(define.get("name"), str)
+                        and define["name"].startswith("com.riseon.") and symbol in constraints):
+                    manifest = _json(files, prefix + "package.json", report) or {}
+                    if isinstance(manifest.get("dependencies"), dict) and define["name"] in manifest["dependencies"]:
+                        report.add("E_OPTIONAL_DEPENDENCY", path,
+                                   "Optional module uses versionDefines/defineConstraints; remove " + define["name"] + " from package dependencies")
     if not asmdefs:
         report.add("E_ASMDEF", prefix + "Runtime", "No assemblies found")
 
@@ -594,6 +600,9 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
     report = Report(source)
     if source_kind != "archive" and profile == "riseon" and not release:
         dotnet_sdk.check(files, report)
+    if source_kind != "archive" and profile == "riseon" and not release:
+        from . import workflows
+        workflows.static_check(files, report)
     if repository and (not isinstance(repository, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)):
         report.add("E_CONFIG", "riseon-pack.json", "Invalid repository owner/repo")
         repository = None

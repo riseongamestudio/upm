@@ -89,7 +89,10 @@ namespace RiseOn.Upgrade {
             try {
                 if (error != null) global::UnityEngine.Debug.LogException(error);
                 var result = new Result { ok = error == null, phase = Value("-riseonPhase"), target = Value("-riseonTarget"), unity = Application.unityVersion };
+// Harness report and asset inspection IO is not player save data.
+#pragma warning disable RODA001
                 File.WriteAllText(Value("-riseonResult"), JsonUtility.ToJson(result, true));
+#pragma warning restore RODA001
                 EditorApplication.Exit(error == null ? 0 : 7);
             }
             catch (Exception outputError) {

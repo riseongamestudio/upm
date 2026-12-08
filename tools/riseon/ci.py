@@ -1,0 +1,58 @@
+"""Read-only, SHA-bound Actions completion gate for a published package."""
+import urllib.parse
+
+from . import workflows
+
+
+def verify(repository, commit, tag, files):
+    from .release import ReleaseError, api
+    try:
+        expected = {(path, ref) for path, workflow in workflows.definitions(files).items()
+                    for ref, is_tag in (("main", False), (tag, True))
+                    if workflows.push_enabled(workflow, ref, tag=is_tag)}
+    except workflows.WorkflowError as error:
+        raise ReleaseError("E_CI_INVENTORY", str(error), 3) from error
+    runs, page, total_expected, seen = [], 1, None, set()
+    while True:
+        query = urllib.parse.urlencode({"event": "push", "head_sha": commit, "per_page": 100, "page": page})
+        result = api(repository, "actions/runs?" + query)
+        batch, total = result.get("workflow_runs"), result.get("total_count")
+        if (not isinstance(batch, list) or not isinstance(total, int) or total < 0 or
+                len(batch) > 100 or total >= 1000):
+            raise ReleaseError("E_GITHUB_API", "Incomplete or invalid Actions inventory", 5)
+        if total_expected is not None and total != total_expected:
+            raise ReleaseError("E_GITHUB_API", "Actions inventory changed while paging; retry", 5)
+        total_expected = total
+        if len(batch) != min(100, max(total - (page - 1) * 100, 0)):
+            raise ReleaseError("E_GITHUB_API", "Truncated Actions inventory", 5)
+        for run in batch:
+            if not isinstance(run, dict) or any(key not in run for key in
+                    ("id", "name", "path", "head_sha", "head_branch", "event", "status", "conclusion", "html_url")):
+                raise ReleaseError("E_GITHUB_API", "Malformed workflow run", 5)
+            if (not isinstance(run["id"], int) or run["id"] <= 0 or run["id"] in seen or
+                    any(not isinstance(run[key], str) or not run[key] for key in
+                        ("name", "path", "head_sha", "head_branch", "event", "status", "html_url"))):
+                raise ReleaseError("E_GITHUB_API", "Malformed or duplicate workflow run", 5)
+            seen.add(run["id"])
+            if run["event"] == "push" and run["head_sha"] == commit and run["head_branch"] in ("main", tag):
+                runs.append(run)
+        if page * 100 >= total:
+            break
+        if len(batch) != 100:
+            raise ReleaseError("E_GITHUB_API", "Truncated Actions inventory", 5)
+        page += 1
+    actual = {(r["path"].split("@")[0], r["head_branch"]) for r in runs}
+    missing = sorted(expected - actual)
+    if not expected and not runs:
+        raise ReleaseError("E_CI_INVENTORY", "No push workflow evidence at the release SHA", 3)
+    def describe(run):
+        return f"{run['name']} [{run['head_branch']}] run {run['id']} {run['status']}/{run['conclusion']}: {run['html_url']}"
+    failed = [r for r in runs if r["status"] == "completed" and r["conclusion"] not in ("success", "skipped")]
+    pending = [r for r in runs if r["status"] != "completed"]
+    if failed:
+        raise ReleaseError("E_CI_FAILED", "; ".join(map(describe, failed)), 4)
+    if pending or missing:
+        details = list(map(describe, pending)) + [f"{path} [{ref}]: run not observed" for path, ref in missing]
+        raise ReleaseError("E_CI_PENDING", "; ".join(details) + "; inspect then --resume", 6)
+    return {"ciState": "CI_VERIFIED", "ciCommit": commit,
+            "ciRuns": [{k: r[k] for k in ("id", "name", "head_branch", "status", "conclusion", "html_url")} for r in runs]}

@@ -18,7 +18,10 @@ ISOLATION = {
 def dotnet_env(base=None, **values):
     env = dict(os.environ if base is None else base)
     env.update(values)
-    home = Path(env.get("DOTNET_CLI_HOME") or cache_directory() / "dotnet-home")
+    home = Path(env.get("DOTNET_CLI_HOME") or cache_directory() / "dotnet-home").expanduser().absolute()
+    # On Unix, .NET's folder lookup can return empty for a nonexistent HOME.
+    # NuGet then writes relative .local/share state into the command checkout.
+    home.mkdir(parents=True, exist_ok=True)
     env["DOTNET_CLI_HOME"] = str(home)
     # NuGet uses APPDATA on Windows and HOME on Unix for its first config file.
     env["APPDATA"] = str(home / "AppData/Roaming")

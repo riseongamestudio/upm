@@ -73,3 +73,19 @@ class ExistingConsumerTests(unittest.TestCase):
             with patch.object(consumer, "run_unity", side_effect=unity), patch.object(consumer, "registry_bytes", return_value={}):
                 self.assertEqual(consumer.check(args), 7)
             self.assertFalse((args.project / "Assets/Editor" / consumer.ASSET_HARNESS.name).exists())
+
+    def test_any_warning_from_harness_blocks_consumer_in_both_unity_phases(self):
+        for phase in ("import", "force-import"):
+            for code in ("RODA001", "ROXX999", "CS0168", "PACK_IO01"):
+                with self.subTest(phase=phase, code=code), tempfile.TemporaryDirectory() as temp:
+                    args = self.fixture(Path(temp).resolve())
+                    def unity(exe, arguments, log, timeout):
+                        force = "-riseonAssetResult" in arguments
+                        text = f"Assets/Editor/RiseOnAssetChecks.cs(44,17): warning {code}: harness warning\n" if force == (phase == "force-import") else "ok\n"
+                        log.write_text(text, encoding="utf-8")
+                        if force:
+                            Path(arguments[arguments.index("-riseonAssetResult") + 1]).write_text('{"ok":true}', encoding="utf-8")
+                        return 0
+                    with patch.object(consumer, "run_unity", side_effect=unity), patch.object(consumer, "registry_bytes", return_value={}):
+                        self.assertEqual(consumer.check(args), 7)
+                    self.assertEqual(len(json.loads((args.output / "consumer.json").read_bytes())["harnessWarnings"]), 1)

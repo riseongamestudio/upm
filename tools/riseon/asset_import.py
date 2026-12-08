@@ -21,7 +21,12 @@ def errors(text):
         r"(?:UXML|USS).*\b(?:error|exception)\b", r"\b(?:error|exception)\b.*(?:UXML|USS)",
         r"Unable to update following assemblies:", r"\[API Updater\].*\b(?:error|failed)\b",
     )
-    return [line for line in text.splitlines() if any(re.search(p, line, re.I) for p in patterns)]
+    # A refresh trace ends with `(SomeImporter)`. Unity can concatenate a Curl
+    # message there; match each message separately while preserving raw evidence.
+    return [line for line in text.splitlines()
+            if any(re.search(p, message, re.I)
+                   for message in re.split(r"(?<=Importer\))(?=\s*Curl error \d+:)", line, flags=re.I)
+                   for p in patterns)]
 
 
 def require_clean(text):
