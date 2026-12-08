@@ -306,16 +306,16 @@ class UserStateTests(unittest.TestCase):
         with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
             def create():
                 registry.data[root] = {}
-                registry.data[editor] = {"FakeEditorPreference": ("private", registry.REG_SZ)}
+                registry.data[editor] = {"FakeEditorPreference": ("EDITORPREFS_FIXTURE_SECRET_59cd", registry.REG_SZ)}
             probe = unittest.FunctionTestCase(create)
             support.guard_user_wide_state(probe, unity=True)
             self.assertTrue(support.finish_user_wide_guard(probe)["ok"])
             child = editor + r"\ProtectedChild"
             def create_child():
-                registry.data[child] = {"ProtectedValue": ("private", registry.REG_SZ)}
+                registry.data[child] = {"ProtectedValue": ("EDITORPREFS_FIXTURE_SECRET_59cd", registry.REG_SZ)}
             probe = unittest.FunctionTestCase(create_child)
             support.guard_user_wide_state(probe, unity=True)
             report = support.finish_user_wide_guard(probe)
             self.assertFalse(report["ok"])
             self.assertIn("HKCU\\" + child + "\\ProtectedValue", report["changedNames"])
-            self.assertNotIn("private", str(report))
+            self.assertNotIn("EDITORPREFS_FIXTURE_SECRET_59cd", str(report))
