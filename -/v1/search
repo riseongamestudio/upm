@@ -186,10 +186,10 @@
   },
   {
    "package": {
-    "date": "2026-12-08T15:29:32+00:00",
+    "date": "2026-12-08T22:12:50+00:00",
     "description": "Unity LevelPlay provider for com.riseon.ads: banner, MRec, interstitial and rewarded",
     "name": "com.riseon.ads.levelplay",
-    "version": "1.2.6"
+    "version": "1.2.7"
    }
   },
   {
