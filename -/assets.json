@@ -9063,6 +9063,14 @@
   "size": 18268,
   "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.appsflyer/3.0.1/com.riseon.analytics.appsflyer-3.0.1.tgz"
  },
+ "com.riseon.analytics.appsflyer@4.0.0": {
+  "assetId": 850888519,
+  "integrity": "sha512-bU1jg0sooLZkY+WQ3vUboSB4ymwnumDrlCHQwc8IIpVS/eCCHoBHR0r2c5FImqxafrV0wetz0lRCzYwvj8EUMA==",
+  "sha256": "d1a16353ed661b02d3ad9643bc698f653fd048e7a4216c2f9a7364b63bc8f8b0",
+  "shasum": "6544b652b39d9a9377669acc0f8ad27b634e50c5",
+  "size": 18712,
+  "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.appsflyer/4.0.0/com.riseon.analytics.appsflyer-4.0.0.tgz"
+ },
  "com.riseon.analytics.firebase@1.0.0": {
   "assetId": 799501544,
   "integrity": "sha512-Q8f6B3P7kIc7oZdvQQGQoy++v484E7mI2iTfSv1YTcEyfxXqIlU/TG/Bs8grxJcJ0lY4sTuvYEXjjbfDAj92xA==",
