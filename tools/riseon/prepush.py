@@ -60,6 +60,22 @@ def commands_for(workflow, job, context):
             # operational steps; neither can replace a validation command.
             if action == "actions/checkout@v4":
                 options = step.get("with", {})
+                if (options.get("repository") and options["repository"] != "riseongamestudio/upm"
+                        and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", options["repository"])
+                        and re.fullmatch(r"[0-9a-f]{40}", str(options.get("ref", "")))
+                        and options.get("persist-credentials") in (False, "false")
+                        and re.fullmatch(r"[.]?[A-Za-z0-9_-]+", str(options.get("path", "")))
+                        and options["path"] not in (".git", ".upm")
+                        and not set(options) - {"repository", "ref", "path", "sparse-checkout", "persist-credentials"}):
+                    # Fetch a public immutable supporting checkout. A full clone
+                    # includes sparse inputs without excluding validation bytes.
+                    repo, ref, path = options["repository"], options["ref"], options["path"]
+                    source = ("import subprocess\n"
+                              f"subprocess.run(['git', 'clone', '--no-checkout', 'https://github.com/{repo}.git', {path!r}], check=True)\n"
+                              f"subprocess.run(['git', '-C', {path!r}, 'checkout', '--detach', {ref!r}], check=True)\n"
+                              f"assert subprocess.check_output(['git', '-C', {path!r}, 'rev-parse', 'HEAD'], text=True).strip() == {ref!r}\n")
+                    commands.append({"run": source, "shell": "python", "env": {}})
+                    continue
                 if options.get("repository") and (options["repository"] != "riseongamestudio/upm" or options.get("path") != ".upm"):
                     raise workflows.WorkflowError("Checkout has no local equivalent")
                 expected_ref = context.get("inputs.tooling-sha") if options.get("repository") else context.get("github.sha")
@@ -109,6 +125,7 @@ def inventory(files, repository, sha, branch="main", tag=None, loader=None, chec
                 context = {"matrix." + k: v for k, v in row.items()}
                 context.update({"inputs." + k: v for k, v in (inputs or {}).items()})
                 context.update({"github.repository": repository, "github.sha": sha, "github.ref_name": ref_name,
+                                "github.run_id": "prepush-" + sha, "github.run_attempt": "1",
                                 "github.ref_type": "tag" if is_tag else "branch",
                                 "github.ref": ("refs/tags/" if is_tag else "refs/heads/") + ref_name})
                 job_skipped = skipped or not workflows.condition(job.get("if"), context)

@@ -173,6 +173,11 @@ def expand(value, context):
 
 
 def os_name(label):
+    if isinstance(label, list) and all(isinstance(value, str) for value in label):
+        labels = {value.lower() for value in label}
+        operating_systems = labels & {"windows", "macos", "linux"}
+        if "self-hosted" in labels and len(operating_systems) == 1:
+            return operating_systems.pop()
     if isinstance(label, str):
         for prefix, name in (("windows-", "windows"), ("macos-", "macos"), ("ubuntu-", "linux")):
             if label.startswith(prefix):

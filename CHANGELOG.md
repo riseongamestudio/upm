@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Người phát hành pack có runner Unity tự quản tiếp tục kiểm workflow trên đúng Windows/macOS/Linux; nhận checkout hỗ trợ public pin SHA đầy đủ và cấp định danh riêng cho output của cổng local.
+
 - Người kiểm pack ở gốc hoặc monorepo không bị checkout tooling, cache hay thư mục tạm chưa track trong workspace làm lỗi lint. Fixture chạy lệnh reusable lint với checkout lồng thật trên cả hai layout và giữ kiểm bytes hiện tại của nguồn đã stage/track.
 
 - Tác giả chạy console contract bằng dotnet run ngay cả khi project cài Test SDK/adapter; prepush không coi các package đó là bằng chứng Main đã chạy. Home giữ nguyên alias đã khai trên macOS.

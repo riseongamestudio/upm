@@ -30,6 +30,51 @@ jobs:
 
 
 class InventoryTests(unittest.TestCase):
+    def test_self_hosted_runner_requires_one_explicit_os(self):
+        for name in ("Windows", "macOS", "Linux"):
+            labels = ["self-hosted", name, "riseon-unity"]
+            self.assertEqual(workflows.os_name(labels), name.lower())
+            source = WORKFLOW.replace(b"${{ matrix.os }}", json.dumps(labels).encode())
+            jobs, _ = prepush.inventory({".github/workflows/unity.yml": source}, "org/repo", "a" * 40)
+            self.assertEqual({row["os"] for row in jobs}, {name.lower()})
+        for labels in (["self-hosted", "riseon-unity"], ["self-hosted", "Windows", "Linux"], ["Windows"]):
+            with self.assertRaises(workflows.WorkflowError):
+                workflows.os_name(labels)
+
+    def test_immutable_support_checkout_and_unique_unity_output_are_executable(self):
+        source = b"""on: [push]
+jobs:
+  unity:
+    runs-on: [self-hosted, Windows, riseon-unity]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: riseongamestudio/Utils
+          ref: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+          path: .ci-utils
+          sparse-checkout: tools
+          persist-credentials: false
+      - shell: pwsh
+        run: python verify.py --output "${{ runner.temp }}/unity-${{ github.run_id }}-${{ github.run_attempt }}"
+"""
+        files = {".github/workflows/unity.yml": source}
+        jobs, _ = prepush.inventory(files, "org/repo", "b" * 40)
+        commands = jobs[0]["commands"]
+        self.assertEqual(commands[0]["shell"], "python")
+        calls = []
+        with patch.object(subprocess, "run", side_effect=lambda argv, **kwargs: calls.append(argv)), patch.object(subprocess, "check_output", return_value="a" * 40):
+            exec(compile(commands[0]["run"], "<checkout-fixture>", "exec"))
+        self.assertEqual(calls[0][-1], ".ci-utils")
+        self.assertEqual(calls[1][-1], "a" * 40)
+        self.assertIn("prepush-" + "b" * 40 + "-1", commands[1]["run"])
+        report = Report("fixture")
+        workflows.static_check(files, report)
+        self.assertEqual(report.diagnostics, [])
+        for before, after in ((b"ref: " + b"a" * 40, b"ref: main"), (b"path: .ci-utils", b"path: ../escape"), (b"persist-credentials: false", b"persist-credentials: true")):
+            with self.assertRaises(workflows.WorkflowError):
+                prepush.inventory({".github/workflows/unity.yml": source.replace(before, after)}, "org/repo", "b" * 40)
+
     def test_false_step_has_no_coverage_or_execution(self):
         workflow = WORKFLOW.replace(b"      - run: python verify.py", b"      - if: false\n        run: dotnet run --project Tests~/Contracts.csproj\n      - run: python verify.py")
         files = {".github/workflows/ci.yml": workflow, "Tests~/Contracts.csproj": b"<Project />"}
