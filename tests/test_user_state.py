@@ -224,7 +224,7 @@ class UserStateTests(unittest.TestCase):
         names = ("LastUsedProjectPath_h2772598384", "kProjectBasePath_h4113231939",
                  "kWorkspacePath_h3086459462", "unity.editor_session_count_h4143765000",
                  "unity.editor_sessionid_h3190307865", "UnityConnectUrlConfiguration_h3045770047",
-                 "com.applovin.last_update_check_time_v2_h151898779", "FakeEditorPreference")
+                 "com.applovin.last_update_check_time_v2_h151898779", "FakeEditorPreference", "FakeEditorPreference\\")
         with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
             for name in names:
                 for operation in ("add", "change", "delete"):
@@ -252,6 +252,7 @@ class UserStateTests(unittest.TestCase):
         registry.data.update({root: {}, editor: {}, root + r"\Unity Hub": {}, editor + r"\Preferences": {}})
         permitted = "LastUsedProjectPath_h2772598384"
         targets = [(key, permitted) for key in (root, root + r"\Unity Hub", editor + r"\Preferences")]
+        targets += [(root + r"\Unity Hub", "ProtectedTrailingSlash\\")]
         targets += [("Environment", "Path"), (r"Software\Microsoft\SystemCertificates", "Certificate")]
         registry.data[r"Software\Microsoft\SystemCertificates"] = {}
         with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
@@ -302,7 +303,7 @@ class UserStateTests(unittest.TestCase):
     def test_unity_guard_allows_editorprefs_key_creation_without_hiding_child_keys(self):
         registry = FakeRegistry()
         root = r"Software\Unity Technologies"
-        editor = root + r"\Unity Editor 5.x"
+        editor = root + r"\uNiTy EdItOr 5.x"
         with patch.dict(sys.modules, winreg=registry), patch.object(support, "WINDOWS", True):
             def create():
                 registry.data[root] = {}

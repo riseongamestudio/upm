@@ -113,12 +113,12 @@ def changed_setting_names(before, after, prefix=""):
         new = after if isinstance(after, dict) else {}
         names = []
         for key in sorted(old.keys() | new.keys()):
-            path = prefix + key
+            path = prefix + ("" if not prefix or prefix.endswith("\\") else "\\") + key
             left, right = old.get(key), new.get(key)
             if key not in old or key not in new or left != right:
-                names.extend(changed_setting_names(left, right, path + ("" if path.endswith("\\") else "\\")))
-        return names or ([prefix.rstrip("\\")] if before != after else [])
-    return [prefix.rstrip("\\")] if before != after else []
+                names.extend(changed_setting_names(left, right, path))
+        return names or ([prefix] if before != after else [])
+    return [prefix] if before != after else []
 
 
 def finish_user_wide_guard(test):
@@ -138,13 +138,15 @@ def guard_user_wide_state(test, *, unity=False):
         if unity:
             registry = state.get(r"HKCU\Software\Unity Technologies")
             if isinstance(registry, dict):
-                editor = registry.get(UNITY_EDITOR_KEY)
+                editor_key = next((name for name in registry if name.casefold() == UNITY_EDITOR_KEY.casefold()), None)
+                editor = registry.get(editor_key)
                 if isinstance(editor, dict):
-                    protected = {name: value for name, value in editor.items() if name.endswith("\\")}
+                    # Registry values are (data, kind) tuples; retain only child-key snapshots.
+                    protected = {name: value for name, value in editor.items() if not isinstance(value, tuple)}
                     if protected:
-                        registry[UNITY_EDITOR_KEY] = protected
+                        registry[editor_key] = protected
                     else:
-                        registry.pop(UNITY_EDITOR_KEY)
+                        registry.pop(editor_key)
                 if not registry:
                     state[r"HKCU\Software\Unity Technologies"] = None
             for name in UNITY_PREFS_FILES:
