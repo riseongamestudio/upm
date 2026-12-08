@@ -1,13 +1,14 @@
 {
  "dist-tags": {
-  "latest": "2.0.1"
+  "latest": "3.0.0"
  },
  "name": "com.riseon.auth",
  "time": {
   "1.0.0": "2026-12-04T17:58:46+00:00",
   "2.0.0": "2026-12-06T09:50:25+00:00",
   "2.0.1": "2026-12-07T03:33:34+00:00",
-  "modified": "2026-12-07T03:33:34+00:00"
+  "3.0.0": "2026-12-08T15:03:22+00:00",
+  "modified": "2026-12-08T15:03:22+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -99,6 +100,36 @@
    },
    "unity": "6000.3",
    "version": "2.0.1"
+  },
+  "3.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.play.games": "2.3.0",
+    "com.riseon.bootstrapper": "4.0.0",
+    "com.riseon.debug": "3.0.1",
+    "com.riseon.utils": "6.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0"
+   },
+   "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
+   "displayName": "RiseOn Auth",
+   "dist": {
+    "integrity": "sha512-gQnEOMbbt7Fl80apuo1mfiVWot8E3R1OA2j2m3sxuIAo9FSXhzxrBgJWs3WQZmJAVDfKgLqwTVSv0gWhHtODKA==",
+    "shasum": "9067a97e27bcc1a8d737d63e268d8d9b090212df",
+    "tarball": "https://github.com/riseongamestudio/Auth/releases/download/v3.0.0/com.riseon.auth-3.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Auth/blob/v3.0.0/README.md",
+   "name": "com.riseon.auth",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Auth.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.0"
   }
  }
 }
