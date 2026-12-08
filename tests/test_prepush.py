@@ -46,6 +46,16 @@ class InventoryTests(unittest.TestCase):
             with self.assertRaisesRegex(workflows.WorkflowError, "no local equivalent"):
                 prepush.commands_for({}, {"steps": [{"uses": action}, {"run": "python verify.py"}]}, context)
 
+    def test_setup_dotnet_checks_installation_independently_of_project_resolution(self):
+        job = {"steps": [{"uses": "actions/setup-dotnet@v4", "with": {"dotnet-version": "8.0.408"}}, {"run": "python verify.py"}]}
+        command = prepush.commands_for({}, job, {"runner.os": "Linux"})[0]["run"]
+        with patch("subprocess.check_output", return_value="8.0.408 [/sdk]\n9.0.321 [/sdk]\n") as check:
+            exec(command, {})
+            check.assert_called_once_with(['dotnet', '--list-sdks'], text=True)
+        with patch("subprocess.check_output", return_value="9.0.321 [/sdk]\n"):
+            with self.assertRaises(AssertionError):
+                exec(command, {})
+
     def test_self_hosted_runner_requires_one_explicit_os(self):
         for name in ("Windows", "macOS", "Linux"):
             labels = ["self-hosted", name, "riseon-unity"]

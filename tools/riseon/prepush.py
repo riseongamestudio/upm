@@ -59,7 +59,9 @@ def commands_for(workflow, job, context):
                 version = workflows.expand(str(step.get("with", {}).get("dotnet-version", "")), context)
                 if not re.fullmatch(r"\d+\.\d+\.\d+", version):
                     raise workflows.WorkflowError("Local equivalent requires an exact .NET SDK")
-                commands.append({"run": "import subprocess; assert subprocess.check_output(['dotnet', '--version'], text=True).strip() == " + repr(version), "shell": "python", "env": {}})
+                # setup-dotnet installs the requested SDK independently of the
+                # caller's global.json. Resolution is checked by build commands.
+                commands.append({"run": "import subprocess; assert " + repr(version) + " in [line.split()[0] for line in subprocess.check_output(['dotnet', '--list-sdks'], text=True).splitlines() if line.split()]", "shell": "python", "env": {}})
             # Checkout is implemented by the worker, caches and report upload are
             # operational steps; neither can replace a validation command.
             if action == "actions/checkout@v4":
