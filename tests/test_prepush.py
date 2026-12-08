@@ -30,6 +30,22 @@ jobs:
 
 
 class InventoryTests(unittest.TestCase):
+    def test_reviewed_immutable_setup_actions_keep_the_same_validation_contract(self):
+        context = {"runner.os": "Linux", "github.sha": "a" * 40}
+        for pinned, versioned in prepush.SETUP_ACTION_PINS.items():
+            options = {"dotnet-version": "8.0.408"} if "setup-dotnet" in pinned else {"persist-credentials": False}
+            def job(action):
+                return {"steps": [{"uses": action, "with": options}, {"run": "python verify.py"}]}
+            self.assertEqual(prepush.commands_for({}, job(pinned), context),
+                             prepush.commands_for({}, job(versioned), context))
+        with self.assertRaisesRegex(workflows.WorkflowError, "exact .NET SDK"):
+            prepush.commands_for({}, {"steps": [{"uses": next(p for p in prepush.SETUP_ACTION_PINS if "setup-dotnet" in p),
+                "with": {"dotnet-version": "8.0.x"}}, {"run": "python verify.py"}]}, context)
+        for action in ("actions/checkout@" + "0" * 40, "other/checkout@11d5960a326750d5838078e36cf38b85af677262",
+                       "actions/setup-dotnet@" + "0" * 40):
+            with self.assertRaisesRegex(workflows.WorkflowError, "no local equivalent"):
+                prepush.commands_for({}, {"steps": [{"uses": action}, {"run": "python verify.py"}]}, context)
+
     def test_self_hosted_runner_requires_one_explicit_os(self):
         for name in ("Windows", "macOS", "Linux"):
             labels = ["self-hosted", name, "riseon-unity"]

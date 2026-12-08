@@ -23,6 +23,10 @@ TOOLING = Path(__file__).resolve().parents[2]
 REPETITIONS = 3
 SETUP_ACTIONS = {"actions/checkout@v4", "actions/setup-python@v5", "actions/setup-dotnet@v4",
                  "actions/cache@v4", "actions/upload-artifact@v4"}
+SETUP_ACTION_PINS = {
+    "actions/checkout@11d5960a326750d5838078e36cf38b85af677262": "actions/checkout@v4",
+    "actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9": "actions/setup-dotnet@v4",
+}
 
 
 def pinned_files(repository, sha, local=TOOLING):
@@ -43,7 +47,7 @@ def commands_for(workflow, job, context):
         if not workflows.condition(step.get("if"), context):
             continue
         if "uses" in step:
-            action = step["uses"]
+            action = SETUP_ACTION_PINS.get(step["uses"], step["uses"])
             if action not in SETUP_ACTIONS:
                 raise workflows.WorkflowError("Job has no local equivalent for action: " + action)
             if action == "actions/setup-python@v5":
