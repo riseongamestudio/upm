@@ -306,10 +306,10 @@
   },
   {
    "package": {
-    "date": "2026-12-07T20:32:20+00:00",
+    "date": "2026-12-08T15:22:49+00:00",
     "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
     "name": "com.riseon.leaderboard",
-    "version": "2.0.2"
+    "version": "3.0.0"
    }
   },
   {
