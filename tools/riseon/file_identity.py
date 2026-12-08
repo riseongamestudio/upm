@@ -3,6 +3,14 @@ import os
 from pathlib import Path
 
 
+def physical_path(path, project):
+    """Resolve existing aliases (including Windows 8.3 names) and missing tails."""
+    path = Path(os.fspath(path).replace("\\", "/"))
+    if not path.is_absolute():
+        path = Path(project) / path
+    return Path(os.path.realpath(path))
+
+
 def file_identity(path, project):
     """Return a comparison key, without requiring the file to exist.
 
@@ -10,7 +18,4 @@ def file_identity(path, project):
     8.3 names through GetFinalPathNameByHandle. Missing tails normalize lexically.
     Keep original paths for display, serialization, and filesystem operations.
     """
-    path = Path(os.fspath(path).replace("\\", "/"))
-    if not path.is_absolute():
-        path = Path(project) / path
-    return Path(os.path.normcase(os.path.realpath(path)))
+    return Path(os.path.normcase(physical_path(path, project)))

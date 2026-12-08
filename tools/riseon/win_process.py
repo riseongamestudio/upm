@@ -7,6 +7,8 @@ from pathlib import Path
 import threading
 import time
 
+from .file_identity import physical_path
+
 
 def utc():
     return datetime.datetime.now(datetime.timezone.utc).isoformat()
@@ -91,7 +93,7 @@ def file_lockers(path):
     if error:
         return {"error": error}
     try:
-        files = (W.LPCWSTR * 1)(str(Path(path).resolve()))
+        files = (W.LPCWSTR * 1)(str(physical_path(path, Path.cwd())))
         error = rm.RmRegisterResources(session, 1, files, 0, None, 0, None)
         if error:
             return {"error": error}

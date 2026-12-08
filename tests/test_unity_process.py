@@ -15,6 +15,17 @@ import unittest
 
 from tooling_test_support import guard_user_wide_state
 from riseon.unity_process import run_unity
+from riseon.file_identity import file_identity, physical_path
+
+
+def short_path(path):
+    function = ctypes.WinDLL("kernel32", use_last_error=True).GetShortPathNameW
+    function.argtypes = [wintypes.LPCWSTR, wintypes.LPWSTR, wintypes.DWORD]
+    function.restype = wintypes.DWORD
+    buffer = ctypes.create_unicode_buffer(32768)
+    if not function(str(path), buffer, len(buffer)):
+        raise ctypes.WinError(ctypes.get_last_error())
+    return Path(buffer.value)
 
 
 class UnityBundleTests(unittest.TestCase):
@@ -69,26 +80,94 @@ class UnityLifetimeTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.directory = tempfile.TemporaryDirectory(prefix="unity-lifetime-")
+        cls.addClassCleanup(cls.directory.cleanup)
         cls.root = Path(cls.directory.name)
         fixture = Path(__file__).parent / "fixtures/unity_process.cs"
         script = cls.root / "compile.ps1"
         script.write_text("$ErrorActionPreference='Stop'\nAdd-Type -Path '" + str(fixture) +
                           "' -OutputAssembly '" + str(cls.root / "Unity.exe") + "' -OutputType ConsoleApplication\n")
-        result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-File", str(script)],
+        result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", str(script)],
                                 capture_output=True, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW)
         if result.returncode:
             raise RuntimeError(result.stdout + result.stderr)
         for name in ("UnityPackageManager", "Unity.Licensing.Client"):
             shutil.copyfile(cls.root / "Unity.exe", cls.root / (name + ".exe"))
 
-    @classmethod
-    def tearDownClass(cls):
-        cls.directory.cleanup()
-
     def setUp(self):
         guard_user_wide_state(self)
         self.case = self.root / self._testMethodName
         self.case.mkdir()
+        # Runs even if run_unity or a preceding assertion fails. Only retained
+        # handles whose image is one of this class's private fixtures are killed.
+        self.addCleanup(self.reap_fixtures)
+
+    def tearDown(self):
+        result = self._outcome.result
+        if any(test is self or getattr(test, 'test_case', None) is self for test, _ in result.failures + result.errors):
+            for path in self.case.rglob('process.json'):
+                print('FAILED_FIXTURE_EVIDENCE', path, path.read_text(encoding='utf-8'), file=sys.stderr)
+            for path in self.case.rglob('run-*.jsonl'):
+                entries = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()]
+                print('FAILED_FIXTURE_NATIVE', path, json.dumps([x for x in entries if x['data']['kind'] not in {'foreground', 'sample'}]), file=sys.stderr)
+            for path in self.case.glob('launcher.log'):
+                print('FAILED_FIXTURE_LAUNCHER', path.read_text(encoding='utf-8', errors='replace'), file=sys.stderr)
+
+    def ordered_run(self, log, arguments, order):
+        ready, release = log.with_suffix('.ready'), log.with_suffix('.release')
+        with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(run_unity, self.root / 'Unity.exe', [*arguments,
+                '--upm-order', order, '--upm-ready', str(ready), '--wait-file', str(release)], log, 15)
+            try:
+                # Match run_unity's existing startup allowance; the native Unity
+                # deadline starts after PowerShell compiles the launcher.
+                deadline = time.monotonic() + 15 + 60
+                while True:
+                    traces = list(log.parent.glob('unity-invocations/*/run-*.jsonl'))
+                    observed = False
+                    for trace in traces:
+                        this_log, child_seen = False, False
+                        for line in trace.read_text(encoding='utf-8').splitlines():
+                            try:
+                                entry = json.loads(line)['data']
+                            except json.JSONDecodeError:
+                                continue  # The writer can be in the middle of its last line.
+                            if entry['kind'] == 'unityLogs' and entry.get('requestedLog'):
+                                this_log = file_identity(entry['requestedLog'], self.root) == file_identity(log, self.root)
+                            if entry['kind'] == 'childStarted' and entry['name'] == 'UnityPackageManager.exe':
+                                child_seen = True
+                        observed = observed or (this_log and child_seen)
+                    if ready.exists() and observed:
+                        break
+                    if future.done():
+                        self.fail('Fixture exited before the native observer retained its child: ' + str(future.result()))
+                    self.assertLess(time.monotonic(), deadline, 'Native observer did not retain the ready child')
+                    time.sleep(.02)
+            finally:
+                release.touch()
+            return future.result(timeout=30)
+
+    def reap_fixtures(self):
+        from riseon.win_process import K, snapshot
+        K.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE,wintypes.DWORD,wintypes.LPWSTR,ctypes.POINTER(wintypes.DWORD)]
+        K.TerminateProcess.argtypes = [wintypes.HANDLE,wintypes.UINT]
+        images = [self.root / (name + ".exe") for name in ("Unity", "UnityPackageManager", "Unity.Licensing.Client")]
+        for item in snapshot():
+            if item['name'].lower() not in {p.name.lower() for p in images}:
+                continue
+            handle = K.OpenProcess(0x101001, False, item['pid'])
+            if not handle:
+                continue
+            try:
+                image = ctypes.create_unicode_buffer(32768)
+                size = wintypes.DWORD(len(image))
+                if K.QueryFullProcessImageNameW(handle, 0, image, ctypes.byref(size)):
+                    # Native file identity provides an independent cleanup safety
+                    # check, including while testing broken normalization mutants.
+                    if any(os.path.samefile(image.value, path) for path in images):
+                        K.TerminateProcess(handle, 0)
+                        self.assertEqual(K.WaitForSingleObject(handle, 5000), 0)
+            finally:
+                K.CloseHandle(handle)
 
     def clean_service(self, log):
         from riseon.win_process import K, times
@@ -97,20 +176,86 @@ class UnityLifetimeTests(unittest.TestCase):
         pid = int(match[1])
         handle = K.OpenProcess(0x101001, False, pid)
         self.assertTrue(handle, "Shared child was killed with the root job")
+        self.addCleanup(K.CloseHandle, handle)
         # Keep the exact object, and verify its image before terminating the fixture.
         K.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE,wintypes.DWORD,wintypes.LPWSTR,ctypes.POINTER(wintypes.DWORD)]
         image = ctypes.create_unicode_buffer(32768)
         size = wintypes.DWORD(len(image))
         self.assertTrue(K.QueryFullProcessImageNameW(handle,0,image,ctypes.byref(size)))
-        self.assertEqual(Path(image.value), self.root / "Unity.Licensing.Client.exe")
-        self.assertEqual(K.WaitForSingleObject(handle,0), 258)
+        self.assertEqual(file_identity(image.value, self.root), file_identity(self.root / "Unity.Licensing.Client.exe", self.root))
         K.TerminateProcess.argtypes = [wintypes.HANDLE,wintypes.UINT]
-        self.addCleanup(K.CloseHandle, handle)
         def terminate_fixture():
             K.TerminateProcess(handle, 0)
             K.WaitForSingleObject(handle, 5000)
         self.addCleanup(terminate_fixture)
+        self.assertEqual(K.WaitForSingleObject(handle,0), 258)
         return pid, times(handle)[0]
+
+    def test_short_temp_preserves_lifetime_and_normalizes_native_paths(self):
+        directory = tempfile.TemporaryDirectory(prefix="Long Windows alias regression ")
+        self.addCleanup(directory.cleanup)
+        long_root = Path(directory.name)
+        short = short_path(long_root)
+        if str(short).casefold() == str(long_root).casefold():
+            self.skipTest("Volume does not generate 8.3 directory names (GetShortPathName returned the long name)")
+        self.assertEqual(file_identity(short, self.root), file_identity(long_root, self.root))
+        variant = str(short).swapcase().replace('\\', '/')
+        self.assertEqual(file_identity(variant + '/not-created/tail.log', self.root),
+                         file_identity(long_root / 'not-created/tail.log', self.root))
+        self.assertEqual(file_identity(variant + '/NOT-CREATED/TAIL.LOG', self.root),
+                         file_identity(long_root / 'not-created/tail.log', self.root))
+        env = dict(os.environ, TEMP=str(short), TMP=str(short), TMPDIR=str(short), PYTHONDONTWRITEBYTECODE='1')
+        env['PYTHONPATH'] = os.pathsep.join([str(Path(__file__).resolve().parents[1] / 'tools'), str(Path(__file__).resolve().parent), env.get('PYTHONPATH', '')])
+        result = subprocess.run([sys.executable, '-c',
+            'import os,tempfile,unittest; assert tempfile.gettempdir() == os.environ["TEMP"]; unittest.main(module=None)', '-v',
+            'test_unity_process.UnityLifetimeTests.test_root_exit_preserves_service_reaps_upm_and_releases_logs',
+            'test_unity_process.UnityLifetimeTests.test_launcher_death_preserves_shared_service_and_releases_physical_logs',
+            'test_unity_process.UnityLifetimeTests.test_failure_still_reaps_private_fixture'],
+            env=env, cwd=Path(__file__).parent, capture_output=True, text=True, timeout=90,
+            creationflags=subprocess.CREATE_NO_WINDOW)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        # Exercise the public native entry point directly, bypassing Python's
+        # normalization. Both executable and not-yet-created alias use 8.3 TEMP.
+        shutil.copyfile(self.root / 'Unity.exe', long_root / 'Unity.exe')
+        script = Path(__file__).resolve().parents[1] / 'tools/hiddendesk/hiddendesk.ps1'
+        command = ['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', str(script),
+            '-Exe', variant + '/Unity.exe', '-Args', '-logFile "' + variant + '/native.log"',
+            '-WorkDir', variant, '-LogDir', variant, '-TimeoutSec', '10', '-RootOnly']
+        result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=30,
+                                creationflags=subprocess.CREATE_NO_WINDOW)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        events = [json.loads(line)['data'] for line in next(long_root.glob('run-*.jsonl')).read_text().splitlines()]
+        start = next(x for x in events if x['kind'] == 'start')
+        logs = next(x for x in events if x['kind'] == 'unityLogs')
+        self.assertEqual(start['exe'], str(physical_path(long_root / 'Unity.exe', self.root)))
+        self.assertEqual(logs['requestedLog'], str(physical_path(long_root / 'native.log', self.root)))
+        # Native keys must also agree for case/separator variants and missing tails.
+        check = long_root / 'identity.ps1'
+        sources = [script.with_name(name) for name in ('hiddendesk.cs', 'UnityLifetime.cs')]
+        check.write_text("$ErrorActionPreference='Stop'\nAdd-Type -Path @('" + "','".join(map(str, sources)) + "') -ReferencedAssemblies System.Web.Extensions\n"
+            "if ([HiddenDesk.PathIdentity]::Key('" + variant + "/missing/tail') -cne [HiddenDesk.PathIdentity]::Key('" + str(long_root / 'missing/tail') + "')) { exit 19 }\n")
+        result = subprocess.run(['powershell.exe', '-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', str(check)],
+            capture_output=True, text=True, timeout=30, creationflags=subprocess.CREATE_NO_WINDOW)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_failure_still_reaps_private_fixture(self):
+        outer = self
+        class FailingCase(UnityLifetimeTests):
+            def tearDown(inner):
+                pass  # This failure is intentional and checked by the outer test.
+            def runTest(inner):
+                log = inner.case / 'unity.log'
+                outer.assertEqual(run_unity(inner.root / 'Unity.exe', ['--children'], log, 15), 0)
+                inner.fail('intentional assertion after spawning the service')
+        case = FailingCase('runTest')
+        result = unittest.TestResult()
+        case.run(result)
+        self.assertEqual(len(result.failures), 1)
+        self.assertEqual(result.errors, [])
+        self.assertIn('intentional assertion', result.failures[0][1])
+        from riseon.win_process import file_lockers
+        for name in ('Unity', 'UnityPackageManager', 'Unity.Licensing.Client'):
+            self.assertEqual(file_lockers(self.root / (name + '.exe'))['lockers'], [])
 
     def test_root_exit_preserves_service_reaps_upm_and_releases_logs(self):
         from riseon.win_process import file_lockers
@@ -183,21 +328,21 @@ class UnityLifetimeTests(unittest.TestCase):
                                        ("lost-ipc", ["--server-shutdown", "--ipc-error"], 126)):
             with self.subTest(label=label):
                 log = self.case / (label + ".log")
-                code = run_unity(self.root / "Unity.exe", ["--children", "--life", "1500", "--upm-life", "200", "--upm-exit", "1", *extra], log, 15)
+                code = self.ordered_run(log, ["--children", "--life", "0", "--upm-life", "0", "--upm-exit", "1", *extra], 'early')
                 self.clean_service(log)
                 self.assertEqual(code, expected)
 
     def test_status_100_requires_native_parent_loss_or_acknowledged_shutdown(self):
-        for label, root_life, upm_life, extra, expected in (
-                ("early", "1500", "200", [], 126),
-                ("late", "500", "1200", [], 0),
-                ("early-ack", "1500", "200", ["--server-shutdown"], 0),
-                ("early-ipc", "1500", "200", ["--server-shutdown", "--ipc-error"], 126),
-                ("late-ipc", "500", "1200", ["--ipc-error"], 126)):
+        for label, extra, expected in (
+                ("early", [], 126),
+                ("late", [], 0),
+                ("early-ack", ["--server-shutdown"], 0),
+                ("early-ipc", ["--server-shutdown", "--ipc-error"], 126),
+                ("late-ipc", ["--ipc-error"], 126)):
             with self.subTest(label=label):
                 log = self.case / (label + ".log")
-                code = run_unity(self.root / "Unity.exe", ["--children", "--life", root_life,
-                    "--upm-life", upm_life, "--upm-exit", "100", *extra], log, 15)
+                code = self.ordered_run(log, ["--children", "--life", "0",
+                    "--upm-life", "0", "--upm-exit", "100", *extra], 'late' if label.startswith('late') else 'early')
                 self.clean_service(log)
                 self.assertEqual(code, expected)
                 receipt = json.loads(log.with_suffix(".log.process.json").read_text())
@@ -230,13 +375,15 @@ class UnityLifetimeTests(unittest.TestCase):
         with (self.case / "launcher.log").open("wb") as output:
             process = subprocess.Popen(command, stdout=output, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
             try:
-                deadline = time.monotonic() + 10
+                # PowerShell startup/Add-Type precedes the native 15-second timer,
+                # just as in run_unity(timeout + 60). Fail immediately on exit.
+                deadline = time.monotonic() + 15 + 60
                 while True:
                     logs = list(self.case.glob("unity-runs/*/unity.log"))
                     if logs and "FIXTURE_UNITY_OUTPUT" in logs[0].read_text():
                         break
-                    if time.monotonic() >= deadline:
-                        self.fail("Fixture did not create its children")
+                    if process.poll() is not None or time.monotonic() >= deadline:
+                        self.fail("Fixture did not create its children; launcher status=" + str(process.poll()))
                     time.sleep(.02)
                 self.clean_service(logs[0])
                 events = [json.loads(x)["data"] for x in next(self.case.glob("run-*.jsonl")).read_text().splitlines()]
@@ -246,12 +393,12 @@ class UnityLifetimeTests(unittest.TestCase):
                 for pid, name in ((root_pid, "Unity"), (upm_pid, "UnityPackageManager")):
                     handle = K.OpenProcess(0x101001, False, pid)
                     self.assertTrue(handle)
+                    self.addCleanup(K.CloseHandle, handle)
                     image = ctypes.create_unicode_buffer(32768)
                     size = wintypes.DWORD(len(image))
                     self.assertTrue(K.QueryFullProcessImageNameW(handle, 0, image, ctypes.byref(size)))
-                    self.assertEqual(Path(image.value), self.root / (name + ".exe"))
+                    self.assertEqual(file_identity(image.value, self.root), file_identity(self.root / (name + ".exe"), self.root))
                     handles.append(handle)
-                    self.addCleanup(K.CloseHandle, handle)
                     def cleanup(handle=handle):
                         if K.WaitForSingleObject(handle, 0) == 258:
                             K.TerminateProcess(handle, 0)

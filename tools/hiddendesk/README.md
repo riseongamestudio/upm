@@ -64,6 +64,8 @@ Công cụ phụ ghi `desktop-handles-*.json` cạnh run log và dùng NT API n�
 
 ## Giới hạn bằng chứng
 
+Đường dẫn executable, working directory và log được chuẩn hóa bằng handle Windows tới phần đã tồn tại: tên TEMP 8.3, junction và dấu phân cách đều dẫn về cùng đường dẫn vật lý, kể cả log chưa tạo. `PathIdentity.Key` thêm chuẩn hóa hoa/thường cho phép so sánh; không dùng chuỗi đường dẫn thô làm identity của process. Python dùng cùng chính sách qua `physical_path` và `file_identity`. PID chỉ có ý nghĩa cùng retained handle và creation time; chuẩn hóa đường dẫn không thay thế kiểm identity đó.
+
 Reviewer chỉ coi probe là kiểm mở cửa sổ, nhập chữ IMGUI và clear/readback GPU. Color picker trong probe tự đóng rất nhanh; `pickerOpened=True` hoặc exit 0 của probe không chứng minh tương tác kéo dài đạt. Tương tác picker kéo dài, Gradient/Curve picker và Prefab Stage **chưa được xác minh**. Người chạy báo từng mục chưa thực hiện được là “chưa đo được”.
 
 Test cần focus dùng `EditorWindow.Focus()`/`SendEvent`, không dựa vào focus hệ điều hành hay gửi phím/chuột vào desktop người dùng. Test cần bàn phím vật lý, global shortcut hoặc pixel ngoài Unity cần phương pháp đo riêng tuân thủ cùng chuẩn.

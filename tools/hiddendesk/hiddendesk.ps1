@@ -19,6 +19,9 @@ try {
     if (-not ('HiddenDesk.Runner' -as [type])) {
         Add-Type -Path @((Join-Path $PSScriptRoot 'hiddendesk.cs'),(Join-Path $PSScriptRoot 'UnityLifetime.cs')) -ReferencedAssemblies System.Web.Extensions
     }
+    $exePath = [HiddenDesk.PathIdentity]::Resolve($exePath)
+    $workPath = [HiddenDesk.PathIdentity]::Resolve($workPath)
+    $logPath = [HiddenDesk.PathIdentity]::Resolve($logPath)
     Write-Output "Hidden desktop log: $logPath"
     $env:RISEON_UNITY_DESKTOP = $Desktop
     $result = [HiddenDesk.Runner]::Run($exePath,$Args,$Desktop,$TimeoutSec,$workPath,$logPath,(-not $RootOnly.IsPresent))

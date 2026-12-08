@@ -9,6 +9,38 @@ using System.Threading;
 using System.Web.Script.Serialization;
 
 namespace HiddenDesk {
+// Use physical Windows paths for IO, and case-insensitive keys only for identity.
+// Resolve the existing ancestor first so logs that do not exist yet keep one owner.
+public static class PathIdentity {
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CreateFileW(string path,uint access,uint share,IntPtr security,uint disposition,uint flags,IntPtr template);
+    [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern uint GetFinalPathNameByHandleW(IntPtr handle,StringBuilder path,uint size,uint flags);
+    [DllImport("kernel32.dll",SetLastError=true)] static extern bool CloseHandle(IntPtr handle);
+    public static string Resolve(string path) {
+        string current=Path.GetFullPath(path.Replace('/', '\\'));
+        var tail=new Stack<string>();
+        while(true) {
+            IntPtr handle=CreateFileW(current,0,7,IntPtr.Zero,3,0x02000000,IntPtr.Zero);
+            if(handle!=new IntPtr(-1)) {
+                try {
+                    var buffer=new StringBuilder(32768);
+                    uint size=GetFinalPathNameByHandleW(handle,buffer,(uint)buffer.Capacity,0);
+                    if(size==0 || size>=buffer.Capacity) throw new Win32Exception(Marshal.GetLastWin32Error(),"GetFinalPathNameByHandleW");
+                    current=buffer.ToString();
+                    if(current.StartsWith(@"\\?\UNC\",StringComparison.OrdinalIgnoreCase)) current=@"\\"+current.Substring(8);
+                    else if(current.StartsWith(@"\\?\",StringComparison.Ordinal)) current=current.Substring(4);
+                } finally { CloseHandle(handle); }
+                while(tail.Count>0) current=Path.Combine(current,tail.Pop());
+                return current;
+            }
+            int error=Marshal.GetLastWin32Error();
+            if(error!=2 && error!=3) throw new Win32Exception(error,"Resolve path: "+current);
+            string parent=Path.GetDirectoryName(current);
+            if(String.IsNullOrEmpty(parent)) throw new Win32Exception(error,"Resolve path: "+current);
+            tail.Push(Path.GetFileName(current)); current=parent;
+        }
+    }
+    public static string Key(string path) { return Resolve(path).ToUpperInvariant(); }
+}
 public static class Runner {
     [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)]
     struct StartupInfo {
@@ -127,6 +159,7 @@ public static class Runner {
         return entries;
     }
     public static int Run(string exe,string args,string desktop,int timeout,string cwd,string logPath,bool waitForTree) {
+        exe=PathIdentity.Resolve(exe); cwd=PathIdentity.Resolve(cwd); logPath=PathIdentity.Resolve(logPath);
         IntPtr desk=IntPtr.Zero,job=IntPtr.Zero; ProcessInfo process=new ProcessInfo();
         bool assigned=false,finished=false; var timer=Stopwatch.StartNew();
         bool unity=String.Equals(Path.GetFileName(exe),"Unity.exe",StringComparison.OrdinalIgnoreCase);

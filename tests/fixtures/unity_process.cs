@@ -20,16 +20,19 @@ public static class UnityProcessFixture {
     [DllImport("kernel32.dll")] static extern bool SetHandleInformation(IntPtr handle,uint mask,uint flags);
     [DllImport("kernel32.dll")] static extern bool SetStdHandle(int kind,IntPtr handle);
     [DllImport("kernel32.dll",CharSet=CharSet.Unicode,SetLastError=true)] static extern IntPtr CreateFile(string path,uint access,uint share,IntPtr security,uint creation,uint flags,IntPtr template);
+    [DllImport("kernel32.dll",SetLastError=true)] static extern IntPtr OpenProcess(uint access,bool inherit,uint pid);
+    [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(IntPtr handle,uint milliseconds);
+    static void WaitFile(string path) { if(path!=null) while(!File.Exists(path)) Thread.Sleep(10); }
     static string Value(string[] args,string name,string fallback) {
         int index=Array.IndexOf(args,name); return index>=0 && index+1<args.Length?args[index+1]:fallback;
     }
-    static void Child(string name,string arguments,string executable) {
+    static IntPtr Child(string name,string arguments,string executable) {
         string exe=executable??Path.Combine(AppDomain.CurrentDomain.BaseDirectory,name+".exe");
         var startup=new Startup {cb=Marshal.SizeOf(typeof(Startup)),flags=0x100,stdout=GetStdHandle(-11),stderr=GetStdHandle(-12)};
         var info=new Info();
         if(!CreateProcess(exe,new StringBuilder("\""+exe+"\" "+arguments),IntPtr.Zero,IntPtr.Zero,true,0x08000000,IntPtr.Zero,null,ref startup,out info)) throw new System.ComponentModel.Win32Exception();
         Console.WriteLine(name+"_PID="+info.pid); Console.Out.Flush();
-        CloseHandle(info.thread); CloseHandle(info.process);
+        CloseHandle(info.thread); return info.process;
     }
     public static int Main(string[] args) {
         try {
@@ -41,7 +44,16 @@ public static class UnityProcessFixture {
                     for(int i=0;i<64;i++) Console.WriteLine(new String('x',1024));
                     Console.WriteLine("CHILD_OUTPUT_DRAINED"); Console.Out.Flush();
                 }
-                Thread.Sleep(int.Parse(Value(args,"--life","20000")));
+                string parent=Value(args,"--parent",null);
+                IntPtr parentHandle=parent==null?IntPtr.Zero:OpenProcess(0x100000,false,uint.Parse(parent));
+                if(parent!=null && parentHandle==IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+                try {
+                    string ready=Value(args,"--ready",null);
+                    if(ready!=null) File.WriteAllText(ready,"ready");
+                    WaitFile(Value(args,"--wait-file",null));
+                    if(parentHandle!=IntPtr.Zero && WaitForSingleObject(parentHandle,15000)!=0) return 10;
+                    Thread.Sleep(int.Parse(Value(args,"--life","20000")));
+                } finally { if(parentHandle!=IntPtr.Zero) CloseHandle(parentHandle); }
                 return int.Parse(Value(args,"--exit","0"));
             }
             string log=Value(args,"-logFile","-");
@@ -51,10 +63,15 @@ public static class UnityProcessFixture {
                 SetHandleInformation(handle,1,1); SetStdHandle(-11,handle); SetStdHandle(-12,handle);
                 Console.SetOut(new StreamWriter(Console.OpenStandardOutput()){AutoFlush=true});
             }
+            IntPtr orderedChild=IntPtr.Zero;
             if(Array.IndexOf(args,"--children")>=0) {
                 string service=Value(args,"--service-exe",null);
-                Child("Unity.Licensing.Client",service==null?"--life 20000":"--namedPipe "+Value(args,"--pipe","Unity-LicenseClient-fixture"),service);
-                Child("UnityPackageManager", "--life "+Value(args,"--upm-life","20000")+" --exit "+Value(args,"--upm-exit","0")+(Array.IndexOf(args,"--upm-flood")>=0?" --flood":""),null);
+                CloseHandle(Child("Unity.Licensing.Client",service==null?"--life 20000":"--namedPipe "+Value(args,"--pipe","Unity-LicenseClient-fixture"),service));
+                string order=Value(args,"--upm-order",null);
+                string coordination=order==null?"":" --ready \""+Value(args,"--upm-ready",null)+"\" --wait-file \""+Value(args,"--wait-file",null)+"\"";
+                if(order=="late") coordination+=" --parent "+Process.GetCurrentProcess().Id;
+                IntPtr child=Child("UnityPackageManager", "--life "+Value(args,"--upm-life","20000")+" --exit "+Value(args,"--upm-exit","0")+(Array.IndexOf(args,"--upm-flood")>=0?" --flood":"")+coordination,null);
+                if(order=="early") orderedChild=child; else CloseHandle(child);
             }
             Console.WriteLine("FIXTURE_UNITY_OUTPUT"); Console.Out.Flush();
             if(Array.IndexOf(args,"--check-desktop")>=0) {
@@ -67,7 +84,11 @@ public static class UnityProcessFixture {
             if(Array.IndexOf(args,"--ipc-error")>=0) Console.WriteLine("IPCStream (Upm-"+Process.GetCurrentProcess().Id+"): IPC stream failed to read (Not connected)");
             if(Array.IndexOf(args,"--server-shutdown")>=0) Console.WriteLine("[Package Manager] Server process was shutdown");
             string release=Value(args,"--wait-file",null);
-            if(release!=null) while(!File.Exists(release)) Thread.Sleep(10);
+            WaitFile(release);
+            if(orderedChild!=IntPtr.Zero) {
+                try { if(WaitForSingleObject(orderedChild,15000)!=0) return 10; }
+                finally { CloseHandle(orderedChild); }
+            }
             Thread.Sleep(int.Parse(Value(args,"--life","500")));
             return int.Parse(Value(args,"--exit","0"));
         } catch(Exception error) { Console.Error.WriteLine(error); return 9; }

@@ -9,6 +9,8 @@ import time
 import tempfile
 import uuid
 
+from .file_identity import physical_path
+
 
 def _write(path, value):
     Path(path).write_text(json.dumps(value, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
@@ -29,7 +31,8 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None):
     """
     if timeout <= 0:
         raise ValueError("Timeout must be positive")
-    unity, log = Path(unity).resolve(), Path(log).resolve()
+    unity, log = physical_path(unity, Path.cwd()), physical_path(log, Path.cwd())
+    cwd = physical_path(cwd, Path.cwd()) if cwd is not None else None
     arguments = list(map(str, arguments))
     if any(x.lower() in {"-logfile", "-upmlogfile"} for x in arguments):
         raise ValueError("Pass logs through the launcher, not additional Unity arguments")
@@ -47,7 +50,7 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None):
             command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
                        "-File", str(script), "-Exe", str(unity), "-Args",
                        subprocess.list2cmdline([*arguments, "-logFile", str(log)]),
-                       "-WorkDir", str(Path(cwd).resolve() if cwd else unity.parent),
+                       "-WorkDir", str(cwd if cwd is not None else unity.parent),
                        "-LogDir", str(directory), "-Desktop", "unity-" + directory.name,
                        "-TimeoutSec", str(int(max(1, timeout))), "-RootOnly"]
             receipt["command"] = command

@@ -69,7 +69,7 @@ internal sealed class UnityLifetime : IDisposable {
         uint session; uint error=RmStartSession(out session,0,new StringBuilder(33));
         if(error!=0) return new {error=error};
         try {
-            error=RmRegisterResources(session,1,new[]{path},0,IntPtr.Zero,0,IntPtr.Zero);
+            error=RmRegisterResources(session,1,new[]{PathIdentity.Resolve(path)},0,IntPtr.Zero,0,IntPtr.Zero);
             if(error!=0) return new {error=error};
             uint needed,count=0,reasons=0;
             error=RmGetList(session,out needed,ref count,null,ref reasons);
@@ -116,7 +116,7 @@ internal sealed class UnityLifetime : IDisposable {
                     }
                 } else filtered.Add(values[i]);
             }
-            if(requested!=null && requested!="-") alias=Path.GetFullPath(Path.IsPathRooted(requested)?requested:Path.Combine(cwd,requested));
+            if(requested!=null && requested!="-") alias=PathIdentity.Resolve(Path.IsPathRooted(requested)?requested:Path.Combine(cwd,requested));
             string directory=Path.Combine(Path.GetDirectoryName(alias??launcherLog),"unity-runs",Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             logPath=Path.Combine(directory,"unity.log"); upmLogPath=Path.Combine(directory,"upm.log");
