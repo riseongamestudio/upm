@@ -9351,6 +9351,14 @@
   "size": 59556,
   "url": "https://github.com/riseongamestudio/Bootstrapper/releases/download/v3.1.0/com.riseon.bootstrapper-3.1.0.tgz"
  },
+ "com.riseon.bootstrapper@4.0.0": {
+  "assetId": 850688457,
+  "integrity": "sha512-A8mhaEkiYuyuNehcA/gOgMM4ZxDazTSASbDpVH00oqmVpnFBKHWpYAshneChV1npbWNUqoDfj36jdPpTdsPEQg==",
+  "sha256": "1a87a20973636330214bdaeca1c59a2d95bd6733ba628af2212357aa46ae9b72",
+  "shasum": "9d2c6d15ee8bbbcbf52bfe02e7d0d3deeceaaa71",
+  "size": 73016,
+  "url": "https://github.com/riseongamestudio/Bootstrapper/releases/download/v4.0.0/com.riseon.bootstrapper-4.0.0.tgz"
+ },
  "com.riseon.consent@1.0.0": {
   "assetId": 799502498,
   "integrity": "sha512-0gqUKxNicmySWcwT2bw7otiERjV2loY0/LCs1FkTpGLDuGwtlj0wGkFM3859M/4Rrb31mqyJLnjIlr8wuG2lKg==",
