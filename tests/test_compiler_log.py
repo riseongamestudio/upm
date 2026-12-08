@@ -24,6 +24,42 @@ Scripts have compiler errors.
 
 
 class CompilerLogTests(unittest.TestCase):
+    def test_recorded_cache_purge_interleaving_preserves_strict_requirement_checks(self):
+        text = (Path(__file__).parent / "fixtures/unity-cache-purge-compiler.txt").read_text(encoding="utf-8")
+        expected_line = text.split("Library", 1)[1]
+        expected_line = "Library" + expected_line.strip()
+        self.assertEqual(compiler_log.errors(text), [expected_line])
+        source = compiler_log.ERROR.fullmatch(expected_line)["path"]
+        expected = [{"namespace": "RiseOn.Auth", "paths": [source]}]
+        self.assertEqual(sandbox.no_odin_errors(text, expected, Path.cwd()), (True, [expected_line]))
+        for extra in ("Assets/source.cs(1,2): error CS0246: Missing type",
+                      "Assets/source.cs(1,2): error CS1029: RiseOn.Auth needs Odin Inspector",
+                      "Unexpected failure: " + text.strip(),
+                      text.replace("CS1029", "CS0246"),
+                      text.replace("RiseOn.Auth", "RiseOn.Other")):
+            self.assertFalse(sandbox.no_odin_errors(text + "\n" + extra, expected, Path.cwd())[0])
+        prefix = "Total cache size after purge 267026308, took 00:00:01.1635572"
+        self.assertEqual(compiler_log.errors(prefix), [])
+        warning = "Assets/Editor/RiseOnAssetChecks.cs(1,2): warning CS0168: unused variable"
+        self.assertEqual(compiler_log.harness_warnings(prefix + warning), [warning])
+
+    def test_consumer_cache_purge_interleaving_does_not_hide_other_errors(self):
+        for extra in ("", "Assets/source.cs(1,2): error CS0246: Missing type"):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as temp:
+                args = test_existing_consumer.ExistingConsumerTests().fixture(Path(temp).resolve())
+                args.profile = "no-odin"
+                (args.project / "Assets/Plugins/Sirenix/Sirenix.OdinInspector.Attributes.dll").unlink()
+                (args.project / "ProjectSettings/ProjectSettings.asset").write_bytes(b"  scriptingDefineSymbols: {}\n")
+                source = str(next((Path(temp) / "external pack/Editor/Requirements").glob("OdinInspector.cs")))
+                text = ("Total cache size after purge 267026308, took 00:00:01.1635572" + source +
+                        "(4,8): error CS1029: RiseOn.Fixture needs Odin Inspector\n" + extra)
+                def unity(exe, arguments, log, timeout):
+                    log.write_bytes(text.encode())
+                    return 1
+                with patch.object(consumer, "run_unity", side_effect=unity), patch.object(consumer, "registry_bytes", return_value={}), contextlib.redirect_stdout(io.StringIO()):
+                    result = consumer.check(args)
+                self.assertEqual(result, 7 if extra else 0)
+
     def test_only_located_csharp_errors_are_diagnostics(self):
         real = [r"Library\PackageCache\com.riseon.localization@5356a30ab7d8\Editor\Requirements\OdinInspector.cs(4,8): error CS1029: #error: 'RiseOn.Localization needs Odin Inspector. Install it from the Asset Store.'",
                 "D:/project with spaces/Assets/source.cs(12,3): error CS0246: Missing type"]

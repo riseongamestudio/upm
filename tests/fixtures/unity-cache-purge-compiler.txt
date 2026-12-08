@@ -1,0 +1,1 @@
+Total cache size after purge 267026308, took 00:00:01.1635572Library\PackageCache\com.riseon.auth@9067a97e27bc\Editor\Requirements\OdinInspector.cs(2,8): error CS1029: #error: 'RiseOn.Auth needs Odin Inspector. Install Odin Inspector and enable ODIN_INSPECTOR.'
