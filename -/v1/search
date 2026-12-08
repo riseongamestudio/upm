@@ -354,10 +354,10 @@
   },
   {
    "package": {
-    "date": "2026-12-07T20:16:48+00:00",
+    "date": "2026-12-08T14:36:41+00:00",
     "description": "Typed Remote Config values through RemoteConfigInit.Boot, live updates and explicit key generation",
     "name": "com.riseon.remoteconfig",
-    "version": "2.0.2"
+    "version": "3.0.0"
    }
   },
   {

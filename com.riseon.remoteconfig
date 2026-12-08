@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.0.2"
+  "latest": "3.0.0"
  },
  "name": "com.riseon.remoteconfig",
  "time": {
@@ -9,7 +9,8 @@
   "2.0.0": "2026-12-06T13:41:05+00:00",
   "2.0.1": "2026-12-07T05:14:53+00:00",
   "2.0.2": "2026-12-07T20:16:48+00:00",
-  "modified": "2026-12-07T20:16:48+00:00"
+  "3.0.0": "2026-12-08T14:36:41+00:00",
+  "modified": "2026-12-08T14:36:41+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -144,6 +145,33 @@
    },
    "unity": "6000.3",
    "version": "2.0.2"
+  },
+  "3.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.remote-config": "13.17.0",
+    "com.riseon.bootstrapper": "4.0.0",
+    "com.riseon.firebase": "6.0.0",
+    "com.riseon.utils": "6.0.0"
+   },
+   "description": "Typed Remote Config values through RemoteConfigInit.Boot, live updates and explicit key generation",
+   "displayName": "RiseOn Remote Config",
+   "dist": {
+    "integrity": "sha512-0MGgFzAHQ5oRuL/nJk2n7zNR1GIL1BYbhl75gfQFZEmxfJF43cPhi7kiMj5ut6ho7E1LVfUSaCXxgg9WxmCkBw==",
+    "shasum": "a3593cfade3a29633f35cc0680c2183edfa0278c",
+    "tarball": "https://github.com/riseongamestudio/RemoteConfig/releases/download/v3.0.0/com.riseon.remoteconfig-3.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/RemoteConfig/blob/v3.0.0/README.md",
+   "name": "com.riseon.remoteconfig",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/RemoteConfig.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.0"
   }
  }
 }
