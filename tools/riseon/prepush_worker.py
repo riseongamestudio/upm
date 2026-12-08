@@ -72,6 +72,10 @@ def execute(payload, settings, progress=lambda phase, **values: None):
             env.update(TMP=str(runner), TEMP=str(runner), TMPDIR=str(runner), PYTHONNOUSERSITE="1",
                        HOME=str(home), USERPROFILE=str(home), PIP_CACHE_DIR=str(runner / "pip-cache"),
                        NUGET_PACKAGES=str(runner / "nuget/packages"))
+            if actual_os == "windows":
+                local = home / "AppData/Local"
+                local.mkdir(parents=True)
+                env["LOCALAPPDATA"] = str(local)
             if settings.get("nugetCache"):
                 destination = runner / "nuget/packages"
                 shutil.copytree(Path(settings["nugetCache"]).expanduser(), destination)
@@ -132,6 +136,10 @@ def execute(payload, settings, progress=lambda phase, **values: None):
                 # redirect the SDK home outside this job. Other CI values survive.
                 env = dotnet.dotnet_env(env, DOTNET_CLI_HOME=str(job_base / "dotnet-home"),
                                         USERPROFILE=str(home))
+                if actual_os == "windows":
+                    local = home / "AppData/Local"
+                    local.mkdir(parents=True, exist_ok=True)
+                    env["LOCALAPPDATA"] = str(local)
                 script = expand(step["run"])
                 shell = step["shell"]
                 if shell == "pwsh":
