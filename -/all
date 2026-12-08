@@ -174,12 +174,6 @@
   "name": "com.riseon.audio",
   "version": "3.0.0"
  },
- "com.riseon.audio.scene": {
-  "date": "2026-12-07T03:57:33+00:00",
-  "description": "SceneId-based background music adapter for RiseOn Audio and Scene",
-  "name": "com.riseon.audio.scene",
-  "version": "2.0.0"
- },
  "com.riseon.auth": {
   "date": "2026-12-07T03:33:34+00:00",
   "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
@@ -199,10 +193,10 @@
   "version": "5.0.1"
  },
  "com.riseon.data": {
-  "date": "2026-12-07T20:22:40+00:00",
+  "date": "2026-12-08T13:13:16+00:00",
   "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
   "name": "com.riseon.data",
-  "version": "2.0.2"
+  "version": "2.0.3"
  },
  "com.riseon.data.cloud": {
   "date": "2026-12-07T03:52:50+00:00",
