@@ -53,8 +53,8 @@ internal sealed class UnityLifetime : IDisposable {
     bool disposed,publish;
     Stopwatch cleanupTimer;
     long nextDiscovery;
-    internal readonly string Arguments;
-    readonly string LogPath,UpmLogPath;
+    internal readonly string arguments;
+    readonly string logPath,upmLogPath;
     internal IntPtr OutputHandle { get { return pipeWrite; } }
     internal List<uint> ObservedPids { get { return new List<uint>(children.Keys); } }
     internal List<uint> SharedPids { get {
@@ -119,19 +119,19 @@ internal sealed class UnityLifetime : IDisposable {
             if(requested!=null && requested!="-") alias=Path.GetFullPath(Path.IsPathRooted(requested)?requested:Path.Combine(cwd,requested));
             string directory=Path.Combine(Path.GetDirectoryName(alias??launcherLog),"unity-runs",Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
-            LogPath=Path.Combine(directory,"unity.log"); UpmLogPath=Path.Combine(directory,"upm.log");
+            logPath=Path.Combine(directory,"unity.log"); upmLogPath=Path.Combine(directory,"upm.log");
             // Physical log handles stay in this launcher; Unity and Licensing inherit only a pipe.
-            output=new FileStream(LogPath,FileMode.CreateNew,FileAccess.Write,FileShare.Read);
+            output=new FileStream(logPath,FileMode.CreateNew,FileAccess.Write,FileShare.Read);
             if(alias!=null) {
                 Directory.CreateDirectory(Path.GetDirectoryName(alias));
                 aliasLock=new FileStream(alias+".owner",FileMode.OpenOrCreate,FileAccess.ReadWrite,FileShare.None);
             }
-            filtered.AddRange(new[]{"-logFile","-","-upmLogFile",UpmLogPath});
-            Arguments=String.Join(" ",filtered.ConvertAll(Quote).ToArray());
+            filtered.AddRange(new[]{"-logFile","-","-upmLogFile",upmLogPath});
+            this.arguments=String.Join(" ",filtered.ConvertAll(Quote).ToArray());
             var security=new Security {length=Marshal.SizeOf(typeof(Security)),inherit=1};
             if(!CreatePipe(out pipeRead,out pipeWrite,ref security,0)) throw Error("CreatePipe");
             if(!SetHandleInformation(pipeRead,1,0)) throw Error("SetHandleInformation");
-            write(new {kind="unityLogs",log=LogPath,upmLog=UpmLogPath,requestedLog=alias,arguments=Arguments,
+            write(new {kind="unityLogs",log=logPath,upmLog=upmLogPath,requestedLog=alias,arguments=this.arguments,
                 policy="pipe output; root-only job; licensing excluded from explicit child cleanup"});
             publish=true;
         } catch(Exception error) { LogFileError(error); Dispose(); throw; }
@@ -164,7 +164,7 @@ internal sealed class UnityLifetime : IDisposable {
         if(!GetProcessTimes(rootHandle,out created,out rootExited,out kernel,out user) || rootExited==0) throw Error("Read root exit time");
         write(new {kind="unityRootStopped",pid=root,createdFileTime=created,exitedFileTime=rootExited});
         bool shutdown=false,ipcFailure=false;
-        using(var stream=new FileStream(LogPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
+        using(var stream=new FileStream(logPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
         using(var reader=new StreamReader(stream,Encoding.UTF8,true)) {
             string line;
             while((line=reader.ReadLine())!=null) {
@@ -174,7 +174,7 @@ internal sealed class UnityLifetime : IDisposable {
         }
         bool failed=ipcFailure;
         if(ipcFailure) {
-            write(new {kind="processHealthFailure",source="Unity log",log=LogPath,
+            write(new {kind="processHealthFailure",source="Unity log",log=logPath,
                 reason="UPM IPC disconnected"});
         }
         foreach(var child in children.Values) {
@@ -270,9 +270,9 @@ internal sealed class UnityLifetime : IDisposable {
             if(output!=null) output.Dispose();
             try {
                 if(publish && alias!=null && output!=null) {
-                    try { File.Copy(LogPath,alias,true); }
+                    try { File.Copy(logPath,alias,true); }
                     catch(Exception error) { LogFileError(error); throw; }
-                    write(new {kind="unityLogPublished",log=LogPath,requestedLog=alias});
+                    write(new {kind="unityLogPublished",log=logPath,requestedLog=alias});
                 }
             } finally { if(aliasLock!=null) aliasLock.Dispose(); }
         }

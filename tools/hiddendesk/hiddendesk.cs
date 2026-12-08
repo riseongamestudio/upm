@@ -168,7 +168,7 @@ public static class Runner {
                 if(!SetInformationJobObject(job,9,ref limits,(uint)Marshal.SizeOf(limits))) throw Error("SetInformationJobObject");
                 var startup=new StartupInfo(); startup.cb=Marshal.SizeOf(startup); startup.desktop="WinSta0\\"+desktop;
                 if(unity) {
-                    lifetime=new UnityLifetime(args,cwd,logPath,write); args=lifetime.Arguments;
+                    lifetime=new UnityLifetime(args,cwd,logPath,write); args=lifetime.arguments;
                     startup.flags=0x100; startup.stdout=startup.stderr=lifetime.OutputHandle;
                 }
                 var command=new StringBuilder("\""+exe+"\""+(String.IsNullOrEmpty(args)?"":" "+args));
