@@ -209,7 +209,7 @@ class UnityLifetimeTests(unittest.TestCase):
         if len(str(short_path(log))) >= 260:
             self.skipTest('Volume has no usable 8.3 alias for a path longer than Restart Manager MAX_PATH')
         child = subprocess.Popen([sys.executable, '-c',
-            'import sys; f=open(sys.argv[1],"rb"); print("ready",flush=True); sys.stdin.buffer.read(); f.close()', str(log)],
+            'import json,os,sys; f=open(sys.argv[1],"rb"); print(json.dumps({"pid":os.getpid()}),flush=True); sys.stdin.buffer.read(); f.close()', str(log)],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=subprocess.CREATE_NO_WINDOW)
         def stop():
             if not child.stdin.closed:
@@ -217,11 +217,17 @@ class UnityLifetimeTests(unittest.TestCase):
             child.wait(timeout=10)
             child.stdout.close()
         self.addCleanup(stop)
-        self.assertEqual(child.stdout.readline().strip(), b'ready')
-        from riseon.win_process import file_lockers
+        keeper_pid = json.loads(child.stdout.readline())['pid']
+        # A Windows venv executable can be a redirector with a distinct PID.
+        # Retain the process that actually opened the file, not its launcher.
+        from riseon.win_process import K, file_lockers, times
+        keeper = K.OpenProcess(0x101000, False, keeper_pid)
+        self.assertTrue(keeper)
+        self.addCleanup(K.CloseHandle, keeper)
+        identity = (keeper_pid, times(keeper)[0])
         result = file_lockers(log)
         self.assertEqual(result.get('error'), 0, result)
-        self.assertIn(child.pid, [row['pid'] for row in result['lockers']], result)
+        self.assertIn(identity, [(row['pid'], row['createdFileTime']) for row in result['lockers']], result)
         script = self.case / 'native-lockers.ps1'
         sources = Path(__file__).resolve().parents[1] / 'tools/hiddendesk'
         quote = lambda path: str(path).replace("'", "''")
@@ -234,7 +240,7 @@ class UnityLifetimeTests(unittest.TestCase):
         self.assertEqual(native.returncode, 0, native.stdout + native.stderr)
         result = json.loads(native.stdout)
         self.assertEqual(result.get('error'), 0, result)
-        self.assertIn(child.pid, [row['pid'] for row in result['lockers']], result)
+        self.assertIn(identity, [(row['pid'], row['createdFileTime']) for row in result['lockers']], result)
         stop()
         self.assert_unlocked(log)
 
