@@ -235,6 +235,7 @@
     }
   ],
   "retiredPackages": {
-    "com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig"
+    "com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig",
+    "com.riseon.audio.scene": "com.riseon.audio"
   }
 }

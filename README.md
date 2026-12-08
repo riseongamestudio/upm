@@ -10,7 +10,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | [Achievement.Cloud](https://github.com/riseongamestudio/Achievement/tree/main/Cloud) | `com.riseon.achievement.cloud` | `com.riseon.achievement.cloud/<version>` |
 | [Auth](https://github.com/riseongamestudio/Auth) | `com.riseon.auth` | `v<version>` |
 | [Audio](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio` | `com.riseon.audio/<version>` |
-| [Audio Scene](https://github.com/riseongamestudio/Audio/tree/main/Scene) | `com.riseon.audio.scene` | `com.riseon.audio.scene/<version>` |
+| [Audio Scene](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio.scene` (đã ngừng phát hành riêng; dùng `com.riseon.audio`) | Tag lịch sử bất biến |
 | [Bootstrapper](https://github.com/riseongamestudio/Bootstrapper) | `com.riseon.bootstrapper` | `v<version>` |
 | [Scene](https://github.com/riseongamestudio/Scene) | `com.riseon.scene` | `v<version>` |
 | [Friends](https://github.com/riseongamestudio/Friends) | `com.riseon.friends` | `v<version>` |

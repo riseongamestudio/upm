@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Người bảo trì registry ngừng phát hành riêng `com.riseon.audio.scene`; người tích hợp dùng module Scene tùy chọn trong `com.riseon.audio` 3.0.0. Version và artifact đã served của ID cũ vẫn bất biến.
+
 - Người phát hành pack có runner Unity tự quản tiếp tục kiểm workflow trên đúng Windows/macOS/Linux; nhận checkout hỗ trợ public pin SHA đầy đủ và cấp định danh riêng cho output của cổng local.
 
 - Người kiểm pack ở gốc hoặc monorepo không bị checkout tooling, cache hay thư mục tạm chưa track trong workspace làm lỗi lint. Fixture chạy lệnh reusable lint với checkout lồng thật trên cả hai layout và giữ kiểm bytes hiện tại của nguồn đã stage/track.

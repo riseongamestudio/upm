@@ -106,11 +106,14 @@ class RetirementTests(FixtureBase, unittest.TestCase):
             self.build(FakeHttp(), source=seed)
         self.assertEqual(before, index.snapshot_files(seed))
 
-    def test_real_policy_retires_only_legacy_remoteconfig(self):
+    def test_real_policy_retires_declared_legacy_packages(self):
         _, owners, retired = index.load_sources()
-        self.assertEqual(retired, {"com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig"})
+        self.assertEqual(retired, {"com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig",
+                                  "com.riseon.audio.scene": "com.riseon.audio"})
         self.assertEqual(owners["com.riseon.firebase.remoteconfig"]["repository"], "riseongamestudio/Firebase")
         self.assertEqual(owners["com.riseon.remoteconfig"]["repository"], "riseongamestudio/RemoteConfig")
+        self.assertEqual(owners["com.riseon.audio.scene"]["repository"], "riseongamestudio/Audio")
+        self.assertEqual(owners["com.riseon.audio"]["repository"], "riseongamestudio/Audio")
 
 
 class LegacyDoctorTests(FixtureBase, unittest.TestCase):
