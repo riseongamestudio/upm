@@ -9223,6 +9223,14 @@
   "size": 50232,
   "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/4.0.2/com.riseon.analytics-4.0.2.tgz"
  },
+ "com.riseon.analytics@5.0.0": {
+  "assetId": 850868877,
+  "integrity": "sha512-KaRNz6Nw8VVihxDMAjTfqcPQmcDYkOMg/Uabh2VtLXB0ELzFN/e+MLq1/zlnfJnK2vpb7F2CTwMb+0G4EeOuSg==",
+  "sha256": "e03eba36be7cc5bd5aba00942245bf6c108180625d9b9211f57ceb151a4d60dc",
+  "shasum": "02009bad919035f480a5a1407c222170d4695c1e",
+  "size": 50612,
+  "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/5.0.0/com.riseon.analytics-5.0.0.tgz"
+ },
  "com.riseon.audio.scene@1.0.0": {
   "assetId": 834421211,
   "integrity": "sha512-S7QxwvpZERYPNzpL/BKkB7uu8/VGf4Zw8AOry9vDl7F9wv3/aXuRwKA+FPppK6rIUTp5sAnXnMJB4uGotmwHlQ==",
