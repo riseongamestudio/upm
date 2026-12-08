@@ -193,10 +193,10 @@
   "version": "6.0.0"
  },
  "com.riseon.data": {
-  "date": "2026-12-08T13:13:16+00:00",
+  "date": "2026-12-08T23:59:27+00:00",
   "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
   "name": "com.riseon.data",
-  "version": "2.0.3"
+  "version": "3.0.0"
  },
  "com.riseon.data.cloud": {
   "date": "2026-12-08T13:17:40+00:00",
