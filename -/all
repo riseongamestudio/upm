@@ -259,10 +259,10 @@
   "version": "3.0.3"
  },
  "com.riseon.propositions": {
-  "date": "2026-12-06T19:20:42+00:00",
+  "date": "2026-12-09T15:31:42+00:00",
   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
   "name": "com.riseon.propositions",
-  "version": "2.1.1"
+  "version": "2.1.2"
  },
  "com.riseon.remoteconfig": {
   "date": "2026-12-08T14:36:41+00:00",
@@ -325,10 +325,10 @@
   "version": "2.1.2"
  },
  "com.riseon.vibration": {
-  "date": "2026-12-06T19:19:31+00:00",
+  "date": "2026-12-09T15:31:42+00:00",
   "description": "Short vibrations for Android and iOS through one static call: light, medium and heavy levels, or your own pulses and patterns",
   "name": "com.riseon.vibration",
-  "version": "3.1.0"
+  "version": "3.1.1"
  },
  "com.riseon.wipe2d": {
   "date": "2026-12-09T10:16:04+00:00",
