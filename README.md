@@ -17,6 +17,7 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | [Leaderboard](https://github.com/riseongamestudio/Leaderboard) | `com.riseon.leaderboard` | `v<version>` |
 | [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |
 | [RemoteConfig](https://github.com/riseongamestudio/RemoteConfig) | `com.riseon.remoteconfig` | `v<version>` |
+| [Outline](https://github.com/riseongamestudio/Outline) | `com.riseon.outline` | `v<version>` |
 | [Notifications](https://github.com/riseongamestudio/Notifications) | `com.riseon.notifications` | `v<version>` |
 | [Data](https://github.com/riseongamestudio/Data/tree/main/Core) | `com.riseon.data` | `com.riseon.data/<version>` |
 | [Data.Cloud](https://github.com/riseongamestudio/Data/tree/main/Cloud) | `com.riseon.data.cloud` | `com.riseon.data.cloud/<version>` |

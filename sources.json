@@ -158,6 +158,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Outline",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.outline": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Outline2D",
       "kind": "riseon",
       "packages": {
