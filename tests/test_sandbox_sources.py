@@ -1,6 +1,7 @@
 """Explicit vendor sources are physical directories, not proposed Git snapshots."""
 import contextlib
 import io
+import json
 from pathlib import Path
 import tempfile
 from types import SimpleNamespace
@@ -43,10 +44,12 @@ class SandboxSourceTests(unittest.TestCase):
                     else:
                         self.assertIn("RiseOn.Sandbox.RiseOnPackChecks.InstallOdinDefines", arguments)
                         self.assertEqual(read_directory(output / "Assets/Plugins/Sirenix"), sdk_files)
+                        dependencies = json.loads((output / "Packages/manifest.json").read_bytes())["dependencies"]
+                        self.assertEqual(dependencies, {"com.unity.mathematics": "1.3.3"})
                     return 0
 
                 args = SimpleNamespace(output=output, unity=repo / "Unity.exe", profile="odin",
-                                       odin_source=sdk, source=[repo / "pack"], dependency=[],
+                                       odin_source=sdk, source=[repo / "pack"], dependency=["com.riseon.utils=5.1.3", "com.riseon.serializables=3.0.1", "com.unity.mathematics=1.3.3"],
                                        local_root=None, recipe=None, timeout=10)
                 with patch.object(sandbox, "run_unity", side_effect=run) as unity, contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(sandbox.create(args), 0)
@@ -54,6 +57,30 @@ class SandboxSourceTests(unittest.TestCase):
                 self.assertEqual(read_directory(output / "Assets/Plugins/Sirenix"), sdk_files)
                 self.assertFalse((output / "LocalPackages/com.riseon.fixture/ignored-source.txt").exists())
                 self.assertTrue((output / "LocalPackages/com.riseon.fixture/package.json").is_file())
+                dependencies = json.loads((output / "Packages/manifest.json").read_bytes())["dependencies"]
+                self.assertEqual(dependencies["com.riseon.utils"], "5.1.3")
+                self.assertEqual(dependencies["com.riseon.serializables"], "3.0.1")
+                self.assertEqual(dependencies["com.unity.mathematics"], "1.3.3")
+
+    def test_no_odin_registry_minima_are_retained_without_bootstrap(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            repo, output = root / "repo", root / "sandbox"
+            write(repo, {"Unity.exe": b"fixture"})
+            write(repo / "pack", good())
+            run_git("init", "-q", str(repo), check=True, capture_output=True, timeout=30)
+            run_git("add", ".", root=repo, check=True, capture_output=True, timeout=30)
+            def run(unity, arguments, log, timeout):
+                self.assertIn("-createProject", arguments)
+                write(output, {"ProjectSettings/ProjectVersion.txt": ("m_EditorVersion: " + sandbox.UNITY_VERSION).encode(),
+                               "Packages/manifest.json": encoded({"dependencies": {}})})
+                return 0
+            args = SimpleNamespace(output=output, unity=repo / "Unity.exe", profile="no-odin", odin_source=None,
+                source=[repo / "pack"], dependency=["com.riseon.utils=5.1.3"], local_root=None, recipe=None, timeout=10)
+            with patch.object(sandbox, "run_unity", side_effect=run) as unity, contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(sandbox.create(args), 0)
+            self.assertEqual(unity.call_count, 1)
+            self.assertEqual(json.loads((output / "Packages/manifest.json").read_bytes())["dependencies"]["com.riseon.utils"], "5.1.3")
 
     def test_ignored_credentials_are_rejected_before_read(self):
         with tempfile.TemporaryDirectory() as folder:

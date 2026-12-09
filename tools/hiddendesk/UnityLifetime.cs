@@ -7,6 +7,31 @@ using System.Runtime.InteropServices;
 using System.Text;
 
 namespace HiddenDesk {
+internal static class UnityPreflight {
+    internal static void Check(Func<string,System.Net.IPAddress[]> resolver,Action<object> write) {
+        const string host="cdp.cloud.unity3d.com";
+        System.Net.IPAddress[] addresses;
+        if(resolver!=null) addresses=resolver(host);
+        else {
+            try {
+                var pending=System.Net.Dns.GetHostAddressesAsync(host);
+                if(!pending.Wait(10000)) throw new TimeoutException("resolver exceeded 10 seconds");
+                addresses=pending.Result;
+            } catch(Exception error) {
+                throw new InvalidOperationException("Unity DNS preflight failed: "+host+" could not resolve. Change DNS to a resolver that serves Unity hosts, then run again.",error);
+            }
+        }
+        if(addresses.Length==0) throw new InvalidOperationException("Unity DNS preflight failed: "+host+" resolved to no addresses. Change DNS, then run again.");
+        var values=new List<string>();
+        foreach(var original in addresses) {
+            var address=original.IsIPv4MappedToIPv6?original.MapToIPv4():original;
+            values.Add(original.ToString());
+            if(System.Net.IPAddress.IsLoopback(address) || address.Equals(System.Net.IPAddress.Any) || address.Equals(System.Net.IPAddress.IPv6Any))
+                throw new InvalidOperationException("Unity DNS preflight failed: "+host+" resolves to sinkhole "+original+". Change DNS to a resolver that serves Unity hosts, then run again. No retry or network setting change was performed.");
+        }
+        write(new {kind="unityDnsPreflight",host=host,addresses=values});
+    }
+}
 // Unity's licensing service is shared across Editors. A process tree is not an ownership boundary.
 internal sealed class UnityLifetime : IDisposable {
     [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] struct ProcessEntry {
@@ -84,8 +109,39 @@ internal sealed class UnityLifetime : IDisposable {
         } finally { RmEndSession(session); }
     }
     void LogFileError(Exception error) {
-        write(new {kind="unityLogError",error=error.ToString(),requestedLog=alias,
-            lockers=Lockers(alias),ownerLockers=Lockers(alias==null?null:alias+".owner")});
+        write(new {kind="unityLogError",capturedUtc=DateTime.UtcNow.ToString("o"),error=error.ToString(),requestedLog=alias,
+            lockers=Lockers(alias),ownerLockers=Lockers(alias==null?null:alias+".owner"),
+            directories=DirectoryEvidence(new[]{alias,logPath,upmLogPath})});
+    }
+    static List<object> DirectoryEvidence(string[] files) {
+        var result=new List<object>();
+        var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach(string file in files) {
+            if(String.IsNullOrEmpty(file)) continue;
+            string path=Path.GetDirectoryName(file);
+            if(!seen.Add(path)) continue;
+            try { result.Add(new {path=path,acl=Directory.GetAccessControl(path).GetSecurityDescriptorSddlForm(System.Security.AccessControl.AccessControlSections.All)}); }
+            catch(Exception error) { result.Add(new {path=path,error=error.GetType().Name+": "+error.Message}); }
+        }
+        return result;
+    }
+    internal bool FileFailure(uint exitCode) {
+        Drain();
+        string failure=null;
+        if(logPath!=null && File.Exists(logPath)) {
+            using(var stream=new FileStream(logPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
+            using(var reader=new StreamReader(stream,Encoding.UTF8,true)) {
+                string line;
+                while((line=reader.ReadLine())!=null) {
+                    if(line.IndexOf("Unable to open log file",StringComparison.OrdinalIgnoreCase)>=0 ||
+                       line.IndexOf("Failed to open file",StringComparison.OrdinalIgnoreCase)>=0 ||
+                       line.IndexOf("Could not open file",StringComparison.OrdinalIgnoreCase)>=0) { failure=line; break; }
+                }
+            }
+        }
+        if(exitCode!=127 && failure==null) return false;
+        LogFileError(new IOException(failure??"Unity exited 127; capture file ownership and directory ACLs before cleanup."));
+        return true;
     }
     static string Quote(string value) {
         var text=new StringBuilder("\""); int slashes=0;

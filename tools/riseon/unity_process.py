@@ -92,6 +92,8 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None):
                 receipt["fileLockers"] = file_lockers(log)
                 receipt["ownerLockers"] = file_lockers(str(log) + ".owner")
         else:
+            from .unity_preflight import check_dns
+            receipt["dnsPreflight"] = check_dns()
             physical = directory / "unity.log"
             upm = directory / "upm.log"
             command = [str(unity), *arguments, "-logFile", "-", "-upmLogFile", str(upm)]

@@ -367,6 +367,19 @@ class UnityLifetimeTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 run_unity(self.root / "Unity.exe", [flag, "bad"], self.case / "unity.log", 1)
 
+    def test_exit_127_and_file_error_capture_timestamp_and_directory_acl(self):
+        for name, arguments, expected in (("exit127", ["--exit", "127"], 127),
+                                           ("open-error", ["--file-error"], 126)):
+            log = self.case / (name + ".log")
+            self.assertEqual(run_unity(self.root / "Unity.exe", arguments, log, 15), expected)
+            receipt = json.loads(log.with_suffix(".log.process.json").read_text())
+            events = [json.loads(line)["data"] for line in Path(receipt["hiddenLog"]).read_text().splitlines()]
+            error = next(x for x in events if x["kind"] == "unityLogError")
+            self.assertTrue(error["capturedUtc"].endswith("Z"))
+            self.assertIn("lockers", error["lockers"])
+            self.assertTrue(error["directories"])
+            self.assertTrue(all(x.get("acl") for x in error["directories"]))
+
     def test_editor_zero_cannot_hide_ipc_loss_even_without_an_abnormal_exit_status(self):
         self.assertEqual(run_unity(self.root / "Unity.exe", ["--ipc-error"], self.case / "unity.log", 15), 126)
 
@@ -492,3 +505,6 @@ class UnityLifetimeTests(unittest.TestCase):
         entries = [json.loads(line)["data"] for line in Path(blocked["hiddenLog"]).read_text().splitlines()]
         error = next(x for x in entries if x["kind"] == "unityLogError")
         self.assertTrue(error["ownerLockers"]["lockers"])
+        self.assertTrue(error["capturedUtc"].endswith("Z"))
+        self.assertTrue(error["directories"])
+        self.assertTrue(all(x.get("acl") for x in error["directories"]))

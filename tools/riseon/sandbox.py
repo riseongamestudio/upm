@@ -98,7 +98,9 @@ def create(args):
     manifest_path = output / "Packages/manifest.json"
     manifest = config.json_object(manifest_path.read_bytes())
     deps = manifest.setdefault("dependencies", {})
-    deps.update(dependencies)
+    # RiseOn Requirements intentionally reject an import before Odin defines
+    # exist. Registry minima need the same bootstrap ordering as local packs.
+    deps.update({name: version for name, version in dependencies.items() if not name.startswith("com.riseon.")})
     local_dependencies = {}
     for source, name, snapshot, pack_manifest in packages:
         dest = output / "LocalPackages" / name
@@ -129,6 +131,7 @@ def create(args):
         if status:
             print(json.dumps({"ok": False, "exitCode": 7, "stage": "odin-setup", "unityExitCode": status, "log": str(bootstrap_log)}))
             return 7
+    deps.update(dependencies)
     deps.update(local_dependencies)
     _write(manifest_path, manifest)
     _write(output / "riseon-sandbox.json", {"schemaVersion": 1, "unity": str(unity), "unityVersion": UNITY_VERSION,

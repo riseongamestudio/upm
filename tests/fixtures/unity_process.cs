@@ -74,6 +74,7 @@ public static class UnityProcessFixture {
                 if(order=="early") orderedChild=child; else CloseHandle(child);
             }
             Console.WriteLine("FIXTURE_UNITY_OUTPUT"); Console.Out.Flush();
+            if(Array.IndexOf(args,"--file-error")>=0) Console.WriteLine("Unable to open log file: controlled fixture");
             if(Array.IndexOf(args,"--check-desktop")>=0) {
                 var desktop=new StringBuilder(256); uint needed;
                 if(!GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()),2,desktop,512,out needed)) throw new System.ComponentModel.Win32Exception();

@@ -190,6 +190,7 @@ public static class Runner {
             log.AutoFlush=true;
             Action<object> write=entry=>{ lock(log) { log.WriteLine(json.Serialize(new {utc=DateTime.UtcNow.ToString("o"),elapsedMs=timer.ElapsedMilliseconds,data=entry})); } };
             try {
+                if(unity) UnityPreflight.Check(null,write);
                 string station=ObjectName(GetProcessWindowStation());
                 if(!String.Equals(station,"WinSta0",StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Caller must run in WinSta0; found "+station);
                 string callerDesktop=ObjectName(GetThreadDesktop(GetCurrentThreadId()));
@@ -271,6 +272,7 @@ public static class Runner {
                 uint rootExit;
                 if(!GetExitCodeProcess(process.process,out rootExit)) throw Error("GetExitCodeProcess");
                 int result=timedOut ? 124 : unchecked((int)rootExit);
+                if(lifetime!=null && lifetime.FileFailure(rootExit) && result==0) result=126;
                 if(result==0 && lifetime!=null && lifetime.LogHasUpmFailure(process.process)) result=126;
                 stopForeground.Set(); foregroundThread.Join();
                 write(new {kind="summary",rootPid=process.pid,rootExitCode=rootExit,exitCode=result,timedOut=timedOut,samples=samples,foregroundChangedSamples=changed,foregroundSamples=foregroundSamples,foregroundChanges=foregroundChanges,foregroundMaxGapMs=foregroundMaxGapMs,userWindowObservations=leaks,hiddenWindowObservations=hiddenSeen,knownPids=known,remainingJobPids=Pids(job),sharedPids=lifetime==null?null:lifetime.SharedPids});
