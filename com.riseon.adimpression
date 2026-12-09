@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "3.0.2"
+  "latest": "3.0.3"
  },
  "name": "com.riseon.adimpression",
  "time": {
@@ -12,7 +12,8 @@
   "3.0.0": "2026-12-03T05:53:12+00:00",
   "3.0.1": "2026-12-05T01:04:43+00:00",
   "3.0.2": "2026-12-06T19:18:10+00:00",
-  "modified": "2026-12-06T19:18:10+00:00"
+  "3.0.3": "2026-12-09T07:29:36+00:00",
+  "modified": "2026-12-09T07:29:36+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -149,6 +150,26 @@
    },
    "unity": "6000.3",
    "version": "3.0.2"
+  },
+  "3.0.3": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "description": "Unified ad impression revenue data with adapters for AppLovin MAX, AdMob, NativeAdMob and AppsFlyer",
+   "displayName": "Ad Impression",
+   "dist": {
+    "integrity": "sha512-P0Eyl1QUZnkwhHclLRmKPJ+k8VR1rpFs2/DaMbqvIgmGGY8kC/vaL/c0kqY+55iei4iLuf0sYlh4wBVBT553gg==",
+    "shasum": "bd378caeaa1ed79b1e3ba3d00769fe8e9a147fb9",
+    "tarball": "https://github.com/riseongamestudio/AdImpression/releases/download/v3.0.3/com.riseon.adimpression-3.0.3.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/AdImpression/blob/v3.0.3/README.md",
+   "name": "com.riseon.adimpression",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/AdImpression.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.3"
   }
  }
 }
