@@ -114,6 +114,7 @@ class UnityLifetimeTests(unittest.TestCase):
 
     def ordered_run(self, log, arguments, order):
         ready, release = log.with_suffix('.ready'), log.with_suffix('.release')
+        expected_children = 2 if '--extra-upm' in arguments else 1
         with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
             future = pool.submit(run_unity, self.root / 'Unity.exe', [*arguments,
                 '--upm-order', order, '--upm-ready', str(ready), '--wait-file', str(release)], log, 15)
@@ -125,7 +126,7 @@ class UnityLifetimeTests(unittest.TestCase):
                     traces = list(log.parent.glob('unity-invocations/*/run-*.jsonl'))
                     observed = False
                     for trace in traces:
-                        this_log, child_seen = False, False
+                        this_log, child_seen = False, set()
                         for line in trace.read_text(encoding='utf-8').splitlines():
                             try:
                                 entry = json.loads(line)['data']
@@ -134,8 +135,8 @@ class UnityLifetimeTests(unittest.TestCase):
                             if entry['kind'] == 'unityLogs' and entry.get('requestedLog'):
                                 this_log = file_identity(entry['requestedLog'], self.root) == file_identity(log, self.root)
                             if entry['kind'] == 'childStarted' and entry['name'] == 'UnityPackageManager.exe':
-                                child_seen = True
-                        observed = observed or (this_log and child_seen)
+                                child_seen.add(entry['pid'])
+                        observed = observed or (this_log and len(child_seen) >= expected_children)
                     if ready.exists() and observed:
                         break
                     if future.done():
@@ -419,6 +420,36 @@ class UnityLifetimeTests(unittest.TestCase):
                 self.assertEqual(upm["exitCode"], 100)
                 self.assertEqual(upm["exitedFileTime"] > root["exitedFileTime"], label.startswith("late"))
                 self.assertFalse(any(x["kind"] == "terminationRequested" and x.get("pid") == upm["pid"] for x in events))
+
+    def test_status_100_accepts_scoped_matching_parent_loss_before_native_root_exit(self):
+        log = self.case / "parent-loss.log"
+        code = self.ordered_run(log, ["--children", "--life", "0", "--upm-life", "0", "--upm-exit", "100", "--upm-parent-loss", "valid"], "early")
+        self.clean_service(log)
+        self.assertEqual(code, 0)
+        receipt = json.loads(log.with_suffix(".log.process.json").read_text())
+        events = [json.loads(line)["data"] for line in Path(receipt["hiddenLog"]).read_text().splitlines()]
+        ack = next(row for row in events if row["kind"] == "upmParentLossAcknowledged")
+        self.assertEqual(ack["rootPid"], receipt["unityPid"])
+        self.assertLess(ack["exitedFileTime"], ack["rootExitedFileTime"])
+        self.assertEqual(ack["log"], receipt["upmLog"])
+
+    def test_parent_loss_acknowledgement_keeps_strict_pid_status_ipc_and_scope_checks(self):
+        cases = (("wrong-pid", "100", ["--upm-parent-loss", "wrong"]),
+                 ("wrong-status", "1", ["--upm-parent-loss", "valid"]),
+                 ("lost-ipc", "100", ["--upm-parent-loss", "valid", "--ipc-error"]),
+                 ("multiple-upm", "100", ["--upm-parent-loss", "valid", "--extra-upm"]),
+                 ("editor-log-only", "100", ["--editor-parent-loss"]))
+        for label, exit_code, extra in cases:
+            with self.subTest(label=label):
+                log = self.case / (label + ".log")
+                code = self.ordered_run(log, ["--children", "--life", "0", "--upm-life", "0", "--upm-exit", exit_code, *extra], "early")
+                self.clean_service(log)
+                self.assertEqual(code, 126)
+                receipt = json.loads(log.with_suffix(".log.process.json").read_text())
+                events = [json.loads(line)["data"] for line in Path(receipt["hiddenLog"]).read_text().splitlines()]
+                self.assertTrue(any(row["kind"] == "processHealthFailure" for row in events))
+                if label != "lost-ipc":
+                    self.assertFalse(any(row["kind"] == "upmParentLossAcknowledged" for row in events))
 
     def test_capture_marker_matches_native_desktop_and_preserves_caller_environment(self):
         log = self.case / "unity.log"

@@ -54,6 +54,8 @@ public static class UnityProcessFixture {
                     if(parentHandle!=IntPtr.Zero && WaitForSingleObject(parentHandle,15000)!=0) return 10;
                     Thread.Sleep(int.Parse(Value(args,"--life","20000")));
                 } finally { if(parentHandle!=IntPtr.Zero) CloseHandle(parentHandle); }
+                string lostParent=Value(args,"--parent-loss-root",null);
+                if(lostParent!=null) File.AppendAllText(Value(args,"--upm-log",null),"["+DateTime.UtcNow.ToString("o")+"][INFO] Shutting down UnityPackageManager.exe: parent process ["+lostParent+"] is no longer running.\n");
                 return int.Parse(Value(args,"--exit","0"));
             }
             string log=Value(args,"-logFile","-");
@@ -70,7 +72,11 @@ public static class UnityProcessFixture {
                 string order=Value(args,"--upm-order",null);
                 string coordination=order==null?"":" --ready \""+Value(args,"--upm-ready",null)+"\" --wait-file \""+Value(args,"--wait-file",null)+"\"";
                 if(order=="late") coordination+=" --parent "+Process.GetCurrentProcess().Id;
-                IntPtr child=Child("UnityPackageManager", "--life "+Value(args,"--upm-life","20000")+" --exit "+Value(args,"--upm-exit","0")+(Array.IndexOf(args,"--upm-flood")>=0?" --flood":"")+coordination,null);
+                string acknowledgement="";
+                string loss=Value(args,"--upm-parent-loss",null);
+                if(loss!=null) acknowledgement=" --parent-loss-root "+(Process.GetCurrentProcess().Id+(loss=="wrong"?1:0))+" --upm-log \""+Value(args,"-upmLogFile",null)+"\"";
+                IntPtr child=Child("UnityPackageManager", "--life "+Value(args,"--upm-life","20000")+" --exit "+Value(args,"--upm-exit","0")+(Array.IndexOf(args,"--upm-flood")>=0?" --flood":"")+coordination+acknowledgement,null);
+                if(Array.IndexOf(args,"--extra-upm")>=0) CloseHandle(Child("UnityPackageManager","--life 0 --exit 0"+coordination,null));
                 if(order=="early") orderedChild=child; else CloseHandle(child);
             }
             Console.WriteLine("FIXTURE_UNITY_OUTPUT"); Console.Out.Flush();
@@ -84,6 +90,7 @@ public static class UnityProcessFixture {
             }
             if(Array.IndexOf(args,"--ipc-error")>=0) Console.WriteLine("IPCStream (Upm-"+Process.GetCurrentProcess().Id+"): IPC stream failed to read (Not connected)");
             if(Array.IndexOf(args,"--server-shutdown")>=0) Console.WriteLine("[Package Manager] Server process was shutdown");
+            if(Array.IndexOf(args,"--editor-parent-loss")>=0) Console.WriteLine("[INFO] Shutting down UnityPackageManager.exe: parent process ["+Process.GetCurrentProcess().Id+"] is no longer running.");
             string release=Value(args,"--wait-file",null);
             WaitFile(release);
             if(orderedChild!=IntPtr.Zero) {

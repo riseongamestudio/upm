@@ -228,6 +228,17 @@ internal sealed class UnityLifetime : IDisposable {
                 if(line.Contains("IPCStream (Upm-") && line.Contains("failed to read (Not connected)")) ipcFailure=true;
             }
         }
+        int upmChildren=0;
+        foreach(var child in children.Values) if(String.Equals(child.name,"UnityPackageManager.exe",StringComparison.OrdinalIgnoreCase)) upmChildren++;
+        string parentLoss=null;
+        if(upmChildren==1 && upmLogPath!=null && File.Exists(upmLogPath)) {
+            string expected="Shutting down UnityPackageManager.exe: parent process ["+root.ToString(System.Globalization.CultureInfo.InvariantCulture)+"] is no longer running.";
+            using(var stream=new FileStream(upmLogPath,FileMode.Open,FileAccess.Read,FileShare.ReadWrite))
+            using(var reader=new StreamReader(stream,Encoding.UTF8,true)) {
+                string line;
+                while((line=reader.ReadLine())!=null) if(line.Contains("][INFO] ") && line.EndsWith(expected,StringComparison.Ordinal)) { parentLoss=line; break; }
+            }
+        }
         bool failed=ipcFailure;
         if(ipcFailure) {
             write(new {kind="processHealthFailure",source="Unity log",log=logPath,
@@ -235,7 +246,12 @@ internal sealed class UnityLifetime : IDisposable {
         }
         foreach(var child in children.Values) {
             if(!String.Equals(child.name,"UnityPackageManager.exe",StringComparison.OrdinalIgnoreCase) || !child.exited || child.terminated || child.exitCode==0) continue;
-            // Status 100 means parent loss only when native exit times prove the order.
+            // UPM can acknowledge parent loss before the Editor's final native exit timestamp.
+            if(child.exitCode==100 && parentLoss!=null) {
+                write(new {kind="upmParentLossAcknowledged",pid=child.pid,rootPid=root,exitCode=child.exitCode,
+                    log=upmLogPath,line=parentLoss,createdFileTime=child.created,exitedFileTime=child.exitedFileTime,rootExitedFileTime=rootExited});
+                continue;
+            }
             if(child.exitCode==100 && child.exitedFileTime>rootExited) continue;
             if((child.exitCode==1 || child.exitCode==100) && shutdown) continue;
             failed=true;
