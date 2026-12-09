@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "8.0.1"
+  "latest": "8.0.2"
  },
  "name": "com.riseon.ads",
  "time": {
@@ -18,7 +18,8 @@
   "7.0.1": "2026-12-07T05:01:29+00:00",
   "8.0.0": "2026-12-08T15:20:09+00:00",
   "8.0.1": "2026-12-08T17:27:33+00:00",
-  "modified": "2026-12-08T17:27:33+00:00"
+  "8.0.2": "2026-12-09T11:11:36+00:00",
+  "modified": "2026-12-09T11:11:36+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -395,6 +396,41 @@
    },
    "unity": "6000.3",
    "version": "8.0.1"
+  },
+  "8.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.bootstrapper": "4.0.0",
+    "com.riseon.consent": "6.0.0",
+    "com.riseon.serializables": "3.0.1",
+    "com.riseon.utils": "6.1.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains",
+   "displayName": "RiseOn Ads",
+   "dist": {
+    "integrity": "sha512-FgS/9liZMOf2PnIDjKsNeRTX2qgC/E2DTEiQz3lj/7XtNxg135O4Np7+eZNeqNN0RjoA2uN9EMPiu7Ymf6M2gQ==",
+    "shasum": "1274a489197864f05949d2707541fb9d52d72aa5",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads/8.0.2/com.riseon.ads-8.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads/8.0.2/Core/README.md",
+   "name": "com.riseon.ads",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Ads.git"
+   },
+   "unity": "6000.3",
+   "version": "8.0.2"
   }
  }
 }
