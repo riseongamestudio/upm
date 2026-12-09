@@ -338,10 +338,10 @@
   },
   {
    "package": {
-    "date": "2026-12-06T19:19:31+00:00",
+    "date": "2026-12-09T09:56:01+00:00",
     "description": "Outline the merged silhouette of a group of renderers (sprites, meshes such as Spine skeletons) or UI Graphics, expanded exactly like Select > Modify > Expand, over an optional soft drop shadow, with a fixed texel budget and a performance profile: capture on demand or at an interval, exact on worker threads or fast on the GPU, asynchronous or in the same frame",
     "name": "com.riseon.outline2d",
-    "version": "3.0.2"
+    "version": "3.0.3"
    }
   },
   {

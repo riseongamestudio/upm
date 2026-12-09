@@ -10415,6 +10415,14 @@
   "size": 81631,
   "url": "https://github.com/riseongamestudio/Outline2D/releases/download/v3.0.2/com.riseon.outline2d-3.0.2.tgz"
  },
+ "com.riseon.outline2d@3.0.3": {
+  "assetId": 854751662,
+  "integrity": "sha512-0huQ5Z4FXCVfG/0i5FfLRUpS+C3Fk46DZeONFxpU+eXZ0YndKkq02huQeiBB57quJjkGC97jKkMSkvwSpgKbQg==",
+  "sha256": "51ba61009c201a16ebf51e566202d7a63c7c36683b9344941fffaa99d4251535",
+  "shasum": "e6d61ac58cb7241139dc52340f9d94df6ae41e40",
+  "size": 81641,
+  "url": "https://github.com/riseongamestudio/Outline2D/releases/download/v3.0.3/com.riseon.outline2d-3.0.3.tgz"
+ },
  "com.riseon.propositions@1.0.0": {
   "assetId": 799509425,
   "integrity": "sha512-2XjQLy28WnDzQ3T893t3pq5CdR3uIhYDkHUHoESl+h1ojGCZWQ8pnpBCausDYksMXI4AQPSNxN+/l6yRo3cj7g==",
