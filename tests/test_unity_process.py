@@ -74,6 +74,21 @@ class PosixUnityLifetimeTests(unittest.TestCase):
             self.assertLess(receipt["unityExitCode"], 0)
             self.assertEqual(receipt["termination"]["api"], "Popen.kill (root only)")
 
+    def test_launcher_passes_the_scoped_assembly_updater_arguments(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "Assets").mkdir()
+            (root / "Assets/Some Vendor.dll").touch()
+            unity = root / "Unity"
+            unity.write_text(f"#!{sys.executable}\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n")
+            unity.chmod(0o755)
+            log = root / "unity.log"
+            arguments = ["-projectPath", str(root), "-quit"]
+            self.assertEqual(run_unity(unity, arguments, log, 10), 0)
+            self.assertEqual(json.loads(log.read_text()), [
+                *arguments, "-disable-assembly-updater", "Some Vendor.dll", "-logFile", "-",
+                "-upmLogFile", json.loads((root / "unity.log.process.json").read_text())["upmLog"]])
+
 
 @unittest.skipUnless(os.name == "nt", "Windows launcher integration")
 class UnityLifetimeTests(unittest.TestCase):
@@ -100,6 +115,17 @@ class UnityLifetimeTests(unittest.TestCase):
         # Runs even if run_unity or a preceding assertion fails. Only retained
         # handles whose image is one of this class's private fixtures are killed.
         self.addCleanup(self.reap_fixtures)
+
+    def test_native_launcher_passes_the_scoped_assembly_updater_arguments(self):
+        (self.case / "Assets").mkdir()
+        (self.case / "Assets/Some Vendor.dll").touch()
+        log = self.case / "unity.log"
+        self.assertEqual(run_unity(self.root / "Unity.exe",
+                                 ["-projectPath", str(self.case), "--print-args"], log, 15), 0)
+        lines = log.read_text(encoding="utf-8").splitlines()
+        args = [line.removeprefix("FIXTURE_ARG ") for line in lines if line.startswith("FIXTURE_ARG ")]
+        index = args.index("-disable-assembly-updater")
+        self.assertEqual(args[index:index + 3], ["-disable-assembly-updater", "Some Vendor.dll", "-logFile"])
 
     def tearDown(self):
         result = self._outcome.result

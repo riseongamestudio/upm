@@ -16,10 +16,10 @@ UNITY_VERSION = config.UNITY_VERSION
 HARNESS = Path(__file__).resolve().parents[2] / "sandbox/Editor/RiseOnPackChecks.cs"
 
 
-def run_unity(unity, arguments, log, timeout):
+def run_unity(unity, arguments, log, timeout, **options):
     if timeout <= 0:
         raise ValueError("Timeout must be positive")
-    status = launch_unity(unity, ["-batchmode", "-nographics", *arguments], log, timeout)
+    status = launch_unity(unity, ["-batchmode", "-nographics", *arguments], log, timeout, **options)
     if status == 124:
         raise ValueError(f"Unity timed out after {timeout}s; log: {log}")
     return status

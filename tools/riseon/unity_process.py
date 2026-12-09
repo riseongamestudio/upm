@@ -10,6 +10,7 @@ import tempfile
 import uuid
 
 from .file_identity import physical_path
+from . import assembly_updater
 
 
 def _write(path, value):
@@ -23,7 +24,7 @@ def read_version(unity):
     return code, log.read_text(encoding="utf-8", errors="replace") if log.exists() else "", log
 
 
-def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None):
+def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_profile=True, resolved_project=None):
     """Return the real exit status (124 for timeout); never retry or accept failure.
 
     The requested log remains a convenience copy for existing report readers.
@@ -36,11 +37,14 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None):
     arguments = list(map(str, arguments))
     if any(x.lower() in {"-logfile", "-upmlogfile"} for x in arguments):
         raise ValueError("Pass logs through the launcher, not additional Unity arguments")
+    profile = assembly_updater.profile(arguments, cwd or Path.cwd(), resolved_project) if updater_profile else None
     directory = log.parent / "unity-invocations" / uuid.uuid4().hex
     directory.mkdir(parents=True)
     receipt_path = directory / "process.json"
     receipt = dict(unity=str(unity), arguments=arguments, requestedLog=str(log), timeout=timeout,
                    startedUtc=datetime.datetime.now(datetime.timezone.utc).isoformat())
+    if profile is not None:
+        receipt["assemblyUpdaterProfile"] = profile
     _write(receipt_path, receipt)
     started = time.monotonic()
     try:
@@ -146,6 +150,11 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None):
                 if any("IPCStream (Upm-" in line and "failed to read (Not connected)" in line for line in output):
                     receipt["processHealthFailure"] = "UPM IPC disconnected"
                     code = 126
+        if profile is not None and receipt.get("log") and Path(receipt["log"]).is_file():
+            profile.update(assembly_updater.audit(Path(receipt["log"]), profile))
+            if code in (0, 1) and (profile["unexpectedIgnored"] or profile["vendorUpdaterCommands"]):
+                receipt["processHealthFailure"] = "API Updater did not follow the project profile"
+                code = 126
         receipt["exitCode"] = code
         return code
     except Exception as error:

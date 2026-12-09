@@ -65,6 +65,7 @@ public static class UnityProcessFixture {
                 SetHandleInformation(handle,1,1); SetStdHandle(-11,handle); SetStdHandle(-12,handle);
                 Console.SetOut(new StreamWriter(Console.OpenStandardOutput()){AutoFlush=true});
             }
+            if(Array.IndexOf(args,"--print-args")>=0) foreach(string arg in args) Console.WriteLine("FIXTURE_ARG "+arg);
             IntPtr orderedChild=IntPtr.Zero;
             if(Array.IndexOf(args,"--children")>=0) {
                 string service=Value(args,"--service-exe",null);

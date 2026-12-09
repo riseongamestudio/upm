@@ -440,7 +440,7 @@ def invoke_unity(args, root, reports, phase, target="Editor"):
                  "-executeMethod", "RiseOn.Upgrade.ResolveAndCheck.Run", "-riseonPhase", phase,
                  "-riseonTarget", target, "-riseonResult", str(result_path), "-riseonSmoke", args.smoke_method]
     try:
-        code = sandbox.run_unity(args.unity, arguments, log, args.timeout)
+        code = sandbox.run_unity(args.unity, arguments, log, args.timeout, updater_profile=False)
     except (ValueError, OSError):
         fail("E_UNITY_RESOLVE" if phase == "resolve" else "E_COMPILE", "Unity failed/timed out; inspect " + str(log), 7)
     error_code = "E_UNITY_RESOLVE" if phase == "resolve" else "E_COMPILE"
