@@ -23,7 +23,7 @@ def _dlls(root):
             yield relative.as_posix()
 
 
-def _files(project, resolved_project=None):
+def _files(project, resolved_project=None, builtin_root=None):
     yield from (("Assets/" + name, False) for name in _dlls(project / "Assets"))
     packages = project / "Packages"
     dependencies = _read(packages / "manifest.json").get("dependencies", {})
@@ -40,6 +40,15 @@ def _files(project, resolved_project=None):
                     yield f"Packages/{name}/{dll}", name.startswith("com.riseon.")
     for source_project in {project, resolved_project} - {None}:
         lock = _read(source_project / "Packages/packages-lock.json").get("dependencies", {})
+        if builtin_root:
+            for name, entry in lock.items():
+                if entry.get("source") != "builtin":
+                    continue
+                root = builtin_root / name
+                info = _read(root / "package.json")
+                if info.get("name") == name and info.get("version") == entry.get("version"):
+                    for dll in _dlls(root):
+                        yield f"Packages/{name}/{dll}", name.startswith("com.riseon.")
         for root in (source_project / "Library/PackageCache").glob("*"):
             name, _, _ = root.name.partition("@")
             entry = lock.get(name, {})
@@ -64,7 +73,7 @@ def project_path(arguments, cwd, *, create=False):
     return None
 
 
-def profile(arguments, cwd, resolved_project=None, materialized=None):
+def profile(arguments, cwd, resolved_project=None, materialized=None, builtin_root=None):
     if any(arg.lower() == FLAG for arg in arguments):
         raise ValueError(f"{FLAG} is managed by the shared Unity gate profile")
     if (project := project_path(arguments, cwd, create=True)) is None:
@@ -77,7 +86,7 @@ def profile(arguments, cwd, resolved_project=None, materialized=None):
         if not (resolved_project / "Packages/packages-lock.json").is_file():
             raise ValueError("Assembly updater inventory must have a resolved package lock")
     if materialized is None:
-        files = sorted(set(_files(project, resolved_project)))
+        files = sorted(set(_files(project, resolved_project, builtin_root)))
     else:
         files = sorted(set([*(("Assets/" + name, False) for name in _dlls(project / "Assets")), *materialized]))
     vendor = [path for path, riseon in files if not riseon]

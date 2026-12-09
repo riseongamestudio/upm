@@ -74,6 +74,27 @@ class AssemblyUpdaterProfileTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 assembly_updater.profile([*arguments, assembly_updater.FLAG], project)
 
+    def test_warm_profile_reads_builtin_files_from_the_editor_installation(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = root / "project"
+            (project / "Packages").mkdir(parents=True)
+            (project / "Packages/packages-lock.json").write_text(json.dumps({"dependencies": {
+                "com.unity.ext.nunit": {"source": "builtin", "version": "2.0.5"}
+            }}))
+            unity = root / "Unity.app/Contents/MacOS/Unity"
+            builtin = unity.parent.parent / "Resources/PackageManager/BuiltInPackages"
+            installed = builtin / "com.unity.ext.nunit"
+            installed.mkdir(parents=True)
+            (installed / "package.json").write_text('{"name":"com.unity.ext.nunit","version":"2.0.5"}')
+            (installed / "nunit.framework.dll").touch()
+            (builtin / "unrelated.dll").touch()
+            arguments = ["-projectPath", str(project)]
+            self.assertEqual(package_inventory.builtin_packages(unity), builtin)
+            self.assertEqual(assembly_updater.profile(arguments, root, builtin_root=builtin)["vendorFiles"],
+                             ["Packages/com.unity.ext.nunit/nunit.framework.dll"])
+            self.assertEqual(arguments[2:], [assembly_updater.FLAG, "nunit.framework.dll"])
+
     def test_cold_resolver_reads_actual_transitive_dlls_without_importing_assets(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory) / "cold"

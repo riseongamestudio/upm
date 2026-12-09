@@ -46,7 +46,8 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
         resolution_log = log.with_suffix(log.suffix + ".packages.log")
         materialized = package_inventory.resolve(project, resolution_log, lambda args, path:
             run_unity(unity, args, path, timeout, env=env, updater_profile=False))
-    profile = assembly_updater.profile(arguments, cwd_path, resolved_project, materialized) if updater_profile else None
+    builtin_root = package_inventory.builtin_packages(unity) if project else None
+    profile = assembly_updater.profile(arguments, cwd_path, resolved_project, materialized, builtin_root) if updater_profile else None
     directory = log.parent / "unity-invocations" / uuid.uuid4().hex
     directory.mkdir(parents=True)
     receipt_path = directory / "process.json"
@@ -164,7 +165,7 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
         if profile is not None and receipt.get("log") and Path(receipt["log"]).is_file():
             profile.update(assembly_updater.audit(Path(receipt["log"]), profile))
             if project and code in (0, 1) and (materialized is not None or resolved_project is not None):
-                installed = assembly_updater.profile(["-projectPath", str(project)], cwd_path)
+                installed = assembly_updater.profile(["-projectPath", str(project)], cwd_path, builtin_root=builtin_root)
                 profile["missingVendorFiles"] = sorted(set(installed["vendorFiles"]) - set(profile["vendorFiles"]))
                 profile["unresolvedVendorFiles"] = sorted(set(profile["vendorFiles"]) - set(installed["vendorFiles"]))
             if code in (0, 1) and any(profile.get(key) for key in

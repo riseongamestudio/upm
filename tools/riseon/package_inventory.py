@@ -13,6 +13,12 @@ HARNESS = Path(__file__).resolve().parents[2] / "sandbox/Editor/RiseOnPackageInv
 STAMP = "Library/RiseOnPackageInventory.json"
 
 
+def builtin_packages(unity):
+    resources = (unity.parent / "Data/Resources", unity.parent.parent / "Resources")
+    roots = (path / "PackageManager/BuiltInPackages" for path in resources)
+    return next((root for root in roots if root.is_dir()), None)
+
+
 def read(path):
     return json.loads(path.read_text(encoding="utf-8-sig")) if path.is_file() else {}
 
