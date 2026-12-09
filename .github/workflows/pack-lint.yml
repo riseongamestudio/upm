@@ -34,7 +34,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: 1b8bcc20afccee2df4291aadde055cacc4d215aae13ed3e57556257773baadb8
+          TOOLING_DIGEST: 7c8b3a0c9548f7e2cb72f80a5eb529558000f80e18e4b94056b93a1cf6926de8
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess

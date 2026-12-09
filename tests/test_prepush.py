@@ -329,7 +329,7 @@ class PrepushFlowTests(TemporaryFixture):
                 prepush.verify(self.root)
             self.assertEqual(len(calls), 3)
 
-    def native_jobs(self, scripts, *, settings=None, step_env=None, transport=False):
+    def native_jobs(self, scripts, *, settings=None, step_env=None, transport=False, runner=None):
         guard_user_wide_state(self)
         import zipfile
         os_key = {"win32": "windows", "darwin": "macos", "linux": "linux"}[sys.platform]
@@ -342,6 +342,9 @@ class PrepushFlowTests(TemporaryFixture):
         jobs = [{"workflow": "ci.yml", "job": str(i), "matrix": {}, "tag": False, "refName": "main",
                  "context": {}, "timeout": 120, "commands": [{"run": s, "shell": "python", "env": dict({"RISEON_ANALYZER_DOTNET": "dotnet"}, **(step_env or {}))} for s in steps]}
                 for i, steps in enumerate(scripts)]
+        if runner:
+            for job in jobs:
+                job["runner"] = runner
         payload = io.BytesIO()
         with zipfile.ZipFile(payload, "w") as archive:
             archive.write(bundle, "repo.bundle")
@@ -354,6 +357,36 @@ class PrepushFlowTests(TemporaryFixture):
         settings = settings or {"env": {"RISEON_ANALYZER_DOTNET": "disabled"}}
         return (prepush.run_host(payload.getvalue(), settings, os_key) if transport else
                 prepush_worker.execute(payload.getvalue(), settings))
+
+    def test_licensed_profile_applies_only_to_native_unity_runner(self):
+        account = {"USERPROFILE": "account-profile", "LOCALAPPDATA": "account-local", "HOME": "do-not-share", "APPDATA": "do-not-share"}
+        unity = {"runner": ["self-hosted", "Windows", "riseon-unity"]}
+        self.assertEqual(prepush_worker.licensed_windows_profile(unity, "windows", account),
+                         {"USERPROFILE": "account-profile", "LOCALAPPDATA": "account-local"})
+        for system, labels in [("linux", unity["runner"]), ("macos", unity["runner"]),
+                               ("windows", "windows-latest"), ("windows", ["self-hosted", "Windows"])]:
+            self.assertEqual(prepush_worker.licensed_windows_profile({"runner": labels}, system, account), {})
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows licensed runner")
+    def test_native_unity_runner_preserves_license_paths_and_sdk_isolation(self):
+        expected = {name: os.environ[name] for name in ("USERPROFILE", "LOCALAPPDATA")}
+        script = """import json, os, pathlib
+expected = EXPECTED
+assert {name: os.environ[name] for name in expected} == expected
+home = pathlib.Path(os.environ['DOTNET_CLI_HOME'])
+assert home.name == 'dotnet-home' and home.parent.name.startswith('job-')
+assert pathlib.Path(os.environ['HOME']) == home
+assert pathlib.Path(os.environ['APPDATA']).is_relative_to(home)
+assert pathlib.Path(os.environ['NUGET_PACKAGES']).is_relative_to(os.environ['RUNNER_TEMP'])
+assert os.environ['DOTNET_ADD_GLOBAL_TOOLS_TO_PATH'] == 'false'
+assert os.environ['DOTNET_GENERATE_ASPNET_CERTIFICATE'] == 'false'
+print('LICENSE_PROFILE_WITH_ISOLATED_SDK')
+""".replace("EXPECTED", repr(expected))
+        hostile = {"USERPROFILE": str(self.root / "not-the-account"), "LOCALAPPDATA": str(self.root / "empty-license-cache")}
+        report = self.native_jobs([[script]], settings={"python": sys.executable, "env": hostile},
+                                  step_env=hostile, transport=True, runner=["self-hosted", "Windows", "riseon-unity"])
+        self.assertTrue(report["ok"], report)
+        self.assertIn("LICENSE_PROFILE_WITH_ISOLATED_SDK", report['results'][0]['log'])
 
     def test_native_generated_outputs_cannot_cross_job_boundary(self):
         report = self.native_jobs([["from pathlib import Path; Path('shared.txt').write_text('generated')"],

@@ -13,6 +13,14 @@ import time
 import zipfile
 
 
+def licensed_windows_profile(job, system, environment):
+    """Self-hosted Unity needs the account's existing licensing cache."""
+    labels = job.get("runner", [])
+    if system != "windows" or not isinstance(labels, list) or "self-hosted" not in labels or "riseon-unity" not in labels:
+        return {}
+    return {name: environment[name] for name in ("USERPROFILE", "LOCALAPPDATA") if environment.get(name)}
+
+
 def execute(payload, settings, progress=lambda phase, **values: None):
     results = []
     with tempfile.TemporaryDirectory(prefix="riseon-prepush-") as temporary:
@@ -63,6 +71,7 @@ def execute(payload, settings, progress=lambda phase, **values: None):
             job_base = base / ("job-" + str(job_index))
             job_base.mkdir()
             env = dict(host_env)
+            unity_profile = licensed_windows_profile(job, actual_os, os.environ)
             env["DOTNET_CLI_HOME"] = str(job_base / "dotnet-home")
             Path(env["DOTNET_CLI_HOME"]).mkdir()
             runner = job_base / "runner"
@@ -140,6 +149,9 @@ def execute(payload, settings, progress=lambda phase, **values: None):
                     local = home / "AppData/Local"
                     local.mkdir(parents=True, exist_ok=True)
                     env["LOCALAPPDATA"] = str(local)
+                # A cold shared Licensing Client inherits these account paths
+                # from Unity. SDK home, NuGet, APPDATA and HOME remain isolated.
+                env.update(unity_profile)
                 script = expand(step["run"])
                 shell = step["shell"]
                 if shell == "pwsh":
