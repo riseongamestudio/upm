@@ -20,9 +20,11 @@ import urllib.request
 
 
 def bundle_files(root):
-    return (sorted((root / "tools/riseon").glob("*.py")) +
-            sorted((root / "sandbox").rglob("*.cs")) +
-            sorted((p for p in (root / "tools/analyzers").rglob("*") if p.is_file()), key=lambda p: p.as_posix()) +
+    def canonical(path):
+        return path.relative_to(root).as_posix()
+    return (sorted((root / "tools/riseon").glob("*.py"), key=canonical) +
+            sorted((root / "sandbox").rglob("*.cs"), key=canonical) +
+            sorted((p for p in (root / "tools/analyzers").rglob("*") if p.is_file()), key=canonical) +
             [root / "tools/hiddendesk" / name for name in ("UnityLifetime.cs", "hiddendesk.cs", "hiddendesk.ps1")] +
             [root / "tools/unity.py"] +
             [root / "tools/riseon.py"] +

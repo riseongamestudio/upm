@@ -40,7 +40,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: b2f2fcf08bb14d71508486de3896b4acf06f1c4bf4e50c20b028aa9ed6006071
+          TOOLING_DIGEST: 175071177ae407104b6689ec6467c4e738f34b0100e898e45a59f8173a2c10f1
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -49,7 +49,9 @@ jobs:
           actual = subprocess.check_output(['git', '-C', '.upm', 'rev-parse', 'HEAD'], text=True).strip()
           assert actual == expected, 'tooling checkout differs from pin'
           root = pathlib.Path('.upm')
-          files = sorted((root / 'tools/riseon').glob('*.py')) + sorted((root / 'sandbox').rglob('*.cs')) + [root / 'sandbox/sandbox.json', root / 'tools/riseon/requirements.txt', root / 'pack_release.py']
+          def canonical(path):
+              return path.relative_to(root).as_posix()
+          files = sorted((root / 'tools/riseon').glob('*.py'), key=canonical) + sorted((root / 'sandbox').rglob('*.cs'), key=canonical) + [root / 'sandbox/sandbox.json', root / 'tools/riseon/requirements.txt', root / 'pack_release.py']
           files = files[:-3] + sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=lambda p: p.as_posix()) + [root / 'tools/hiddendesk' / name for name in ('UnityLifetime.cs', 'hiddendesk.cs', 'hiddendesk.ps1')] + [root / 'tools/unity.py', root / 'tools/riseon.py'] + files[-3:]
           digest = hashlib.sha256()
           for path in files:
