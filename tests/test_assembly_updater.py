@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from riseon import assembly_updater
+from riseon import assembly_updater, package_inventory
 
 
 class AssemblyUpdaterProfileTests(unittest.TestCase):
@@ -73,3 +73,41 @@ class AssemblyUpdaterProfileTests(unittest.TestCase):
             self.assertNotIn(assembly_updater.FLAG, arguments)
             with self.assertRaises(ValueError):
                 assembly_updater.profile([*arguments, assembly_updater.FLAG], project)
+
+    def test_cold_resolver_reads_actual_transitive_dlls_without_importing_assets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory) / "cold"
+            packages = project / "Packages"
+            packages.mkdir(parents=True)
+            local = project / "LocalPackages/local"
+            local.mkdir(parents=True)
+            (local / "package.json").write_text('{"name":"com.riseon.local"}')
+            (local / "Shared.dll").touch()
+            scope = [{"name": "Fixture", "url": "https://example.invalid", "scopes": ["com.vendor"]}]
+            (packages / "manifest.json").write_text(json.dumps({"dependencies": {
+                "com.riseon.local": "file:../LocalPackages/local", "com.vendor.direct": "1.2.3",
+            }, "scopedRegistries": scope, "testables": ["com.riseon.local"]}))
+
+            def launch(arguments, log):
+                scratch = Path(arguments[arguments.index("-projectPath") + 1])
+                self.assertNotEqual(scratch, project)
+                self.assertEqual(json.loads((scratch / "Packages/manifest.json").read_bytes()),
+                                 {"dependencies": {}, "scopedRegistries": scope})
+                self.assertEqual(json.loads((scratch / "riseon-package-plan.json").read_bytes())["selectors"],
+                                 ["file:" + local.as_posix(), "com.vendor.direct@1.2.3"])
+                direct = scratch / "Library/PackageCache/direct"
+                transitive = scratch / "Library/PackageCache/transitive"
+                direct.mkdir(parents=True)
+                transitive.mkdir()
+                (transitive / "Shared.dll").touch()
+                (scratch / "riseon-package-list.json").write_text(json.dumps({"packages": [
+                    {"name": name, "path": str(path)} for name, path in (
+                        ("com.riseon.local", local), ("com.vendor.direct", direct), ("com.vendor.transitive", transitive))]}))
+                return 0
+
+            materialized = package_inventory.resolve(project, project / "resolve.log", launch)
+            arguments = ["-projectPath", str(project)]
+            profile = assembly_updater.profile(arguments, project, materialized=materialized)
+            self.assertEqual(arguments[2:], [assembly_updater.FLAG, "Packages/com.vendor.transitive/Shared.dll"])
+            self.assertEqual(profile["riseOnFiles"], ["Packages/com.riseon.local/Shared.dll"])
+            self.assertFalse((project / "Library").exists())

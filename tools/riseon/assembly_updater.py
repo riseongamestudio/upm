@@ -56,15 +56,18 @@ def _files(project, resolved_project=None):
                 yield f"Packages/{name}/{dll}", name.startswith("com.riseon.")
 
 
-def profile(arguments, cwd, resolved_project=None):
+def project_path(arguments, cwd, *, create=False):
+    lower = [arg.lower() for arg in arguments]
+    for flag in ("-projectpath", "-createproject") if create else ("-projectpath",):
+        if flag in lower:
+            return (cwd / arguments[lower.index(flag) + 1]).resolve()
+    return None
+
+
+def profile(arguments, cwd, resolved_project=None, materialized=None):
     if any(arg.lower() == FLAG for arg in arguments):
         raise ValueError(f"{FLAG} is managed by the shared Unity gate profile")
-    lower = [arg.lower() for arg in arguments]
-    for flag in ("-projectpath", "-createproject"):
-        if flag in lower:
-            project = (cwd / arguments[lower.index(flag) + 1]).resolve()
-            break
-    else:
+    if (project := project_path(arguments, cwd, create=True)) is None:
         return None
     if resolved_project is not None:
         resolved_project = resolved_project.resolve()
@@ -73,7 +76,10 @@ def profile(arguments, cwd, resolved_project=None):
             raise ValueError("Assembly updater inventory must have the same project manifest")
         if not (resolved_project / "Packages/packages-lock.json").is_file():
             raise ValueError("Assembly updater inventory must have a resolved package lock")
-    files = sorted(set(_files(project, resolved_project)))
+    if materialized is None:
+        files = sorted(set(_files(project, resolved_project)))
+    else:
+        files = sorted(set([*(("Assets/" + name, False) for name in _dlls(project / "Assets")), *materialized]))
     vendor = [path for path, riseon in files if not riseon]
     first_party = [path for path, riseon in files if riseon]
     protected = {PurePosixPath(path).name.casefold() for path in first_party}

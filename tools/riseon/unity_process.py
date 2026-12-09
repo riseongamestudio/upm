@@ -10,7 +10,7 @@ import tempfile
 import uuid
 
 from .file_identity import physical_path
-from . import assembly_updater
+from . import assembly_updater, package_inventory
 
 
 def _write(path, value):
@@ -37,7 +37,16 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
     arguments = list(map(str, arguments))
     if any(x.lower() in {"-logfile", "-upmlogfile"} for x in arguments):
         raise ValueError("Pass logs through the launcher, not additional Unity arguments")
-    profile = assembly_updater.profile(arguments, cwd or Path.cwd(), resolved_project) if updater_profile else None
+    if updater_profile and any(x.lower() == assembly_updater.FLAG for x in arguments):
+        raise ValueError(f"{assembly_updater.FLAG} is managed by the shared Unity gate profile")
+    cwd_path = cwd or Path.cwd()
+    project = assembly_updater.project_path(arguments, cwd_path) if updater_profile else None
+    materialized = None
+    if project and resolved_project is None:
+        resolution_log = log.with_suffix(log.suffix + ".packages.log")
+        materialized = package_inventory.resolve(project, resolution_log, lambda args, path:
+            run_unity(unity, args, path, timeout, env=env, updater_profile=False))
+    profile = assembly_updater.profile(arguments, cwd_path, resolved_project, materialized) if updater_profile else None
     directory = log.parent / "unity-invocations" / uuid.uuid4().hex
     directory.mkdir(parents=True)
     receipt_path = directory / "process.json"
@@ -45,6 +54,8 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
                    startedUtc=datetime.datetime.now(datetime.timezone.utc).isoformat())
     if profile is not None:
         receipt["assemblyUpdaterProfile"] = profile
+        if materialized is not None:
+            profile["packageResolutionLog"] = str(resolution_log)
     _write(receipt_path, receipt)
     started = time.monotonic()
     try:
@@ -152,9 +163,16 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
                     code = 126
         if profile is not None and receipt.get("log") and Path(receipt["log"]).is_file():
             profile.update(assembly_updater.audit(Path(receipt["log"]), profile))
-            if code in (0, 1) and (profile["unexpectedIgnored"] or profile["vendorUpdaterCommands"]):
+            if project and code in (0, 1) and (materialized is not None or resolved_project is not None):
+                installed = assembly_updater.profile(["-projectPath", str(project)], cwd_path)
+                profile["missingVendorFiles"] = sorted(set(installed["vendorFiles"]) - set(profile["vendorFiles"]))
+                profile["unresolvedVendorFiles"] = sorted(set(profile["vendorFiles"]) - set(installed["vendorFiles"]))
+            if code in (0, 1) and any(profile.get(key) for key in
+                    ("unexpectedIgnored", "vendorUpdaterCommands", "missingVendorFiles", "unresolvedVendorFiles")):
                 receipt["processHealthFailure"] = "API Updater did not follow the project profile"
                 code = 126
+            if project and code in (0, 1):
+                package_inventory.remember(project)
         receipt["exitCode"] = code
         return code
     except Exception as error:
