@@ -252,6 +252,12 @@
   "name": "com.riseon.notifications",
   "version": "2.0.1"
  },
+ "com.riseon.outline": {
+  "date": "2026-12-09T20:01:52+00:00",
+  "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
+  "name": "com.riseon.outline",
+  "version": "1.0.0"
+ },
  "com.riseon.outline2d": {
   "date": "2026-12-09T09:56:01+00:00",
   "description": "Outline the merged silhouette of a group of renderers (sprites, meshes such as Spine skeletons) or UI Graphics, expanded exactly like Select > Modify > Expand, over an optional soft drop shadow, with a fixed texel budget and a performance profile: capture on demand or at an interval, exact on worker threads or fast on the GPU, asynchronous or in the same frame",

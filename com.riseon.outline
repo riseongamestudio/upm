@@ -1,0 +1,40 @@
+{
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
+ "name": "com.riseon.outline",
+ "time": {
+  "1.0.0": "2026-12-09T20:01:52+00:00",
+  "modified": "2026-12-09T20:01:52+00:00"
+ },
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.utils": "6.1.0",
+    "com.unity.burst": "1.8.29",
+    "com.unity.mathematics": "1.3.3",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.render-pipelines.universal": "17.3.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
+   "displayName": "RiseOn Outline",
+   "dist": {
+    "integrity": "sha512-KG6tOUNuQQYZ4CqZDJWZK2EQ05tqx8JAxB6A90uJg9mlNgY4kqA/Y/+6Whpb6a9zoyT+Ze0DuehtGkMPTUSb2A==",
+    "shasum": "24ed114e8add26567ab29b71ba33d6cd8d715398",
+    "tarball": "https://github.com/riseongamestudio/Outline/releases/download/v1.0.0/com.riseon.outline-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Outline/blob/v1.0.0/README.md",
+   "name": "com.riseon.outline",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Outline.git"
+   },
+   "unity": "6000.3",
+   "version": "1.0.0"
+  }
+ }
+}
