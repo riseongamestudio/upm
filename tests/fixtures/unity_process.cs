@@ -66,6 +66,7 @@ public static class UnityProcessFixture {
                 Console.SetOut(new StreamWriter(Console.OpenStandardOutput()){AutoFlush=true});
             }
             if(Array.IndexOf(args,"--print-args")>=0) foreach(string arg in args) Console.WriteLine("FIXTURE_ARG "+arg);
+            if(Array.IndexOf(args,"--skip-evidence")>=0) Console.WriteLine("Ignoring assembly Assets/Some Vendor.dll as requested by command line parameter.");
             IntPtr orderedChild=IntPtr.Zero;
             if(Array.IndexOf(args,"--children")>=0) {
                 string service=Value(args,"--service-exe",null);

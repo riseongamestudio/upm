@@ -125,7 +125,10 @@ def delegate(argv, resources):
         print(json.dumps({"root": str(tooling), "commit": pin["commit"],
                           "requirements": str(tooling / "tools/riseon/requirements.txt")}))
         return 0
-    for package, version in (("markdown-it-py", "4.3.0"), ("github-slugger", "0.0.3"), ("mdurl", "0.1.2"), ("PyYAML", "6.0.2")):
+    for line in (tooling / "tools/riseon/requirements.txt").read_text(encoding="utf-8").splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        package, version = line.strip().split("==", 1)
         try:
             installed = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:

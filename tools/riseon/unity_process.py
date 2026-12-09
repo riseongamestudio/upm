@@ -24,7 +24,7 @@ def read_version(unity):
     return code, log.read_text(encoding="utf-8", errors="replace") if log.exists() else "", log
 
 
-def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_profile=True, resolved_project=None):
+def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_profile=True, startup_search=False):
     """Return the real exit status (124 for timeout); never retry or accept failure.
 
     The requested log remains a convenience copy for existing report readers.
@@ -41,13 +41,31 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
         raise ValueError(f"{assembly_updater.FLAG} is managed by the shared Unity gate profile")
     cwd_path = cwd or Path.cwd()
     project = assembly_updater.project_path(arguments, cwd_path) if updater_profile else None
-    materialized = None
-    if project and resolved_project is None:
+    target = assembly_updater.project_path(arguments, cwd_path, create=True) if updater_profile else None
+    if target and (target / "Temp/UnityLockfile").exists():
+        raise ValueError(f"Project is already open: {target}")
+    search_settings = None
+    if target and not startup_search:
+        search_settings = target / "UserSettings/Search.settings"
+        search_settings.parent.mkdir(parents=True, exist_ok=True)
+        _write(search_settings, {**package_inventory.read(search_settings), "indexOnEditorStartup": False})
+    prepared = False
+    if project:
         resolution_log = log.with_suffix(log.suffix + ".packages.log")
-        materialized = package_inventory.resolve(project, resolution_log, lambda args, path:
+        prepared = package_inventory.resolve(project, resolution_log, lambda args, path:
             run_unity(unity, args, path, timeout, env=env, updater_profile=False))
+        if prepared and search_settings:
+            prefix = "[RiseOn package resolve] Search.settings: "
+            with resolution_log.open(encoding="utf-8", errors="replace") as lines:
+                raw = next((line[len(prefix):] for line in lines if line.startswith(prefix)), "")
+                if not raw or json.loads(raw).get("indexOnEditorStartup") is not False:
+                    raise ValueError(f"Unity resolver did not confirm the Search startup setting; log: {resolution_log}")
     builtin_root = package_inventory.builtin_packages(unity) if project else None
-    profile = assembly_updater.profile(arguments, cwd_path, resolved_project, materialized, builtin_root) if updater_profile else None
+    profile = assembly_updater.profile(arguments, cwd_path, builtin_root=builtin_root) if updater_profile else None
+    if project and not prepared and profile["vendorFiles"]:
+        # Warm assets otherwise produce no updater decision in the Editor log.
+        for name in ("SourceAssetDB", "ArtifactDB"):
+            (project / "Library" / name).unlink(missing_ok=True)
     directory = log.parent / "unity-invocations" / uuid.uuid4().hex
     directory.mkdir(parents=True)
     receipt_path = directory / "process.json"
@@ -55,8 +73,10 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
                    startedUtc=datetime.datetime.now(datetime.timezone.utc).isoformat())
     if profile is not None:
         receipt["assemblyUpdaterProfile"] = profile
-        if materialized is not None:
+        if prepared:
             profile["packageResolutionLog"] = str(resolution_log)
+    if search_settings:
+        receipt["startupSettings"] = dict(path=str(search_settings), indexOnEditorStartup=False)
     _write(receipt_path, receipt)
     started = time.monotonic()
     try:
@@ -164,16 +184,29 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
                     code = 126
         if profile is not None and receipt.get("log") and Path(receipt["log"]).is_file():
             profile.update(assembly_updater.audit(Path(receipt["log"]), profile))
-            if project and code in (0, 1) and (materialized is not None or resolved_project is not None):
-                installed = assembly_updater.profile(["-projectPath", str(project)], cwd_path, builtin_root=builtin_root)
-                profile["missingVendorFiles"] = sorted(set(installed["vendorFiles"]) - set(profile["vendorFiles"]))
-                profile["unresolvedVendorFiles"] = sorted(set(profile["vendorFiles"]) - set(installed["vendorFiles"]))
-            if code in (0, 1) and any(profile.get(key) for key in
-                    ("unexpectedIgnored", "vendorUpdaterCommands", "missingVendorFiles", "unresolvedVendorFiles")):
-                receipt["processHealthFailure"] = "API Updater did not follow the project profile"
-                code = 126
             if project and code in (0, 1):
-                package_inventory.remember(project)
+                try:
+                    installed = assembly_updater.profile(["-projectPath", str(project)], cwd_path, builtin_root=builtin_root)
+                except ValueError as error:
+                    profile["resolutionError"] = str(error)
+                else:
+                    profile["missingVendorFiles"] = sorted(set(installed["vendorFiles"]) - set(profile["vendorFiles"]))
+                    profile["unresolvedVendorFiles"] = sorted(set(profile["vendorFiles"]) - set(installed["vendorFiles"]))
+            if code in (0, 1) and any(profile.get(key) for key in
+                    ("unexpectedIgnored", "vendorUpdaterCommands", "missingVendorFiles", "unresolvedVendorFiles",
+                     "missingSkippedFiles", "resolutionError")):
+                receipt["processHealthFailure"] = "API Updater did not follow the project profile"
+                if profile["missingSkippedFiles"]:
+                    print("API Updater missing skip evidence for: " + ", ".join(profile["missingSkippedFiles"]), flush=True)
+                code = 126
+        if search_settings and receipt.get("log") and Path(receipt["log"]).is_file() and code in (0, 1):
+            with Path(receipt["log"]).open(encoding="utf-8", errors="replace") as lines:
+                callback_error = any("SearchInit.IndexationOnStartup" in line for line in lines)
+            retained = package_inventory.read(search_settings).get("indexOnEditorStartup") is False
+            receipt["startupSettings"].update(retained=retained, callbackError=callback_error)
+            if not retained or callback_error:
+                receipt["processHealthFailure"] = "Unity Search startup suppression was not verified"
+                code = 126
         receipt["exitCode"] = code
         return code
     except Exception as error:

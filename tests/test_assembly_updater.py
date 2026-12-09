@@ -7,6 +7,39 @@ from riseon import assembly_updater, package_inventory
 
 
 class AssemblyUpdaterProfileTests(unittest.TestCase):
+    def test_uses_project_lock_when_cached_version_and_dll_name_change(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            packages = project / "Packages"
+            packages.mkdir()
+            name = "com.google.external-dependency-manager"
+            (packages / "manifest.json").write_text('{"dependencies":{"com.google.play.games":"2.3.0"}}')
+
+            def version_cache(version, dlls):
+                cache = project / "Library/PackageCache" / (name + "@" + version)
+                cache.mkdir(parents=True)
+                (cache / "package.json").write_text(json.dumps({"name": name, "version": version}))
+                for dll in dlls:
+                    (cache / dll).touch()
+
+            version_cache("1.2.177", ["LegacyResolver.dll"])
+            version_cache("1.2.182", ["Google.JarResolver.dll", "Google.IOSResolver.dll"])
+            game = project / "Library/PackageCache/com.google.play.games@game-hash"
+            game.mkdir()
+            (game / "package.json").write_text('{"name":"com.google.play.games","version":"2.3.0"}')
+            (packages / "packages-lock.json").write_text(json.dumps({"dependencies": {
+                name: {"version": "1.2.182", "source": "registry", "depth": 1},
+                "com.google.play.games": {"version": "2.3.0", "source": "registry", "depth": 0}
+            }}))
+            arguments = ["-projectPath", str(project)]
+            profile = assembly_updater.profile(arguments, project, require_lock=False)
+            self.assertEqual(arguments[2:], [assembly_updater.FLAG, "Google.IOSResolver.dll", "Google.JarResolver.dll"])
+            log = project / "Editor.log"
+            log.write_text("Ignoring assembly [Packages/" + name +
+                           "/Google.IOSResolver.dll] as requested by command line parameter.\n")
+            self.assertEqual(assembly_updater.audit(log, profile)["missingSkippedFiles"],
+                             ["Packages/" + name + "/Google.JarResolver.dll"])
+
     def test_project_profile_uses_real_dlls_and_package_ownership(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
@@ -27,7 +60,7 @@ class AssemblyUpdaterProfileTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(data, encoding="utf-8")
             arguments = ["-projectPath", str(project), "-quit"]
-            profile = assembly_updater.profile(arguments, project)
+            profile = assembly_updater.profile(arguments, project, require_lock=False)
             self.assertEqual(arguments[3:], [assembly_updater.FLAG,
                              "Odin.dll", "Packages/com.vendor/Runtime/Shared.dll", "Some Vendor.dll"])
             self.assertEqual(profile["riseOnFiles"], [
@@ -43,7 +76,7 @@ class AssemblyUpdaterProfileTests(unittest.TestCase):
             self.assertEqual(audit["unexpectedIgnored"], ["Packages/com.riseon.pack/Runtime/Shared.dll"])
             self.assertEqual(audit["vendorUpdaterCommands"], ["Packages/com.vendor/Runtime/Shared.dll"])
 
-    def test_cold_project_uses_matching_resolved_package_files_without_copying_them(self):
+    def test_cold_project_rejects_missing_lock_and_foreign_package_roots(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory) / "clean"
             resolved = Path(directory) / "resolved"
@@ -59,11 +92,12 @@ class AssemblyUpdaterProfileTests(unittest.TestCase):
             (cache / "package.json").write_text(json.dumps({"name": "com.vendor", "version": "1.2.3"}))
             (cache / "Vendor.dll").touch()
             arguments = ["-projectPath", str(project)]
-            self.assertEqual(assembly_updater.profile(arguments, project, resolved)["targets"], ["Vendor.dll"])
+            with self.assertRaisesRegex(ValueError, "Project package lock is missing com.vendor"):
+                assembly_updater.profile(arguments, project)
             self.assertFalse((project / "Library").exists())
-            (project / "Packages/manifest.json").write_text("{}")
-            with self.assertRaisesRegex(ValueError, "same project manifest"):
-                assembly_updater.profile(["-projectPath", str(project)], project, resolved)
+            (project / "Packages/packages-lock.json").write_bytes((resolved / "Packages/packages-lock.json").read_bytes())
+            with self.assertRaisesRegex(ValueError, "Expected one resolved package directory for com.vendor"):
+                assembly_updater.profile(arguments, project)
 
     def test_empty_profile_never_passes_the_unqualified_flag(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -108,27 +142,42 @@ class AssemblyUpdaterProfileTests(unittest.TestCase):
             (packages / "manifest.json").write_text(json.dumps({"dependencies": {
                 "com.riseon.local": "file:../LocalPackages/local", "com.vendor.direct": "1.2.3",
             }, "scopedRegistries": scope, "testables": ["com.riseon.local"]}))
+            (project / "Assets").mkdir()
+            (project / "Assets/untouched.txt").write_text("test fixture")
+            original_manifest = (packages / "manifest.json").read_bytes()
+            stale = project / "Library/PackageCache/com.vendor.transitive@old"
+            stale.mkdir(parents=True)
+            (stale / "package.json").write_text('{"name":"com.vendor.transitive","version":"1.0.0"}')
+            (stale / "Stale.dll").touch()
 
             def launch(arguments, log):
                 scratch = Path(arguments[arguments.index("-projectPath") + 1])
-                self.assertNotEqual(scratch, project)
+                self.assertEqual(scratch, project)
+                self.assertFalse((scratch / "Assets/untouched.txt").exists())
+                self.assertFalse(stale.exists())
                 self.assertEqual(json.loads((scratch / "Packages/manifest.json").read_bytes()),
                                  {"dependencies": {}, "scopedRegistries": scope})
                 self.assertEqual(json.loads((scratch / "riseon-package-plan.json").read_bytes())["selectors"],
                                  ["file:" + local.resolve().as_posix(), "com.vendor.direct@1.2.3"])
-                direct = scratch / "Library/PackageCache/direct"
-                transitive = scratch / "Library/PackageCache/transitive"
+                direct = scratch / "Library/PackageCache/com.vendor.direct@digest"
+                transitive = scratch / "Library/PackageCache/com.vendor.transitive@digest"
                 direct.mkdir(parents=True)
                 transitive.mkdir()
+                (direct / "package.json").write_text('{"name":"com.vendor.direct","version":"1.2.3"}')
+                (transitive / "package.json").write_text('{"name":"com.vendor.transitive","version":"2.0.0"}')
                 (transitive / "Shared.dll").touch()
-                (scratch / "riseon-package-list.json").write_text(json.dumps({"packages": [
-                    {"name": name, "path": str(path)} for name, path in (
-                        ("com.riseon.local", local), ("com.vendor.direct", direct), ("com.vendor.transitive", transitive))]}))
+                (packages / "packages-lock.json").write_text(json.dumps({"dependencies": {
+                    "com.riseon.local": {"version": "file:../LocalPackages/local", "source": "local"},
+                    "com.vendor.direct": {"version": "1.2.3", "source": "registry"},
+                    "com.vendor.transitive": {"version": "2.0.0", "source": "registry"},
+                }}))
                 return 0
 
-            materialized = package_inventory.resolve(project, project / "resolve.log", launch)
+            self.assertTrue(package_inventory.resolve(project, project / "resolve.log", launch))
+            self.assertEqual((packages / "manifest.json").read_bytes(), original_manifest)
+            self.assertEqual((project / "Assets/untouched.txt").read_text(), "test fixture")
             arguments = ["-projectPath", str(project)]
-            profile = assembly_updater.profile(arguments, project, materialized=materialized)
+            profile = assembly_updater.profile(arguments, project)
             self.assertEqual(arguments[2:], [assembly_updater.FLAG, "Packages/com.vendor.transitive/Shared.dll"])
             self.assertEqual(profile["riseOnFiles"], ["Packages/com.riseon.local/Shared.dll"])
-            self.assertFalse((project / "Library").exists())
+            self.assertTrue((project / "Library/PackageCache/com.vendor.transitive@digest/Shared.dll").is_file())

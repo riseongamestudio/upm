@@ -183,10 +183,7 @@ def _check(args):
             harness.write_bytes(ASSET_HARNESS.read_bytes())
             args._added_harness = harness
     log = output / "import.log"
-    options = {}
-    if resolved_project := getattr(args, "resolved_project", None):
-        options["resolved_project"] = resolved_project
-    status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", "win64" if sys.platform == "win32" else "osxuniversal" if sys.platform == "darwin" else "linux64", "-job-worker-count", "2", "-quit"], log, args.timeout, **options)
+    status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", "win64" if sys.platform == "win32" else "osxuniversal" if sys.platform == "darwin" else "linux64", "-job-worker-count", "2", "-quit"], log, args.timeout)
     text = log.read_text(encoding="utf-8", errors="strict")
     failures = asset_import.errors(text)
     state = {"packages": [{"name": name} for name in dependencies if name.startswith("com.riseon.")]}
@@ -266,8 +263,6 @@ def add_commands(commands):
     parser.add_argument("--allow-local-packages", action="store_true", help="Allow file: .tgz in fresh consumers; local directories require --existing-project")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--resolved-project", type=Path,
-                        help="Read DLL names from a previous lock/cache for the same manifest before its first import")
     parser.add_argument("--profile", choices=["odin", "no-odin"], required=True)
     parser.add_argument("--odin-source", type=Path)
     parser.add_argument("--unity", type=Path, required=True)

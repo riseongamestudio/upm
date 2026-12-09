@@ -8,6 +8,29 @@ from test_review2_regressions import release
 
 
 class MarkdownReleaseRegressions(unittest.TestCase):
+    def test_rejects_lossy_prose_and_csharp_comments(self):
+        files = good()
+        files["README.md"] += (
+            "\nN\u1ed9i dung b? h\u1ecfng: ti?ng Vi\u1ec7t.\n\n"
+            "URL https://example.com/a?b=c and `x?y`.\n\n"
+            "> ```text\n> a?b\n> ```\n"
+        ).encode("utf-8")
+        source = next(path for path in files if path.endswith(".cs"))
+        files[source] += (
+            "\r\n// V\u0103n b\u1ea3n h?ng.\r\n"
+            "// ```csharp\r\n// a?b\r\n// ```\r\n"
+            "// `a?b` https://example.com/a?b=c\r\n"
+            'class QuestionText { string value = @"// x?y"; }'
+        ).encode("utf-8")
+        with tempfile.TemporaryDirectory() as folder:
+            status, report, _ = release(files, Path(folder))
+        self.assertEqual(status, 3)
+        errors = [d for d in report["diagnostics"] if d["code"] == "E_LOSSY_TEXT"]
+        self.assertEqual({(d["path"], d["line"]) for d in errors}, {
+            ("README.md", files["README.md"].decode().splitlines().index("N\u1ed9i dung b? h\u1ecfng: ti?ng Vi\u1ec7t.") + 1),
+            (source, files[source].decode().splitlines().index("// V\u0103n b\u1ea3n h?ng.") + 1),
+        })
+
     def check_doc(self, snippet, missing=(), path='README.md', crlf=False):
         files = good()
         if path != 'README.md':

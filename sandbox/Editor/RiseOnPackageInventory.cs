@@ -1,6 +1,5 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
 using UnityEditor;
 using UnityEditor.PackageManager;
 using UnityEditor.PackageManager.Requests;
@@ -16,24 +15,13 @@ namespace RiseOn.Sandbox
             public string[] selectors;
         }
 
-        [Serializable]
-        private sealed class Package
-        {
-            public string name;
-            public string path;
-        }
-
-        [Serializable]
-        private sealed class Inventory
-        {
-            public Package[] packages;
-        }
-
         private static AddAndRemoveRequest install;
-        private static ListRequest list;
 
         public static void Run()
         {
+            var searchSettings = "UserSettings/Search.settings";
+            if (File.Exists(searchSettings))
+                Debug.Log("[RiseOn package resolve] Search.settings: " + File.ReadAllText(searchSettings).Replace("\r", "").Replace("\n", ""));
             // This project has no imported package code. Keep import and domain
             // reload suspended until the disposable Editor process exits.
             AssetDatabase.StartAssetEditing();
@@ -52,20 +40,6 @@ namespace RiseOn.Sandbox
                 Fail(install.Error);
                 return;
             }
-            if (list == null)
-                list = Client.List(true, true);
-            if (!list.IsCompleted)
-                return;
-            if (list.Status != StatusCode.Success)
-            {
-                Fail(list.Error);
-                return;
-            }
-            var inventory = new Inventory
-            {
-                packages = list.Result.Select(x => new Package { name = x.name, path = x.resolvedPath }).ToArray()
-            };
-            File.WriteAllText("riseon-package-list.json", JsonUtility.ToJson(inventory));
             EditorApplication.Exit(0);
         }
 

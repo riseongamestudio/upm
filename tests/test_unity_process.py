@@ -80,12 +80,18 @@ class PosixUnityLifetimeTests(unittest.TestCase):
             (root / "Assets").mkdir()
             (root / "Assets/Some Vendor.dll").touch()
             unity = root / "Unity"
-            unity.write_text(f"#!{sys.executable}\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n")
+            unity.write_text(f"#!{sys.executable}\nimport json,sys\nprint(json.dumps(sys.argv[1:]))\n"
+                             "if '--skip-evidence' in sys.argv:\n"
+                             "    print('Ignoring assembly Assets/Some Vendor.dll as requested by command line parameter.')\n")
             unity.chmod(0o755)
             log = root / "unity.log"
             arguments = ["-projectPath", str(root), "-quit"]
+            self.assertEqual(run_unity(unity, arguments, log, 10), 126)
+            receipt = json.loads((root / "unity.log.process.json").read_text())
+            self.assertEqual(receipt["assemblyUpdaterProfile"]["missingSkippedFiles"], ["Assets/Some Vendor.dll"])
+            arguments.append("--skip-evidence")
             self.assertEqual(run_unity(unity, arguments, log, 10), 0)
-            self.assertEqual(json.loads(log.read_text()), [
+            self.assertEqual(json.loads(log.read_text().splitlines()[0]), [
                 *arguments, "-disable-assembly-updater", "Some Vendor.dll", "-logFile", "-",
                 "-upmLogFile", json.loads((root / "unity.log.process.json").read_text())["upmLog"]])
 
@@ -121,7 +127,11 @@ class UnityLifetimeTests(unittest.TestCase):
         (self.case / "Assets/Some Vendor.dll").touch()
         log = self.case / "unity.log"
         self.assertEqual(run_unity(self.root / "Unity.exe",
-                                 ["-projectPath", str(self.case), "--print-args"], log, 15), 0)
+                                 ["-projectPath", str(self.case), "--print-args"], log, 15), 126)
+        receipt = json.loads((self.case / "unity.log.process.json").read_text())
+        self.assertEqual(receipt["assemblyUpdaterProfile"]["missingSkippedFiles"], ["Assets/Some Vendor.dll"])
+        self.assertEqual(run_unity(self.root / "Unity.exe",
+                                 ["-projectPath", str(self.case), "--print-args", "--skip-evidence"], log, 15), 0)
         lines = log.read_text(encoding="utf-8").splitlines()
         args = [line.removeprefix("FIXTURE_ARG ") for line in lines if line.startswith("FIXTURE_ARG ")]
         index = args.index("-disable-assembly-updater")

@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
 
 from .git_process import run_git
-from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, semver
+from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, prose_encoding, semver
 
 
 @dataclass
@@ -739,6 +739,16 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
             report.add("R_DEP_OFFLINE", manifest_path, "Registry dependency closure was not checked; release requires online verification", "review")
     if pack and selected == 0:
         report.add("E_PACKAGE_LAYOUT", "package.json", f"Selected package not found: {pack}")
+    if profile == "riseon":
+        for path, data in files.items():
+            if path.lower().endswith(".md"):
+                lines = prose_encoding.markdown_lines(data.decode("utf-8-sig", errors="replace"))
+            elif path.lower().endswith(".cs"):
+                lines = prose_encoding.csharp_lines(data)
+            else:
+                continue
+            for line in sorted(set(lines)):
+                report.add("E_LOSSY_TEXT", path, "Question mark between letters in prose; verify the original UTF-8 text", line=line)
     # GUID uniqueness and assembly names must also hold across sibling packages.
     guid_paths, assembly_paths = {}, {}
     for path, data in files.items():
