@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.0.1"
+  "latest": "2.0.2"
  },
  "name": "com.riseon.wipe2d",
  "time": {
@@ -12,7 +12,8 @@
   "1.1.2": "2026-11-20T14:39:58.000Z",
   "2.0.0": "2026-12-02T18:10:01+00:00",
   "2.0.1": "2026-12-06T19:21:47+00:00",
-  "modified": "2026-12-06T19:21:47+00:00"
+  "2.0.2": "2026-12-09T10:16:04+00:00",
+  "modified": "2026-12-09T10:16:04+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -193,6 +194,32 @@
    },
    "unity": "6000.3",
    "version": "2.0.1"
+  },
+  "2.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.serializables": "3.0.1",
+    "com.riseon.utils": "5.1.3",
+    "com.unity.render-pipelines.universal": "17.3.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Wipe or reveal sprites and UI images with a brush, with GPU masks, progress tracking, auto-finish threshold and SpriteMask/Mask support",
+   "displayName": "RiseOn Wipe 2D",
+   "dist": {
+    "integrity": "sha512-mtYFTl+Xb3n1QZdt5wXA6IJ/oszgCWsJLPjBjt05vBjDaH9gzdWOTntJ1IivDe5i9qgZ0k25290YLtadypaywg==",
+    "shasum": "7a38ec52d96ce8b1e6c7d83c7c39723225a78ad2",
+    "tarball": "https://github.com/riseongamestudio/Wipe2D/releases/download/v2.0.2/com.riseon.wipe2d-2.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Wipe2D/blob/v2.0.2/README.md",
+   "name": "com.riseon.wipe2d",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Wipe2D.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.2"
   }
  }
 }

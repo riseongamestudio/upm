@@ -11454,5 +11454,13 @@
   "shasum": "12119ec2128827a40a678311b196cce872733572",
   "size": 31146,
   "url": "https://github.com/riseongamestudio/Wipe2D/releases/download/v2.0.1/com.riseon.wipe2d-2.0.1.tgz"
+ },
+ "com.riseon.wipe2d@2.0.2": {
+  "assetId": 854822775,
+  "integrity": "sha512-mtYFTl+Xb3n1QZdt5wXA6IJ/oszgCWsJLPjBjt05vBjDaH9gzdWOTntJ1IivDe5i9qgZ0k25290YLtadypaywg==",
+  "sha256": "45aa41669d2c7cd3fc7b301cdc86aa5f786f53c23e43de0d8d52a018a41bbf03",
+  "shasum": "7a38ec52d96ce8b1e6c7d83c7c39723225a78ad2",
+  "size": 31181,
+  "url": "https://github.com/riseongamestudio/Wipe2D/releases/download/v2.0.2/com.riseon.wipe2d-2.0.2.tgz"
  }
 }
