@@ -94,7 +94,7 @@ class AssemblyUpdaterProfileTests(unittest.TestCase):
                 self.assertEqual(json.loads((scratch / "Packages/manifest.json").read_bytes()),
                                  {"dependencies": {}, "scopedRegistries": scope})
                 self.assertEqual(json.loads((scratch / "riseon-package-plan.json").read_bytes())["selectors"],
-                                 ["file:" + local.as_posix(), "com.vendor.direct@1.2.3"])
+                                 ["file:" + local.resolve().as_posix(), "com.vendor.direct@1.2.3"])
                 direct = scratch / "Library/PackageCache/direct"
                 transitive = scratch / "Library/PackageCache/transitive"
                 direct.mkdir(parents=True)
