@@ -295,10 +295,10 @@
   "version": "6.1.0"
  },
  "com.riseon.utils.litmotion": {
-  "date": "2026-12-06T19:20:42+00:00",
+  "date": "2026-12-09T06:57:49+00:00",
   "description": "LitMotion utilities: EaseExt, an ease or a hand-drawn curve, drawn on one row in the Inspector",
   "name": "com.riseon.utils.litmotion",
-  "version": "2.0.1"
+  "version": "2.0.2"
  },
  "com.riseon.utils.network": {
   "date": "2026-12-03T08:05:23+00:00",
