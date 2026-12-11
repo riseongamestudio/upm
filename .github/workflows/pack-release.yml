@@ -15,6 +15,9 @@ concurrency:
   group: pack-release-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 env:
+  GIT_TERMINAL_PROMPT: '0'
+  GCM_INTERACTIVE: Never
+  GIT_ASKPASS: ''
   DOTNET_ADD_GLOBAL_TOOLS_TO_PATH: 'false'
   DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
   DOTNET_NOLOGO: '1'
@@ -41,7 +44,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: d5d90013c54a17b4190692743d5565dbe8d10af73fd1b293ac6a58b7b3d6e2df
+          TOOLING_DIGEST: b64818f8bd494f1cfee7be7c454461b7a78d7c4db1bcaefbcd19868935b013ca
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess

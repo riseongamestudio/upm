@@ -56,6 +56,7 @@ def execute(payload, settings, progress=lambda phase, **values: None):
                 env.pop(git_key, None)
         env.update(DOTNET_CLI_USE_MSBUILD_SERVER="0", MSBUILDDISABLENODEREUSE="1", UseSharedCompilation="false")
         env.update(settings.get("env", {}))
+        env = git_process.non_interactive_env(env)
         if settings.get("path"):
             env["PATH"] = os.pathsep.join(str(Path(p).expanduser()) for p in settings["path"]) + os.pathsep + env["PATH"]
         def run(command, cwd=base, timeout=1800):
@@ -158,6 +159,7 @@ def execute(payload, settings, progress=lambda phase, **values: None):
                 # A cold shared Licensing Client inherits these account paths
                 # from Unity. SDK home, NuGet, APPDATA and HOME remain isolated.
                 env.update(unity_profile)
+                env = git_process.non_interactive_env(env)
                 script = expand(step["run"])
                 shell = step["shell"]
                 if shell == "pwsh":

@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 env:
+  GIT_TERMINAL_PROMPT: '0'
+  GCM_INTERACTIVE: Never
+  GIT_ASKPASS: ''
   DOTNET_ADD_GLOBAL_TOOLS_TO_PATH: 'false'
   DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
   DOTNET_NOLOGO: '1'
@@ -34,7 +37,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: 1d334760c68117be29c1de76d057daf3953065561ee8afc76b4c710b8348e008
+          TOOLING_DIGEST: 638cb52dcafb83ae78bf71f7ff4d82e42fe83bdae27da32a22594380db309ab5
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess

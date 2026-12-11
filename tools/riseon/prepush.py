@@ -77,7 +77,7 @@ def commands_for(workflow, job, context):
                     # includes sparse inputs without excluding validation bytes.
                     repo, ref, path = options["repository"], options["ref"], options["path"]
                     source = ("import os, subprocess\n"
-                              "git_env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='Never')\n"
+                              "git_env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='Never', GIT_ASKPASS='')\n"
                               "for git_key in list(git_env):\n"
                               "    if git_key == 'GIT_CONFIG_COUNT' or git_key.startswith('GIT_CONFIG_KEY_') or git_key.startswith('GIT_CONFIG_VALUE_'):\n"
                               "        git_env.pop(git_key, None)\n"

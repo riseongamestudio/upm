@@ -531,7 +531,7 @@ print('COLD_SDK_SAFE')
         def api(repository, endpoint):
             seen.append((repository, endpoint))
             return response
-        with patch.object(prepush, "_hosted_runs") as wait:
+        with patch.object(prepush, "_hosted_runs") as wait, patch.object(release, "verify_origin"):
             wait.return_value = {"state": "HOSTED_VERIFIED", "sha": self.sha, "branch": "rc/1.0.0", "runs": []}
             result = prepush.verify_hosted(self.root, version="1.0.0", expected_sha=self.sha, push=False,
                                            api_func=api)

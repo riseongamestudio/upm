@@ -190,12 +190,13 @@ class SandboxRegressions(unittest.TestCase):
                 required = sandbox.required_assemblies(inventory, target)
                 for missing in required + [None]:
                     actual = [name + ('.dll' if target != 'Editor' else '') for name in required if name != missing] + ['Unity.Mathematics.dll']
-                    def run(unity, arguments, log, timeout):
+                    def run(unity, project_path, steps, log, timeout):
                         Path(log).write_bytes(b"Import completed successfully\n")
-                        if '-riseonResult' in arguments:
-                            Path(arguments[arguments.index('-riseonResult') + 1]).write_bytes(encoded({'ok': True, 'target': target, 'assemblies': actual}))
+                        (project / "batch-result.json").write_bytes(encoded({
+                            "ok": True, "operations": [dict(step, ok=True) for step in steps],
+                            "targets": [{"ok": True, "target": target, "assemblies": actual}]}))
                         return 0
-                    with patch.object(sandbox, 'resolved_inventory', return_value=inventory), patch.object(sandbox, 'run_unity', side_effect=run), contextlib.redirect_stdout(io.StringIO()):
+                    with patch.object(sandbox, 'resolved_inventory', return_value=inventory), patch.object(sandbox, 'batched_gate', side_effect=run), contextlib.redirect_stdout(io.StringIO()):
                         status = sandbox.check(SimpleNamespace(project=project, targets=target, timeout=10))
                     self.assertEqual(status, 0 if missing is None else 7, (target, missing))
 

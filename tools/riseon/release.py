@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 
 from .file_identity import file_identity
-from .git_process import run_git
+from .git_process import non_interactive_env, run_git
 from . import config, semver
 from .validate import Registry, read_archive, read_ref, validate_files
 
@@ -39,8 +39,9 @@ def redact(message):
 
 def run(command, *, root=None, check=True, env=None, input=None):
     try:
+        environment = non_interactive_env(env)
         runner = (lambda command, **kwargs: run_git(*command[1:], **kwargs)) if command[0] == "git" else subprocess.run
-        result = runner(command, cwd=root, env=env, input=input, capture_output=True, timeout=120)
+        result = runner(command, cwd=root, env=environment, input=input, capture_output=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ReleaseError("E_COMMAND", f"{command[0]}: {type(error).__name__}", 5) from error
     if check and result.returncode:
@@ -540,7 +541,7 @@ def verify_origin(root, repository):
                 command += ["-p", str(port)]
             command += ["--", host]
             try:
-                result = subprocess.run(command, cwd=root, capture_output=True, timeout=10)
+                result = subprocess.run(command, cwd=root, env=non_interactive_env(), capture_output=True, timeout=10)
             except (OSError, subprocess.TimeoutExpired) as error:
                 raise ValueError(f"SSH configuration resolution failed ({type(error).__name__})") from error
             if result.returncode:

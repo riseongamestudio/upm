@@ -3,6 +3,9 @@ on: [push, pull_request]
 permissions:
   contents: read
 env:
+  GIT_TERMINAL_PROMPT: '0'
+  GCM_INTERACTIVE: Never
+  GIT_ASKPASS: ''
   DOTNET_ADD_GLOBAL_TOOLS_TO_PATH: 'false'
   DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
   DOTNET_NOLOGO: '1'

@@ -832,6 +832,6 @@ def lint_repository(raw_files, worktree_files, *, source="lint", repository=None
     diagnostics.extend(asdict(item) for item in analyzer.diagnostics)
     errors = [item for item in diagnostics if item["severity"] == "error"]
     return {"schemaVersion": 2, "toolingRevision": REVISION, "source": source,
-            "ok": not errors, "exitCode": 3 if errors else 0,
+            "ok": not errors, "exitCode": 5 if any(item["code"] == "E_DEP_FETCH" for item in errors) else 3 if errors else 0,
             "networkChecked": network, "sections": sections,
             "diagnostics": diagnostics}

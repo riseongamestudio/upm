@@ -20,13 +20,16 @@ namespace UnityEditor {
     public static class EditorUtility { public static bool scriptCompilationFailed = true; }
     public static class EditorUserBuildSettings { public static BuildTarget activeBuildTarget; }
     public static class SessionState {
+        public static string GetString(string key, string fallback) => fallback;
+        public static void SetString(string key, string value) { }
+        public static void EraseString(string key) { }
         public static bool GetBool(string key, bool fallback) => fallback;
         public static void SetBool(string key, bool value) { }
     }
     public static class EditorApplication {
         public static int ExitCode;
         public static double timeSinceStartup;
-        public static bool isCompiling, isUpdating;
+        public static bool isCompiling, isUpdating, isPlayingOrWillChangePlaymode;
         public static event Action update;
         public static void Exit(int code) { ExitCode = code; }
     }
@@ -34,7 +37,11 @@ namespace UnityEditor {
         public static string GetScriptingDefineSymbols(Build.NamedBuildTarget target) => "";
         public static void SetScriptingDefineSymbols(Build.NamedBuildTarget target, string symbols) { }
     }
-    public static class AssetDatabase { public static void SaveAssets() { } }
+    public enum ImportAssetOptions { ForceSynchronousImport }
+    public static class AssetDatabase {
+        public static void SaveAssets() { }
+        public static void Refresh(ImportAssetOptions options) { }
+    }
     public static class BuildPipeline {
         public static BuildTargetGroup GetBuildTargetGroup(BuildTarget target) => BuildTargetGroup.Android;
         public static bool IsBuildTargetSupported(BuildTargetGroup group, BuildTarget target) => true;

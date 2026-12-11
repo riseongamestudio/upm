@@ -5,6 +5,25 @@ import sys
 
 from riseon.git_process import run_git
 from riseon.user_state import PROFILES
+import json
+
+
+def complete_batch_fixture(arguments):
+    """Supply the batch protocol in existing consumer artifact/diagnostic doubles."""
+    if "-riseonBatchPlan" not in arguments:
+        return
+    plan = json.loads(Path(arguments[arguments.index("-riseonBatchPlan") + 1]).read_bytes())
+    results = []
+    for index, operation in enumerate(plan["operations"]):
+        row = dict(operation, ok=True)
+        if operation["kind"] == "pack-probe":
+            path = Path(plan["resultPath"] + "." + str(index) + ".probe.json")
+            path.write_text('{"ok":true}', encoding="utf-8")
+            row["resultPath"] = str(path)
+        if operation["kind"] == "compile":
+            row["assemblies"] = operation["expectedAssemblies"]
+        results.append(row)
+    Path(plan["resultPath"]).write_text(json.dumps(dict(ok=True, planId=plan["planId"], operations=results)), encoding="utf-8")
 
 WINDOWS = sys.platform == "win32"
 PATHS_DIRECTORY = Path("/etc/paths.d")

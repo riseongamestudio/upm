@@ -6,10 +6,10 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import asset_import, compiler_log, config, semver
+from . import asset_import, compiler_log, config, package_inventory, semver
 from .file_identity import file_identity
 from .git_process import run_git
-from .unity_process import run_unity as launch_unity, run_batch as launch_batch
+from .unity_process import run_unity as launch_unity, run_batch as launch_batch, search_startup
 from .validate import read_directory, read_worktree
 
 UNITY_VERSION = config.UNITY_VERSION
@@ -19,6 +19,8 @@ HARNESS = Path(__file__).resolve().parents[2] / "sandbox/Editor/RiseOnPackChecks
 def run_unity(unity, arguments, log, timeout, **options):
     if timeout <= 0:
         raise ValueError("Timeout must be positive")
+    if "-riseonBatchPlan" in arguments:
+        options["resolve_packages"] = False
     status = launch_unity(unity, ["-batchmode", "-nographics", *arguments], log, timeout, **options)
     if status == 124:
         raise ValueError(f"Unity timed out after {timeout}s; log: {log}")
@@ -35,6 +37,23 @@ def batched_gate(unity, project, steps, log, timeout, **options):
 def _write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes((json.dumps(value, ensure_ascii=True, indent=2) + "\n").encode())
+
+
+def prepare_batch(unity, project, log, timeout, *, launcher=None):
+    """Resolve a cold dependency graph before calculating the immutable DLL profile.
+
+    The resolver parks user Assets; it does not import or compile the pack.
+    Warm projects already have the graph needed for a single batched session.
+    """
+    settings = project / "UserSettings/Search.settings"
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    search_startup(settings, disable=True)
+    try:
+        list(package_inventory.resolved_roots(project, package_inventory.builtin_packages(unity)))
+    except (ValueError, KeyError, OSError):
+        invoke = launcher or run_unity
+        package_inventory.resolve(project, log, lambda arguments, path:
+            invoke(unity, arguments, path, timeout, **({} if launcher else {"updater_profile": False})))
 
 
 def create(args):
@@ -140,6 +159,9 @@ def create(args):
             return 7
     deps.update(dependencies)
     deps.update(local_dependencies)
+    if args.profile == "odin":
+        deps.setdefault("com.unity.test-framework", "1.6.0")
+        manifest["testables"] = sorted(set(manifest.get("testables", [])) | set(local_dependencies))
     _write(manifest_path, manifest)
     _write(output / "riseon-sandbox.json", {"schemaVersion": 1, "unity": str(unity), "unityVersion": UNITY_VERSION,
         "profile": args.profile, "packages": [{"name": name, "source": str(source)} for source, name, _, _ in packages]})
@@ -291,14 +313,15 @@ def check(args):
         results.append({"target": "no-odin", "ok": ok, "unityExitCode": status, "compilerErrors": errors,
                         "assetImportErrors": failures, "inventory": inventory, "log": str(log)})
     else:
-        import_log = project / "resolve.log"
-        status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", editor_target(), "-standaloneBuildSubtarget", "Player", "-quit"], import_log, args.timeout)
-        if status:
-            raise ValueError(f"Unity resolve/Editor import failed ({status}); log: {import_log}")
-        asset_import.require_clean(import_log.read_text(encoding="utf-8", errors="strict"))
+        prepare_batch(unity, project, project / "packages.log", args.timeout)
+        test_modes = [mode for mode in getattr(args, "tests", "EditMode,PlayMode").split(",") if mode]
+        if any(mode not in ("EditMode", "PlayMode") for mode in test_modes):
+            raise ValueError("Supported tests: EditMode,PlayMode")
+        harnesses = ["RiseOnAssetChecks.cs"] + (["RiseOnBatchTests.cs"] if test_modes else [])
+        for name in harnesses:
+            (project / "Assets/Editor" / name).write_bytes(HARNESS.with_name(name).read_bytes())
         inventory = resolved_inventory(project, state)
         expected_by_target = {}
-        expected_union = set()
         for target in targets:
             for package in inventory:
                 if package["name"] in {x["name"] for x in state["packages"]} and not required_assemblies([package], target):
@@ -307,45 +330,22 @@ def check(args):
             if not expected:
                 raise ValueError(f"No required pack assemblies for target {target}")
             expected_by_target[target] = expected
-            expected_union.update(expected)
-        _write(project / "required-assemblies.json", {"assemblies": sorted(expected_union)})
+        _write(project / "required-assemblies.json", {"byTarget": expected_by_target})
+        operations = [{"name": "import", "kind": "import"}]
+        operations += [{"name": "compile-" + target, "kind": "compile", "target": target,
+                        "expectedAssemblies": expected_by_target[target]} for target in targets]
+        operations += [{"name": mode, "kind": mode.lower()} for mode in test_modes]
+        operations += [{"name": "pack-probe", "kind": "pack-probe"}]
         log = project / "batched-gate.log"
-        status = batched_gate(unity, project, [{"name": "compile-" + target, "target": target} for target in targets], log, args.timeout)
+        status = batched_gate(unity, project, operations, log, args.timeout)
         batch_path = project / "batch-result.json"
-        # Keep a narrow compatibility path for older one-shot harnesses.  A
-        # real RunBatch session always writes both its log and result; this
-        # branch is only reached when a caller supplies the legacy launcher
-        # (or a test double) that cannot implement RunBatch yet.
-        if not log.exists() and not batch_path.exists():
-            details = {}
-            fallback_codes = []
-            for target in targets:
-                target_log = project / (target + ".log")
-                result_path = project / ("compile-" + target + ".json")
-                arguments = ["-projectPath", str(project), "-executeMethod", "RiseOn.Sandbox.RiseOnPackChecks.Run",
-                             "-riseonTarget", target, "-riseonResult", str(result_path),
-                             "-riseonExpected", str(project / "required-assemblies.json"),
-                             "-buildTarget", editor_target() if target == "Editor" else target]
-                if target == "Editor":
-                    arguments += ["-standaloneBuildSubtarget", "Player"]
-                code = run_unity(unity, arguments, target_log, args.timeout)
-                fallback_codes.append(code)
-                detail = config.json_object(result_path.read_bytes()) if result_path.exists() else {}
-                details[target] = {"ok": code == 0 and detail.get("ok") is True,
-                                   "target": target, "assemblies": detail.get("assemblies", []),
-                                   "unityExitCode": code, "detail": detail}
-            batch = {"ok": all(row["ok"] for row in details.values()), "targets": list(details.values())}
-            status = 0 if all(code == 0 for code in fallback_codes) else next((code for code in fallback_codes if code != 0), 7)
-        else:
-            batch = config.json_object(batch_path.read_bytes()) if batch_path.exists() else {}
+        if not batch_path.exists():
+            raise ValueError("Batched Unity gate did not write batch-result.json")
+        batch = config.json_object(batch_path.read_bytes())
         details = {row.get("target"): row for row in batch.get("targets", []) if isinstance(row, dict)}
-        if log.exists():
-            asset_import.require_clean(log.read_text(encoding="utf-8", errors="strict"))
-        else:
-            for target in targets:
-                target_log = project / (target + ".log")
-                if target_log.exists():
-                    asset_import.require_clean(target_log.read_text(encoding="utf-8", errors="strict"))
+        if not log.exists():
+            raise ValueError("Batched Unity gate did not write its session log")
+        asset_import.require_clean(log.read_text(encoding="utf-8", errors="strict"))
         for target in targets:
             detail = details.get(target, {})
             actual = detail.get("assemblies")
@@ -377,5 +377,6 @@ def add_commands(commands):
     verify = commands.add_parser("check")
     verify.add_argument("--project", type=Path, required=True)
     verify.add_argument("--targets", default="Editor,Android,iOS")
+    verify.add_argument("--tests", default="EditMode,PlayMode", help="Requested test modes; an empty value selects compile/probes only for an untouched test path")
     verify.add_argument("--timeout", type=int, default=900)
     verify.set_defaults(func=check)

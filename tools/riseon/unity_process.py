@@ -8,6 +8,8 @@ import subprocess
 import time
 import tempfile
 import uuid
+import sys
+import re
 
 from .file_identity import physical_path
 from . import assembly_updater, package_inventory
@@ -15,6 +17,30 @@ from . import assembly_updater, package_inventory
 
 def _write(path, value):
     Path(path).write_text(json.dumps(value, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
+
+
+def search_startup(path, *, disable=False):
+    """Read Unity's native SJSON as well as the initial JSON settings seed."""
+    path = Path(path)
+    text = path.read_text(encoding="utf-8-sig") if path.is_file() else "{}"
+    pattern = r'(?m)("?indexOnEditorStartup"?\s*[:=]\s*)(true|false)'
+    if disable:
+        if text.lstrip().startswith("{"):
+            value = json.loads(text)
+            value["indexOnEditorStartup"] = False
+            _write(path, value)
+        else:
+            updated, count = re.subn(pattern, lambda match: match[1] + "false", text)
+            if count == 0:
+                updated += "\nindexOnEditorStartup = false\n"
+            path.write_text(updated, encoding="utf-8")
+        return False
+    match = re.search(pattern, text)
+    return match is not None and match[2] == "true"
+
+
+def search_disabled(text):
+    return re.search(r'"?indexOnEditorStartup"?\s*[:=]\s*false', text) is not None
 
 
 def read_version(unity):
@@ -34,32 +60,89 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
     if not isinstance(steps, list) or not steps:
         raise ValueError("A batched Unity gate requires at least one step")
     log = Path(log)
-    plan = log.parent / (log.stem + ".batch-plan.json")
-    targets = [step.get("target") for step in steps if isinstance(step, dict) and isinstance(step.get("target"), str)]
-    _write(plan, {"schemaVersion": 1, "project": str(Path(project)),
-                  "targets": targets, "expectedPath": str(Path(project) / "required-assemblies.json"),
-                  "resultPath": str(Path(project) / "batch-result.json"),
-                  "steps": [step.get("name", step.get("target", "step")) if isinstance(step, dict) else str(step)
-                            for step in steps]})
-    result_path = Path(project) / "batch-result.json"
-    arguments = ["-projectPath", str(project), "-executeMethod", method,
-                 "-riseonBatchPlan", str(plan),
-                 # Run is ignored by RunBatch, but keeps the launcher
-                 # compatible with older harness fakes and direct probes.
-                 "-riseonResult", str(result_path)]
+    operations = []
+    supported = {"import", "compile", "editmode", "playmode", "pack-probe"}
+    for step in steps:
+        if not isinstance(step, dict):
+            raise ValueError("Every batched Unity operation must be an object")
+        if set(step) - {"name", "kind", "target", "expectedAssemblies", "method", "testAssemblies", "testNames"}:
+            raise ValueError("Unknown batched Unity operation field")
+        kind = str(step.get("kind", "")).lower()
+        if kind not in supported:
+            raise ValueError("Unsupported batched Unity operation: " + kind)
+        name = step.get("name")
+        if not isinstance(name, str) or not name:
+            raise ValueError("Every batched Unity operation needs a name")
+        operation = {"name": name, "kind": kind}
+        for key in ("testAssemblies", "testNames"):
+            if key in step and (not isinstance(step[key], list) or not step[key] or
+                                any(not isinstance(item, str) or not item for item in step[key])):
+                raise ValueError("Test filters must be nonempty string arrays")
+        if "method" in step and (not isinstance(step["method"], str) or not re.fullmatch(r"[A-Za-z_][A-Za-z_0-9.]+", step["method"])):
+            raise ValueError("Pack probe method must be a qualified static method name")
+        if kind == "compile" and (step.get("target") not in {"Editor", "Android", "iOS"} or
+                                  not isinstance(step.get("expectedAssemblies"), list) or not step["expectedAssemblies"] or
+                                  any(not isinstance(item, str) or not item for item in step["expectedAssemblies"])):
+            raise ValueError("Compile requires a supported target and nonempty expectedAssemblies")
+        for key in ("target", "expectedAssemblies", "method", "testAssemblies", "testNames"):
+            if key in step:
+                operation[key] = step[key]
+        operations.append(operation)
+    if len({item["name"] for item in operations}) != len(operations):
+        raise ValueError("Batch operation names must be unique")
+    plan_id = uuid.uuid4().hex
+    session = log.parent / "batch-sessions" / plan_id
+    session.mkdir(parents=True)
+    plan = session / "plan.json"
+    result_path = session / "result.json"
+    value = {"schemaVersion": 2, "planId": plan_id, "project": str(Path(project)),
+             "resultPath": str(result_path), "operations": operations}
+    _write(plan, value)
+    _write(log.parent / (log.stem + ".batch-plan.json"), value)
+    published_result = Path(project) / "batch-result.json"
+    published_result.unlink(missing_ok=True)
+    host_target = {"win32": "win64", "darwin": "osxuniversal", "linux": "linux64"}[sys.platform]
+    arguments = ["-batchmode", "-nographics", "-projectPath", str(project), "-buildTarget", host_target,
+                 "-job-worker-count", "2", "-executeMethod", method, "-riseonBatchPlan", str(plan)]
     runner = launcher or run_unity
-    options = dict(env=env, cwd=cwd) if launcher is None else {}
+    options = dict(env=env, cwd=cwd, resolve_packages=False) if launcher is None else {}
     code = runner(unity, arguments, log, timeout, **options)
+    if result_path.is_file():
+        published_result.write_bytes(result_path.read_bytes())
     receipt = Path(str(log) + ".process.json")
     if receipt.exists():
         value = json.loads(receipt.read_text(encoding="utf-8"))
-        value["session"] = {"schemaVersion": 1, "plan": str(plan),
+        value["session"] = {"schemaVersion": 2, "planId": plan_id, "plan": str(plan), "result": str(result_path),
                              "steps": steps, "unityExitCode": code}
         _write(receipt, value)
+    if code == 0:
+        if not result_path.is_file():
+            raise ValueError("Unity batch completed without batch-result.json")
+        try:
+            result = json.loads(result_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, UnicodeError) as error:
+            raise ValueError("Unity batch wrote an invalid batch-result.json") from error
+        rows = result.get("operations", []) if isinstance(result, dict) else []
+        results = {item.get("name"): item for item in rows
+                   if isinstance(item, dict) and isinstance(item.get("name"), str)}
+        missing = [item["name"] for item in operations if item["name"] not in results]
+        failed = [name for name, item in results.items() if item.get("ok") is not True]
+        identities = all(results.get(item["name"], {}).get("kind") == item["kind"] and
+                         (item["kind"] != "compile" or results.get(item["name"], {}).get("target") == item["target"])
+                         for item in operations)
+        assemblies_complete = all(isinstance(results.get(item["name"], {}).get("assemblies"), list) and
+            set(item["expectedAssemblies"]).issubset({Path(name).name.removesuffix(".dll") for name in results[item["name"]]["assemblies"] if isinstance(name, str)})
+            for item in operations if item["kind"] == "compile")
+        tests_complete = all(isinstance(results.get(item["name"], {}).get("passed"), int) and
+                            results[item["name"]]["passed"] > 0 and results[item["name"]].get("failed") == 0
+                            for item in operations if item["kind"] in {"editmode", "playmode"})
+        if missing or failed or not identities or not assemblies_complete or not tests_complete or len(results) != len(rows) or len(rows) != len(operations) or result.get("planId") != plan_id or result.get("ok") is not True:
+            raise ValueError("Unity batch receipt is incomplete or failed: missing=" + repr(missing) + ", failed=" + repr(failed))
     return code
 
 
-def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_profile=True, startup_search=False):
+def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_profile=True, startup_search=False,
+              resolve_packages=True):
     """Return the real exit status (124 for timeout); never retry or accept failure.
 
     The requested log remains a convenience copy for existing report readers.
@@ -83,17 +166,19 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
     if target and not startup_search:
         search_settings = target / "UserSettings/Search.settings"
         search_settings.parent.mkdir(parents=True, exist_ok=True)
-        _write(search_settings, {**package_inventory.read(search_settings), "indexOnEditorStartup": False})
+        search_startup(search_settings, disable=True)
     prepared = False
     if project:
         resolution_log = log.with_suffix(log.suffix + ".packages.log")
-        prepared = package_inventory.resolve(project, resolution_log, lambda args, path:
-            run_unity(unity, args, path, timeout, env=env, updater_profile=False))
+        if resolve_packages:
+            prepared = package_inventory.resolve(project, resolution_log, lambda args, path:
+                run_unity(unity, args, path, timeout, env=env, updater_profile=False,
+                          resolve_packages=False))
         if prepared and search_settings:
             prefix = "[RiseOn package resolve] Search.settings: "
             with resolution_log.open(encoding="utf-8", errors="replace") as lines:
                 raw = next((line[len(prefix):] for line in lines if line.startswith(prefix)), "")
-                if not raw or json.loads(raw).get("indexOnEditorStartup") is not False:
+                if not raw or not search_disabled(raw):
                     raise ValueError(f"Unity resolver did not confirm the Search startup setting; log: {resolution_log}")
     builtin_root = package_inventory.builtin_packages(unity) if project else None
     profile = assembly_updater.profile(arguments, cwd_path, builtin_root=builtin_root) if updater_profile else None
@@ -237,7 +322,7 @@ def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_pro
         if search_settings and receipt.get("log") and Path(receipt["log"]).is_file() and code in (0, 1):
             with Path(receipt["log"]).open(encoding="utf-8", errors="replace") as lines:
                 callback_error = any("SearchInit.IndexationOnStartup" in line for line in lines)
-            retained = package_inventory.read(search_settings).get("indexOnEditorStartup") is False
+            retained = search_disabled(search_settings.read_text(encoding="utf-8-sig"))
             receipt["startupSettings"].update(retained=retained, callbackError=callback_error)
             if not retained or callback_error:
                 receipt["processHealthFailure"] = "Unity Search startup suppression was not verified"

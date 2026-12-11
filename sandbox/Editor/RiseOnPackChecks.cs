@@ -8,7 +8,19 @@ using UnityEditor.Compilation;
 using UnityEngine;
 
 namespace RiseOn.Sandbox {
+    [InitializeOnLoad]
     internal static class RiseOnPackChecks {
+        private const string SessionKey = "RiseOn.Batch.State";
+        private static BatchState state;
+        private static double resumeAfter;
+
+        static RiseOnPackChecks() {
+            var path = SessionState.GetString(SessionKey, "");
+            if (String.IsNullOrEmpty(path) || !File.Exists(path)) return;
+            state = JsonUtility.FromJson<BatchState>(File.ReadAllText(path));
+            if (state == null) return;
+            Register();
+        }
         public static void InstallOdinDefines() {
             var odin = System.Reflection.Assembly.Load("Sirenix.OdinInspector.Attributes");
             if (odin.GetType("Sirenix.OdinInspector.ShowInInspectorAttribute") == null) throw new InvalidOperationException("Licensed Odin attributes are unavailable.");
@@ -77,34 +89,136 @@ namespace RiseOn.Sandbox {
             }
         }
 
-        // The lean gate sends all compatible compile/probe work through one
-        // Editor lifetime.  Unity still reports each target separately so a
-        // failed target remains actionable in the single session receipt.
+        // SessionState survives test-run domain reloads, but never persists across Editors.
+        // Harness report IO is not player save data.
+#pragma warning disable RODA001
         public static void RunBatch() {
             var args = Environment.GetCommandLineArgs();
             var index = Array.IndexOf(args, "-riseonBatchPlan");
             if (index < 0 || index + 1 >= args.Length) throw new ArgumentException("Missing -riseonBatchPlan");
             var planPath = args[index + 1];
             var plan = JsonUtility.FromJson<BatchPlan>(File.ReadAllText(planPath));
-            if (plan == null) throw new ArgumentException("Batch plan is missing");
-            var results = new BatchResult { steps = plan.steps ?? Array.Empty<string>() };
-            var ok = true;
-            foreach (var target in plan.targets ?? Array.Empty<string>()) {
-                var result = CompileTarget(target, plan.expectedPath);
-                results.targets = results.targets.Concat(new[] { result }).ToArray();
-                ok &= result.ok;
-            }
-            results.ok = ok;
-            if (!String.IsNullOrEmpty(plan.resultPath)) File.WriteAllText(plan.resultPath, JsonUtility.ToJson(results, true));
-            EditorApplication.Exit(ok ? 0 : 7);
+            if (plan == null || plan.operations == null || plan.operations.Length == 0 || String.IsNullOrEmpty(plan.resultPath))
+                throw new ArgumentException("Batch plan needs operations and a resultPath");
+            if (plan.operations.Any(operation => operation == null || String.IsNullOrEmpty(operation.name)) ||
+                plan.operations.Select(operation => operation.name).Distinct().Count() != plan.operations.Length)
+                throw new ArgumentException("Batch operation names must be unique and nonempty");
+            state = new BatchState { plan = plan, statePath = planPath + ".state.json",
+                                     report = new BatchResult { planId = plan.planId } };
+            SessionState.SetString(SessionKey, state.statePath);
+            Save();
+            Register();
         }
 
-        private static Result CompileTarget(string targetName, string expectedPath) {
+        private static void Register() {
+            if (state.waiting) TestDriver("Register", null);
+            EditorApplication.update -= Advance;
+            EditorApplication.update += Advance;
+        }
+
+        private static void Save() {
+            File.WriteAllText(state.statePath, JsonUtility.ToJson(state, true));
+            File.WriteAllText(state.plan.resultPath, JsonUtility.ToJson(state.report, true));
+        }
+
+        private static void Advance() {
+            if (state == null || state.waiting || EditorApplication.isCompiling || EditorApplication.isUpdating ||
+                EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.timeSinceStartup < resumeAfter) return;
+            if (state.report.operations.Length == state.plan.operations.Length ||
+                state.report.operations.Any(result => !result.ok)) {
+                state.report.ok = state.report.operations.Length == state.plan.operations.Length &&
+                                  state.report.operations.All(result => result.ok);
+                Save();
+                SessionState.EraseString(SessionKey);
+                EditorApplication.update -= Advance;
+                EditorApplication.Exit(state.report.ok ? 0 : 7);
+                return;
+            }
+            var operation = state.plan.operations[state.report.operations.Length];
+            state.started = EditorApplication.timeSinceStartup;
+            var result = new OperationResult { name = operation.name, kind = operation.kind, target = operation.target };
+            try {
+                switch (operation.kind) {
+                    case "import":
+                        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+                        if (EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Editor compilation failed.");
+                        result.ok = true;
+                        break;
+                    case "compile":
+                        var compiled = CompileTarget(operation.target, operation.expectedAssemblies);
+                        result.ok = compiled.ok;
+                        result.error = compiled.error;
+                        result.assemblies = compiled.assemblies;
+                        state.report.targets = state.report.targets.Concat(new[] { compiled }).ToArray();
+                        break;
+                    case "editmode":
+                    case "playmode":
+                        state.waiting = true;
+                        Save();
+                        TestDriver("Run", new object[] { operation.kind, operation.testAssemblies, operation.testNames });
+                        return;
+                    case "pack-probe":
+                        var methodName = String.IsNullOrEmpty(operation.method) ? "RiseOn.Sandbox.RiseOnAssetChecks.Check" : operation.method;
+                        var split = methodName.LastIndexOf('.');
+                        if (split <= 0) throw new ArgumentException("Invalid pack probe method");
+                        var type = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType(methodName.Substring(0, split))).FirstOrDefault(value => value != null);
+                        var method = type?.GetMethod(methodName.Substring(split + 1), System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic,
+                                                     null, new[] { typeof(string) }, null);
+                        if (method == null || method.ReturnType != typeof(bool)) throw new ArgumentException("Pack probe must be a static bool method(string resultPath): " + methodName);
+                        result.resultPath = state.plan.resultPath + "." + state.report.operations.Length + ".probe.json";
+                        result.ok = (bool)method.Invoke(null, new object[] { result.resultPath });
+                        if (!File.Exists(result.resultPath) || !JsonUtility.FromJson<Result>(File.ReadAllText(result.resultPath)).ok)
+                            throw new InvalidOperationException("Pack probe did not write a passing result");
+                        break;
+                    default:
+                        throw new ArgumentException("Unsupported batch operation: " + operation.kind);
+                }
+            } catch (Exception error) {
+                result.ok = false;
+                result.error = error.ToString();
+                global::UnityEngine.Debug.LogException(error);
+            }
+            Complete(result);
+        }
+
+        private static void Complete(OperationResult result) {
+            result.seconds = EditorApplication.timeSinceStartup - state.started;
+            state.report.operations = state.report.operations.Concat(new[] { result }).ToArray();
+            state.waiting = false;
+            Save();
+            resumeAfter = EditorApplication.timeSinceStartup + 1;
+        }
+
+        private static void TestDriver(string method, object[] arguments) {
+            var type = typeof(RiseOnPackChecks).Assembly.GetType("RiseOn.Sandbox.RiseOnBatchTests");
+            var callback = type?.GetMethod(method, System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public);
+            if (callback == null) throw new InvalidOperationException("Requested test phase requires RiseOnBatchTests and com.unity.test-framework");
+            callback.Invoke(null, arguments);
+        }
+
+        public static string TestResultPath() {
+            return state.plan.resultPath + "." + state.plan.operations[state.report.operations.Length].kind + ".xml";
+        }
+
+        public static void FinishTests(int passed, int failed, int inconclusive, string message) {
+            if (state == null || !state.waiting) throw new InvalidOperationException("Unexpected test callback");
+            var operation = state.plan.operations[state.report.operations.Length];
+            Complete(new OperationResult {
+                name = operation.name, kind = operation.kind, resultPath = TestResultPath(),
+                ok = failed == 0 && inconclusive == 0 && passed > 0 && File.Exists(TestResultPath()),
+                passed = passed, failed = failed,
+                error = passed == 0 ? "Requested test phase ran no passing tests" : message
+            });
+        }
+
+        private static Result CompileTarget(string targetName, string[] expected) {
             var report = new Result { target = targetName };
             try {
                 if (EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Editor compilation failed.");
-                var expected = JsonUtility.FromJson<Result>(File.ReadAllText(expectedPath)).assemblies;
+                if (expected == null || expected.Length == 0) throw new ArgumentException("Compile needs target-specific expectedAssemblies");
                 var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
+                if (!assemblies.Any(assembly => assembly.defines.Contains("ODIN_INSPECTOR")))
+                    throw new InvalidOperationException("ODIN_INSPECTOR is absent; install licensed Odin before checking.");
                 report.assemblies = assemblies.Select(assembly => assembly.name).ToArray();
                 if (targetName == "Editor") {
                     foreach (var name in expected) {
@@ -142,17 +256,43 @@ namespace RiseOn.Sandbox {
 
         [Serializable]
         private sealed class BatchPlan {
-            public string[] targets = Array.Empty<string>();
+            public string planId;
             public string resultPath;
-            public string expectedPath;
-            public string[] steps = Array.Empty<string>();
+            public Operation[] operations = Array.Empty<Operation>();
+        }
+
+        [Serializable]
+        private sealed class Operation {
+            public string name, kind, target, method;
+            public string[] expectedAssemblies;
+            public string[] testAssemblies, testNames;
+        }
+
+        [Serializable]
+        private sealed class OperationResult {
+            public string name, kind, target, error, resultPath;
+            public bool ok;
+            public int passed, failed;
+            public double seconds;
+            public string[] assemblies = Array.Empty<string>();
+        }
+
+        [Serializable]
+        private sealed class BatchState {
+            public BatchPlan plan;
+            public string statePath;
+            public bool waiting;
+            public double started;
+            public BatchResult report = new BatchResult();
         }
 
         [Serializable]
         private sealed class BatchResult {
+            public string planId;
             public bool ok;
-            public string[] steps = Array.Empty<string>();
+            public OperationResult[] operations = Array.Empty<OperationResult>();
             public Result[] targets = Array.Empty<Result>();
         }
+#pragma warning restore RODA001
     }
 }

@@ -12,7 +12,7 @@ This repository contains the shared validator, Unity gate harness, reusable work
 
 2. Select PATCH, MINOR or MAJOR risk. Run one batched Unity gate for the changed risk path, with one fresh Odin and one fresh no-Odin consumer before release. Keep the single session receipt with the review.
 
-3. Run one native prepush per required operating system. For a hosted gate, push the candidate commit to `rc/<version>` and wait for every workflow on that exact SHA:
+3. Push the candidate commit to `rc/<version>` and wait for every hosted workflow on that exact SHA. Run a native job locally only when it declares a self-hosted runner:
 
    ```text
    python <upm>/tools/riseon/cli.py prepush --root <repo> --hosted --version <version>
@@ -47,3 +47,5 @@ python tools/riseon/cli.py repo-meta --check --all
 `package.json.description` must be a non-empty English sentence and `keywords` must contain lowercase domain terms. Repositories without a package manifest use a validated, repository-owned `repo-meta.json`. Topics always include `unity` and `upm`; `openupm` and its homepage are used only after an OpenUPM lookup confirms registration. README, CHANGELOG, and CONTRIBUTING are English documentation for pack users and maintainers. Use `--local --root <checkout>` only for an explicit single-repository worktree check; the default reads the repository's remote default branch.
 
 The tooling owns the infrastructure topics `unity`, `upm`, and `openupm`; package keywords supply only domain topics. A monorepo homepage targets a package whose registration was confirmed. All configured package paths must remain inside the repository, including after resolving local filesystem links. Both source modes select `riseon-pack.json`, then `repo-meta.json`, then `package.json`, and propagate malformed or unreadable sources instead of falling back.
+
+See [batched Unity operations](docs/lean-unity-gate.md) for typed plans, focused test filters, per-target expectations and receipt requirements.

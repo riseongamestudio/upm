@@ -11,7 +11,7 @@ import urllib.request
 
 from . import asset_import, compiler_log, config, semver
 from .file_identity import file_identity
-from .sandbox import HARNESS, batched_gate, no_odin_errors, required_assemblies, resolved_inventory, run_unity, _write
+from .sandbox import HARNESS, batched_gate, no_odin_errors, prepare_batch, required_assemblies, resolved_inventory, run_unity, _write
 from .validate import Registry, read_archive
 
 ASSET_HARNESS = HARNESS.with_name("RiseOnAssetChecks.cs")
@@ -19,7 +19,7 @@ ASSET_HARNESS = HARNESS.with_name("RiseOnAssetChecks.cs")
 
 def batched_consumer_gate(unity, project, steps, log, timeout, **options):
     """Run consumer import, compile and force-load probes in one Editor session."""
-    return batched_gate(unity, project, steps, log, timeout, **options)
+    return batched_gate(unity, project, steps, log, timeout, launcher=run_unity, **options)
 
 
 def primary_assemblies(inventory):
@@ -180,18 +180,30 @@ def _check(args):
         if not list((project / "Assets").rglob("Sirenix.OdinInspector.Attributes.dll")) or "ODIN_INSPECTOR" not in (project / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig"):
             raise ValueError("Existing Odin project requires installed licensed Odin and ODIN_INSPECTOR")
     if args.profile == "odin":
-        harness = project / "Assets/Editor" / ASSET_HARNESS.name
-        if harness.exists() and harness.read_bytes() != ASSET_HARNESS.read_bytes():
-            raise ValueError("Existing asset harness differs; choose a disposable project copy")
-        if not harness.exists():
-            harness.parent.mkdir(parents=True, exist_ok=True)
-            harness.write_bytes(ASSET_HARNESS.read_bytes())
-            args._added_harness = harness
+        for source in (HARNESS, ASSET_HARNESS):
+            harness = project / "Assets/Editor" / source.name
+            if harness.exists() and harness.read_bytes() != source.read_bytes():
+                raise ValueError("Existing gate harness differs; choose a disposable project copy")
+            if not harness.exists():
+                harness.parent.mkdir(parents=True, exist_ok=True)
+                harness.write_bytes(source.read_bytes())
+                args._added_harness.append(harness)
     log = output / "import.log"
-    status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", "win64" if sys.platform == "win32" else "osxuniversal" if sys.platform == "darwin" else "linux64", "-job-worker-count", "2", "-quit"], log, args.timeout)
+    state = {"packages": [{"name": name} for name in dependencies if name.startswith("com.riseon.")]}
+    if args.profile == "odin":
+        prepare_batch(unity, project, output / "packages.log", args.timeout)
+        inventory = resolved_inventory(project, state)
+        required = primary_assemblies(inventory)
+        status = batched_consumer_gate(unity, project, [
+            {"name": "import", "kind": "import"},
+            {"name": "compile-Editor", "kind": "compile", "target": "Editor", "expectedAssemblies": required},
+            {"name": "pack-probe", "kind": "pack-probe"}
+        ], log, args.timeout)
+    else:
+        # Requirements intentionally prevent the harness from compiling without Odin.
+        status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", "win64" if sys.platform == "win32" else "osxuniversal" if sys.platform == "darwin" else "linux64", "-job-worker-count", "2", "-quit"], log, args.timeout)
     text = log.read_text(encoding="utf-8", errors="strict")
     failures = asset_import.errors(text)
-    state = {"packages": [{"name": name} for name in dependencies if name.startswith("com.riseon.")]}
     inventory = resolved_inventory(project, state)
     expected = [r for package in inventory for r in package["requirements"]]
     compiler = compiler_log.errors(text)
@@ -206,15 +218,13 @@ def _check(args):
         compiled, details = status == 0 and not compiler and not missing, {"compiler": compiler, "missingAssemblies": missing, "requiredAssemblies": required}
     loaded = {}
     if compiled and not failures and args.profile == "odin":
-        asset_result = output / "assets.json"
-        force_log = output / "force-import.log"
-        force_status = run_unity(unity, ["-projectPath", str(project), "-executeMethod", "RiseOn.Sandbox.RiseOnAssetChecks.Run",
-                                 "-riseonAssetResult", str(asset_result), "-job-worker-count", "2"], force_log, args.timeout)
-        force_text = force_log.read_text(encoding="utf-8", errors="strict")
-        failures += asset_import.errors(force_text)
-        warnings += compiler_log.harness_warnings(force_text)
+        batch = json.loads((project / "batch-result.json").read_bytes())
+        probe = next((item for item in batch.get("operations", []) if item.get("name") == "pack-probe"), {})
+        asset_result = Path(probe.get("resultPath", output / "missing-assets.json"))
         loaded = json.loads(asset_result.read_bytes()) if asset_result.exists() else {}
-        compiled = force_status == 0 and loaded.get("ok") is True
+        compiled = batch.get("ok") is True and probe.get("ok") is True and loaded.get("ok") is True
+        _write(output / "assets.json", loaded)
+        _write(output / "batch-result.json", batch)
     lock = config.json_object((project / "Packages/packages-lock.json").read_bytes())
     _write(output / "lock.json", lock)
     for name, version in dependencies.items():
@@ -252,13 +262,13 @@ def _check(args):
 
 
 def check(args):
-    args._added_harness = None
+    args._added_harness = []
     try:
         return _check(args)
     finally:
-        if args._added_harness:
-            args._added_harness.unlink(missing_ok=True)
-            Path(str(args._added_harness) + ".meta").unlink(missing_ok=True)
+        for harness in args._added_harness:
+            harness.unlink(missing_ok=True)
+            Path(str(harness) + ".meta").unlink(missing_ok=True)
 
 
 def add_commands(commands):
