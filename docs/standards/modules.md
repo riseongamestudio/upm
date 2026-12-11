@@ -16,7 +16,7 @@ Tác giả cho module cắm vào điểm mở rộng của pack chính; lõi kh�
 
 Người dùng luôn thấy mục cấu hình module trên trang settings của pack chính, cạnh các setting liên quan; module không có trang riêng. Khi thiếu pack kia, mục này mờ, ghi rõ package và version cần có, kèm nút Install theo mẫu `PackAdapters` của Utils, như Ads với mediation. Khi pack kia sai major, trang báo cảnh báo trong Issues; module không tắt lặng lẽ. Tác giả chạy CI compile và test cả khi có lẫn khi không có pack kia.
 
-Tác giả tham khảo `Debug/Runtime/Tools/InputChecks/RiseOn.Debug.InputChecks.asmdef` cho `versionDefines`, `Ads/Core/Editor/MediationListDrawer.cs` và `Utils/Core/Editor/Utils/PackAdapters.cs` cho giao diện cài pack.
+Tác giả tham khảo `Debug/Runtime/Tools/InputChecks/RiseOn.Debug.InputChecks.asmdef` cho `versionDefines`, `Ads/Core/Editor/MediationListDrawer.cs` và `Utils/Core/Editor/Utility/PackAdapters.cs` cho giao diện cài pack.
 
 ## Pack riêng
 

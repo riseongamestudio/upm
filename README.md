@@ -11,18 +11,18 @@ Registry UPM tĩnh của RiseOn. Repo này chỉ dựng chỉ mục, không ch�
 | [Auth](https://github.com/riseongamestudio/Auth) | `com.riseon.auth` | `v<version>` |
 | [Audio](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio` | `com.riseon.audio/<version>` |
 | [Audio Scene](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio.scene` (đã ngừng phát hành riêng; dùng `com.riseon.audio`) | Tag lịch sử bất biến |
-| [Bootstrapper](https://github.com/riseongamestudio/Bootstrapper) | `com.riseon.bootstrapper` | `v<version>` |
+| [Bootstrapper](https://github.com/riseongamestudio/Bootstrap) | `com.riseon.bootstrap` | `v<version>` |
 | [Scene](https://github.com/riseongamestudio/Scene) | `com.riseon.scene` | `v<version>` |
-| [Friends](https://github.com/riseongamestudio/Friends) | `com.riseon.friends` | `v<version>` |
+| [Friends](https://github.com/riseongamestudio/Friend) | `com.riseon.friend` | `v<version>` |
 | [Leaderboard](https://github.com/riseongamestudio/Leaderboard) | `com.riseon.leaderboard` | `v<version>` |
 | [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |
 | [RemoteConfig](https://github.com/riseongamestudio/RemoteConfig) | `com.riseon.remoteconfig` | `v<version>` |
 | [Outline](https://github.com/riseongamestudio/Outline) | `com.riseon.outline` | `v<version>` |
-| [Notifications](https://github.com/riseongamestudio/Notifications) | `com.riseon.notifications` | `v<version>` |
+| [Notifications](https://github.com/riseongamestudio/Notification) | `com.riseon.notification` | `v<version>` |
 | [Data](https://github.com/riseongamestudio/Data/tree/main/Core) | `com.riseon.data` | `com.riseon.data/<version>` |
 | [Data.Cloud](https://github.com/riseongamestudio/Data/tree/main/Cloud) | `com.riseon.data.cloud` | `com.riseon.data.cloud/<version>` |
 | [Debug](https://github.com/riseongamestudio/Debug) | `com.riseon.debug` | `v<version>` |
-| [Utils Pause](https://github.com/riseongamestudio/Utils/tree/main/Pause) | `com.riseon.utils.pause` | `com.riseon.utils.pause/<version>` |
+| [Utils Pause](https://github.com/riseongamestudio/Utility/tree/main/Pause) | `com.riseon.utility.pause` | `com.riseon.utility.pause/<version>` |
 | [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 15 module ứng viên `com.google.firebase.*`, gồm Dynamic Links và Instance ID lịch sử; chỉ mirror version Google còn cho tải | Một Release cho mỗi version Firebase |
 | [AppsFlyerMirror](https://github.com/riseongamestudio/AppsFlyerMirror) | `appsflyer-unity-plugin` | Một Release cho mỗi version |
 
@@ -56,7 +56,7 @@ Thêm hai registry vào `Packages/manifest.json`, rồi khai báo gói theo vers
 ```
 
 ```json
-"com.riseon.utils": "1.0.13",
+"com.riseon.utility": "1.0.13",
 "com.google.firebase.analytics": "13.17.0",
 "appsflyer-unity-plugin": "7.0.41"
 ```
@@ -90,7 +90,7 @@ Người phát hành chỉ nhận hoàn tất `SERVED_VERIFIED` khi checksum/met
 | Repo | Tag |
 |---|---|
 | Một pack, ở gốc repo | `v<version>`, ví dụ `v1.0.2` |
-| Nhiều pack, mỗi pack một thư mục | `<tên gói>/<version>`, ví dụ `com.riseon.utils/1.0.13` |
+| Nhiều pack, mỗi pack một thư mục | `<tên gói>/<version>`, ví dụ `com.riseon.utility/1.0.13` |
 
 Người phát hành dùng Python 3.11+, Git, GitHub CLI đã đăng nhập và tooling UPM ở SHA đã duyệt; cài requirements theo [CONTRIBUTING](CONTRIBUTING.md). Người bảo trì pin `uses: riseongamestudio/upm/.github/workflows/pack-release.yml@<SHA>` và input `tooling-sha: <SHA>` cùng một revision. Workflow kiểm fingerprint, raw tag và tgz trước tạo Release hoặc upload. Repo caller cấp `contents: write`; secret tổ chức `UPM_INDEX_TOKEN` cho quyền Actions ghi trên UPM được truyền bằng `secrets: inherit` khi cần yêu cầu Index.
 
@@ -131,7 +131,7 @@ Người phát hành có thể giữ origin HTTPS, SSH chuẩn hoặc alias SSH 
 
 Tác giả tạo repo public trống trên GitHub rồi clone về máy; init chỉ ghi file local vào đích được chỉ định. Tác giả clone `riseongamestudio/PackageTemplate` riêng làm nguồn skeleton, chọn SHA đầy đủ của skeleton và SHA tooling đã duyệt. Init đọc Git blob tại SHA, dùng whitelist, giữ BOM/EOL/EOF của source và không sao chép `.meta`. Nguồn skeleton sai bytes bị chặn; tác giả chỉ dùng `--normalize-template` sau khi xem danh sách file cần chuẩn hóa trong dry-run.
 
-Authors write README, CHANGELOG, CONTRIBUTING, and package descriptions in English. Code and comments use American English. Init preserves the supplied `--description` and never guesses a translation.
+Tác giả viết README/CHANGELOG tiếng Việt; code, comment và `package.json.description` dùng tiếng Anh Mỹ. Init giữ nguyên `--description`, không tự dịch hay đoán ngôn ngữ.
 
 Init chép nguyên bytes `.gitignore` từ skeleton đã pin vào gốc repo, kể cả monorepo; thiếu file thì báo `E_INIT_TEMPLATE` trước khi ghi. Khi nâng tooling cho pack đã có, người bảo trì tự gộp quy tắc theo diff; launcher chỉ tải và kiểm bundle, không đồng bộ file template.
 
@@ -165,7 +165,7 @@ Người vận hành xem artifact `index-report` và [runbook](docs/troubleshoot
 Người chẩn đoán dùng Python 3.11+ và requirements đã pin, chạy doctor chỉ đọc từ clone UPM ở SHA đã duyệt; `--release-receipt` là receipt tải từ workflow, không phải credential:
 
 ```text
-python <clone-upm>/tools/riseon/doctor.py com.riseon.utils 2.1.0 --client-manifest <project>/Packages/manifest.json --release-receipt <report>/release-receipt.json
+python <clone-upm>/tools/riseon/doctor.py com.riseon.utility 2.1.0 --client-manifest <project>/Packages/manifest.json --release-receipt <report>/release-receipt.json
 ```
 
 Người kiểm có thể bỏ hai tùy chọn khi chưa có project/receipt. Doctor kiểm remote tag SHA/run, asset, packument và SHA-1/SHA-512 của dist; `--expected-sha` đối chiếu SHA đã duyệt và `--snapshot` đối chiếu toàn snapshot local với revision đang served. Doctor không ghi Git, asset, registry hoặc project; `--output` chỉ ghi report local theo đường dẫn người chạy chọn. Người vận hành dùng [bảng vai trò/quyền](docs/access.md) để chuyển lỗi đúng người.
@@ -175,3 +175,8 @@ Người kiểm có thể bỏ hai tùy chọn khi chưa có project/receipt. Do
 Mirror là repo đưa gói của hãng khác lên registry này, như FirebaseMirror. Tạo repo từ template [`riseongamestudio/MirrorTemplate`](https://github.com/riseongamestudio/MirrorTemplate) rồi làm theo README của template: workflow, bước gọi `Index` và phần tạo Release có sẵn, chỉ còn viết phần lấy danh sách version của hãng, rồi gửi mapping repo/package trong `sources.json` để registry maintainer duyệt theo [hợp đồng mirror](docs/mirrors.md).
 
 Thêm repo vào bảng nguồn ở đầu README này. Gói của hãng mới có scope mới (như `appsflyer-unity-plugin`) thì thêm scope đó vào `scopes` của registry RiseOn ở mục [Dùng trong project](#dùng-trong-project), và vào `Packages/manifest.json` của mọi game dùng gói; thiếu scope thì Unity không tìm gói ở registry này.
+
+
+## Singular-name migration
+
+The registry serves new singular package IDs for Utility, Serialization, Notification, Friend, Transition, Proposition, and Bootstrap. Existing plural packuments and versions remain available as retired history and resolve through the replacement mapping in `sources.json`; consumers should update manifests and namespaces together.

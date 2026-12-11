@@ -21,6 +21,12 @@ def call_cli(files, *arguments):
 
 
 class ValidatorRegressions(unittest.TestCase):
+    def test_r13_namespace_root_is_derived_for_new_package_ids(self):
+        invalid = good(name="com.riseon.other", namespace="RiseOn.Wrong")
+        self.assertIn("E_NAMESPACE", codes(invalid))
+        valid = good(name="com.riseon.analytics.appsflyer", namespace="RiseOn.Analytics.AppsFlyer")
+        self.assertNotIn("E_NAMESPACE", codes(valid))
+
     def test_r04_newlines_pending_version_and_date(self):
         for newline in ['\n', '\r\n']:
             for heading, release, valid in [('Unreleased', False, True), ('Unreleased', True, False),

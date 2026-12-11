@@ -12,7 +12,7 @@ from test_tooling import good, codes, tgz
 
 class AssetImportTests(unittest.TestCase):
     def test_concatenated_curl_transport_error_is_not_an_import_failure(self):
-        importing = "Start importing Packages/com.riseon.bootstrapper/Runtime/Loading/BootLoading.prefab using Guid(c733a4ba442a10e40b628d76df8a545d) (PrefabImporter)"
+        importing = "Start importing Packages/com.riseon.bootstrap/Runtime/Loading/BootLoading.prefab using Guid(c733a4ba442a10e40b628d76df8a545d) (PrefabImporter)"
         curl = "Curl error 7: Failed to connect to config.uca.cloud.unity3d.com port 443 after 2253 ms: Could not connect to server"
         for trace in (importing, "Start importing Packages/foo.uss (StyleSheetImporter)",
                       "Start importing Packages/foo.uxml (UXMLImporter)"):

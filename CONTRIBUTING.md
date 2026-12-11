@@ -41,8 +41,8 @@ python3 <clone-upm>/tools/riseon/cli.py check --root <repo-pack> --all --ref HEA
 Người chạy kiểm giữ report ngoài mọi repo/package; không thêm meta hay đưa report vào archive.
 
 5. Tác giả tạo [sandbox mới](docs/sandbox.md), kiểm không Odin và có Odin. Người sửa UI bổ sung ảnh/thao tác theo checklist; người sửa native bổ sung build/thiết bị đúng mục tiêu. Reviewer không suy từ lint hoặc compile sang kết luận UI/native đã đạt.
-6. Authors record changes in the `[Unreleased]` section of the English CHANGELOG with a natural sentence describing the change and impact. Group user migration instructions under “Upgrade” when needed; do not put internal byte/tooling details in a pack CHANGELOG unless users observe the difference. See the documentation standard; do not rewrite released entries for style. Public API or serialized-data changes include upgrade steps, type/GUID, field keys, and prefab override `propertyPath`; use the highest required package version. Byte-only implementation work does not raise the package version.
-7. Reviewers check concept/interface/base/`Concretes` layout, `SetupEditor`/`Reset`, inheritance hooks, and symmetric API families against the code standard; check the English `package.json.description`, English GitHub About, and functional topics without dependency names against the documentation standard. Reviewers check public/protected APIs against consumers and extension contracts, error/SDK-code tables, data readers/writers, value-preserving migration, and idempotence. `R_*` is review evidence, not proof of a machine-detected violation.
+6. Tác giả ghi thay đổi trong `[Unreleased]` của CHANGELOG tiếng Việt bằng câu tự nhiên nêu thay đổi và tác động, không lặp chủ ngữ mỗi dòng. Gom chỉ dẫn vào mục “Nâng cấp” khi cần; không đưa chi tiết bytes/tooling nội bộ vào CHANGELOG pack nếu người cài không nhận khác biệt. Xem [chuẩn CHANGELOG](docs/standards/documentation.md); không sửa các bản đã phát hành chỉ để đổi cách viết. Người đổi public API hay serialized data ghi cách nâng cấp, type/GUID, field key và prefab override `propertyPath`; mức version lấy cao nhất trong package. Người sửa bytes không tăng version tại bước triển khai.
+7. Reviewer kiểm bố cục khái niệm/interface/base/`Concretes`, `SetupEditor`/`Reset`, hook kế thừa và họ API đối xứng theo [chuẩn code](docs/standards/code.md#bố-cục-và-điểm-mở-rộng); kiểm `package.json.description` tiếng Anh Mỹ, About tiếng Việt và topic chức năng không kể dependency theo [chuẩn tài liệu](docs/standards/documentation.md). Reviewer kiểm public/protected API theo consumer và hợp đồng mở rộng, bảng điểm lỗi/mã SDK, bên đọc/ghi dữ liệu, migration giữ giá trị và idempotence. `R_*` là bằng chứng cần review, không phải máy đã chứng minh vi phạm.
 8. Người tạo commit stage chính xác file thuộc nhóm việc, dùng `+Add`, `-Remove` hoặc `~` theo repo và đúng tên sản phẩm. Mỗi package một commit, gồm file sinh cần thiết; không rewrite lịch sử của người khác. Mặc định không thêm dòng `Co-Authored-By`. Chỉ dẫn trực tiếp của chủ dự án cho một tác vụ có thể yêu cầu trailer cụ thể và chỉ ghi đè mặc định trong phạm vi tác vụ đó; không áp ngoại lệ sang commit khác hoặc viết lại lịch sử.
 
 ## Kiểm tooling
@@ -61,14 +61,7 @@ Người sửa bộ đọc nguồn hoặc reusable workflow giữ fixture `test_
 
 Bộ tooling cung cấp validator/harness, init và publisher. Người phát hành dùng [init/release CLI](README.md#phát-hành-pack-của-riseon); publisher gọi cùng validator cho **raw tag và tgz cuối trước create/upload**; người bảo trì index nhập `semver.parse`, `semver.version_order`, `semver.asset_identity` từ module chung. Người bảo trì index kiểm tích hợp parser và consumer contract trước khi coi toàn bộ pipeline hoàn chỉnh; publisher không chứng minh Index/Pages đã chạy.
 
-## Repository metadata
 
-Pack manifests are the source of truth for the public repository description, topics, and homepage. Validate or apply the projection with:
+## Singular package naming
 
-```text
-python tools/riseon/cli.py repo-meta --check --repo <RepoName>
-python tools/riseon/cli.py repo-meta --apply --repo <RepoName>
-python tools/riseon/cli.py repo-meta --check --all
-```
-
-`package.json.description` must be a non-empty English sentence and `keywords` must contain lowercase domain terms. Topics always include `unity` and `upm`; `openupm` and its homepage are used only when the package is present in the OpenUPM registry. README, CHANGELOG, and CONTRIBUTING are English documentation for pack users and maintainers. Use `--local --root <checkout>` only for an explicit single-repository worktree check; the default reads the repository's remote default branch.
+New RiseOn package IDs, repository names, namespaces, and assembly names use singular nouns. The only intentional exceptions are `ads` and grammatical names such as `analytics`. The static entry point that exposes `Boot` is named by concatenating the package segments after `com.riseon.` in PascalCase and appending `Sdk`; do not shorten or reorder segments. Retired plural IDs are never reused, and a breaking rename requires a major version and a changelog migration note.
