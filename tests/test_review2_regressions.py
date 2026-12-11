@@ -173,7 +173,7 @@ class SandboxPlatformRegressions(unittest.TestCase):
                 else:
                     expected += ['RiseOn.Consent.Platforms.' + ('IOS' if target == 'iOS' else target)]
                 for missing in [None, *expected]:
-                    def run(unity, project_path, steps, log, timeout):
+                    def run(unity, project_path, steps, log, timeout, **options):
                         Path(log).write_bytes(b"Import completed successfully\n")
                         compile_step = next(step for step in steps if step["kind"] == "compile")
                         self.assertEqual(compile_step["target"], target)

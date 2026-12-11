@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using UnityEditor;
@@ -125,9 +126,24 @@ namespace RiseOn.Sandbox {
             if (state == null || state.waiting || EditorApplication.isCompiling || EditorApplication.isUpdating ||
                 EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.timeSinceStartup < resumeAfter) return;
             if (state.report.operations.Length == state.plan.operations.Length ||
-                state.report.operations.Any(result => !result.ok)) {
+                state.report.operations.Any(result => !result.ok && result.kind != "editmode" && result.kind != "playmode")) {
+                var discovered = new HashSet<string>(state.report.operations
+                    .Where(result => result.kind == "editmode" || result.kind == "playmode")
+                    .SelectMany(result => result.compiledTestAssemblies ?? Array.Empty<string>()), StringComparer.Ordinal);
+                var missingTests = (state.plan.expectedTestAssemblies ?? Array.Empty<string>())
+                    .Where(name => !discovered.Contains(name)).ToArray();
+                var executed = new HashSet<string>(state.report.operations
+                    .Where(result => result.ok && result.passed > 0)
+                    .SelectMany(result => result.testAssemblies ?? Array.Empty<string>()), StringComparer.Ordinal);
+                var emptyPackages = (state.plan.expectedTestPackages ?? Array.Empty<TestPackage>())
+                    .Where(package => !(package.assemblies ?? Array.Empty<string>()).Any(executed.Contains))
+                    .Select(package => package.name).ToArray();
                 state.report.ok = state.report.operations.Length == state.plan.operations.Length &&
-                                  state.report.operations.All(result => result.ok);
+                                  state.report.operations.All(result => result.ok) && missingTests.Length == 0 && emptyPackages.Length == 0;
+                if (missingTests.Length != 0)
+                    state.report.error = "Package test assemblies did not compile: " + String.Join(", ", missingTests);
+                if (emptyPackages.Length != 0)
+                    state.report.error = "Packages with test asmdefs yielded zero passing tests: " + String.Join(", ", emptyPackages);
                 Save();
                 SessionState.EraseString(SessionKey);
                 EditorApplication.update -= Advance;
@@ -136,7 +152,8 @@ namespace RiseOn.Sandbox {
             }
             var operation = state.plan.operations[state.report.operations.Length];
             state.started = EditorApplication.timeSinceStartup;
-            var result = new OperationResult { name = operation.name, kind = operation.kind, target = operation.target };
+            var result = new OperationResult { name = operation.name, kind = operation.kind, target = operation.target,
+                                               testAssemblies = operation.testAssemblies, testNames = operation.testNames };
             try {
                 switch (operation.kind) {
                     case "import":
@@ -155,7 +172,7 @@ namespace RiseOn.Sandbox {
                     case "playmode":
                         state.waiting = true;
                         Save();
-                        TestDriver("Run", new object[] { operation.kind, operation.testAssemblies, operation.testNames });
+                        TestDriver("Run", new object[] { operation.kind, operation.testAssemblies, operation.testNames, operation.packageTestAssemblies });
                         return;
                     case "pack-probe":
                         var methodName = String.IsNullOrEmpty(operation.method) ? "RiseOn.Sandbox.RiseOnAssetChecks.Check" : operation.method;
@@ -200,14 +217,41 @@ namespace RiseOn.Sandbox {
             return state.plan.resultPath + "." + state.plan.operations[state.report.operations.Length].kind + ".xml";
         }
 
-        public static void FinishTests(int passed, int failed, int inconclusive, string message) {
+        public static string[] ActiveTestAssemblies() { return state.activeTestAssemblies; }
+
+        public static void BeginTests(string[] assemblies, string[] discovered) {
+            state.activeTestAssemblies = assemblies ?? Array.Empty<string>();
+            state.compiledTestAssemblies = discovered ?? Array.Empty<string>();
+            Save();
+        }
+
+        public static void SkipTests(string[] discovered) {
+            var operation = state.plan.operations[state.report.operations.Length];
+            Complete(new OperationResult { name = operation.name, kind = operation.kind,
+                ok = true, empty = true, passed = 0, failed = 0,
+                testAssemblies = Array.Empty<string>(), compiledTestAssemblies = discovered ?? Array.Empty<string>(), testNames = operation.testNames });
+        }
+
+        public static void FinishTests(int passed, int failed, int inconclusive, string message, string assemblyError) {
             if (state == null || !state.waiting) throw new InvalidOperationException("Unexpected test callback");
             var operation = state.plan.operations[state.report.operations.Length];
             Complete(new OperationResult {
                 name = operation.name, kind = operation.kind, resultPath = TestResultPath(),
-                ok = failed == 0 && inconclusive == 0 && passed > 0 && File.Exists(TestResultPath()),
+                testAssemblies = state.activeTestAssemblies, testNames = operation.testNames,
+                compiledTestAssemblies = state.compiledTestAssemblies,
+                ok = failed == 0 && inconclusive == 0 && passed > 0 && assemblyError == null && File.Exists(TestResultPath()),
                 passed = passed, failed = failed,
-                error = passed == 0 ? "Requested test phase ran no passing tests" : message
+                error = assemblyError ?? (passed == 0 ? "Requested test phase ran no passing tests" : message)
+            });
+        }
+
+        public static void FailTests(string message) {
+            if (state == null || !state.waiting) throw new InvalidOperationException("Unexpected test callback");
+            var operation = state.plan.operations[state.report.operations.Length];
+            Complete(new OperationResult {
+                name = operation.name, kind = operation.kind,
+                testAssemblies = Array.Empty<string>(), compiledTestAssemblies = Array.Empty<string>(), testNames = operation.testNames,
+                ok = false, failed = 1, error = message
             });
         }
 
@@ -258,23 +302,35 @@ namespace RiseOn.Sandbox {
         private sealed class BatchPlan {
             public string planId;
             public string resultPath;
+            public string[] expectedTestAssemblies = Array.Empty<string>();
+            public TestPackage[] expectedTestPackages = Array.Empty<TestPackage>();
             public Operation[] operations = Array.Empty<Operation>();
+        }
+
+        [Serializable]
+        private sealed class TestPackage {
+            public string name;
+            public string[] assemblies;
         }
 
         [Serializable]
         private sealed class Operation {
             public string name, kind, target, method;
             public string[] expectedAssemblies;
-            public string[] testAssemblies, testNames;
+            public string[] testAssemblies, testNames, packageTestAssemblies;
         }
 
         [Serializable]
         private sealed class OperationResult {
             public string name, kind, target, error, resultPath;
             public bool ok;
+            public bool empty;
             public int passed, failed;
             public double seconds;
             public string[] assemblies = Array.Empty<string>();
+            public string[] testAssemblies = Array.Empty<string>();
+            public string[] compiledTestAssemblies = Array.Empty<string>();
+            public string[] testNames = Array.Empty<string>();
         }
 
         [Serializable]
@@ -282,6 +338,8 @@ namespace RiseOn.Sandbox {
             public BatchPlan plan;
             public string statePath;
             public bool waiting;
+            public string[] activeTestAssemblies = Array.Empty<string>();
+            public string[] compiledTestAssemblies = Array.Empty<string>();
             public double started;
             public BatchResult report = new BatchResult();
         }
@@ -290,6 +348,7 @@ namespace RiseOn.Sandbox {
         private sealed class BatchResult {
             public string planId;
             public bool ok;
+            public string error;
             public OperationResult[] operations = Array.Empty<OperationResult>();
             public Result[] targets = Array.Empty<Result>();
         }

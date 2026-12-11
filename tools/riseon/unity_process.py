@@ -50,7 +50,8 @@ def read_version(unity):
     return code, log.read_text(encoding="utf-8", errors="replace") if log.exists() else "", log
 
 
-def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.RiseOnPackChecks.RunBatch", env=None, cwd=None, launcher=None):
+def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.RiseOnPackChecks.RunBatch", env=None, cwd=None, launcher=None,
+              expected_test_packages=None):
     """Run a declared Unity gate plan in one owned Editor lifetime.
 
     ``steps`` is a JSON-safe list describing import, compile, test and pack
@@ -65,7 +66,7 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
     for step in steps:
         if not isinstance(step, dict):
             raise ValueError("Every batched Unity operation must be an object")
-        if set(step) - {"name", "kind", "target", "expectedAssemblies", "method", "testAssemblies", "testNames"}:
+        if set(step) - {"name", "kind", "target", "expectedAssemblies", "method", "testAssemblies", "testNames", "packageTestAssemblies"}:
             raise ValueError("Unknown batched Unity operation field")
         kind = str(step.get("kind", "")).lower()
         if kind not in supported:
@@ -74,7 +75,7 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
         if not isinstance(name, str) or not name:
             raise ValueError("Every batched Unity operation needs a name")
         operation = {"name": name, "kind": kind}
-        for key in ("testAssemblies", "testNames"):
+        for key in ("testAssemblies", "testNames", "packageTestAssemblies"):
             if key in step and (not isinstance(step[key], list) or not step[key] or
                                 any(not isinstance(item, str) or not item for item in step[key])):
                 raise ValueError("Test filters must be nonempty string arrays")
@@ -84,7 +85,7 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
                                   not isinstance(step.get("expectedAssemblies"), list) or not step["expectedAssemblies"] or
                                   any(not isinstance(item, str) or not item for item in step["expectedAssemblies"])):
             raise ValueError("Compile requires a supported target and nonempty expectedAssemblies")
-        for key in ("target", "expectedAssemblies", "method", "testAssemblies", "testNames"):
+        for key in ("target", "expectedAssemblies", "method", "testAssemblies", "testNames", "packageTestAssemblies"):
             if key in step:
                 operation[key] = step[key]
         operations.append(operation)
@@ -95,14 +96,32 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
     session.mkdir(parents=True)
     plan = session / "plan.json"
     result_path = session / "result.json"
+    test_packages = expected_test_packages if expected_test_packages is not None else []
+    if not isinstance(test_packages, list) or any(
+            not isinstance(item, dict) or not isinstance(item.get("name"), str) or
+            not isinstance(item.get("assemblies"), list) or not item["assemblies"] or
+            any(not isinstance(name, str) or not name for name in item["assemblies"])
+            for item in test_packages):
+        raise ValueError("Expected test packages must declare their assembly names")
+    declared = {name for package in test_packages for name in package["assemblies"]}
+    expected_test_names = declared
     value = {"schemaVersion": 2, "planId": plan_id, "project": str(Path(project)),
+             "expectedTestAssemblies": sorted(declared), "expectedTestPackages": test_packages,
              "resultPath": str(result_path), "operations": operations}
+    automatic = [item for item in operations if item.get("packageTestAssemblies")]
+    if automatic and (not declared or any(set(item["packageTestAssemblies"]) != declared or
+                                          "testNames" in item or "testAssemblies" in item for item in automatic)):
+        raise ValueError("Package tests require the complete declared package assembly set without name filters")
     _write(plan, value)
     _write(log.parent / (log.stem + ".batch-plan.json"), value)
     published_result = Path(project) / "batch-result.json"
     published_result.unlink(missing_ok=True)
     host_target = {"win32": "win64", "darwin": "osxuniversal", "linux": "linux64"}[sys.platform]
-    arguments = ["-batchmode", "-nographics", "-projectPath", str(project), "-buildTarget", host_target,
+    # A package test assembly is the authority for whether graphics are
+    # exercised.  Disabling the graphics device globally makes valid Odin/UI
+    # tests fail before their assertions.  Windows still runs on the private
+    # HiddenDesk; POSIX batchmode remains non-interactive without a window.
+    arguments = ["-batchmode", "-projectPath", str(project), "-buildTarget", host_target,
                  "-standaloneBuildSubtarget", "Player",
                  "-job-worker-count", "2", "-executeMethod", method, "-riseonBatchPlan", str(plan)]
     runner = launcher or run_unity
@@ -134,10 +153,30 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
         assemblies_complete = all(isinstance(results.get(item["name"], {}).get("assemblies"), list) and
             set(item["expectedAssemblies"]).issubset({Path(name).name.removesuffix(".dll") for name in results[item["name"]]["assemblies"] if isinstance(name, str)})
             for item in operations if item["kind"] == "compile")
-        tests_complete = all(isinstance(results.get(item["name"], {}).get("passed"), int) and
-                            results[item["name"]]["passed"] > 0 and results[item["name"]].get("failed") == 0
-                            for item in operations if item["kind"] in {"editmode", "playmode"})
-        if missing or failed or not identities or not assemblies_complete or not tests_complete or len(results) != len(rows) or len(rows) != len(operations) or result.get("planId") != plan_id or result.get("ok") is not True:
+        test_rows = [results.get(item["name"], {}) for item in operations
+                     if item["kind"] in {"editmode", "playmode"}]
+        test_operations = [item for item in operations if item["kind"] in {"editmode", "playmode"}]
+        tests_complete = all(
+            isinstance(row.get("passed"), int) and row.get("failed") == 0 and
+            isinstance(row.get("testAssemblies"), list) and
+            isinstance(row.get("compiledTestAssemblies"), list) and
+            ((operation.get("packageTestAssemblies") and row.get("empty") is True and row.get("passed") == 0 and not row["testAssemblies"]) or
+             (row.get("empty") is not True and row.get("passed") > 0 and bool(row["testAssemblies"])))
+            for operation, row in zip(test_operations, test_rows))
+        tests_ran = any(row.get("empty") is not True and row.get("passed", 0) > 0 for row in test_rows)
+        discovered_tests = {name for item in rows if isinstance(item, dict)
+                            and item.get("kind") in {"editmode", "playmode"}
+                            for name in item.get("compiledTestAssemblies", []) if isinstance(name, str)}
+        executed_tests = {name for row in test_rows if row.get("passed", 0) > 0 and row.get("ok") is True
+                          for name in row.get("testAssemblies", []) if isinstance(name, str)}
+        expected_tests = expected_test_names
+        if (missing or failed or not identities or not assemblies_complete or not tests_complete or
+                (expected_test_names and not tests_ran) or
+                not expected_tests.issubset(discovered_tests) or
+                any(not executed_tests.intersection(package["assemblies"]) for package in test_packages) or
+                len(results) != len(rows) or
+                len(rows) != len(operations) or result.get("planId") != plan_id or
+                result.get("ok") is not True):
             raise ValueError("Unity batch receipt is incomplete or failed: missing=" + repr(missing) + ", failed=" + repr(failed))
     return code
 

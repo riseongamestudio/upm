@@ -179,12 +179,9 @@ def validate(files, repository, folder, name, version, tag, *, archive=False, re
 
 
 def package_files(files, folder):
+    from . import package_export
     prefix = "" if folder == "." else folder + "/"
-    excluded = {"tools", "tests", "riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md"}
-    return {p[len(prefix):]: data for p, data in files.items() if p.startswith(prefix)
-            and not p[len(prefix):].split("/")[0].startswith(".")
-            and p[len(prefix):].split("/")[0] not in excluded
-            and p[len(prefix):].removesuffix(".meta") not in excluded}
+    return {p[len(prefix):]: data for p, data in package_export.files(files, folder).items()}
 
 
 def export_package(root, ref, files, folder):

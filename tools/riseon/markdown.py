@@ -65,14 +65,19 @@ class Document:
     anchors: set[str] = field(default_factory=set)
 
 
-def parse(text):
-    """Read links, heading text and anchors without interpreting Markdown ourselves."""
+def tokenize(text):
+    """Return CommonMark tokens with source locations on links and images."""
     parser = MarkdownIt("commonmark").enable("table").enable("strikethrough")
     parser.core.ruler.at("inline", _inline)
     parser.inline.ruler.at("link", _located(link, "link_open"))
     parser.inline.ruler.at("image", _located(image, "image"))
     parser.inline.ruler.at("autolink", _located(autolink, "link_open"))
-    tokens = parser.parse(text)
+    return parser.parse(text)
+
+
+def parse(text):
+    """Read links, heading text and anchors without interpreting Markdown ourselves."""
+    tokens = tokenize(text)
     document, slugger, html = Document(), GithubSlugger(), _HtmlAnchors()
     # github-slugger is the Python port of Flet/github-slugger (ISC).
     # Sources and GitHub's section-link rules: docs/standards/documentation.md.

@@ -19,6 +19,7 @@ from pathlib import Path, PurePosixPath
 
 from .git_process import run_git
 from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, prose_encoding, semver
+from . import markdown_structure, package_export
 
 VIETNAMESE_MARKS = prose_encoding.VIETNAMESE_MARKS
 
@@ -416,6 +417,8 @@ def _docs(files, prefix, manifest, repository, folder, report):
     path = prefix + "README.md"
     text = _text(files, path, report)
     readme = markdown.parse(text)
+    for line, message in markdown_structure.errors(text):
+        report.add("E_DOC_STRUCTURE", path, message, line=line)
     sections = ["Contents", "Requirements", "Installation", "Overview", "Quick start", "Components", "Change log", "License"]
     for section in sections:
         if section.casefold() not in {heading.casefold() for heading in readme.headings}:
@@ -460,9 +463,10 @@ def _docs(files, prefix, manifest, repository, folder, report):
     if "MIT" not in license_text or "RiseOn Game Studio" not in license_text:
         report.add("E_LICENSE", prefix + "LICENSE.md", "Expected MIT license for RiseOn Game Studio")
     documents = {path: readme}
-    directories = {str(parent) for name in files for parent in PurePosixPath(name).parents}
+    exported = package_export.files(files, str(PurePosixPath(prefix.rstrip("/"))) if prefix else ".")
+    directories = {str(parent) for name in exported for parent in PurePosixPath(name).parents}
     for doc_path, data in files.items():
-        if not doc_path.startswith(prefix) or not doc_path.endswith(".md"):
+        if doc_path not in exported or not doc_path.endswith(".md"):
             continue
         try:
             doc = data.decode("utf-8-sig")
@@ -480,10 +484,10 @@ def _docs(files, prefix, manifest, repository, folder, report):
             display = urllib.parse.unquote(target)
             dest = str(PurePosixPath(doc_path).parent / relative) if relative else doc_path
             dest = os.path.normpath(dest).replace("\\", "/")
-            if dest not in files and dest not in directories:
+            if dest not in exported and dest not in directories:
                 report.add("E_DOC_LINK", doc_path, f"Missing relative link: {display}", line=line)
-            elif fragment and dest in files and dest.endswith(".md"):
-                destination = files[dest].decode("utf-8-sig", errors="replace")
+            elif fragment and dest in exported and dest.endswith(".md"):
+                destination = exported[dest].decode("utf-8-sig", errors="replace")
                 if dest not in documents:
                     documents[dest] = markdown.parse(destination)
                 if fragment not in documents[dest].anchors:
@@ -751,6 +755,33 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
     if pack and selected == 0:
         report.add("E_PACKAGE_LAYOUT", "package.json", f"Selected package not found: {pack}")
     if profile == "riseon":
+        language_exceptions = {}
+        for manifest_path, manifest in discovered:
+            if not isinstance(manifest, dict) or "languageExceptions" not in manifest:
+                continue
+            entries = manifest["languageExceptions"]
+            prefix = manifest_path[:-len("package.json")]
+            if not isinstance(entries, list):
+                report.add("E_LANGUAGE_EXCEPTION", manifest_path, "languageExceptions must be complete lines")
+                continue
+            for entry in entries:
+                if (not isinstance(entry, str) or len(entry.strip()) < 12 or
+                        "\n" in entry or "\r" in entry):
+                    report.add("E_LANGUAGE_EXCEPTION", manifest_path, "Exception must be one complete line of at least 12 characters")
+                    continue
+                matches = []
+                for path, data in files.items():
+                    leaf = PurePosixPath(path).name.lower()
+                    if not path.startswith(prefix) or not (leaf in {"changelog.md", "contributing.md"} or
+                            (leaf.startswith("readme") and leaf.endswith(".md"))):
+                        continue
+                    matches.extend((path, line) for line, text in enumerate(data.decode("utf-8-sig", errors="replace").splitlines(), 1)
+                                   if text == entry)
+                if not matches:
+                    report.add("E_LANGUAGE_EXCEPTION", manifest_path, "Exception does not occur verbatim as a complete reader-facing line")
+                for path, line in matches:
+                    language_exceptions.setdefault(path, set()).add(line)
+                    report.add("R_LANGUAGE_EXCEPTION", path, "Applied complete-line language exception", "review", line=line)
         for path, data in files.items():
             leaf = PurePosixPath(path).name.lower()
             reader_facing = (leaf == "changelog.md" or leaf == "contributing.md" or
@@ -759,7 +790,8 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                 text = data.decode("utf-8-sig", errors="replace")
                 if reader_facing:
                     for line in sorted(set(prose_encoding.markdown_lines(text, VIETNAMESE_MARKS))):
-                        report.add("E_LANGUAGE", path, "Reader-facing Markdown must be English", line=line)
+                        if line not in language_exceptions.get(path, set()):
+                            report.add("E_LANGUAGE", path, "Reader-facing Markdown must be English", line=line)
                 lines = prose_encoding.markdown_lines(text)
             elif path.lower().endswith(".cs"):
                 lines = prose_encoding.csharp_lines(data)

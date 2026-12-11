@@ -190,7 +190,7 @@ class SandboxRegressions(unittest.TestCase):
                 required = sandbox.required_assemblies(inventory, target)
                 for missing in required + [None]:
                     actual = [name + ('.dll' if target != 'Editor' else '') for name in required if name != missing] + ['Unity.Mathematics.dll']
-                    def run(unity, project_path, steps, log, timeout):
+                    def run(unity, project_path, steps, log, timeout, **options):
                         Path(log).write_bytes(b"Import completed successfully\n")
                         (project / "batch-result.json").write_bytes(encoded({
                             "ok": True, "operations": [dict(step, ok=True) for step in steps],

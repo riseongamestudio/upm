@@ -1,5 +1,9 @@
 # Tài liệu — revision 1
 
+Maintainers keep each canonical README section nonempty, place package dependency lists and tables under Requirements, and keep Contents links in heading order. Relative links and anchors resolve against the exported package, including Git `export-ignore` and package-root `.npmignore` rules. Use absolute GitHub URLs for repository-only documents such as CONTRIBUTING and excluded generator sources.
+
+Package authors may declare `languageExceptions` as an array of complete lines in `package.json`. Each entry must contain at least 12 characters and occur verbatim as a complete line in that package's reader-facing Markdown. Invalid or unused entries fail with `E_LANGUAGE_EXCEPTION`; every applied exception produces a file-and-line review diagnostic. Other lines still pass through the English-language gate.
+
 Authors write README and CHANGELOG in English; code, comments, and `package.json.description` use American English. Reviewers check that documentation identifies its audience and action from headings or context without a fixed sentence prefix. README describes current code and uses generic integration examples. Behavior history and migration belong in CHANGELOG, not README or tooltips. Child README files keep only contracts, traps, and decisions that cannot be inferred from code and link to the main README; they do not mention a game, prefab, class, or game commit.
 
 Maintainers write the GitHub About description in English, set platform topics `unity` and `upm` plus real functional topics, and do not use dependency names such as `odin-inspector` as topics. `openupm` and an OpenUPM homepage are used only after an API lookup confirms registration.

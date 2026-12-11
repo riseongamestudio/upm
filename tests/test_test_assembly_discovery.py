@@ -1,0 +1,149 @@
+"""Package declarations and semantic Unity test discovery must agree."""
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+import json
+
+from tools.riseon import sandbox, unity_process
+from riseon.dotnet_process import dotnet_env
+from tooling_test_support import guard_user_wide_state
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class TestAssemblyDiscoveryTests(unittest.TestCase):
+    def test_all_release_packages_declare_assemblies_without_guessing_modes(self):
+        self.assertEqual(sandbox.test_assemblies([
+            {"testAssemblies": ["Unconventional.Name", "Shared"]},
+            {"testAssemblies": ["Other.Tests", "Shared"]},
+        ]), ["Other.Tests", "Shared", "Unconventional.Name"])
+        with self.assertRaises(ValueError):
+            sandbox.test_assemblies([{"testAssemblies": {"EditMode": []}}])
+
+    def test_zero_package_tests_cannot_be_hidden_by_other_packages_or_placeholders(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            steps = [{"name": mode, "kind": mode, "packageTestAssemblies": ["Pack.Tests", "Other.Tests"]}
+                     for mode in ("editmode", "playmode")]
+            def launch(*args):
+                plan = json.loads((root / "gate.batch-plan.json").read_bytes())
+                rows = [dict(step, ok=True, passed=1, failed=0, testAssemblies=["Other.Tests"], compiledTestAssemblies=["Pack.Tests", "Other.Tests"])
+                        for step in steps]
+                Path(plan["resultPath"]).write_text(json.dumps(dict(ok=True, planId=plan["planId"], operations=rows)))
+                return 0
+            with self.assertRaisesRegex(ValueError, "incomplete or failed"):
+                unity_process.run_batch(Path("Unity"), root, steps, root / "gate.log", 30, launcher=launch,
+                    expected_test_packages=[{"name": "com.riseon.pack", "assemblies": ["Pack.Tests"]},
+                                            {"name": "com.riseon.other", "assemblies": ["Other.Tests"]}])
+
+    def test_standalone_requested_tests_cannot_return_an_empty_phase(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            step = {"name": "tests", "kind": "editmode"}
+            def launch(*args):
+                plan = json.loads((root / "gate.batch-plan.json").read_bytes())
+                row = dict(step, ok=True, empty=True, passed=0, failed=0,
+                           testAssemblies=[], compiledTestAssemblies=[])
+                Path(plan["resultPath"]).write_text(json.dumps(dict(ok=True, planId=plan["planId"], operations=[row])))
+                return 0
+            with self.assertRaisesRegex(ValueError, "incomplete or failed"):
+                unity_process.run_batch(Path("Unity"), root, [step], root / "gate.log", 30, launcher=launch)
+
+    @unittest.skipUnless(os.environ.get("RISEON_ANALYZER_DOTNET"), "Pinned SDK integration")
+    def test_semantic_discovery_rejects_zero_and_missing_package_tests(self):
+        guard_user_wide_state(self)
+        with tempfile.TemporaryDirectory(prefix="riseon-package-tests-") as temporary:
+            root = Path(temporary)
+            (root / "Adapter.cs").write_bytes((ROOT / "sandbox/Editor/RiseOnBatchTests.cs").read_bytes())
+            (root / "Probe.cs").write_text(PROGRAM, encoding="utf-8")
+            (root / "global.json").write_text('{"sdk":{"version":"8.0.408","rollForward":"disable"}}', encoding="utf-8")
+            (root / "Probe.csproj").write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><OutputType>Exe</OutputType></PropertyGroup></Project>', encoding="utf-8")
+            dotnet = os.environ["RISEON_ANALYZER_DOTNET"]
+            env = dotnet_env(DOTNET_CLI_HOME=str(root / "home"))
+            for command in ([dotnet, "build", "--nologo", "--disable-build-servers"],
+                            [dotnet, str(root / "bin/Debug/net8.0/Probe.dll")]):
+                run = subprocess.run(command, cwd=root, env=env, capture_output=True, timeout=120)
+                self.assertEqual(run.returncode, 0, (run.stdout + run.stderr).decode(errors="replace"))
+
+
+PROGRAM = r'''
+using System;
+using System.Collections.Generic;
+using UnityEditor.TestTools.TestRunner.Api;
+namespace UnityEditor.Compilation {
+    public enum AssembliesType { Editor }
+    public class Assembly { public string name; }
+    public static class CompilationPipeline {
+        public static Assembly[] GetAssemblies(AssembliesType type) => new[]{new Assembly { name="Odd.Name" }};
+    }
+}
+namespace UnityEngine {
+    public class ScriptableObject { public static T CreateInstance<T>() where T : new() => new T(); }
+}
+namespace UnityEditor.TestTools.TestRunner.Api {
+    [Flags] public enum TestMode { EditMode = 1, PlayMode = 2 }
+    public interface ITestAdaptor {
+        string Name { get; } bool IsTestAssembly { get; } TestMode TestMode { get; }
+        int TestCaseCount { get; } bool HasChildren { get; } IEnumerable<ITestAdaptor> Children { get; }
+    }
+    public interface ITestResultAdaptor {
+        ITestAdaptor Test { get; } int PassCount { get; } int FailCount { get; } int InconclusiveCount { get; }
+        string Message { get; } bool HasChildren { get; } IEnumerable<ITestResultAdaptor> Children { get; }
+    }
+    public interface ICallbacks {
+        void RunStarted(ITestAdaptor test); void TestStarted(ITestAdaptor test);
+        void TestFinished(ITestResultAdaptor result); void RunFinished(ITestResultAdaptor result);
+    }
+    public class Filter { public TestMode testMode; public string[] assemblyNames, testNames; }
+    public class ExecutionSettings { public Filter filter; public ExecutionSettings(Filter f) { filter = f; } }
+    public class Node : ITestAdaptor {
+        public string Name { get; set; } public bool IsTestAssembly { get; set; } = true;
+        public TestMode TestMode { get; set; } = TestMode.EditMode;
+        public int TestCaseCount { get; set; } = 1;
+        public bool HasChildren => false;
+        public IEnumerable<ITestAdaptor> Children => Array.Empty<ITestAdaptor>();
+    }
+    public class TestRunnerApi {
+        public static ITestAdaptor Root;
+        public static string[] Executed;
+        public void RegisterCallbacks(ICallbacks callback) { }
+        public void RetrieveTestList(TestMode mode, Action<ITestAdaptor> callback) { callback(Root); }
+        public void Execute(ExecutionSettings settings) { Executed = settings.filter.assemblyNames; }
+        public static void SaveResultToFile(ITestResultAdaptor result, string path) { }
+    }
+}
+namespace RiseOn.Sandbox {
+    public static class RiseOnPackChecks {
+        public static string Error; public static bool Empty; public static string[] Active;
+        public static void FailTests(string error) { Error = error; }
+        public static void SkipTests(string[] compiled) { Empty = true; }
+        public static void BeginTests(string[] names, string[] compiled) { Active = names; }
+        public static string[] ActiveTestAssemblies() => Active;
+        public static string TestResultPath() => "result.xml";
+        public static void FinishTests(int p, int f, int i, string m, string error) { Error = error; }
+    }
+}
+internal static class Program {
+    private static int Main() {
+        try {
+            Check(new Node { Name="Odd.Name.dll" }, new[]{"Odd.Name"}, false, false);
+            Check(new Node { Name="Odd.Name.dll", TestCaseCount=0 }, new[]{"Odd.Name"}, false, true);
+            Check(null, new[]{"Odd.Name"}, false, true);
+            Check(new Node { Name="Harness.Placeholder.dll" }, new[]{"Odd.Name"}, false, true);
+            if (RiseOn.Sandbox.RiseOnPackChecks.Active != null) throw new Exception("Empty mode covered a package");
+            Console.WriteLine("PACKAGE_TEST_DISCOVERY_PASS"); return 0;
+        } catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+    private static void Check(ITestAdaptor root, string[] required, bool fail, bool empty) {
+        TestRunnerApi.Root=root; TestRunnerApi.Executed=null;
+        RiseOn.Sandbox.RiseOnPackChecks.Error=null; RiseOn.Sandbox.RiseOnPackChecks.Empty=false;
+        RiseOn.Sandbox.RiseOnPackChecks.Active=null;
+        RiseOn.Sandbox.RiseOnBatchTests.Run("editmode", null, null, required);
+        if ((RiseOn.Sandbox.RiseOnPackChecks.Error != null) != fail || RiseOn.Sandbox.RiseOnPackChecks.Empty != empty)
+            throw new Exception("Wrong semantic discovery result: " + RiseOn.Sandbox.RiseOnPackChecks.Error);
+        if (!fail && !empty && TestRunnerApi.Executed[0] != required[0]) throw new Exception("Missing package execution");
+    }
+}
+'''

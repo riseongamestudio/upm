@@ -9,13 +9,15 @@ run_batch(unity, project, [
     {"name": "import", "kind": "import"},
     {"name": "compile-Editor", "kind": "compile", "target": "Editor",
      "expectedAssemblies": ["RiseOn.Widget", "RiseOn.Widget.Editor"]},
-    {"name": "EditMode", "kind": "editmode", "testAssemblies": ["RiseOn.Widget.Editor.Tests"]},
-    {"name": "PlayMode", "kind": "playmode", "testAssemblies": ["RiseOn.Widget.PlayMode.Tests"]},
+    {"name": "EditMode", "kind": "editmode", "packageTestAssemblies": ["RiseOn.Widget.Tests"]},
+    {"name": "PlayMode", "kind": "playmode", "packageTestAssemblies": ["RiseOn.Widget.Tests"]},
     {"name": "assets", "kind": "pack-probe"}
-], log, timeout)
+], log, timeout, expected_test_packages=[
+    {"name": "com.riseon.widget", "assemblies": ["RiseOn.Widget.Tests"]}
+])
 ```
 
-Every operation needs a unique name and an explicit kind. Compile operations support Editor, Android and iOS, and each carries its own nonempty expected assembly set. Test operations require the installed test framework and the optional `RiseOnBatchTests.cs` adapter; `testAssemblies` and `testNames` narrow the selected tests. A requested test phase with no passing tests fails.
+Every operation needs a unique name and an explicit kind. Compile operations support Editor, Android and iOS, and each carries its own nonempty expected assembly set. Test operations require the installed test framework and the optional `RiseOnBatchTests.cs` adapter. Package plans declare all test asmdefs of every package under release. All declared test assemblies must compile. `TestRunnerApi` owns mode selection and test discovery; the adapter runs every discovered package assembly with test cases in each mode. Shared helper assemblies may contain no test cases. A package with test asmdefs must contribute passing tests to the combined mode receipts, and every selected runnable assembly must run and pass. Harness placeholder tests cannot satisfy this requirement. Package suite operations cannot narrow tests by name. Standalone focused operations may use `testAssemblies` and `testNames` instead.
 
 The default pack probe calls `RiseOnAssetChecks.Check`. A custom probe supplies `method` as a qualified static method with signature `bool Check(string resultPath)`. It must write a JSON result with `ok: true` and return true. Unsupported operations, missing/duplicate results, mismatched plan identities and incomplete assembly sets fail.
 
