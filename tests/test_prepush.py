@@ -412,7 +412,8 @@ print('LICENSE_PROFILE_WITH_ISOLATED_SDK')
         sdk = os.environ["RISEON_ANALYZER_DOTNET"]
         hostile = {"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "true", "DOTNET_GENERATE_ASPNET_CERTIFICATE": "true",
                    "DOTNET_CLI_HOME": str(self.root / "escape"), "APPDATA": str(Path.home()),
-                   "HOME": str(Path.home()), "USERPROFILE": str(Path.home())}
+                   "HOME": str(Path.home()), "USERPROFILE": str(Path.home()),
+                   "GIT_TERMINAL_PROMPT": "1", "GCM_INTERACTIVE": "Always", "GIT_ASKPASS": "prompt"}
         script = """import json, os, pathlib, subprocess
 home = pathlib.Path(os.environ['DOTNET_CLI_HOME'])
 assert home.name == 'dotnet-home' and home.parent.name.startswith('job-')
@@ -425,6 +426,7 @@ assert pathlib.Path(os.environ['USERPROFILE']).parent == home.parent
 assert pathlib.Path(os.environ['NUGET_HTTP_CACHE_PATH']).is_relative_to(home)
 assert pathlib.Path(os.environ['NUGET_PLUGINS_CACHE_PATH']).is_relative_to(home)
 assert os.environ['RISEON_ANALYZER_DOTNET'] == 'dotnet'
+assert [os.environ[key] for key in ('GIT_TERMINAL_PROMPT', 'GCM_INTERACTIVE', 'GIT_ASKPASS')] == ['0', 'Never', '']
 pathlib.Path('global.json').write_text(json.dumps({'sdk': {'version': '8.0.408', 'rollForward': 'disable'}}))
 pathlib.Path('Probe.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><NuGetAudit>false</NuGetAudit><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup></Project>')
 result = subprocess.run([SDK, 'build', 'Probe.csproj', '--disable-build-servers', '-p:UseSharedCompilation=false'], capture_output=True, text=True, timeout=120)
@@ -435,7 +437,9 @@ print('COLD_SDK_SAFE')
 """.replace('SDK,', repr(sdk) + ',')
         # Cover inherited environment, host config and per-step workflow overrides,
         # with two cold jobs through the actual transported support payload.
-        with patch.dict(os.environ, {k: hostile[k] for k in ("DOTNET_ADD_GLOBAL_TOOLS_TO_PATH", "DOTNET_GENERATE_ASPNET_CERTIFICATE")}):
+        inherited = ("DOTNET_ADD_GLOBAL_TOOLS_TO_PATH", "DOTNET_GENERATE_ASPNET_CERTIFICATE",
+                     "GIT_TERMINAL_PROMPT", "GCM_INTERACTIVE", "GIT_ASKPASS")
+        with patch.dict(os.environ, {key: hostile[key] for key in inherited}):
             report = self.native_jobs([[script], [script]], settings={"python": sys.executable, "env": hostile},
                                       step_env=hostile, transport=True)
         self.assertTrue(report["ok"], report)
