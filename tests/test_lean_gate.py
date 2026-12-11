@@ -61,6 +61,9 @@ class LeanGateTests(unittest.TestCase):
             log = root / "gate.log"
 
             def fake_run(*args, **kwargs):
+                arguments = args[1]
+                self.assertEqual(arguments[arguments.index("-buildTarget") + 1], sandbox.editor_target())
+                self.assertEqual(arguments[arguments.index("-standaloneBuildSubtarget") + 1], "Player")
                 log.write_text("ok\n", encoding="utf-8")
                 Path(str(log) + ".process.json").write_text("{}", encoding="utf-8")
                 plan = json.loads((root / "gate.batch-plan.json").read_bytes())

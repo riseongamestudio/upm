@@ -103,6 +103,7 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
     published_result.unlink(missing_ok=True)
     host_target = {"win32": "win64", "darwin": "osxuniversal", "linux": "linux64"}[sys.platform]
     arguments = ["-batchmode", "-nographics", "-projectPath", str(project), "-buildTarget", host_target,
+                 "-standaloneBuildSubtarget", "Player",
                  "-job-worker-count", "2", "-executeMethod", method, "-riseonBatchPlan", str(plan)]
     runner = launcher or run_unity
     options = dict(env=env, cwd=cwd, resolve_packages=False) if launcher is None else {}
