@@ -131,7 +131,7 @@ Người phát hành có thể giữ origin HTTPS, SSH chuẩn hoặc alias SSH 
 
 Tác giả tạo repo public trống trên GitHub rồi clone về máy; init chỉ ghi file local vào đích được chỉ định. Tác giả clone `riseongamestudio/PackageTemplate` riêng làm nguồn skeleton, chọn SHA đầy đủ của skeleton và SHA tooling đã duyệt. Init đọc Git blob tại SHA, dùng whitelist, giữ BOM/EOL/EOF của source và không sao chép `.meta`. Nguồn skeleton sai bytes bị chặn; tác giả chỉ dùng `--normalize-template` sau khi xem danh sách file cần chuẩn hóa trong dry-run.
 
-Tác giả viết README/CHANGELOG tiếng Việt; code, comment và `package.json.description` dùng tiếng Anh Mỹ. Init giữ nguyên `--description`, không tự dịch hay đoán ngôn ngữ.
+Authors write README, CHANGELOG, CONTRIBUTING, and package descriptions in English. Code and comments use American English. Init preserves the supplied `--description` and never guesses a translation.
 
 Init chép nguyên bytes `.gitignore` từ skeleton đã pin vào gốc repo, kể cả monorepo; thiếu file thì báo `E_INIT_TEMPLATE` trước khi ghi. Khi nâng tooling cho pack đã có, người bảo trì tự gộp quy tắc theo diff; launcher chỉ tải và kiểm bundle, không đồng bộ file template.
 

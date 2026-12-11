@@ -19,6 +19,8 @@ from pathlib import Path, PurePosixPath
 from .git_process import run_git
 from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, prose_encoding, semver
 
+VIETNAMESE_MARKS = re.compile(r"[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
+
 
 @dataclass
 class Diagnostic:
@@ -413,7 +415,7 @@ def _docs(files, prefix, manifest, repository, folder, report):
     path = prefix + "README.md"
     text = _text(files, path, report)
     readme = markdown.parse(text)
-    sections = ["Mục lục", "Yêu cầu", "Cài đặt", "Tổng quan", "Hướng dẫn nhanh", "Thành phần", "Lịch sử thay đổi", "Giấy phép"]
+    sections = ["Contents", "Requirements", "Installation", "Overview", "Quick start", "Components", "Change log", "License"]
     for section in sections:
         if section.casefold() not in {heading.casefold() for heading in readme.headings}:
             report.add("E_DOCS", path, f"Missing section: {section}")
@@ -690,6 +692,13 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
             for key in ("displayName", "description", "unity"):
                 if not isinstance(manifest.get(key), str) or not manifest[key].strip():
                     report.add("E_METADATA", manifest_path, f"Missing {key}")
+            description = manifest.get("description")
+            if isinstance(description, str) and VIETNAMESE_MARKS.search(description):
+                report.add("E_LANGUAGE", manifest_path, "Package description must be English")
+            keywords = manifest.get("keywords")
+            if (not isinstance(keywords, list) or not keywords or
+                    any(not isinstance(k, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", k) for k in keywords)):
+                report.add("E_KEYWORDS", manifest_path, "Add at least one lowercase domain keyword")
             namespace = None
             if settings:
                 namespace = next((x["namespace"] for x in settings["packages"] if x["name"] == name), None)
@@ -741,6 +750,18 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
         report.add("E_PACKAGE_LAYOUT", "package.json", f"Selected package not found: {pack}")
     if profile == "riseon":
         for path, data in files.items():
+            leaf = PurePosixPath(path).name.lower()
+            if (leaf == "changelog.md" or leaf == "contributing.md" or leaf.startswith("readme") and leaf.endswith(".md")):
+                text = data.decode("utf-8-sig", errors="replace")
+                exceptions = (manifest or {}).get("languageExceptions", [])
+                if not isinstance(exceptions, list):
+                    exceptions = []
+                for exception in exceptions:
+                    if isinstance(exception, str):
+                        text = text.replace(exception, "")
+                match = VIETNAMESE_MARKS.search(text)
+                if match:
+                    report.add("E_LANGUAGE", path, "README/CHANGELOG/CONTRIBUTING must be English", line=text[:match.start()].count("\n") + 1)
             if path.lower().endswith(".md"):
                 lines = prose_encoding.markdown_lines(data.decode("utf-8-sig", errors="replace"))
             elif path.lower().endswith(".cs"):

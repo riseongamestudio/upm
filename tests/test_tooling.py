@@ -29,7 +29,7 @@ def good(folder=".", name="com.riseon.fixture", namespace="RiseOn.Fixture"):
     prefix = "" if folder == "." else folder + "/"
     tag = "v1.0.0" if folder == "." else name + "/1.0.0"
     base = "https://github.com/riseongamestudio/Fixture"
-    manifest = {"name": name, "version": "1.0.0", "displayName": "Fixture", "description": "Offline fixture", "unity": "6000.3",
+    manifest = {"name": name, "version": "1.0.0", "displayName": "Fixture", "description": "Offline fixture", "keywords": ["fixture"], "unity": "6000.3",
         "documentationUrl": base + "/blob/" + tag + "/" + urllib.parse.quote(prefix) + "README.md",
         "repository": {"type": "git", "url": base + ".git"}, "dependencies": {}}
     if folder != ".":
@@ -37,7 +37,7 @@ def good(folder=".", name="com.riseon.fixture", namespace="RiseOn.Fixture"):
     asm = {"name": namespace, "rootNamespace": namespace, "references": [], "defineConstraints": ["ODIN_INSPECTOR"]}
     requirement = {"name": namespace + ".Requirements", "rootNamespace": namespace + ".Requirements", "references": [],
         "includePlatforms": ["Editor"], "excludePlatforms": [], "noEngineReferences": True, "autoReferenced": False, "defineConstraints": []}
-    readme = "\n\n".join("## " + s for s in ["Mục lục", "Yêu cầu", "Cài đặt", "Tổng quan", "Hướng dẫn nhanh", "Thành phần", "Lịch sử thay đổi", "Giấy phép"])
+    readme = "\n\n".join("## " + s for s in ["Contents", "Requirements", "Installation", "Overview", "Quick start", "Components", "Change log", "License"])
     readme += '\nOdin Inspector\n<!-- riseon:self-install -->\n"' + name + '": "1.0.0"\n<!-- /riseon:self-install -->\n'
     readme += base + ".git" + ("?path=/" + urllib.parse.quote(folder) if folder != "." else "") + "\nfile:D:/path/to/Fixture\n[license](LICENSE.md)\n"
     files = {
