@@ -1,6 +1,7 @@
-"""Detect loss of Unicode in prose without treating source syntax as prose."""
+"""Check prose language and Unicode without treating source syntax as prose."""
 
 import re
+import unicodedata
 
 from markdown_it import MarkdownIt
 from tree_sitter import Language, Parser
@@ -8,12 +9,17 @@ from tree_sitter_c_sharp import language as csharp_language
 
 URL = re.compile(r"(?:[a-z][a-z0-9+.-]*://|mailto:|www\.)[^\s<>]+", re.I)
 QUESTION = re.compile(r"(?<=[^\W\d_])\?(?=[^\W\d_])")
+# All Vietnamese vowel forms and D-with-stroke, including shared Latin accents.
+VIETNAMESE_MARKS = re.compile(
+    r"[\u00C0-\u00C3\u00C8-\u00CA\u00CC\u00CD\u00D2-\u00D5\u00D9\u00DA\u00DD"
+    r"\u00E0-\u00E3\u00E8-\u00EA\u00EC\u00ED\u00F2-\u00F5\u00F9\u00FA\u00FD"
+    r"\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
 MARKDOWN = MarkdownIt("commonmark").enable("table").enable("strikethrough")
 CSHARP = Language(csharp_language())
 
 
-def markdown_lines(text):
-    """Yield one-based lines containing '?' between letters in prose."""
+def markdown_lines(text, pattern=QUESTION):
+    """Yield one-based matching prose lines, excluding code and URL destinations."""
     def walk(tokens, line):
         auto_url = False
         for token in tokens:
@@ -25,7 +31,7 @@ def markdown_lines(text):
                 line += 1
             elif token.type == "text" and not auto_url:
                 for index, span in enumerate(token.content.split("\n"), line):
-                    if QUESTION.search(URL.sub(" ", span)):
+                    if pattern.search(unicodedata.normalize("NFC", URL.sub(" ", span))):
                         yield index
             elif token.type == "image":
                 yield from walk(token.children or (), line)

@@ -12,6 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import unicodedata
 import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
@@ -19,7 +20,7 @@ from pathlib import Path, PurePosixPath
 from .git_process import run_git
 from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, prose_encoding, semver
 
-VIETNAMESE_MARKS = re.compile(r"[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
+VIETNAMESE_MARKS = prose_encoding.VIETNAMESE_MARKS
 
 
 @dataclass
@@ -694,7 +695,7 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                 if not isinstance(manifest.get(key), str) or not manifest[key].strip():
                     report.add("E_METADATA", manifest_path, f"Missing {key}")
             description = manifest.get("description")
-            if isinstance(description, str) and VIETNAMESE_MARKS.search(description):
+            if isinstance(description, str) and VIETNAMESE_MARKS.search(unicodedata.normalize("NFC", description)):
                 report.add("E_LANGUAGE", manifest_path, "Package description must be English")
             keywords = manifest.get("keywords")
             if (not isinstance(keywords, list) or not keywords or
@@ -752,19 +753,14 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
     if profile == "riseon":
         for path, data in files.items():
             leaf = PurePosixPath(path).name.lower()
-            if (leaf == "changelog.md" or leaf == "contributing.md" or leaf.startswith("readme") and leaf.endswith(".md")):
-                text = data.decode("utf-8-sig", errors="replace")
-                exceptions = (manifest or {}).get("languageExceptions", [])
-                if not isinstance(exceptions, list):
-                    exceptions = []
-                for exception in exceptions:
-                    if isinstance(exception, str):
-                        text = text.replace(exception, "")
-                match = VIETNAMESE_MARKS.search(text)
-                if match:
-                    report.add("E_LANGUAGE", path, "README/CHANGELOG/CONTRIBUTING must be English", line=text[:match.start()].count("\n") + 1)
+            reader_facing = (leaf == "changelog.md" or leaf == "contributing.md" or
+                             (leaf.startswith("readme") and leaf.endswith(".md")))
             if path.lower().endswith(".md"):
-                lines = prose_encoding.markdown_lines(data.decode("utf-8-sig", errors="replace"))
+                text = data.decode("utf-8-sig", errors="replace")
+                if reader_facing:
+                    for line in sorted(set(prose_encoding.markdown_lines(text, VIETNAMESE_MARKS))):
+                        report.add("E_LANGUAGE", path, "Reader-facing Markdown must be English", line=line)
+                lines = prose_encoding.markdown_lines(text)
             elif path.lower().endswith(".cs"):
                 lines = prose_encoding.csharp_lines(data)
             else:

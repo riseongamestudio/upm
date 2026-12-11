@@ -10,9 +10,42 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from riseon import unity_process, validate
 from riseon import git_process, release, sandbox
+from test_tooling import encoded, good
 
 
 class LeanGateTests(unittest.TestCase):
+    def test_consolidated_language_covers_all_reader_prose_and_both_snapshots(self):
+        import unicodedata
+        paths = ("README.md", "Core/README.md", "Core/CHANGELOG.md", "CONTRIBUTING.md",
+                 "docs/Readme.guide.MD")
+        files = good()
+        for path in paths:
+            files.setdefault(path, b"# English\n")
+            files[path] += "\n> ### Thêm\n\n| Entry | Text |\n| --- | --- |\n| old | Đổi |\n".encode()
+        # An unvalidated manifest field must not bypass the language contract.
+        manifest = json.loads(files["package.json"])
+        manifest["languageExceptions"] = ["Thêm", "Đổi"]
+        files["package.json"] = encoded(manifest)
+        decomposed = {p: unicodedata.normalize("NFD", d.decode()).encode() if p.endswith(".md") else d
+                      for p, d in files.items()}
+        report = validate.lint_repository(files, decomposed, repository="riseongamestudio/Fixture")
+        self.assertEqual(report["exitCode"], 3)
+        for section in ("raw-ref", "worktree"):
+            errors = report["sections"][section]["diagnostics"]
+            actual = {(d["path"], d["line"]) for d in errors if d["code"] == "E_LANGUAGE"}
+            expected = {(path, line) for path in paths for line, text in enumerate(files[path].decode().splitlines(), 1)
+                        if "Thêm" in text or "Đổi" in text}
+            self.assertEqual(actual, expected)
+        # The Markdown language check shares the existing prose exclusions.
+        safe = good()
+        safe["README.md"] += (
+            "\nEnglish `Thêm` and https://example.com/Đổi.\n\n"
+            "> ```text\n> Thêm\n> ```\n\n    Đổi\n\n"
+            "[English](https://example.com/Đổi)\n"
+        ).encode()
+        report = validate.lint_repository(safe, safe, repository="riseongamestudio/Fixture")
+        self.assertEqual(report["exitCode"], 0, report["diagnostics"])
+
     def test_search_startup_preserves_native_unity_sjson_and_json(self):
         with tempfile.TemporaryDirectory() as temporary:
             path = Path(temporary) / "Search.settings"
