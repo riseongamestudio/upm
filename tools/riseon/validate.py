@@ -19,55 +19,7 @@ from pathlib import Path, PurePosixPath
 from .git_process import run_git
 from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, prose_encoding, semver
 
-
-# Package IDs retired by the singular-name decision.  Legacy packuments remain
-# in the registry, but new source packages must use the replacement IDs.
-LEGACY_PACKAGE_IDS = {
-    "com.riseon.utils", "com.riseon.utils.litmotion", "com.riseon.utils.network",
-    "com.riseon.utils.pause", "com.riseon.utils.renderers", "com.riseon.utils.ui",
-    "com.riseon.serializables", "com.riseon.notifications", "com.riseon.notifications.cloud",
-    "com.riseon.friends", "com.riseon.transitions", "com.riseon.propositions",
-    "com.riseon.bootstrapper",
-}
-
-RENAMED_NAMESPACE_ROOTS = {
-    "com.riseon.utility": "RiseOn.Utility",
-    "com.riseon.serialization": "RiseOn.Serialization",
-    "com.riseon.notification": "RiseOn.Notification",
-    "com.riseon.friend": "RiseOn.Friend",
-    "com.riseon.transition": "RiseOn.Transition",
-    "com.riseon.proposition": "RiseOn.Proposition",
-    "com.riseon.bootstrap": "RiseOn.Bootstrap",
-}
-
-# Package IDs are lowercase for UPM, while public namespaces use PascalCase.
-# Keep the few established initialisms and word-boundary spellings explicit;
-# every other segment is capitalized mechanically so new packs are covered.
-NAMESPACE_SEGMENT_CASE = {
-    "adimpression": "AdImpression",
-    "admob": "AdMob",
-    "appsflyer": "AppsFlyer",
-    "iap": "Iap",
-    "levelplay": "LevelPlay",
-    "litmotion": "LitMotion",
-    "nativeadmob": "NativeAdMob",
-    "outline2d": "Outline2D",
-    "remoteconfig": "RemoteConfig",
-    "ui": "UI",
-    "wipe2d": "Wipe2D",
-}
-
-
-def _namespace_name(package_name):
-    """Return the canonical public namespace root for a RiseOn package ID."""
-    parts = package_name.removeprefix("com.riseon.").split(".")
-    return "RiseOn." + ".".join(NAMESPACE_SEGMENT_CASE.get(part, part[:1].upper() + part[1:]) for part in parts)
-
-
-def _sdk_name(package_name):
-    parts = package_name.removeprefix("com.riseon.").split(".")
-    casing = {"appsflyer": "AppsFlyer", "admob": "AdMob", "ios": "IOS"}
-    return "".join(casing.get(part, part[:1].upper() + part[1:]) for part in parts) + "Sdk"
+VIETNAMESE_MARKS = re.compile(r"[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
 
 
 @dataclass
@@ -463,7 +415,7 @@ def _docs(files, prefix, manifest, repository, folder, report):
     path = prefix + "README.md"
     text = _text(files, path, report)
     readme = markdown.parse(text)
-    sections = ["Mục lục", "Yêu cầu", "Cài đặt", "Tổng quan", "Hướng dẫn nhanh", "Thành phần", "Lịch sử thay đổi", "Giấy phép"]
+    sections = ["Contents", "Requirements", "Installation", "Overview", "Quick start", "Components", "Change log", "License"]
     for section in sections:
         if section.casefold() not in {heading.casefold() for heading in readme.headings}:
             report.add("E_DOCS", path, f"Missing section: {section}")
@@ -734,15 +686,19 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
         if profile == "riseon":
             if not name.startswith("com.riseon."):
                 report.add("E_METADATA", manifest_path, "Expected com.riseon.* package")
-            if name in LEGACY_PACKAGE_IDS:
-                report.add("E_LEGACY_NAME", manifest_path,
-                           "Package ID uses a retired plural name; publish the singular replacement")
             raw = json.dumps(manifest)
             if re.search(r"PackageName|packagename|YOUR_|TODO|<[^>]+>|YYYY-MM-DD", raw):
                 report.add("E_METADATA", manifest_path, "Unfilled metadata placeholder")
             for key in ("displayName", "description", "unity"):
                 if not isinstance(manifest.get(key), str) or not manifest[key].strip():
                     report.add("E_METADATA", manifest_path, f"Missing {key}")
+            description = manifest.get("description")
+            if isinstance(description, str) and VIETNAMESE_MARKS.search(description):
+                report.add("E_LANGUAGE", manifest_path, "Package description must be English")
+            keywords = manifest.get("keywords")
+            if (not isinstance(keywords, list) or not keywords or
+                    any(not isinstance(k, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", k) for k in keywords)):
+                report.add("E_KEYWORDS", manifest_path, "Add at least one lowercase domain keyword")
             namespace = None
             if settings:
                 namespace = next((x["namespace"] for x in settings["packages"] if x["name"] == name), None)
@@ -760,10 +716,6 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                 report.add("E_CONFIG", "riseon-pack.json", "Specify package namespace (or supply canonical Requirements)")
             else:
                 _gate(files, prefix, namespace, report)
-                expected_root = _namespace_name(name)
-                if namespace != expected_root and not namespace.startswith(expected_root + "."):
-                    report.add("E_NAMESPACE", manifest_path,
-                               f"Namespace must start with {expected_root} for {name}")
             if not repository:
                 report.add("E_CONFIG", "riseon-pack.json", "Specify repository owner/repo using config or --repository")
             for path, data in files.items():
@@ -775,15 +727,6 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                 for issue in bytes_format.inspect(data):
                     report.add("E_CS_FORMAT", path, issue.message, line=data[:issue.offset].count(b"\n") + 1, byte_offset=issue.offset)
                 text = data.decode("utf-8-sig", errors="replace")
-                # The static entry point that exposes Boot follows the package
-                # ID segments exactly (for example AnalyticsFirebaseSdk).
-                expected_sdk = _sdk_name(name) if name.startswith("com.riseon.") else None
-                if expected_sdk and re.search(r"\bpublic\s+static\s+class\s+\w+Sdk\b", text):
-                    classes = re.findall(r"\bpublic\s+static\s+class\s+(\w+Sdk)\b", text)
-                    subsystem = {"AddressablesSdk", "ShaderSdk"}
-                    if expected_sdk not in classes and not set(classes).issubset(subsystem) and re.search(r"\bBoot\b", text):
-                        report.add("E_SDK_NAME", path,
-                                   f"Static Boot entry point must be named {expected_sdk}")
                 # Syntax-like matches stay review evidence: comments/strings/semantic API need a compiler.
                 for pattern, code, message in [
                     (r"(?m)^\s*#else\b", "R_PREPROCESSOR", "Review #else; compile all supported branches in Editor"),
@@ -807,6 +750,18 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
         report.add("E_PACKAGE_LAYOUT", "package.json", f"Selected package not found: {pack}")
     if profile == "riseon":
         for path, data in files.items():
+            leaf = PurePosixPath(path).name.lower()
+            if (leaf == "changelog.md" or leaf == "contributing.md" or leaf.startswith("readme") and leaf.endswith(".md")):
+                text = data.decode("utf-8-sig", errors="replace")
+                exceptions = (manifest or {}).get("languageExceptions", [])
+                if not isinstance(exceptions, list):
+                    exceptions = []
+                for exception in exceptions:
+                    if isinstance(exception, str):
+                        text = text.replace(exception, "")
+                match = VIETNAMESE_MARKS.search(text)
+                if match:
+                    report.add("E_LANGUAGE", path, "README/CHANGELOG/CONTRIBUTING must be English", line=text[:match.start()].count("\n") + 1)
             if path.lower().endswith(".md"):
                 lines = prose_encoding.markdown_lines(data.decode("utf-8-sig", errors="replace"))
             elif path.lower().endswith(".cs"):

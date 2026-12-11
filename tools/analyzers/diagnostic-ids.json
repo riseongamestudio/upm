@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "packs": {
     "com.riseon.scene": {"prefix": "RSC", "first": 1001, "last": 1999},
-    "com.riseon.bootstrap": {"prefix": "RBO", "first": 1001, "last": 1999},
+    "com.riseon.bootstrapper": {"prefix": "RBO", "first": 1001, "last": 1999},
     "com.riseon.debug": {"prefix": "RDB", "first": 1001, "last": 1999},
     "com.riseon.iap": {"prefix": "RIP", "first": 1001, "last": 1999},
     "com.riseon.consent": {"prefix": "RCN", "first": 1001, "last": 1999},
@@ -16,18 +16,18 @@
     "com.riseon.firebase": {"prefix": "RFB", "first": 1001, "last": 1999},
     "com.riseon.remoteconfig": {"prefix": "RRC", "first": 1001, "last": 1999},
     "com.riseon.vibration": {"prefix": "RVB", "first": 1001, "last": 1999},
-    "com.riseon.utility.network": {"prefix": "RUN", "first": 1001, "last": 1999},
-    "com.riseon.utility": {"prefix": "RUC", "first": 1001, "last": 1999},
-    "com.riseon.utility.litmotion": {"prefix": "RUL", "first": 1001, "last": 1999},
-    "com.riseon.utility.ui": {"prefix": "RUU", "first": 1001, "last": 1999},
+    "com.riseon.utils.network": {"prefix": "RUN", "first": 1001, "last": 1999},
+    "com.riseon.utils": {"prefix": "RUC", "first": 1001, "last": 1999},
+    "com.riseon.utils.litmotion": {"prefix": "RUL", "first": 1001, "last": 1999},
+    "com.riseon.utils.ui": {"prefix": "RUU", "first": 1001, "last": 1999},
     "com.riseon.adimpression": {"prefix": "RAI", "first": 1001, "last": 1999}
   },
   "reservedLegacy": {
-    "com.riseon.bootstrap": ["BOOT001"],
+    "com.riseon.bootstrapper": ["BOOT001"],
     "com.riseon.debug": ["DBG001"],
     "com.riseon.iap": ["IAP001"],
-    "com.riseon.transition": ["RTR001", "RTR002", "RTR003", "RTR004"]
+    "com.riseon.transitions": ["RTR001", "RTR002", "RTR003", "RTR004"]
   },
-  "unallocated": ["com.riseon.notification"],
+  "unallocated": ["com.riseon.notifications"],
   "retiredPackages": ["com.riseon.firebase.remoteconfig"]
 }

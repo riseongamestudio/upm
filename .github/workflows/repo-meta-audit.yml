@@ -1,0 +1,27 @@
+name: Repository metadata audit
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  repo-meta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned tooling dependencies
+        run: python -m pip install -r tools/riseon/requirements.txt
+      - name: Check all public pack metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/riseon/cli.py repo-meta --check --all

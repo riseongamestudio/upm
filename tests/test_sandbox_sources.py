@@ -49,7 +49,7 @@ class SandboxSourceTests(unittest.TestCase):
                     return 0
 
                 args = SimpleNamespace(output=output, unity=repo / "Unity.exe", profile="odin",
-                                       odin_source=sdk, source=[repo / "pack"], dependency=["com.riseon.utility=5.1.3", "com.riseon.serialization=3.0.1", "com.unity.mathematics=1.3.3"],
+                                       odin_source=sdk, source=[repo / "pack"], dependency=["com.riseon.utils=5.1.3", "com.riseon.serializables=3.0.1", "com.unity.mathematics=1.3.3"],
                                        local_root=None, recipe=None, timeout=10)
                 with patch.object(sandbox, "run_unity", side_effect=run) as unity, contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(sandbox.create(args), 0)
@@ -58,8 +58,8 @@ class SandboxSourceTests(unittest.TestCase):
                 self.assertFalse((output / "LocalPackages/com.riseon.fixture/ignored-source.txt").exists())
                 self.assertTrue((output / "LocalPackages/com.riseon.fixture/package.json").is_file())
                 dependencies = json.loads((output / "Packages/manifest.json").read_bytes())["dependencies"]
-                self.assertEqual(dependencies["com.riseon.utility"], "5.1.3")
-                self.assertEqual(dependencies["com.riseon.serialization"], "3.0.1")
+                self.assertEqual(dependencies["com.riseon.utils"], "5.1.3")
+                self.assertEqual(dependencies["com.riseon.serializables"], "3.0.1")
                 self.assertEqual(dependencies["com.unity.mathematics"], "1.3.3")
 
     def test_no_odin_registry_minima_are_retained_without_bootstrap(self):
@@ -76,11 +76,11 @@ class SandboxSourceTests(unittest.TestCase):
                                "Packages/manifest.json": encoded({"dependencies": {}})})
                 return 0
             args = SimpleNamespace(output=output, unity=repo / "Unity.exe", profile="no-odin", odin_source=None,
-                source=[repo / "pack"], dependency=["com.riseon.utility=5.1.3"], local_root=None, recipe=None, timeout=10)
+                source=[repo / "pack"], dependency=["com.riseon.utils=5.1.3"], local_root=None, recipe=None, timeout=10)
             with patch.object(sandbox, "run_unity", side_effect=run) as unity, contextlib.redirect_stdout(io.StringIO()):
                 self.assertEqual(sandbox.create(args), 0)
             self.assertEqual(unity.call_count, 1)
-            self.assertEqual(json.loads((output / "Packages/manifest.json").read_bytes())["dependencies"]["com.riseon.utility"], "5.1.3")
+            self.assertEqual(json.loads((output / "Packages/manifest.json").read_bytes())["dependencies"]["com.riseon.utils"], "5.1.3")
 
     def test_ignored_credentials_are_rejected_before_read(self):
         with tempfile.TemporaryDirectory() as folder:

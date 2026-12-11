@@ -7,7 +7,7 @@ import urllib.error
 from test_tooling import Registry, Report
 from riseon import release
 
-NAME='com.riseon.serialization'
+NAME='com.riseon.serializables'
 URL='https://upm.riseongamestudio.com/'+NAME
 
 def document(present):

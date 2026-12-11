@@ -3,7 +3,7 @@
 Người phát hành bắt đầu bằng `release-status` khi có clone pack và bằng doctor khi cần kiểm remote độc lập. Người báo lỗi gửi package/version, tag SHA mong đợi, run URL và report đã bỏ credential cho vai trò trong [quyền truy cập](access.md). Người vận hành cài requirements ở clone UPM cùng SHA đã duyệt trước các lệnh dưới đây.
 
 ```text
-python <clone-upm>/tools/riseon/doctor.py com.riseon.utility 2.1.0 --expected-sha <40-hex-SHA> --client-manifest <project>/Packages/manifest.json --output <temp>/doctor.json
+python <clone-upm>/tools/riseon/doctor.py com.riseon.utils 2.1.0 --expected-sha <40-hex-SHA> --client-manifest <project>/Packages/manifest.json --output <temp>/doctor.json
 ```
 
 Người chạy doctor dùng `--sources` khi kiểm mapping ứng viên, `--release-receipt` để đọc trạng thái yêu cầu Index trong receipt workflow và `--snapshot <copy-registry>` để so revision toàn snapshot. Doctor chỉ thực hiện GET; kết quả `indexRequest: UNKNOWN` nghĩa là không có receipt, không chứng minh đã dispatch. Người chạy không đưa token hoặc file credential làm input. Doctor trả 0 khi version/dist và bằng chứng client được cung cấp đã kiểm đạt, 6 khi còn chờ hoặc chưa xác minh bản resolve, 3 khi dữ liệu hoặc client sai, 5 khi không thể kiểm do quyền/hạ tầng. Người kiểm site chưa có marker revision đọc `REVISION_NOT_AVAILABLE`; checksum của version vẫn được kiểm nhưng không suy thành xác nhận toàn snapshot.

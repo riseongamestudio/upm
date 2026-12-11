@@ -83,8 +83,8 @@ class AnalyzerContractTests(unittest.TestCase):
         self.assertEqual(len(registry["packs"]), 20)
         prefixes = [p["prefix"] for p in registry["packs"].values()]
         self.assertEqual(len(set(prefixes)), len(prefixes))
-        self.assertEqual(registry["reservedLegacy"]["com.riseon.transition"], ["RTR001", "RTR002", "RTR003", "RTR004"])
-        self.assertIn("com.riseon.notification", registry["unallocated"])
+        self.assertEqual(registry["reservedLegacy"]["com.riseon.transitions"], ["RTR001", "RTR002", "RTR003", "RTR004"])
+        self.assertIn("com.riseon.notifications", registry["unallocated"])
         self.assertEqual(registry["packs"]["com.riseon.remoteconfig"]["prefix"], "RRC")
         self.assertNotIn("com.riseon.firebase.remoteconfig", registry["packs"])
 

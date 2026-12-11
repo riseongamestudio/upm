@@ -37,7 +37,7 @@ def validate_input(args):
     if folder != "." and (re.search(r'[<>:"|?*\x00-\x1f]', folder) or folder.endswith((".", " ")) or
         re.fullmatch(r"(?i)(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\..*)?", folder)):
         raise ReleaseError("E_INIT_INPUT", "Package folder must also be valid on Windows", 2)
-    entry = {"schemaVersion": 1, "repository": args.repo,
+    entry = {"schemaVersion": 1, "repository": args.repo, "description": args.description.strip(),
              "packages": [{"name": args.package, "path": folder, "namespace": args.namespace}]}
     config.load(dump(entry))
     semver.parse(args.version)
@@ -79,6 +79,9 @@ def build(args):
     manifest = config.json_object(output[path])
     manifest.update(name=args.package, version=args.version, description=args.description,
                     displayName=args.display_name or args.namespace.replace(".", " "))
+    # New manifests carry domain keywords so repository metadata can be derived
+    # deterministically after init and on every release.
+    manifest.setdefault("keywords", [args.namespace.removeprefix("RiseOn.").lower()])
     manifest["documentationUrl"], manifest["repository"] = urls(args.repo, args.package, args.version, args.path)
     output[path] = replace_text(output[path], json.dumps(manifest, ensure_ascii=False, indent=2))
     path = prefix + "README.md"
@@ -88,8 +91,13 @@ def build(args):
     previous_repo = "https://github.com/riseongamestudio/" + args.namespace.removeprefix("RiseOn.")
     git_url = "https://github.com/" + args.repo + ".git" + ("?path=/" + urllib.parse.quote(args.path) if args.path != "." else "")
     text = text.replace(previous_repo + ".git", git_url)
-    text = text.replace("file:D:/path/to/" + args.namespace.removeprefix("RiseOn."),
-                        "file:D:/clones/" + args.repo.split("/")[1] + ("/" + args.path if args.path != "." else ""))
+    local_install = "file:D:/clones/" + args.repo.split("/")[1] + ("/" + args.path if args.path != "." else "")
+    for placeholder in (
+        "file:D:/path/to/" + args.namespace.removeprefix("RiseOn."),
+        "file:D:/path/to/PackageName",
+        "file:D:/clones/PackageTemplate",
+    ):
+        text = text.replace(placeholder, local_install)
     pattern = r'"' + re.escape(args.package) + r'"\s*:\s*"[0-9][^"]*"'
     matches = list(re.finditer(pattern, text))
     if len(matches) != 1 and "<!-- riseon:self-install -->" not in text:
@@ -103,12 +111,12 @@ def build(args):
         text = text[:fence] + "<!-- riseon:self-install -->\n" + text[fence:end] + "\n<!-- /riseon:self-install -->" + text[end:]
     output[path] = replace_text(data, text)
     path = prefix + "CHANGELOG.md"
-    output[path] = replace_text(output[path], f"# Lịch sử thay đổi\n\n## [Unreleased]\n\n<!-- Tác giả ghi thay đổi và cách nâng cấp tại đây. -->\n")
+    output[path] = replace_text(output[path], "# Change log\n\n## [Unreleased]\n\n<!-- Record package changes and migration notes here. -->\n")
     return settings, output, normalized
 
 
 def root_readme(settings):
-    text = "# " + settings["repository"].split("/")[1] + "\n\nDev chọn package cần cài trong bảng dưới.\n\n| Package | Tài liệu |\n|---|---|\n"
+    text = "# " + settings["repository"].split("/")[1] + "\n\nChoose a package from the table below.\n\n| Package | Documentation |\n|---|---|\n"
     for pack in settings["packages"]:
         text += f"| `{pack['name']}` | [{pack['path']}]({urllib.parse.quote(pack['path'])}/README.md) |\n"
     return text.encode()
@@ -156,7 +164,7 @@ def initialize(args):
     output["riseon-pack.json"] = dump(settings)
     output[".github/workflows/release.yml"] = workflow(args.tooling_sha, "release")
     output[".github/workflows/lint.yml"] = workflow(args.tooling_sha, "lint")
-    output["CONTRIBUTING.md"] = ("# Đóng góp\n\nTác giả và reviewer đọc [luật RiseOn](https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/CONTRIBUTING.md), kiểm sandbox và ghi thay đổi trong CHANGELOG trước khi phát hành.\n").encode()
+    output["CONTRIBUTING.md"] = ("# Contributing\n\nAuthors and reviewers read the [RiseOn contribution rules](https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/CONTRIBUTING.md), validate the sandbox, and record package changes in CHANGELOG before release. All user-facing documentation, including CONTRIBUTING, is written in English. Odin Inspector is required in every RiseOn project; install the licensed SDK before opening Unity.\n").encode()
     output[".gitattributes"] = b"*.cs -text whitespace=cr-at-eol\n/tools/riseon.py -text\n"
     output[".editorconfig"] = b"root = true\n\n[*.cs]\ncharset = utf-8-bom\nend_of_line = crlf\ninsert_final_newline = false\n\n[*.{prefab,asset,unity,mat,controller,anim,overridecontroller,mask,playable,rendertexture,guiskin,physicmaterial,physicsmaterial2d,flare,lighting,terrainlayer,spriteatlas,preset,meta,uxml,uss}]\ncharset = utf-8\ninsert_final_newline = true\n"
     if args.path != ".":
@@ -184,8 +192,20 @@ def initialize(args):
              "package": args.package, "path": args.path, "normalized": normalized,
              "files": {p: {"before": sha(old[p]) if old[p] is not None else None, "after": sha(data)} for p, data in changes.items()},
              "next": ["Review README descriptions and write Unreleased notes", "Generate meta in a new sandbox", "Run validator and Unity profiles", "Register repository ownership with registry maintainer"]}
-    if args.dry_run or not changes:
-        return dict(state, state="DRY_RUN" if args.dry_run else "ALREADY_INITIALIZED")
+    if args.dry_run:
+        return dict(state, state="DRY_RUN")
+    if not changes:
+        result = dict(state, state="ALREADY_INITIALIZED")
+        if getattr(args, "apply", False):
+            try:
+                from . import repo_meta
+                repository = args.repo.split("/", 1)[1]
+                expected_meta = repo_meta.expected(repository, root)
+                repo_meta._set(repository, expected_meta)
+                result["repoMeta"] = expected_meta
+            except Exception as error:
+                raise ReleaseError("E_INIT_REPO_META", "Repository is initialized but GitHub metadata apply failed: " + str(error), 3)
+        return result
     journal = root / ".riseon-state/init.json"
     if not file_identity(journal, root).is_relative_to(file_identity(root, root)) or journal.parent.is_symlink() or journal.is_symlink():
         raise ReleaseError("E_INIT_PATH", "Transaction journal must stay within destination root")
@@ -219,11 +239,20 @@ def initialize(args):
         state["state"] = "ROLLED_BACK"
         atomic(journal, dump(state))
         raise
-    return {k: v for k, v in state.items() if k != "before"}
+    result = {k: v for k, v in state.items() if k != "before"}
+    if getattr(args, "apply", False):
+        try:
+            from . import repo_meta
+            expected = repo_meta.expected(args.repo.split("/", 1)[1], root)
+            repo_meta._set(args.repo.split("/", 1)[1], expected)
+            result["repoMeta"] = expected
+        except Exception as error:
+            raise ReleaseError("E_INIT_REPO_META", "Repository files were initialized but GitHub metadata apply failed: " + str(error), 3)
+    return result
 
 
 def add_commands(commands):
-    parser = commands.add_parser("init", help="Create whitelisted skeleton files; no GitHub, commit or Unity side effects")
+    parser = commands.add_parser("init", help="Create whitelisted skeleton files and synchronize repository metadata")
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--repo", required=True)
     parser.add_argument("--package", required=True)

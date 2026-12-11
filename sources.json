@@ -82,7 +82,7 @@
       "repository": "riseongamestudio/Bootstrapper",
       "kind": "riseon",
       "packages": {
-        "com.riseon.bootstrap": "."
+        "com.riseon.bootstrapper": "."
       }
     },
     {
@@ -119,7 +119,7 @@
       "repository": "riseongamestudio/Friends",
       "kind": "riseon",
       "packages": {
-        "com.riseon.friend": "."
+        "com.riseon.friends": "."
       }
     },
     {
@@ -154,7 +154,7 @@
       "repository": "riseongamestudio/Notifications",
       "kind": "riseon",
       "packages": {
-        "com.riseon.notification": "."
+        "com.riseon.notifications": "."
       }
     },
     {
@@ -175,7 +175,7 @@
       "repository": "riseongamestudio/Propositions",
       "kind": "riseon",
       "packages": {
-        "com.riseon.proposition": "."
+        "com.riseon.propositions": "."
       }
     },
     {
@@ -196,26 +196,26 @@
       "repository": "riseongamestudio/Serializables",
       "kind": "riseon",
       "packages": {
-        "com.riseon.serialization": "."
+        "com.riseon.serializables": "."
       }
     },
     {
       "repository": "riseongamestudio/Transitions",
       "kind": "riseon",
       "packages": {
-        "com.riseon.transition": "."
+        "com.riseon.transitions": "."
       }
     },
     {
       "repository": "riseongamestudio/Utils",
       "kind": "riseon",
       "packages": {
-        "com.riseon.utility": "Core",
-        "com.riseon.utility.litmotion": "LitMotion",
-        "com.riseon.utility.network": "Network",
-        "com.riseon.utility.renderers": "Renderers",
-        "com.riseon.utility.ui": "UI",
-        "com.riseon.utility.pause": "Pause"
+        "com.riseon.utils": "Core",
+        "com.riseon.utils.litmotion": "LitMotion",
+        "com.riseon.utils.network": "Network",
+        "com.riseon.utils.renderers": "Renderers",
+        "com.riseon.utils.ui": "UI",
+        "com.riseon.utils.pause": "Pause"
       }
     },
     {
@@ -239,30 +239,10 @@
         "com.riseon.audio": "Core",
         "com.riseon.audio.scene": "Scene"
       }
-    },
-    {
-      "repository": "riseongamestudio/Notification",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.notification.cloud": "Cloud"
-      }
     }
   ],
   "retiredPackages": {
     "com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig",
-    "com.riseon.audio.scene": "com.riseon.audio",
-    "com.riseon.utils": "com.riseon.utility",
-    "com.riseon.utils.litmotion": "com.riseon.utility.litmotion",
-    "com.riseon.utils.network": "com.riseon.utility.network",
-    "com.riseon.utils.pause": "com.riseon.utility.pause",
-    "com.riseon.utils.renderers": "com.riseon.utility.renderers",
-    "com.riseon.utils.ui": "com.riseon.utility.ui",
-    "com.riseon.serializables": "com.riseon.serialization",
-    "com.riseon.notifications": "com.riseon.notification",
-    "com.riseon.notifications.cloud": "com.riseon.notification.cloud",
-    "com.riseon.friends": "com.riseon.friend",
-    "com.riseon.transitions": "com.riseon.transition",
-    "com.riseon.propositions": "com.riseon.proposition",
-    "com.riseon.bootstrapper": "com.riseon.bootstrap"
+    "com.riseon.audio.scene": "com.riseon.audio"
   }
 }
