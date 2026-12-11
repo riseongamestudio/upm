@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "4.0.1"
+  "latest": "4.0.2"
  },
  "name": "com.riseon.bootstrapper",
  "time": {
@@ -11,7 +11,8 @@
   "3.1.0": "2026-12-07T04:18:18+00:00",
   "4.0.0": "2026-12-08T13:56:47+00:00",
   "4.0.1": "2026-12-09T15:28:30+00:00",
-  "modified": "2026-12-09T15:28:30+00:00"
+  "4.0.2": "2026-12-11T17:39:20+00:00",
+  "modified": "2026-12-11T17:39:20+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -208,6 +209,40 @@
    },
    "unity": "6000.3",
    "version": "4.0.1"
+  },
+  "4.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.utils": "6.1.3",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Typed application boot steps, recovery, and loading progress for Unity",
+   "displayName": "RiseOn Bootstrapper",
+   "dist": {
+    "integrity": "sha512-m1VmMX/03f3evqyvCUPN4vK6XKYJ4FIeaO4gdfUdRf0FJRgZTKflOA7swJYX3rxrshu2h3tIs/sR6eaGvlADTA==",
+    "shasum": "c8049025dfbce1f530905e2ba3f0e343852b37e8",
+    "tarball": "https://github.com/riseongamestudio/Bootstrapper/releases/download/v4.0.2/com.riseon.bootstrapper-4.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Bootstrapper/blob/v4.0.2/README.md",
+   "keywords": [
+    "bootstrap",
+    "initialization",
+    "loading",
+    "recovery"
+   ],
+   "name": "com.riseon.bootstrapper",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Bootstrapper.git"
+   },
+   "unity": "6000.3",
+   "version": "4.0.2"
   }
  }
 }
