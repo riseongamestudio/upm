@@ -264,6 +264,12 @@
   "name": "com.riseon.outline2d",
   "version": "3.0.3"
  },
+ "com.riseon.paint": {
+  "date": "2026-12-11T18:19:54+00:00",
+  "description": "Runtime painting on sprites, UI images and static meshes, with a Wipe preset.",
+  "name": "com.riseon.paint",
+  "version": "1.0.0"
+ },
  "com.riseon.propositions": {
   "date": "2026-12-09T15:31:42+00:00",
   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources",
