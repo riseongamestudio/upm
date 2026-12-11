@@ -239,6 +239,13 @@
         "com.riseon.audio": "Core",
         "com.riseon.audio.scene": "Scene"
       }
+    },
+    {
+      "repository": "riseongamestudio/Paint",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.paint": "."
+      }
     }
   ],
   "retiredPackages": {
