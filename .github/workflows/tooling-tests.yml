@@ -19,6 +19,13 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Check out the reviewed template fixture
+        uses: actions/checkout@v4
+        with:
+          repository: riseongamestudio/PackageTemplate
+          ref: 14d0aa3bc266a1fda01dc42425130c898ed40f89
+          path: .fixtures/PackageTemplate
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -34,4 +41,5 @@ jobs:
       - run: python tools/test_fixtures.py
         env:
           RISEON_ANALYZER_DOTNET: dotnet
+          RISEON_TEST_PACKAGE_TEMPLATE: ${{ github.workspace }}/.fixtures/PackageTemplate
           NUGET_PACKAGES: ${{ runner.temp }}/nuget/packages

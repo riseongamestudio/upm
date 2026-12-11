@@ -12,6 +12,9 @@ from riseon import init_pack
 from riseon import prose_encoding
 from riseon import validate
 
+TEMPLATE_ROOT = Path(os.environ.get("RISEON_TEST_PACKAGE_TEMPLATE",
+                                  Path(__file__).resolve().parents[2] / "PackageTemplate"))
+
 
 class RepoMetaTests(unittest.TestCase):
     def setUp(self):
@@ -283,7 +286,7 @@ class RepoMetaTests(unittest.TestCase):
         })
 
     def test_real_package_template_local_install_path_is_rewritten(self):
-        template = Path(__file__).resolve().parents[2] / "PackageTemplate"
+        template = TEMPLATE_ROOT
         if not (template / ".git").exists():
             self.skipTest("PackageTemplate checkout is not available beside UPM")
         import subprocess
@@ -319,7 +322,7 @@ class RepoMetaTests(unittest.TestCase):
         expected.assert_not_called()
 
     def test_actual_template_and_tooling_reader_docs_are_english_and_lossless(self):
-        roots = [Path(__file__).resolve().parents[2] / "PackageTemplate",
+        roots = [TEMPLATE_ROOT,
                  Path(__file__).resolve().parents[1]]
         paths = [roots[0] / name for name in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md")]
         paths += [roots[1] / name for name in ("README.md", "CONTRIBUTING.md")]
