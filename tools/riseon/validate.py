@@ -18,6 +18,7 @@ from pathlib import Path, PurePosixPath
 
 from .git_process import run_git
 from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, prose_encoding, semver
+from rename.rename import MAPPING as RENAME_MAPPING, namespace_name, sdk_name, sdk_classes
 
 VIETNAMESE_MARKS = re.compile(r"[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
 
@@ -686,6 +687,8 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
         if profile == "riseon":
             if not name.startswith("com.riseon."):
                 report.add("E_METADATA", manifest_path, "Expected com.riseon.* package")
+            if any(name == old or name.startswith(old + ".") for old in RENAME_MAPPING["packages"]):
+                report.add("E_LEGACY_NAME", manifest_path, "Use the singular replacement package ID")
             raw = json.dumps(manifest)
             if re.search(r"PackageName|packagename|YOUR_|TODO|<[^>]+>|YYYY-MM-DD", raw):
                 report.add("E_METADATA", manifest_path, "Unfilled metadata placeholder")
@@ -716,6 +719,9 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                 report.add("E_CONFIG", "riseon-pack.json", "Specify package namespace (or supply canonical Requirements)")
             else:
                 _gate(files, prefix, namespace, report)
+                expected_root = namespace_name(name)
+                if namespace != expected_root:
+                    report.add("E_NAMESPACE", manifest_path, f"Namespace must be {expected_root} for {name}")
             if not repository:
                 report.add("E_CONFIG", "riseon-pack.json", "Specify repository owner/repo using config or --repository")
             for path, data in files.items():
@@ -727,6 +733,9 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                 for issue in bytes_format.inspect(data):
                     report.add("E_CS_FORMAT", path, issue.message, line=data[:issue.offset].count(b"\n") + 1, byte_offset=issue.offset)
                 text = data.decode("utf-8-sig", errors="replace")
+                for entry in sdk_classes(text):
+                    if entry != sdk_name(name) and entry not in RENAME_MAPPING["subsystemBootFactories"].get(name, []):
+                        report.add("E_SDK_NAME", path, f"Static Boot entry point {entry} must be named {sdk_name(name)}")
                 # Syntax-like matches stay review evidence: comments/strings/semantic API need a compiler.
                 for pattern, code, message in [
                     (r"(?m)^\s*#else\b", "R_PREPROCESSOR", "Review #else; compile all supported branches in Editor"),

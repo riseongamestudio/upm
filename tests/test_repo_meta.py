@@ -13,6 +13,10 @@ from riseon import prose_encoding
 from riseon import validate
 
 
+def template_root():
+    return Path(os.environ.get('RISEON_PACKAGE_TEMPLATE_ROOT', Path(__file__).resolve().parents[2] / 'PackageTemplate'))
+
+
 class RepoMetaTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -283,11 +287,11 @@ class RepoMetaTests(unittest.TestCase):
         })
 
     def test_real_package_template_local_install_path_is_rewritten(self):
-        template = Path(__file__).resolve().parents[2] / "PackageTemplate"
+        template = template_root()
         if not (template / ".git").exists():
             self.skipTest("PackageTemplate checkout is not available beside UPM")
-        import subprocess
-        template_sha = subprocess.check_output(["git", "-C", str(template), "rev-parse", "HEAD"], text=True).strip()
+        env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='Never', GIT_ASKPASS='')
+        template_sha = subprocess.check_output(["git", "-C", str(template), "rev-parse", "HEAD"], text=True, env=env, timeout=30).strip()
         args = SimpleNamespace(
             root=self.root, repo="riseongamestudio/GeneratedPack", package="com.riseon.generated",
             namespace="RiseOn.Generated", path=".", version="1.0.0", description="Generated package for testing",
@@ -319,9 +323,9 @@ class RepoMetaTests(unittest.TestCase):
         expected.assert_not_called()
 
     def test_actual_template_and_tooling_reader_docs_are_english_and_lossless(self):
-        roots = [Path(__file__).resolve().parents[2] / "PackageTemplate",
+        roots = [template_root(),
                  Path(__file__).resolve().parents[1]]
-        paths = [roots[0] / name for name in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md")]
+        paths = [roots[0] / name for name in ("README.md", "CHANGELOG.md", "CONTRIBUTING.md")] if roots[0].is_dir() else []
         paths += [roots[1] / name for name in ("README.md", "CONTRIBUTING.md")]
         for path in paths:
             text = path.read_text(encoding="utf-8-sig")

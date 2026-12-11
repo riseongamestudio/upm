@@ -62,3 +62,10 @@ python tools/riseon/cli.py repo-meta --check --all
 `package.json.description` must be a non-empty English sentence and `keywords` must contain lowercase domain terms. Repositories without a package manifest use a validated, repository-owned `repo-meta.json`. Topics always include `unity` and `upm`; `openupm` and its homepage are used only after an OpenUPM lookup confirms registration. README, CHANGELOG, and CONTRIBUTING are English documentation for pack users and maintainers. Use `--local --root <checkout>` only for an explicit single-repository worktree check; the default reads the repository's remote default branch.
 
 The tooling owns the infrastructure topics `unity`, `upm`, and `openupm`; package keywords supply only domain topics. A monorepo homepage targets a package whose registration was confirmed. All configured package paths must remain inside the repository, including after resolving local filesystem links. Both source modes select `riseon-pack.json`, then `repo-meta.json`, then `package.json`, and propagate malformed or unreadable sources instead of falling back.
+# Package naming for the joint release wave
+
+Package, repository, namespace, and assembly names are singular; `ads` and
+`analytics` retain their established forms. A package's static Boot entry uses
+the exact package segments in order plus `Sdk`, with canonical brand casing.
+Use `tools/rename/README.md` and its single mapping table for existing packages.
+Do not add compatibility aliases or hand-edit stale rename branches.

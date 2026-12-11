@@ -37,6 +37,7 @@ def public_files(pin):
                 relative = "/".join(parts[1:])
                 selected = (re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", relative) or
                             relative.startswith("tools/analyzers/") or relative == "tools/riseon.py" or
+                            relative in ("tools/rename/build_generators.py", "tools/rename/mapping.json", "tools/rename/rename.py") or
                             relative in ("tools/unity.py", "tools/hiddendesk/UnityLifetime.cs", "tools/hiddendesk/hiddendesk.cs", "tools/hiddendesk/hiddendesk.ps1") or
                             (relative.startswith("sandbox/") and relative.endswith(".cs")) or
                             relative in ("sandbox/sandbox.json", "tools/riseon/requirements.txt", "pack_release.py",
@@ -65,6 +66,7 @@ def fingerprint(files, publisher):
     paths = sorted(p for p in files if re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", p))
     paths += sorted(p for p in files if p.startswith("sandbox/") and p.endswith(".cs"))
     paths += sorted(p for p in files if p.startswith("tools/analyzers/"))
+    paths += sorted(p for p in files if p in ("tools/rename/build_generators.py", "tools/rename/mapping.json", "tools/rename/rename.py"))
     if "tools/riseon/unity_process.py" in files:
         paths += ["tools/hiddendesk/" + name for name in ("UnityLifetime.cs", "hiddendesk.cs", "hiddendesk.ps1")]
         paths += ["tools/unity.py"]
