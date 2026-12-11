@@ -85,6 +85,11 @@
     "FirebaseInit.cs": "FirebaseSdk.cs",
     "com/riseon/bootstrapper": "com/riseon/bootstrap",
     "Utils/tools": "Utility/tools",
+    "--utils": "--utility",
+    "args.utils": "args.utility",
+    "--serializables": "--serialization",
+    "args.serializables": "args.serialization",
+    "Clone Utils beside Data": "Clone Utility beside Data",
     "Utils maintenance": "Utility maintenance",
     "matching Utils checkout": "matching Utility checkout",
     "require Utils 6 tools": "require Utility 6 tools"

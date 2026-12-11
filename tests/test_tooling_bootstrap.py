@@ -165,14 +165,25 @@ class ToolingBootstrapTests(unittest.TestCase):
     def test_extracted_bundle_contains_rename_verify_dependency(self):
         self.assertIn("tools/rename/artifacts.py", self.files)
         with tempfile.TemporaryDirectory() as folder:
-            root = Path(folder)
-            write(root, self.files)
-            sys.path.insert(0, str(root / "tools"))
-            spec = importlib.util.spec_from_file_location("rename.rename", root / "tools/rename/rename.py")
-            module = importlib.util.module_from_spec(spec)
-            sys.modules[spec.name] = module
-            spec.loader.exec_module(module)
-            self.assertEqual(module.__name__, "rename.rename")
+            bundle = Path(folder) / "bundle"
+            with patch.object(launcher.urllib.request, "urlopen", return_value=io.BytesIO(archive_bytes(self.files))):
+                launcher.download(bundle, self.pin)
+            launcher.verify(bundle, self.pin)
+            repo = Path(folder) / "repo"
+            write(repo, {"README.txt": b"fixture\n"})
+            run_git("init", "-q", str(repo), check=True, capture_output=True)
+            run_git("-C", str(repo), "add", ".", check=True, capture_output=True)
+            run_git("-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "-qm", "fixture", check=True, capture_output=True)
+            versions = Path(folder) / "versions.json"
+            versions.write_text("{}\n", encoding="utf-8")
+            report = Path(folder) / "verify.json"
+            result = subprocess.run(
+                [sys.executable, "-B", str(bundle / "tools/rename/rename.py"), "verify",
+                 "--root", str(repo), "--repo", "fixture", "--versions", str(versions),
+                 "--report", str(report)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(json.loads(report.read_text(encoding="utf-8"))["ok"])
 
 
 if __name__ == "__main__":

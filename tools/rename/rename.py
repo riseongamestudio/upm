@@ -30,6 +30,9 @@ RULE_KINDS = frozenset({"identifier", "namespace", "package", "repository", "pat
 TEXT_SUFFIXES = {".cs", ".json", ".asmdef", ".asmref", ".md", ".yml", ".yaml", ".csproj",
                  ".props", ".targets", ".py", ".sh", ".ps1", ".java", ".xml", ".gradle",
                  ".pro", ".properties", ".asset", ".prefab", ".unity", ".txt", ".rsp", ".cginc", ".hlsl"}
+NATIVE_TEXT_SUFFIXES = {".java", ".gradle", ".kts", ".xml", ".pro", ".properties", ".txt",
+                        ".h", ".hpp", ".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".kt", ".swift"}
+TEXT_SUFFIXES |= NATIVE_TEXT_SUFFIXES
 VENDOR = {"thirdparty", "third-party", "vendor", "vendors", "rtltmpro"}
 SKIP = {".git", "library", "temp", "logs", "obj", "bin", "build", "builds", "node_modules"}
 # The lexer separates trivia and literals from identifiers. Dotted C# names are
@@ -137,7 +140,7 @@ def retired_native_tokens(data):
     """Return retired package/namespace IDs still present in native text contracts."""
     text = data.decode("utf-8-sig", errors="replace")
     tokens = set(MAPPING["packages"]) | set(MAPPING["namespaces"])
-    return sorted(token for token in tokens if re.search(r"(?<![A-Za-z0-9_.])" + re.escape(token) + r"(?![A-Za-z0-9_.])", text))
+    return sorted(token for token in tokens if re.search(r"(?<![A-Za-z0-9_.])" + re.escape(token) + r"(?![A-Za-z0-9_])", text))
 
 
 def csharp(text, repo, path):
@@ -153,10 +156,10 @@ def csharp(text, repo, path):
             labels = {"bootstrapper": "Bootstrapper", "friends": "Friends", "notifications": "Notifications", "propositions": "Propositions", "utils": "Utils"}
             word = labels.get(repo.lower())
             if word:
-                tokens[i] = re.sub(r"(?<!Unity\.)(?<![A-Za-z0-9_])" + word + r"(?![A-Za-z0-9_])", MAPPING["labels"][word], tokens[i])
+                tokens[i] = re.sub(r"(?<![A-Za-z0-9_.])" + word + r"(?![A-Za-z0-9_])", MAPPING["labels"][word], tokens[i])
             # Dependent editor settings/help strings are pack-owned UX too.
             # CHANGELOG.md and vendor folders never enter this lexer path.
-            tokens[i] = re.sub(r"(?<![A-Za-z0-9_])Bootstrapper(?![A-Za-z0-9_])", "Bootstrap", tokens[i])
+            tokens[i] = re.sub(r"(?<![A-Za-z0-9_.])Bootstrapper(?![A-Za-z0-9_])", "Bootstrap", tokens[i])
             continue
         if re.fullmatch(r"@?[A-Za-z_][A-Za-z_0-9]*", token):
             tokens[i] = MAPPING["identifiers"].get(token, token)
@@ -229,7 +232,24 @@ def json_transform(value, versions):
 
 
 def markdown(text, versions):
+    # Prose labels are not path segments. Preserve each link's path semantics
+    # while migrating identifier-derived heading anchors separately.
+    links = []
+    def hold(match):
+        links.append(match[1])
+        return '](__RISEON_LINK_' + str(len(links)-1) + '__)'
+    text = re.sub(r'\]\(([^\r\n)]+)\)', hold, text)
     text = references(text, labels=True)
+    for n, target in enumerate(links):
+        path, mark, anchor = target.partition('#')
+        path = references(path)
+        # Only Utility's own directory contract moves bare Utils folders.
+        path = re.sub(r'(?<![\w])Utils(?=$|[/\.])', 'Utility', path)
+        if mark:
+            pairs = {old.lower(): new.lower() for section in ('identifiers', 'labels')
+                     for old, new in MAPPING[section].items()}
+            anchor = bounded(anchor, pairs)
+        text = text.replace('__RISEON_LINK_' + str(n) + '__', path + mark + anchor)
     lines = text.splitlines(keepends=True)
     for i, line in enumerate(lines):
         # A dependency row/install example is keyed by its exact package ID.
@@ -275,9 +295,9 @@ def plan(files, repo, versions):
             dest = filename(path, repo)
             if dest != path:
                 rules.append("filename")
-            if Path(path).suffix in TEXT_SUFFIXES and not path.endswith("CHANGELOG.md"):
+            if Path(path).suffix.lower() in TEXT_SUFFIXES and not path.endswith("CHANGELOG.md"):
                 text = raw.decode("utf-8-sig")
-                suffix = Path(path).suffix
+                suffix = Path(path).suffix.lower()
                 if suffix == ".cs":
                     changed = csharp(text, repo, path)
                     if changed != text: rules += ["identifier", "namespace", "path", "unity-api", "notification-type", "label"]
@@ -305,7 +325,7 @@ def plan(files, repo, versions):
                         data = (json.dumps(updated, ensure_ascii=False, indent=2) + ending).replace("\n", newline).encode("utf-8")
                         rules += ["json", "package", "namespace", "repository", "version", "dependency", "label"]
                 else:
-                    changed = markdown(text, versions) if suffix == ".md" else references(text)
+                    changed = markdown(text, versions) if suffix == ".md" else references(text, labels=suffix in {".py", ".sh", ".ps1"})
                     if changed != text:
                         data = (b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b"") + changed.encode("utf-8")
                         rules += ["documentation" if suffix == ".md" else "identifier", "package", "namespace", "path", "repository"]
@@ -438,9 +458,8 @@ def verify(root, base, repo, versions, artifacts=None):
             seen.add(path)
         artifact_errors += ['Missing generator artifact receipt: ' + path for path in sorted(required - seen)]
     errors = artifact_errors + [p for p in sorted(set(expected) | set(actual)) if expected.get(p) != actual.get(p)]
-    native_suffixes = {".java", ".gradle", ".xml", ".pro", ".properties", ".txt"}
     for path, data in actual.items():
-        if blocked(path) or Path(path).name == "CHANGELOG.md" or Path(path).suffix.lower() not in native_suffixes:
+        if blocked(path) or Path(path).name == "CHANGELOG.md" or Path(path).suffix.lower() not in NATIVE_TEXT_SUFFIXES:
             continue
         for token in retired_native_tokens(data):
             errors.append(f"retired native package ID: {path}: {token}")

@@ -66,6 +66,21 @@ Current docs/install tables are updated to exact planned versions. One breaking
 changelog entry is prepended without rewriting history. Existing prose is not
 bulk-translated.
 
+Native text contracts, including ProGuard/R8 rules, are transformed alongside
+their Java/Kotlin/Objective-C/Swift package references. Verification independently
+rejects retired qualified native IDs, including class and wildcard suffixes.
+Run release shrinking/DEX packaging for changed keep rules; an Editor compile
+cannot validate them. Current dependent settings/help labels and maintenance
+scripts migrate too: sibling paths, the `RISEON_UTILITY_TOOLS` override, and
+`--utility`/`--serialization` arguments use the new identities without aliases.
+Vendor-qualified labels and released changelog history remain unchanged.
+
+The downloadable tooling bundle includes every rename verification helper.
+Its archive selection and fingerprint cover `artifacts.py`; the extracted-bundle
+regression executes the documented `rename.py verify` command in a fresh process.
+At rollout, update downstream pins to the reviewed UPM commit and its bundle
+fingerprint together. The UPM source repository has no caller tooling pin.
+
 Reference mappings and repository ownership are independent. Dependents migrate
 Serialization/Transition package IDs, namespaces, assembly references and docs;
 their owners' repositories remain forbidden inputs. A provisional version plan

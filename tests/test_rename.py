@@ -36,16 +36,60 @@ class RenameTests(unittest.TestCase):
     def test_native_rules_and_dependent_ui_contracts_are_renamed(self):
         files = {
             'Runtime/Platforms/Android/consumer-rules.pro': b'-keep class com.riseon.friends.** { *; }\n',
+            'Runtime/Decisions/Android/bootstrap.pro': b'-keep class com.riseon.bootstrapper.Decision { *; }\n',
             'Editor/DependentSettings.cs': bytes_format.canonical(
                 b'class Settings { void Show() { Help("Open Bootstrapper settings"); } }'),
             'tools/process_support.py': b'Path(__file__).resolve().parents[2]/"Utils/tools"\n'
+                b'raise RuntimeError("Clone Utils beside Data")\n',
+            'tools/check.py': b'parser.add_argument("--utils", help="Local Utils/Core package")\n'
+                b'load(args.utils); load(args.serializables)\n'
+                b'load(repos/"Bootstrapper/tools/check.py")\n',
+            'README.md': b'python check.py --utils ../Utils/Core --serializables ../Serializables\n'
         }
         after, changes = migration.plan(files, 'data', {})
         self.assertIn(b'com.riseon.friend', after['Runtime/Platforms/Android/consumer-rules.pro'])
+        self.assertIn(b'com.riseon.bootstrap.Decision', after['Runtime/Decisions/Android/bootstrap.pro'])
         self.assertIn(b'Open Bootstrap settings', after['Editor/DependentSettings.cs'])
         self.assertIn(b'Utility/tools', after['tools/process_support.py'])
+        self.assertIn(b'Clone Utility beside Data', after['tools/process_support.py'])
+        self.assertIn(b'"--utility"', after['tools/check.py'])
+        self.assertIn(b'args.utility', after['tools/check.py'])
+        self.assertIn(b'args.serialization', after['tools/check.py'])
+        self.assertIn(b'Bootstrap/tools/check.py', after['tools/check.py'])
+        self.assertIn(b'--utility ../Utility/Core --serialization ../Serialization', after['README.md'])
         self.assertEqual(migration.retired_native_tokens(after['Runtime/Platforms/Android/consumer-rules.pro']), [])
+        self.assertEqual(migration.retired_native_tokens(after['Runtime/Decisions/Android/bootstrap.pro']), [])
         self.assertTrue(any('documentation' in c['rules'] or 'identifier' in c['rules'] for c in changes))
+
+    def test_native_contract_detection_checks_qualified_classes_and_preserves_vendor_ids(self):
+        stale = b'-keep class com.riseon.bootstrapper.Decision { *; }\n-keep class com.riseon.friends.** { *; }'
+        self.assertEqual(migration.retired_native_tokens(stale),
+                         ['com.riseon.bootstrapper', 'com.riseon.friends'])
+        files = {'bridge' + suffix: stale for suffix in ['.pro', '.java', '.gradle', '.kts', '.kt', '.mm', '.swift', '.cpp']}
+        files['bridge.PRO'] = stale
+        files['Editor/Settings.cs'] = bytes_format.canonical(
+            b'class S { string help = "Open Bootstrapper settings"; string vendor = "Vendor.Bootstrapper"; }')
+        files['CHANGELOG.md'] = b'Historical Bootstrapper release'
+        files['ThirdParty/vendor.pro'] = stale
+        after, _ = migration.plan(files, 'audio', {})
+        for path in files:
+            if path.startswith('bridge'):
+                self.assertEqual(migration.retired_native_tokens(after[path]), [], path)
+        self.assertIn(b'Vendor.Bootstrapper', after['Editor/Settings.cs'])
+        owner_after, _ = migration.plan({'Editor/Settings.cs': files['Editor/Settings.cs']}, 'bootstrapper', {})
+        self.assertIn(b'Vendor.Bootstrapper', owner_after['Editor/Settings.cs'])
+        self.assertEqual(after['CHANGELOG.md'], files['CHANGELOG.md'])
+        self.assertEqual(after['ThirdParty/vendor.pro'], stale)
+
+    def test_markdown_links_follow_paths_and_identifier_heading_anchors(self):
+        files = {'README.md': b'[Notifications](Runtime/Notifications/README.md)\n'
+                 b'[Transitions](Runtime/Transitions/README.md)\n'
+                 b'[Utils](#utils) [ColorUtils](Editor/Utils/README.md#colorutils)\n'}
+        after, _ = migration.plan(files, 'scene', {})
+        self.assertIn(b'[Notification](Runtime/Notifications/README.md)', after['README.md'])
+        self.assertIn(b'[Transition](Runtime/Transitions/README.md)', after['README.md'])
+        self.assertIn(b'[Utility](#utility)', after['README.md'])
+        self.assertIn(b'Editor/Utility/README.md#colorutility', after['README.md'])
 
     def test_unity_collisions_are_qualified_without_rebinding_pack_calls(self):
         source = 'class X { void F() { ColorUtility.ToHtmlStringRGB(x); HandleUtility.Repaint(); PrefabUtility.GetIconForGameObject(x); PrefabUtils.F(); UnityEditor.PrefabUtility.F(); } }'
