@@ -306,18 +306,18 @@ class PrepushFlowTests(TemporaryFixture):
             result = prepush.verify(self.root)
         self.assertTrue(result["ok"])
         self.assertEqual(result["sha"], self.sha)
-        self.assertEqual(run.call_count, 9)
-        self.assertEqual(result["repetitions"], 3)
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(result["repetitions"], 1)
         self.assertEqual([(r["os"], r["repetition"]) for r in result["results"]],
-                         [(os, repetition) for os in ("linux", "macos", "windows") for repetition in (1, 2, 3)])
+                         [(os, 1) for os in ("linux", "macos", "windows")])
 
-    def test_later_failed_or_missing_repetition_blocks_green_evidence(self):
+    def test_failed_or_missing_native_run_blocks_green_evidence(self):
         for bad in ("failed", "missing", "contradictory"):
             calls = []
             def run(payload, settings, os_key):
                 calls.append(os_key)
                 report = self.fake_host(payload, settings, os_key)
-                if len(calls) == 3:
+                if len(calls) == 2:
                     if bad == "failed":
                         report["ok"] = False
                     elif bad == "missing":
@@ -327,7 +327,7 @@ class PrepushFlowTests(TemporaryFixture):
                 return report
             with patch.object(prepush, "hosts", return_value={os: {} for os in ("windows", "macos", "linux")}), patch.object(prepush, "run_host", side_effect=run), self.assertRaises(release.ReleaseError):
                 prepush.verify(self.root)
-            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(calls), 2)
 
     def native_jobs(self, scripts, *, settings=None, step_env=None, transport=False, runner=None):
         guard_user_wide_state(self)
@@ -521,3 +521,31 @@ print('COLD_SDK_SAFE')
 
     def test_plan_is_never_green_evidence(self):
         self.assertFalse(prepush.verify(self.root, plan_only=True)["ok"])
+
+    def test_hosted_receipt_waits_for_exact_rc_sha_once(self):
+        seen = []
+        response = {"total_count": 1, "workflow_runs": [{
+            "id": 7, "name": "Fixture CI", "path": ".github/workflows/ci.yml",
+            "head_sha": self.sha, "head_branch": "rc/1.0.0", "event": "push",
+            "status": "completed", "conclusion": "success", "html_url": "https://example/run/7"}]}
+        def api(repository, endpoint):
+            seen.append((repository, endpoint))
+            return response
+        with patch.object(prepush, "_hosted_runs") as wait:
+            wait.return_value = {"state": "HOSTED_VERIFIED", "sha": self.sha, "branch": "rc/1.0.0", "runs": []}
+            result = prepush.verify_hosted(self.root, version="1.0.0", expected_sha=self.sha, push=False,
+                                           api_func=api)
+        self.assertEqual(result["branch"], "rc/1.0.0")
+        self.assertEqual(result["repetitions"], 1)
+        wait.assert_called_once()
+
+    def test_hosted_inventory_ignores_other_sha_and_branch_runs(self):
+        workflow = {"on": ["push"], "jobs": {"ci": {"runs-on": "ubuntu-latest", "steps": [{"run": "python verify.py"}]}}}
+        files = {".github/workflows/ci.yml": json.dumps(workflow).encode()}
+        runs = [{"id": 1, "path": ".github/workflows/ci.yml", "head_sha": "b" * 40,
+                 "head_branch": "rc/1.0.0", "event": "push", "status": "completed", "conclusion": "success"},
+                {"id": 2, "path": ".github/workflows/ci.yml", "head_sha": "a" * 40,
+                 "head_branch": "main", "event": "push", "status": "completed", "conclusion": "success"}]
+        with self.assertRaisesRegex(release.ReleaseError, "did not complete"):
+            prepush._hosted_runs("org/repo", "a" * 40, "rc/1.0.0", files,
+                                 timeout=0, poll=0, api_func=lambda *_: {"workflow_runs": runs})

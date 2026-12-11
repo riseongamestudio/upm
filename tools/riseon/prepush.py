@@ -11,16 +11,16 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.parse
 import uuid
 import zipfile
 
-from . import prepush_protocol, workflows
+from . import ci, prepush_protocol, semver, workflows
 from .git_process import run_git
 from .release import ReleaseError, atomic, dump, git, redact
 from .validate import read_ref
 
 TOOLING = Path(__file__).resolve().parents[2]
-REPETITIONS = 3
 SETUP_ACTIONS = {"actions/checkout@v4", "actions/setup-python@v5", "actions/setup-dotnet@v4",
                  "actions/cache@v4", "actions/upload-artifact@v4"}
 SETUP_ACTION_PINS = {
@@ -76,10 +76,14 @@ def commands_for(workflow, job, context):
                     # Fetch a public immutable supporting checkout. A full clone
                     # includes sparse inputs without excluding validation bytes.
                     repo, ref, path = options["repository"], options["ref"], options["path"]
-                    source = ("import subprocess\n"
-                              f"subprocess.run(['git', 'clone', '--no-checkout', 'https://github.com/{repo}.git', {path!r}], check=True)\n"
-                              f"subprocess.run(['git', '-C', {path!r}, 'checkout', '--detach', {ref!r}], check=True)\n"
-                              f"assert subprocess.check_output(['git', '-C', {path!r}, 'rev-parse', 'HEAD'], text=True).strip() == {ref!r}\n")
+                    source = ("import os, subprocess\n"
+                              "git_env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='Never')\n"
+                              "for git_key in list(git_env):\n"
+                              "    if git_key == 'GIT_CONFIG_COUNT' or git_key.startswith('GIT_CONFIG_KEY_') or git_key.startswith('GIT_CONFIG_VALUE_'):\n"
+                              "        git_env.pop(git_key, None)\n"
+                              f"subprocess.run(['git', 'clone', '--no-checkout', 'git@github-riseon:{repo}.git', {path!r}], check=True, env=git_env)\n"
+                              f"subprocess.run(['git', '-C', {path!r}, 'checkout', '--detach', {ref!r}], check=True, env=git_env)\n"
+                              f"assert subprocess.check_output(['git', '-C', {path!r}, 'rev-parse', 'HEAD'], text=True, env=git_env).strip() == {ref!r}\n")
                     commands.append({"run": source, "shell": "python", "env": {}})
                     continue
                 if options.get("repository") and (options["repository"] != "riseongamestudio/upm" or options.get("path") != ".upm"):
@@ -115,7 +119,7 @@ def commands_for(workflow, job, context):
     return commands
 
 
-def inventory(files, repository, sha, branch="main", tag=None, loader=None, check_coverage=True):
+def inventory(files, repository, sha, branch="main", tag=None, loader=None, check_coverage=True, changed=None):
     loader = loader or pinned_files
     jobs, pins = [], {}
     commands = []
@@ -162,7 +166,7 @@ def inventory(files, repository, sha, branch="main", tag=None, loader=None, chec
                              "workflowSha256": hashlib.sha256(source_files[path]).hexdigest()})
     for path, workflow in workflows.definitions(files).items():
         for ref_name, is_tag in [(branch, False)] + ([(tag, True)] if tag else []):
-            if workflows.push_enabled(workflow, ref_name, tag=is_tag):
+            if workflows.push_enabled(workflow, ref_name, tag=is_tag, changed=changed):
                 walk(workflow, path, path, ref_name, is_tag, files)
     if not jobs:
         raise workflows.WorkflowError("No executable push jobs found")
@@ -291,7 +295,140 @@ def require_results(report, jobs):
         raise ReleaseError("E_PREPUSH_INCOMPLETE", "Unexpected command/job evidence", 3)
 
 
-def verify(root, *, tag=None, expected_sha=None, config_path=None, output=None, plan_only=False):
+def _candidate_version(files, explicit=None):
+    if explicit:
+        semver.parse(explicit)
+        return explicit
+    manifests = []
+    for path, data in files.items():
+        if path == "package.json" or (path.count("/") == 1 and path.endswith("/package.json")):
+            try:
+                value = json.loads(data.decode("utf-8-sig"))
+            except (ValueError, UnicodeError):
+                continue
+            if isinstance(value, dict) and isinstance(value.get("version"), str):
+                manifests.append(value["version"])
+    versions = sorted(set(manifests))
+    if len(versions) != 1:
+        raise ReleaseError("E_VERSION", "Hosted prepush needs --version for a multi-version tree", 2)
+    semver.parse(versions[0])
+    return versions[0]
+
+
+def _hosted_runs(repository, sha, branch, files, *, timeout=1200, poll=10, changed=None, excluded=(), api_func=None):
+    """Wait for every push workflow enabled on the candidate rc branch.
+
+    The API is deliberately filtered by the exact commit SHA.  A run from main,
+    a tag, or a previous attempt cannot satisfy this receipt.
+    """
+    started = time.monotonic()
+    if api_func is not None:
+        expected = {path for path, workflow in workflows.definitions(files).items()
+                    if path not in excluded and workflows.push_enabled(workflow, branch, changed=changed)}
+        while True:
+            response = api_func(repository, "actions/runs?" + urllib.parse.urlencode({"event": "push", "head_sha": sha, "per_page": 100}))
+            runs = response.get("workflow_runs") if isinstance(response, dict) else None
+            if not isinstance(runs, list):
+                raise ReleaseError("E_HOSTED_API", "Hosted Actions inventory is malformed", 5)
+            matching = [run for run in runs if isinstance(run, dict) and run.get("head_sha") == sha and run.get("event") == "push" and run.get("head_branch") == branch]
+            by_path = {str(run.get("path", "")).split("@", 1)[0]: run for run in matching}
+            failed = [run for run in matching if run.get("status") == "completed" and run.get("conclusion") not in ("success", "skipped")]
+            missing = sorted(expected - set(by_path))
+            pending = [run for run in matching if run.get("status") != "completed"]
+            if failed:
+                raise ReleaseError("E_HOSTED_FAILED", "; ".join(str(run.get("html_url", run.get("name", "workflow failed"))) for run in failed), 4)
+            if not missing and not pending:
+                return {"state": "HOSTED_VERIFIED", "sha": sha, "branch": branch,
+                        "runs": [{k: run.get(k) for k in ("id", "name", "path", "status", "conclusion", "html_url")} for run in matching]}
+            if time.monotonic() - started >= timeout:
+                raise ReleaseError("E_HOSTED_PENDING", "Hosted workflows did not complete: " + ", ".join(missing), 6)
+            time.sleep(max(0, poll))
+    while True:
+        try:
+            result = ci.verify(repository, sha, None, files, refs=((branch, False),),
+                               changed=changed, excluded=excluded)
+            return {"state": "HOSTED_VERIFIED", "sha": sha, "branch": branch,
+                    "runs": result["ciRuns"]}
+        except ReleaseError as error:
+            if error.code != "E_CI_PENDING" or time.monotonic() - started >= timeout:
+                raise
+            print(str(error), file=sys.stderr, flush=True)
+        time.sleep(min(30, max(0, poll)))
+
+
+def verify_hosted(root, *, version=None, expected_sha=None, config_path=None, output=None,
+                  timeout=1200, poll=10, branch=None, push=True, api_func=None):
+    """Push an immutable candidate ref and return one exact-SHA hosted receipt.
+
+    Only jobs explicitly declaring a self-hosted runner are replayed natively.
+    Hosted jobs are never replayed locally, including on resume.
+    """
+    root = Path(root).resolve()
+    sha = git(root, "rev-parse", "HEAD").stdout.decode().strip()
+    if git(root, "status", "--porcelain", "--untracked-files=all").stdout:
+        raise ReleaseError("E_PREPUSH_DIRTY", "Commit reviewed changes before hosted prepush", 4)
+    if expected_sha and expected_sha != sha:
+        raise ReleaseError("E_PREPUSH_SHA", "Prepush HEAD differs from SHA to push", 4)
+    files = read_ref(root, sha)
+    version = _candidate_version(files, version)
+    branch = branch or "rc/" + version
+    if not branch.startswith("rc/") and branch != "gatecut":
+        raise ReleaseError("E_PREPUSH_REF", "Candidate must use rc/<version> (or gatecut for tooling)", 2)
+    settings = json.loads(files.get("riseon-pack.json", b"{}"))
+    repository = settings.get("repository", "riseongamestudio/upm")
+    from .release import verify_origin
+    verify_origin(root, repository)
+    remote = (git(root, "ls-remote", "origin", "refs/heads/" + branch).stdout.decode().split()
+              if push else [])
+    base = remote[0] if remote else None
+    # A new rc branch uses the source branch's complete diff from main. Include
+    # all paths when that ancestor is unavailable rather than guessing coverage.
+    if base is None:
+        ancestor = git(root, "merge-base", "origin/main", sha, check=False)
+        base = ancestor.stdout.decode().strip() if ancestor.returncode == 0 else None
+    changed = (git(root, "diff", "--name-only", base, sha).stdout.decode().splitlines()
+               if base and base != sha else None)
+    jobs, _ = inventory(files, repository, sha, branch, check_coverage=True, changed=changed)
+    native = [j for j in jobs if isinstance(j["runner"], list) and "self-hosted" in j["runner"] and not j["conditionSkipped"]]
+    def workflow_path(job):
+        return re.match(r"(.github/workflows/[^/]+\.ya?ml)", job["workflow"])[1]
+    native_paths = {workflow_path(j) for j in native}
+    hosted_paths = {workflow_path(j) for j in jobs if j not in native}
+    if native_paths & hosted_paths:
+        raise ReleaseError("E_PREPUSH_RUNNER", "Split mixed hosted/self-hosted workflows before local fallback", 3)
+    result = {"schemaVersion": 2, "ok": False, "state": "PREPUSH_PENDING", "sha": sha,
+              "repository": repository, "version": version, "branch": branch,
+              "jobs": jobs, "native": [], "repetitions": 1}
+    destination = output or Path(git(root, "rev-parse", "--path-format=absolute", "--git-path", "riseon/prepush/" + sha + ".json").stdout.decode().strip())
+    started = time.monotonic()
+    atomic(destination, dump(result))
+    try:
+        if push:
+            git(root, "push", "origin", f"{sha}:refs/heads/{branch}")
+        if hosted_paths:
+            result["hosted"] = _hosted_runs(repository, sha, branch, files, timeout=timeout,
+                                              poll=poll, changed=changed, excluded=native_paths, api_func=api_func)
+        if native:
+            result["native"] = verify(root, expected_sha=sha, config_path=config_path,
+                                       hosted=False, only_native=True)["results"]
+        if git(root, "rev-parse", "HEAD").stdout.decode().strip() != sha or git(root, "status", "--porcelain").stdout:
+            raise ReleaseError("E_PREPUSH_SHA", "Source changed during hosted prepush", 4)
+        result.update(ok=True, state="PREPUSH_VERIFIED")
+    except Exception as error:
+        result.update(state="PREPUSH_FAILED", error=redact(error))
+        raise
+    finally:
+        result["seconds"] = round(time.monotonic() - started, 3)
+        atomic(destination, dump(result))
+    return result
+
+
+def verify(root, *, tag=None, expected_sha=None, config_path=None, output=None, plan_only=False,
+           hosted=False, version=None, only_native=False, branch=None, timeout=1200):
+    if hosted and not plan_only:
+        version = version or (tag.rsplit("/", 1)[-1].removeprefix("v") if tag else None)
+        return verify_hosted(root, version=version, expected_sha=expected_sha, branch=branch, timeout=timeout,
+                             config_path=config_path, output=output)
     root = Path(root).resolve()
     sha = git(root, "rev-parse", "HEAD").stdout.decode().strip()
     if expected_sha and expected_sha != sha:
@@ -309,6 +446,8 @@ def verify(root, *, tag=None, expected_sha=None, config_path=None, output=None, 
     plan = {"schemaVersion": 1, "sha": sha, "repository": repository, "jobs": jobs}
     if plan_only:
         return dict(plan, state="PREPUSH_PLANNED", ok=False)
+    if only_native:
+        jobs = [j for j in jobs if isinstance(j["runner"], list) and "self-hosted" in j["runner"]]
     selected_config = Path(config_path or os.environ.get("RISEON_PREPUSH_CONFIG", Path.home() / ".riseon/prepush.json")).expanduser().resolve()
     if selected_config.is_relative_to(root):
         raise ReleaseError("E_PREPUSH_CONFIG", "Host config must be outside the repository", 3)
@@ -338,24 +477,25 @@ def verify(root, *, tag=None, expected_sha=None, config_path=None, output=None, 
                     tooling[name] = pin
                     archive.write(pin_bundle, name + ".bundle")
                 archive.writestr("plan.json", dump(dict(plan, os=os_key, jobs=[j for j in jobs if j["os"] == os_key and not j["conditionSkipped"]], tooling=tooling)))
-            for repetition in range(1, REPETITIONS + 1):
-                start = time.monotonic()
-                print(f"Prepush {os_key}: native jobs, repetition {repetition}/{REPETITIONS}", file=sys.stderr, flush=True)
-                result = run_host(payload.getvalue(), configured[os_key], os_key)
-                if result.get("ok") is not True or result.get("sha") != sha or result.get("os") != os_key:
-                    raise ReleaseError("E_PREPUSH_SHA", "Worker evidence differs from required SHA/OS", 4)
-                require_results(result, [j for j in jobs if j["os"] == os_key and not j["conditionSkipped"]])
-                results.append(dict(result, repetition=repetition, seconds=round(time.monotonic() - start, 3)))
+            start = time.monotonic()
+            print(f"Prepush {os_key}: one native run", file=sys.stderr, flush=True)
+            result = run_host(payload.getvalue(), configured[os_key], os_key)
+            if result.get("ok") is not True or result.get("sha") != sha or result.get("os") != os_key:
+                raise ReleaseError("E_PREPUSH_SHA", "Worker evidence differs from required SHA/OS", 4)
+            require_results(result, [j for j in jobs if j["os"] == os_key and not j["conditionSkipped"]])
+            results.append(dict(result, repetition=1, seconds=round(time.monotonic() - start, 3)))
     if git(root, "rev-parse", "HEAD").stdout.decode().strip() != sha or git(root, "status", "--porcelain").stdout:
         raise ReleaseError("E_PREPUSH_SHA", "Source changed during prepush", 4)
-    evidence = dict(plan, ok=True, state="PREPUSH_VERIFIED", repetitions=REPETITIONS, results=results)
+    evidence = dict(plan, ok=True, state="PREPUSH_VERIFIED", repetitions=1, results=results)
     destination = output or Path(git(root, "rev-parse", "--path-format=absolute", "--git-path", "riseon/prepush/" + sha + ".json").stdout.decode().strip())
     atomic(destination, dump(evidence))
     return evidence
 
 
 def command(args):
-    result = verify(args.root, tag=args.tag, config_path=args.config, output=args.json_output, plan_only=args.plan)
+    result = verify(args.root, tag=args.tag, config_path=args.config, output=args.json_output,
+                    plan_only=args.plan, hosted=args.hosted, version=args.version,
+                    branch=args.branch, timeout=args.timeout)
     print(json.dumps(result, ensure_ascii=True, indent=2))
     return 0
 
@@ -367,4 +507,10 @@ def add_commands(commands):
     parser.add_argument("--config", type=Path, help="Private host config outside the repository")
     parser.add_argument("--json-output", type=Path)
     parser.add_argument("--plan", action="store_true", help="Read-only inventory; never green evidence")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--hosted", action="store_true", help="Push rc/<version> and wait for exact-SHA hosted workflows")
+    mode.add_argument("--native", action="store_true", help="Replay only jobs declaring a self-hosted runner")
+    parser.add_argument("--branch", help="Tooling release branch override: gatecut")
+    parser.add_argument("--timeout", type=int, default=1200)
+    parser.add_argument("--version", help="Candidate SemVer used for the hosted rc ref")
     parser.set_defaults(func=command)

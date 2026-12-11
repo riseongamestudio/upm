@@ -92,9 +92,9 @@ class ValidatorRegressions(unittest.TestCase):
         report = validate_files(files, repository='riseongamestudio/Other')
         self.assertTrue({'E_CONFIG', 'E_REPOSITORY', 'E_DOC_URL'}.issubset({x.code for x in report.diagnostics}))
         workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/pack-lint.yml').read_text(encoding='utf-8')
-        commands = [line for line in workflow.splitlines() if 'run: python .upm/tools/riseon/cli.py check' in line]
-        self.assertEqual(len(commands), 2)
-        self.assertTrue(all('--repository "$GITHUB_REPOSITORY"' in line for line in commands))
+        commands = [line for line in workflow.splitlines() if 'run: python .upm/tools/riseon/cli.py lint' in line]
+        self.assertEqual(len(commands), 1)
+        self.assertIn('--repository "$GITHUB_REPOSITORY"', commands[0])
 
     def test_r09_non_json_constants_nested(self):
         for token in ['NaN', 'Infinity', '-Infinity']:

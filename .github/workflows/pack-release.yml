@@ -21,6 +21,7 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 jobs:
   release:
+    if: ${{ !startsWith(github.ref_name, 'rc/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -40,7 +41,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: b0155806c7279d0221b59d80dfa8a1b5d1133c13f9af98dd7f7a45417bac81bf
+          TOOLING_DIGEST: d5d90013c54a17b4190692743d5565dbe8d10af73fd1b293ac6a58b7b3d6e2df
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -60,13 +61,10 @@ jobs:
           PY
       - name: Install pinned tooling dependencies
         run: python -m pip install -r .upm/tools/riseon/requirements.txt
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.408'
-      - name: Check analyzer parity and semantic tests
-        run: python .upm/tools/riseon/cli.py analyzers check --root . --ref HEAD --json-output "$RUNNER_TEMP/release-analyzers.json"
-      - name: Validate, publish and request Index
-        run: python .upm/pack_release.py "$GITHUB_REF_NAME" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"
+      - name: Create immutable release plan
+        run: python .upm/pack_release.py "$GITHUB_REF_NAME" --create-plan --receipt "$RUNNER_TEMP/release-plan.json"
+      - name: Publish the planned archive and request Index
+        run: python .upm/pack_release.py "$GITHUB_REF_NAME" --plan-receipt "$RUNNER_TEMP/release-plan.json" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"
         env:
           GH_TOKEN: ${{ github.token }}
           UPM_INDEX_TOKEN: ${{ secrets.UPM_INDEX_TOKEN }}

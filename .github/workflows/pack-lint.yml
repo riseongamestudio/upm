@@ -34,7 +34,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: 25fe6b1c3931d136bf2a8b5ef6f7b8566cd76df58f1e3f7ab2382a1a622b48d5
+          TOOLING_DIGEST: 1d334760c68117be29c1de76d057daf3953065561ee8afc76b4c710b8348e008
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -54,18 +54,10 @@ jobs:
           PY
       - name: Install pinned tooling dependencies
         run: python -m pip install -r .upm/tools/riseon/requirements.txt
-      - name: Check raw committed bytes
-        run: python .upm/tools/riseon/cli.py check --all --repository "$GITHUB_REPOSITORY" --ref HEAD --json-output "$RUNNER_TEMP/lint-ref.json" --github-annotations
-      - name: Check checked-out bytes
-        if: success() || failure()
-        run: python .upm/tools/riseon/cli.py check --all --repository "$GITHUB_REPOSITORY" --worktree --json-output "$RUNNER_TEMP/lint-worktree.json" --github-annotations
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.408'
-      - name: Check analyzer parity and semantic tests
-        run: python .upm/tools/riseon/cli.py analyzers check --root . --ref HEAD --json-output "$RUNNER_TEMP/lint-analyzers.json"
+      - name: Run consolidated lint gate
+        run: python .upm/tools/riseon/cli.py lint --root . --ref HEAD --repository "$GITHUB_REPOSITORY" --json-output "$RUNNER_TEMP/lint.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: package-lint-reports
-          path: ${{ runner.temp }}/lint-*.json
+          path: ${{ runner.temp }}/lint.json

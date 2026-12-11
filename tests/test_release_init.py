@@ -164,6 +164,21 @@ class PublisherTests(TemporaryFixture):
         self.assertFalse(self.commands)
         self.assertFalse(receipt.exists())
 
+    def test_release_plan_contains_immutable_archive_digest(self):
+        receipt = self.root / "release-plan.json"
+        plan = release.create_release_plan(self.root, REPO, "v1.0.0", receipt)
+        self.assertEqual(plan["state"], "PLAN_VERIFIED")
+        self.assertTrue(receipt.is_file())
+        archive = Path(plan["archive"])
+        self.assertEqual(plan["archiveSha256"], release.sha(archive.read_bytes()))
+
+    def test_publish_can_consume_plan_without_revalidating_archive(self):
+        receipt = self.root / "release-plan.json"
+        release.create_release_plan(self.root, REPO, "v1.0.0", receipt)
+        with patch.object(release, "validate", side_effect=AssertionError("plan must be reused")):
+            result = self.publish(dry_run=True, plan=receipt)
+        self.assertEqual(result["state"], "VALIDATED")
+
     def test_tag_shell_text_rejected_before_git(self):
         with patch.object(release, "git") as mock_git:
             with self.assertRaises(ValueError):

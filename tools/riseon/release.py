@@ -212,6 +212,35 @@ def archive_bytes(files):
     return data
 
 
+def create_release_plan(root, repository, tag, receipt, *, registry=None):
+    """Create one immutable raw/archive validation receipt for a release.
+
+    The archive is written beside the receipt and content-addressed.  Hosted
+    publishing can consume this pair without running source/archive validation
+    wrappers a second time.
+    """
+    if not (tag.startswith("v") or tag.count("/") == 1):
+        raise ReleaseError("E_TAG", "Invalid release tag", 2)
+    commit = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}").stdout.decode().strip()
+    files = read_ref(root, commit)
+    folder, manifest = select(files, tag=tag)
+    identity = (repository, folder, manifest["name"], manifest["version"], tag)
+    registry = dependency_registry(files, registry)
+    validate(files, *identity, registry=registry)
+    expected = export_package(root, commit, files, folder)
+    data = archive_bytes(expected)
+    receipt = Path(receipt)
+    archive = receipt.with_suffix(receipt.suffix + ".tgz")
+    atomic(archive, data)
+    validate(read_archive(archive), *identity, archive=True, registry=registry)
+    result = {"schemaVersion": 2, "state": "PLAN_VERIFIED", "repository": repository,
+              "tag": tag, "commit": commit, "package": manifest["name"], "version": manifest["version"],
+              "archive": str(archive), "archiveSha256": sha(data), "archiveBytes": len(data),
+              "files": sorted(expected), "identity": {"folder": folder}}
+    atomic(receipt, dump(result))
+    return result
+
+
 def inspect_asset(repository, asset, expected_files, identity, *, registry=None):
     if asset.get("state") != "uploaded" or not isinstance(asset.get("size"), int) or asset["size"] <= 0:
         raise ReleaseError("E_ASSET_PENDING", f"Asset ID {asset.get('id')} is pending; maintainer must inspect it. No replacement is automatic.", 6)
@@ -269,7 +298,8 @@ def remote_commit(repository, tag):
     return obj["sha"]
 
 
-def publish(root, repository, tag, *, dry_run=False, receipt=None, request_index=False, registry=None):
+def publish(root, repository, tag, *, dry_run=False, receipt=None, request_index=False,
+            registry=None, plan=None):
     # Reject shell-like input before Git, gh or writes, including direct entry point use.
     if tag.startswith("v"):
         semver.parse(tag[1:])
@@ -277,19 +307,42 @@ def publish(root, repository, tag, *, dry_run=False, receipt=None, request_index
         semver.parse(tag.split("/")[1])
     else:
         raise ReleaseError("E_TAG", "Invalid release tag", 2)
-    commit = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}").stdout.decode().strip()
-    files = read_ref(root, commit)
-    registry = dependency_registry(files, registry)
-    folder, manifest = select(files, tag=tag)
-    name, version = manifest["name"], manifest["version"]
-    identity = (repository, folder, name, version, tag)
-    validate(files, *identity, registry=registry)
-    expected = export_package(root, commit, files, folder)
-    data = archive_bytes(expected)
+    if plan:
+        plan_path = Path(plan)
+        try:
+            plan_value = json.loads(plan_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, UnicodeError) as error:
+            raise ReleaseError("E_PLAN", "Release plan could not be read", 3) from error
+        if plan_value.get("tag") != tag or plan_value.get("repository") != repository or plan_value.get("state") != "PLAN_VERIFIED":
+            raise ReleaseError("E_PLAN", "Release plan identity/state differs from publish request", 4)
+        commit, name, version = plan_value["commit"], plan_value["package"], plan_value["version"]
+        current_tag_commit = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}").stdout.decode().strip()
+        if current_tag_commit != commit:
+            raise ReleaseError("E_PLAN", "Tag no longer resolves to the planned commit", 4)
+        archive_path = Path(plan_value["archive"])
+        data = archive_path.read_bytes()
+        if sha(data) != plan_value.get("archiveSha256"):
+            raise ReleaseError("E_PLAN", "Release archive differs from immutable plan", 4)
+        files = read_ref(root, commit)
+        folder = plan_value.get("identity", {}).get("folder", ".")
+        identity = (repository, folder, name, version, tag)
+        registry = dependency_registry(files, registry)
+        expected = export_package(root, commit, files, folder)
+    else:
+        commit = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}").stdout.decode().strip()
+        files = read_ref(root, commit)
+        registry = dependency_registry(files, registry)
+        folder, manifest = select(files, tag=tag)
+        name, version = manifest["name"], manifest["version"]
+        identity = (repository, folder, name, version, tag)
+        validate(files, *identity, registry=registry)
+        expected = export_package(root, commit, files, folder)
+        data = archive_bytes(expected)
     with tempfile.TemporaryDirectory(prefix="riseon-publish-") as temporary:
         path = Path(temporary) / f"{name}-{version}.tgz"
         path.write_bytes(data)
-        validate(read_archive(path), *identity, archive=True, registry=registry)
+        if not plan:
+            validate(read_archive(path), *identity, archive=True, registry=registry)
         result = {"schemaVersion": 1, "tag": tag, "commit": commit, "package": name, "version": version,
                   "state": "VALIDATED", "indexState": "INDEX_NOT_REQUESTED", "servedState": "NOT_CHECKED",
                   "sha256": sha(data), "dryRun": dry_run}

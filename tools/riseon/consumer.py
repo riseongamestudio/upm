@@ -11,10 +11,15 @@ import urllib.request
 
 from . import asset_import, compiler_log, config, semver
 from .file_identity import file_identity
-from .sandbox import HARNESS, no_odin_errors, required_assemblies, resolved_inventory, run_unity, _write
+from .sandbox import HARNESS, batched_gate, no_odin_errors, required_assemblies, resolved_inventory, run_unity, _write
 from .validate import Registry, read_archive
 
 ASSET_HARNESS = HARNESS.with_name("RiseOnAssetChecks.cs")
+
+
+def batched_consumer_gate(unity, project, steps, log, timeout, **options):
+    """Run consumer import, compile and force-load probes in one Editor session."""
+    return batched_gate(unity, project, steps, log, timeout, **options)
 
 
 def primary_assemblies(inventory):

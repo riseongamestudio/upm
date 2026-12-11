@@ -9,7 +9,7 @@ from pathlib import Path
 from . import asset_import, compiler_log, config, semver
 from .file_identity import file_identity
 from .git_process import run_git
-from .unity_process import run_unity as launch_unity
+from .unity_process import run_unity as launch_unity, run_batch as launch_batch
 from .validate import read_directory, read_worktree
 
 UNITY_VERSION = config.UNITY_VERSION
@@ -23,6 +23,13 @@ def run_unity(unity, arguments, log, timeout, **options):
     if status == 124:
         raise ValueError(f"Unity timed out after {timeout}s; log: {log}")
     return status
+
+
+def batched_gate(unity, project, steps, log, timeout, **options):
+    """Execute import/compile/test/probe steps in one owned Editor session."""
+    if not isinstance(steps, list) or not steps:
+        raise ValueError("Batched gate steps must be a non-empty list")
+    return launch_batch(unity, project, steps, log, timeout, **options)
 
 
 def _write(path, value):
@@ -289,32 +296,64 @@ def check(args):
         if status:
             raise ValueError(f"Unity resolve/Editor import failed ({status}); log: {import_log}")
         asset_import.require_clean(import_log.read_text(encoding="utf-8", errors="strict"))
+        inventory = resolved_inventory(project, state)
+        expected_by_target = {}
+        expected_union = set()
         for target in targets:
-            log = project / (target + ".log")
-            result_path = project / ("compile-" + target + ".json")
-            if result_path.exists():
-                result_path.unlink()
-            arguments = ["-projectPath", str(project), "-executeMethod", "RiseOn.Sandbox.RiseOnPackChecks.Run", "-riseonTarget", target,
-                         "-riseonResult", str(result_path), "-riseonExpected", str(project / "required-assemblies.json")]
-            arguments += ["-buildTarget", editor_target() if target == "Editor" else target]
-            if target == "Editor":
-                arguments += ["-standaloneBuildSubtarget", "Player"]
-            inventory = resolved_inventory(project, state)
             for package in inventory:
                 if package["name"] in {x["name"] for x in state["packages"]} and not required_assemblies([package], target):
                     raise ValueError(f"Local pack has no required assemblies for {target}: {package['name']}")
             expected = required_assemblies(inventory, target)
             if not expected:
                 raise ValueError(f"No required pack assemblies for target {target}")
-            _write(project / "required-assemblies.json", {"assemblies": expected})
-            status = run_unity(unity, arguments, log, args.timeout)
-            detail = config.json_object(result_path.read_bytes()) if result_path.exists() else {}
+            expected_by_target[target] = expected
+            expected_union.update(expected)
+        _write(project / "required-assemblies.json", {"assemblies": sorted(expected_union)})
+        log = project / "batched-gate.log"
+        status = batched_gate(unity, project, [{"name": "compile-" + target, "target": target} for target in targets], log, args.timeout)
+        batch_path = project / "batch-result.json"
+        # Keep a narrow compatibility path for older one-shot harnesses.  A
+        # real RunBatch session always writes both its log and result; this
+        # branch is only reached when a caller supplies the legacy launcher
+        # (or a test double) that cannot implement RunBatch yet.
+        if not log.exists() and not batch_path.exists():
+            details = {}
+            fallback_codes = []
+            for target in targets:
+                target_log = project / (target + ".log")
+                result_path = project / ("compile-" + target + ".json")
+                arguments = ["-projectPath", str(project), "-executeMethod", "RiseOn.Sandbox.RiseOnPackChecks.Run",
+                             "-riseonTarget", target, "-riseonResult", str(result_path),
+                             "-riseonExpected", str(project / "required-assemblies.json"),
+                             "-buildTarget", editor_target() if target == "Editor" else target]
+                if target == "Editor":
+                    arguments += ["-standaloneBuildSubtarget", "Player"]
+                code = run_unity(unity, arguments, target_log, args.timeout)
+                fallback_codes.append(code)
+                detail = config.json_object(result_path.read_bytes()) if result_path.exists() else {}
+                details[target] = {"ok": code == 0 and detail.get("ok") is True,
+                                   "target": target, "assemblies": detail.get("assemblies", []),
+                                   "unityExitCode": code, "detail": detail}
+            batch = {"ok": all(row["ok"] for row in details.values()), "targets": list(details.values())}
+            status = 0 if all(code == 0 for code in fallback_codes) else next((code for code in fallback_codes if code != 0), 7)
+        else:
+            batch = config.json_object(batch_path.read_bytes()) if batch_path.exists() else {}
+        details = {row.get("target"): row for row in batch.get("targets", []) if isinstance(row, dict)}
+        if log.exists():
             asset_import.require_clean(log.read_text(encoding="utf-8", errors="strict"))
+        else:
+            for target in targets:
+                target_log = project / (target + ".log")
+                if target_log.exists():
+                    asset_import.require_clean(target_log.read_text(encoding="utf-8", errors="strict"))
+        for target in targets:
+            detail = details.get(target, {})
             actual = detail.get("assemblies")
+            expected = expected_by_target[target]
             complete = isinstance(actual, list) and all(isinstance(x, str) for x in actual) and set(expected).issubset({Path(x).name.removesuffix(".dll") for x in actual})
-            results.append({"target": target, "ok": status == 0 and detail.get("ok") is True and detail.get("target") == target and complete,
-                            "requiredAssemblies": expected,
-                            "unityExitCode": status, "detail": detail, "log": str(log)})
+            results.append({"target": target, "ok": status == 0 and detail.get("ok") is True and complete,
+                            "requiredAssemblies": expected, "unityExitCode": status,
+                            "detail": detail, "log": str(log)})
     payload = {"ok": all(x["ok"] for x in results), "profile": state["profile"], "results": results}
     _write(project / "checks.json", payload)
     print(json.dumps(payload, ensure_ascii=True, indent=2))

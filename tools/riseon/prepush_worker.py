@@ -48,6 +48,12 @@ def execute(payload, settings, progress=lambda phase, **values: None):
         progress("plan_verified", sha=plan["sha"], os=actual_os)
         env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONIOENCODING="utf-8",
                    DOTNET_CLI_TELEMETRY_OPTOUT="1")
+        # A desktop credential helper can inject an incomplete numbered Git
+        # config into the parent environment.  Native workflow commands may
+        # invoke Git directly, so sanitize it at the worker boundary too.
+        for git_key in tuple(env):
+            if git_key == "GIT_CONFIG_COUNT" or git_key.startswith("GIT_CONFIG_KEY_") or git_key.startswith("GIT_CONFIG_VALUE_"):
+                env.pop(git_key, None)
         env.update(DOTNET_CLI_USE_MSBUILD_SERVER="0", MSBUILDDISABLENODEREUSE="1", UseSharedCompilation="false")
         env.update(settings.get("env", {}))
         if settings.get("path"):

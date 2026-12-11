@@ -77,12 +77,82 @@ namespace RiseOn.Sandbox {
             }
         }
 
+        // The lean gate sends all compatible compile/probe work through one
+        // Editor lifetime.  Unity still reports each target separately so a
+        // failed target remains actionable in the single session receipt.
+        public static void RunBatch() {
+            var args = Environment.GetCommandLineArgs();
+            var index = Array.IndexOf(args, "-riseonBatchPlan");
+            if (index < 0 || index + 1 >= args.Length) throw new ArgumentException("Missing -riseonBatchPlan");
+            var planPath = args[index + 1];
+            var plan = JsonUtility.FromJson<BatchPlan>(File.ReadAllText(planPath));
+            if (plan == null) throw new ArgumentException("Batch plan is missing");
+            var results = new BatchResult { steps = plan.steps ?? Array.Empty<string>() };
+            var ok = true;
+            foreach (var target in plan.targets ?? Array.Empty<string>()) {
+                var result = CompileTarget(target, plan.expectedPath);
+                results.targets = results.targets.Concat(new[] { result }).ToArray();
+                ok &= result.ok;
+            }
+            results.ok = ok;
+            if (!String.IsNullOrEmpty(plan.resultPath)) File.WriteAllText(plan.resultPath, JsonUtility.ToJson(results, true));
+            EditorApplication.Exit(ok ? 0 : 7);
+        }
+
+        private static Result CompileTarget(string targetName, string expectedPath) {
+            var report = new Result { target = targetName };
+            try {
+                if (EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Editor compilation failed.");
+                var expected = JsonUtility.FromJson<Result>(File.ReadAllText(expectedPath)).assemblies;
+                var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
+                report.assemblies = assemblies.Select(assembly => assembly.name).ToArray();
+                if (targetName == "Editor") {
+                    foreach (var name in expected) {
+                        var assembly = assemblies.SingleOrDefault(value => value.name == name);
+                        if (assembly == null || !File.Exists(assembly.outputPath)) throw new InvalidOperationException("Required Editor pack assembly is unavailable: " + name);
+                    }
+                } else {
+                    var target = (BuildTarget)Enum.Parse(typeof(BuildTarget), targetName);
+                    var group = BuildPipeline.GetBuildTargetGroup(target);
+                    if (!BuildPipeline.IsBuildTargetSupported(group, target)) throw new InvalidOperationException("Required target module is unavailable: " + targetName);
+                    var settings = new ScriptCompilationSettings { target = target, group = group, options = ScriptCompilationOptions.None };
+                    var output = Path.Combine("Library", "RiseOnCompile", targetName);
+                    Directory.CreateDirectory(output);
+                    var compiled = PlayerBuildInterface.CompilePlayerScripts(settings, output);
+                    report.assemblies = compiled.assemblies?.ToArray() ?? Array.Empty<string>();
+                    foreach (var name in expected)
+                        if (!report.assemblies.Any(path => Path.GetFileNameWithoutExtension(path) == name && File.Exists(Path.Combine(output, Path.GetFileName(path)))))
+                            throw new InvalidOperationException("Required player pack assembly is unavailable: " + name);
+                }
+                report.ok = true;
+            } catch (Exception error) {
+                report.error = error.ToString();
+                global::UnityEngine.Debug.LogException(error);
+            }
+            return report;
+        }
+
         [Serializable]
         private sealed class Result {
             public bool ok;
             public string target;
             public string error;
             public string[] assemblies = Array.Empty<string>();
+        }
+
+        [Serializable]
+        private sealed class BatchPlan {
+            public string[] targets = Array.Empty<string>();
+            public string resultPath;
+            public string expectedPath;
+            public string[] steps = Array.Empty<string>();
+        }
+
+        [Serializable]
+        private sealed class BatchResult {
+            public bool ok;
+            public string[] steps = Array.Empty<string>();
+            public Result[] targets = Array.Empty<Result>();
         }
     }
 }

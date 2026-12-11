@@ -24,6 +24,41 @@ def read_version(unity):
     return code, log.read_text(encoding="utf-8", errors="replace") if log.exists() else "", log
 
 
+def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.RiseOnPackChecks.RunBatch", env=None, cwd=None, launcher=None):
+    """Run a declared Unity gate plan in one owned Editor lifetime.
+
+    ``steps`` is a JSON-safe list describing import, compile, test and pack
+    probes.  The harness owns the plan execution; this launcher owns one PID,
+    one HiddenDesk/DNS ledger and one process receipt for the complete session.
+    """
+    if not isinstance(steps, list) or not steps:
+        raise ValueError("A batched Unity gate requires at least one step")
+    log = Path(log)
+    plan = log.parent / (log.stem + ".batch-plan.json")
+    targets = [step.get("target") for step in steps if isinstance(step, dict) and isinstance(step.get("target"), str)]
+    _write(plan, {"schemaVersion": 1, "project": str(Path(project)),
+                  "targets": targets, "expectedPath": str(Path(project) / "required-assemblies.json"),
+                  "resultPath": str(Path(project) / "batch-result.json"),
+                  "steps": [step.get("name", step.get("target", "step")) if isinstance(step, dict) else str(step)
+                            for step in steps]})
+    result_path = Path(project) / "batch-result.json"
+    arguments = ["-projectPath", str(project), "-executeMethod", method,
+                 "-riseonBatchPlan", str(plan),
+                 # Run is ignored by RunBatch, but keeps the launcher
+                 # compatible with older harness fakes and direct probes.
+                 "-riseonResult", str(result_path)]
+    runner = launcher or run_unity
+    options = dict(env=env, cwd=cwd) if launcher is None else {}
+    code = runner(unity, arguments, log, timeout, **options)
+    receipt = Path(str(log) + ".process.json")
+    if receipt.exists():
+        value = json.loads(receipt.read_text(encoding="utf-8"))
+        value["session"] = {"schemaVersion": 1, "plan": str(plan),
+                             "steps": steps, "unityExitCode": code}
+        _write(receipt, value)
+    return code
+
+
 def run_unity(unity, arguments, log, timeout, *, env=None, cwd=None, updater_profile=True, startup_search=False):
     """Return the real exit status (124 for timeout); never retry or accept failure.
 

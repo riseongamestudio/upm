@@ -596,13 +596,14 @@ def valid_dependencies(deps):
 
 def validate_files(files, *, source="memory", repository=None, release=False, pack=None,
                    expected_name=None, expected_version=None, package_folder=None,
-                   profile="riseon", network=False, registry=None, tag=None, source_kind="worktree"):
+                   profile="riseon", network=False, registry=None, tag=None, source_kind="worktree",
+                   include_workflow=True, include_analyzers=True):
     if source_kind not in ("worktree", "ref", "archive"):
         raise ValueError("Unknown source kind")
     report = Report(source)
-    if source_kind != "archive" and profile == "riseon" and not release:
+    if source_kind != "archive" and profile == "riseon" and not release and include_workflow:
         dotnet_sdk.check(files, report)
-    if source_kind != "archive" and profile == "riseon" and not release:
+    if source_kind != "archive" and profile == "riseon" and not release and include_workflow:
         from . import workflows
         workflows.static_check(files, report)
     if repository and (not isinstance(repository, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)):
@@ -641,7 +642,7 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
         configured = {(x["path"], x["name"]) for x in settings["packages"]}
         if actual != configured:
             report.add("E_CONFIG", "riseon-pack.json", "Configured package paths/names differ from tree")
-        if profile == "riseon" and source_kind != "archive":
+        if profile == "riseon" and source_kind != "archive" and include_analyzers:
             from .analyzers import static_check
             static_check(files, settings, report, pack, source_kind)
     names = set()
@@ -787,3 +788,50 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                     report.add("E_ASMDEF", path, f"Cross-tree duplicate assembly name (also {assembly_paths[name]})")
                 assembly_paths[name] = path
     return report
+
+
+def lint_repository(raw_files, worktree_files, *, source="lint", repository=None,
+                    pack=None, profile="riseon", network=False, tag=None):
+    """Evaluate the two source snapshots through one consolidated lint report.
+
+    Metadata, dependency and byte rules run once for each snapshot; workflow
+    coverage and analyzer declarations are shared checks and run once against
+    the immutable raw snapshot.  This keeps the report useful without making
+    callers invoke three independent tooling entry points.
+    """
+    sections = {}
+    diagnostics = []
+    common = dict(repository=repository, pack=pack, profile=profile,
+                  network=network, tag=tag)
+    for name, files, kind in (("raw-ref", raw_files, "ref"), ("worktree", worktree_files, "worktree")):
+        report = validate_files(files, source=name, source_kind=kind,
+                                include_workflow=False, include_analyzers=False,
+                                network=network and kind == "ref", **{k: v for k, v in common.items() if k != "network"})
+        value = report.to_dict()
+        sections[name] = value
+        diagnostics.extend(value["diagnostics"])
+
+    shared = Report("workflow-coverage")
+    try:
+        from . import workflows
+        workflows.static_check(raw_files, shared)
+    except (ValueError, TypeError, KeyError) as error:
+        shared.add("E_WORKFLOW", ".github/workflows", str(error))
+    sections["workflow-coverage"] = shared.to_dict()
+    diagnostics.extend(asdict(item) for item in shared.diagnostics)
+
+    analyzer = Report("analyzer-declarations")
+    try:
+        settings = config.load(raw_files["riseon-pack.json"])
+        from .analyzers import static_check
+        static_check(raw_files, settings, analyzer, pack, "ref")
+    except (KeyError, ValueError, UnicodeError, TypeError) as error:
+        if "riseon-pack.json" in raw_files:
+            analyzer.add("E_ANALYZER_CONFIG", "riseon-pack.json", str(error))
+    sections["analyzer-declarations"] = analyzer.to_dict()
+    diagnostics.extend(asdict(item) for item in analyzer.diagnostics)
+    errors = [item for item in diagnostics if item["severity"] == "error"]
+    return {"schemaVersion": 2, "toolingRevision": REVISION, "source": source,
+            "ok": not errors, "exitCode": 3 if errors else 0,
+            "networkChecked": network, "sections": sections,
+            "diagnostics": diagnostics}
