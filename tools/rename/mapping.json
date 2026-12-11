@@ -61,6 +61,7 @@
     "UndoUtils": "UndoUtility",
     "UnityEventUtils": "UnityEventUtility",
     "ValueUtils": "ValueUtility",
+    "RISEON_UTILS_TOOLS": "RISEON_UTILITY_TOOLS",
     "VectorUtils": "VectorUtility"
   },
   "paths": {
@@ -82,7 +83,11 @@
     "Notifications.marker": "Notification.marker",
     "RiseOnNotifications": "RiseOnNotification",
     "FirebaseInit.cs": "FirebaseSdk.cs",
-    "com/riseon/bootstrapper": "com/riseon/bootstrap"
+    "com/riseon/bootstrapper": "com/riseon/bootstrap",
+    "Utils/tools": "Utility/tools",
+    "Utils maintenance": "Utility maintenance",
+    "matching Utils checkout": "matching Utility checkout",
+    "require Utils 6 tools": "require Utility 6 tools"
   },
   "labels": {"Utils": "Utility", "Bootstrapper": "Bootstrap", "Notifications": "Notification", "Friends": "Friend", "Propositions": "Proposition", "Serializables": "Serialization", "Transitions": "Transition"},
   "namespaceSegmentCase": {"adimpression": "AdImpression", "admob": "AdMob", "appsflyer": "AppsFlyer", "iap": "Iap", "ios": "IOS", "levelplay": "LevelPlay", "litmotion": "LitMotion", "nativeadmob": "NativeAdMob", "outline2d": "Outline2D", "remoteconfig": "RemoteConfig", "ui": "UI", "wipe2d": "Wipe2D"},

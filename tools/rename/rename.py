@@ -19,7 +19,7 @@ RULE_KINDS = frozenset({"identifier", "namespace", "package", "repository", "pat
                         "documentation", "cs-format", "filename", "changelog"})
 TEXT_SUFFIXES = {".cs", ".json", ".asmdef", ".asmref", ".md", ".yml", ".yaml", ".csproj",
                  ".props", ".targets", ".py", ".sh", ".ps1", ".java", ".xml", ".gradle",
-                 ".asset", ".prefab", ".unity", ".txt", ".rsp", ".cginc", ".hlsl"}
+                 ".pro", ".properties", ".asset", ".prefab", ".unity", ".txt", ".rsp", ".cginc", ".hlsl"}
 VENDOR = {"thirdparty", "third-party", "vendor", "vendors", "rtltmpro"}
 SKIP = {".git", "library", "temp", "logs", "obj", "bin", "build", "builds", "node_modules"}
 # The lexer separates trivia and literals from identifiers. Dotted C# names are
@@ -112,6 +112,13 @@ def references(text, *, labels=False):
     return text
 
 
+def retired_native_tokens(data):
+    """Return retired package/namespace IDs still present in native text contracts."""
+    text = data.decode("utf-8-sig", errors="replace")
+    tokens = set(MAPPING["packages"]) | set(MAPPING["namespaces"])
+    return sorted(token for token in tokens if re.search(r"(?<![A-Za-z0-9_.])" + re.escape(token) + r"(?![A-Za-z0-9_.])", text))
+
+
 def csharp(text, repo, path):
     tokens = TOKEN.findall(text)
     significant = [i for i, value in enumerate(tokens) if not value.isspace() and not value.startswith(("//", "/*"))]
@@ -126,6 +133,9 @@ def csharp(text, repo, path):
             word = labels.get(repo.lower())
             if word:
                 tokens[i] = re.sub(r"(?<!Unity\.)(?<![A-Za-z0-9_])" + word + r"(?![A-Za-z0-9_])", MAPPING["labels"][word], tokens[i])
+            # Dependent editor settings/help strings are pack-owned UX too.
+            # CHANGELOG.md and vendor folders never enter this lexer path.
+            tokens[i] = re.sub(r"(?<![A-Za-z0-9_])Bootstrapper(?![A-Za-z0-9_])", "Bootstrap", tokens[i])
             continue
         if re.fullmatch(r"@?[A-Za-z_][A-Za-z_0-9]*", token):
             tokens[i] = MAPPING["identifiers"].get(token, token)
@@ -405,6 +415,12 @@ def verify(root, base, repo, versions, artifacts=None):
             seen.add(path)
         artifact_errors += ['Missing generator artifact receipt: ' + path for path in sorted(required - seen)]
     errors = artifact_errors + [p for p in sorted(set(expected) | set(actual)) if expected.get(p) != actual.get(p)]
+    native_suffixes = {".java", ".gradle", ".xml", ".pro", ".properties", ".txt"}
+    for path, data in actual.items():
+        if blocked(path) or Path(path).name == "CHANGELOG.md" or Path(path).suffix.lower() not in native_suffixes:
+            continue
+        for token in retired_native_tokens(data):
+            errors.append(f"retired native package ID: {path}: {token}")
     for change in changes:
         if not set(change["rules"]) <= RULE_KINDS | {'generator-build'}: errors.append("unapproved rule: " + change["new"])
         if change["new"].endswith(".cs") and bytes_format.inspect(actual.get(change["new"], b"")): errors.append("byte format: " + change["new"])

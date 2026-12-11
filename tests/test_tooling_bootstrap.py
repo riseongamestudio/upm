@@ -162,6 +162,18 @@ class ToolingBootstrapTests(unittest.TestCase):
                 self.assertEqual(snapshot(root), before)
                 self.assertFalse((root / ".riseon-cache").exists())
 
+    def test_extracted_bundle_contains_rename_verify_dependency(self):
+        self.assertIn("tools/rename/artifacts.py", self.files)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write(root, self.files)
+            sys.path.insert(0, str(root / "tools"))
+            spec = importlib.util.spec_from_file_location("rename.rename", root / "tools/rename/rename.py")
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[spec.name] = module
+            spec.loader.exec_module(module)
+            self.assertEqual(module.__name__, "rename.rename")
+
 
 if __name__ == "__main__":
     unittest.main()

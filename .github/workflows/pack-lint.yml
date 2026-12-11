@@ -34,7 +34,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: b034d4af827369459981a18bcb52246ddf92836513180619f111c6162af45e3a
+          TOOLING_DIGEST: cefcbeeba517df56cc482cbf56780c794737841bf68ed62b57f1dee24bd61de2
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -46,7 +46,7 @@ jobs:
           def canonical(path):
               return path.relative_to(root).as_posix()
           files = sorted((root / 'tools/riseon').glob('*.py'), key=canonical) + sorted((root / 'sandbox').rglob('*.cs'), key=canonical) + [root / 'sandbox/sandbox.json', root / 'tools/riseon/requirements.txt']
-          files = files[:-2] + sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=lambda p: p.as_posix()) + [root / 'tools/rename' / name for name in ('build_generators.py', 'mapping.json', 'rename.py')] + [root / 'tools/hiddendesk' / name for name in ('UnityLifetime.cs', 'hiddendesk.cs', 'hiddendesk.ps1')] + [root / 'tools/unity.py', root / 'tools/riseon.py'] + files[-2:]
+          files = files[:-2] + sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=lambda p: p.as_posix()) + [root / 'tools/rename' / name for name in ('artifacts.py', 'build_generators.py', 'mapping.json', 'rename.py')] + [root / 'tools/hiddendesk' / name for name in ('UnityLifetime.cs', 'hiddendesk.cs', 'hiddendesk.ps1')] + [root / 'tools/unity.py', root / 'tools/riseon.py'] + files[-2:]
           digest = hashlib.sha256()
           for path in files:
               digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes() + b'\0')

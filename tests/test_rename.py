@@ -33,6 +33,20 @@ class RenameTests(unittest.TestCase):
         self.assertEqual(migration.markdown('Notifications uses Unity.Notifications.Android.', {}),
                          'Notification uses Unity.Notifications.Android.')
 
+    def test_native_rules_and_dependent_ui_contracts_are_renamed(self):
+        files = {
+            'Runtime/Platforms/Android/consumer-rules.pro': b'-keep class com.riseon.friends.** { *; }\n',
+            'Editor/DependentSettings.cs': bytes_format.canonical(
+                b'class Settings { void Show() { Help("Open Bootstrapper settings"); } }'),
+            'tools/process_support.py': b'Path(__file__).resolve().parents[2]/"Utils/tools"\n'
+        }
+        after, changes = migration.plan(files, 'data', {})
+        self.assertIn(b'com.riseon.friend', after['Runtime/Platforms/Android/consumer-rules.pro'])
+        self.assertIn(b'Open Bootstrap settings', after['Editor/DependentSettings.cs'])
+        self.assertIn(b'Utility/tools', after['tools/process_support.py'])
+        self.assertEqual(migration.retired_native_tokens(after['Runtime/Platforms/Android/consumer-rules.pro']), [])
+        self.assertTrue(any('documentation' in c['rules'] or 'identifier' in c['rules'] for c in changes))
+
     def test_unity_collisions_are_qualified_without_rebinding_pack_calls(self):
         source = 'class X { void F() { ColorUtility.ToHtmlStringRGB(x); HandleUtility.Repaint(); PrefabUtility.GetIconForGameObject(x); PrefabUtils.F(); UnityEditor.PrefabUtility.F(); } }'
         changed = migration.csharp(source, 'utils', 'Core/Editor/Test.cs')
