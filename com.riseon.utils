@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "6.1.1"
+  "latest": "6.1.2"
  },
  "name": "com.riseon.utils",
  "time": {
@@ -38,7 +38,8 @@
   "6.0.0": "2026-12-07T19:51:43+00:00",
   "6.1.0": "2026-12-09T06:41:59+00:00",
   "6.1.1": "2026-12-09T22:06:51+00:00",
-  "modified": "2026-12-09T22:06:51+00:00"
+  "6.1.2": "2026-12-11T04:11:14+00:00",
+  "modified": "2026-12-11T04:11:14+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -767,6 +768,32 @@
    },
    "unity": "6000.3",
    "version": "6.1.1"
+  },
+  "6.1.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+   },
+   "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows",
+   "displayName": "RiseOn Utils",
+   "dist": {
+    "integrity": "sha512-m9OHHwSOTX1Gdomwh3CKP2k2ulIAlV1rR0LKhSiQBWN6GjUHOlwjrkxFHGo8jUmPuordV2ldt4DrKT77D5xuNA==",
+    "shasum": "45ea6ec405e092cb53ef7ec2307c87ae50ab9cbc",
+    "tarball": "https://github.com/riseongamestudio/Utils/releases/download/com.riseon.utils/6.1.2/com.riseon.utils-6.1.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Utils/blob/com.riseon.utils/6.1.2/Core/README.md",
+   "name": "com.riseon.utils",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Utils.git"
+   },
+   "unity": "6000.3",
+   "version": "6.1.2"
   }
  }
 }
