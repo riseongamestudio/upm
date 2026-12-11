@@ -91,8 +91,13 @@ def build(args):
     previous_repo = "https://github.com/riseongamestudio/" + args.namespace.removeprefix("RiseOn.")
     git_url = "https://github.com/" + args.repo + ".git" + ("?path=/" + urllib.parse.quote(args.path) if args.path != "." else "")
     text = text.replace(previous_repo + ".git", git_url)
-    text = text.replace("file:D:/path/to/" + args.namespace.removeprefix("RiseOn."),
-                        "file:D:/clones/" + args.repo.split("/")[1] + ("/" + args.path if args.path != "." else ""))
+    local_install = "file:D:/clones/" + args.repo.split("/")[1] + ("/" + args.path if args.path != "." else "")
+    for placeholder in (
+        "file:D:/path/to/" + args.namespace.removeprefix("RiseOn."),
+        "file:D:/path/to/PackageName",
+        "file:D:/clones/PackageTemplate",
+    ):
+        text = text.replace(placeholder, local_install)
     pattern = r'"' + re.escape(args.package) + r'"\s*:\s*"[0-9][^"]*"'
     matches = list(re.finditer(pattern, text))
     if len(matches) != 1 and "<!-- riseon:self-install -->" not in text:

@@ -10,25 +10,10 @@ import re
 import subprocess
 import urllib.error
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 OWNER = "riseongamestudio"
 EXCLUDED = {"FishSort-Tools", "Planka", "Cockdex", "riseon-store-cli"}
-SPECIAL_TOPICS = {
-    "MirrorTemplate": ["template"],
-    "AppsFlyerMirror": ["mirror", "appsflyer"],
-    "FirebaseMirror": ["mirror", "firebase"],
-    "GooglePlayGamesMirror": ["mirror", "play-games"],
-    "UPM": ["upm-registry", "registry"],
-}
-SPECIAL_DESCRIPTIONS = {
-    "MirrorTemplate": "A template for creating a RiseOn source mirror repository.",
-    "AppsFlyerMirror": "A maintained source mirror for the RiseOn AppsFlyer integration.",
-    "FirebaseMirror": "A maintained source mirror for the RiseOn Firebase integration.",
-    "GooglePlayGamesMirror": "A maintained source mirror for the RiseOn Google Play Games integration.",
-    "UPM": "The RiseOn UPM registry index for released Unity packages.",
-    "upm": "The RiseOn UPM registry index for released Unity packages.",
-}
 _OPENUPM_INDEX = None
 
 
@@ -64,35 +49,52 @@ def _repo_list():
 
 def _local_manifest(repo, local_root=None, ref=None):
     root = Path(local_root) if local_root else None
-    if root and (root / "riseon-pack.json").exists():
+    if root and (root / "riseon-pack.json").is_file():
         pack = json.loads((root / "riseon-pack.json").read_text(encoding="utf-8-sig"))
         if len(pack.get("packages", [])) > 1 and not str(pack.get("description", "")).strip():
             raise ValueError(f"{repo}: monorepo riseon-pack.json requires an English description")
         entries = []
         for entry in pack.get("packages", []):
             p = root / entry.get("path", ".") / "package.json"
-            if p.exists():
-                entries.append(json.loads(p.read_text(encoding="utf-8-sig")))
+            if not p.is_file():
+                raise FileNotFoundError(f"{repo}: configured package manifest is missing: {p}")
+            manifest = json.loads(p.read_text(encoding="utf-8-sig"))
+            if manifest.get("name") != entry.get("name"):
+                raise ValueError(f"{repo}: package manifest name does not match riseon-pack.json: {p}")
+            entries.append(manifest)
         return pack, entries
-    if root and (root / "package.json").exists():
+    if root and (root / "package.json").is_file():
         return None, [json.loads((root / "package.json").read_text(encoding="utf-8-sig"))]
+    if root and (root / "repo-meta.json").is_file():
+        return _repo_meta(json.loads((root / "repo-meta.json").read_text(encoding="utf-8-sig"),), repo), []
     if root:
-        raise FileNotFoundError(f"{root}: missing package.json or riseon-pack.json")
+        raise FileNotFoundError(f"{root}: missing package.json, riseon-pack.json, or repo-meta.json")
     try:
         pack = _gh_json(repo, "riseon-pack.json", ref=ref)
     except FileNotFoundError:
-        # Special repositories may use an explicit repo-meta.json instead.
         try:
-            return _gh_json(repo, "repo-meta.json", ref=ref), []
+            return _repo_meta(_gh_json(repo, "repo-meta.json", ref=ref), repo), []
         except FileNotFoundError:
-            if repo in SPECIAL_TOPICS or repo.lower() == "upm":
-                return None, []
-            raise
+            try:
+                return None, [_gh_json(repo, "package.json", ref=ref)]
+            except FileNotFoundError:
+                raise FileNotFoundError(f"{repo}: missing riseon-pack.json, package.json, or repo-meta.json")
     if len(pack.get("packages", [])) > 1 and not str(pack.get("description", "")).strip():
         raise ValueError(f"{repo}: monorepo riseon-pack.json requires an English description")
     entries = []
     for entry in pack.get("packages", []):
-        entries.append(_gh_json(repo, entry.get("path", ".") + "/package.json" if entry.get("path", ".") != "." else "package.json", ref=ref))
+        path = entry.get("path", ".")
+        if not isinstance(path, str) or not path or path in (".", "./"):
+            manifest_path = "package.json"
+        elif (path.startswith(("/", "\\")) or Path(path).is_absolute() or
+              PureWindowsPath(path).drive or ".." in Path(path).parts or ".." in PureWindowsPath(path).parts):
+            raise ValueError(f"{repo}: package path is outside the repository: {path!r}")
+        else:
+            manifest_path = path.rstrip("/\\") + "/package.json"
+        manifest = _gh_json(repo, manifest_path, ref=ref)
+        if manifest.get("name") != entry.get("name"):
+            raise ValueError(f"{repo}: package manifest name does not match riseon-pack.json: {manifest_path}")
+        entries.append(manifest)
     return pack, entries
 
 
@@ -104,11 +106,32 @@ def _keywords(entries, repo):
                 result.append(key)
     if not result and entries:
         raise ValueError(f"{repo}: package.json keywords are required")
-    result.extend(SPECIAL_TOPICS.get(repo, SPECIAL_TOPICS.get(repo.title(), [])))
     return list(dict.fromkeys(result))
 
 
+def _repo_meta(value, repo):
+    if not isinstance(value, dict):
+        raise ValueError(f"{repo}: repo-meta.json must contain an object")
+    description = value.get("description")
+    topics = value.get("topics")
+    homepage = value.get("homepage", "")
+    if not isinstance(description, str) or not description.strip() or len(description.strip()) > 160:
+        raise ValueError(f"{repo}: repo-meta.json requires a non-empty description of at most 160 characters")
+    if not isinstance(topics, list) or not topics or any(
+        not isinstance(topic, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", topic)
+        for topic in topics
+    ):
+        raise ValueError(f"{repo}: repo-meta.json topics must be lowercase slug strings")
+    if "unity" not in topics or "upm" not in topics:
+        raise ValueError(f"{repo}: repo-meta.json topics must include unity and upm")
+    if not isinstance(homepage, str):
+        raise ValueError(f"{repo}: repo-meta.json homepage must be a string")
+    return {"description": description.strip(), "topics": list(dict.fromkeys(topics)), "homepage": homepage}
+
+
 def _description(pack, entries, repo):
+    if pack and "topics" in pack and "packages" not in pack:
+        return pack["description"]
     if pack and pack.get("description"):
         result = str(pack["description"]).strip()
         if len(result) > 160:
@@ -118,8 +141,6 @@ def _description(pack, entries, repo):
         if isinstance(pack, dict) and pack.get("description"):
             return pack["description"]
         raise ValueError(f"{repo}: repo-meta.json requires description")
-    if not entries and repo in SPECIAL_DESCRIPTIONS:
-        return SPECIAL_DESCRIPTIONS[repo]
     descriptions = [str(x.get("description", "")).strip() for x in entries if x.get("description")]
     if not descriptions:
         raise ValueError(f"{repo}: package.json has no description")
@@ -149,6 +170,8 @@ def _openupm(name):
 
 def expected(repo, local_root=None, openupm_registered=None, ref=None):
     pack, entries = _local_manifest(repo, local_root, ref=ref)
+    if pack and "topics" in pack and "packages" not in pack:
+        return {"description": pack["description"], "topics": pack["topics"], "homepage": pack["homepage"]}
     topics = ["unity", "upm"] + _keywords(entries, repo)[:6]
     names = [x.get("name") for x in entries if x.get("name")]
     if openupm_registered is None:
