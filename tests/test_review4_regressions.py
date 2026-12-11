@@ -77,8 +77,7 @@ def cases():
 
 
     # Additional migration fixtures exercise the CommonMark token stream.
-    # A code span retains Unicode slug coverage without violating prose language rules.
-    for heading, slug in [('`Cafe\u0301`', 'cafe\u0301'), ('你好，世界', '你好世界'),
+    for heading, slug in [('Cafe\u0301', 'cafe\u0301'), ('你好，世界', '你好世界'),
                           ('😄 emoji', '-emoji'), ('<em>Hello</em>', 'hello'),
                           ('~~Hello~~', 'hello')]:
         yield 'heading-library-' + slug, f'## {heading}\n[ok](#{slug})\n', {}, []
