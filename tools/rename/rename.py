@@ -2,16 +2,26 @@
 import argparse
 import difflib
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import sys
+import types
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from riseon import bytes_format
+
+if __name__ == "__main__":
+    # A downloaded bundle launches this file directly, while the source tree
+    # imports it as rename.rename. Expose the same package shape in both modes.
+    package = types.ModuleType("rename")
+    package.__path__ = [str(HERE)]
+    sys.modules.setdefault("rename", package)
+    sys.modules["rename.rename"] = sys.modules[__name__]
 
 MAPPING = json.loads((HERE / "mapping.json").read_text(encoding="utf-8"))
 RULE_KINDS = frozenset({"identifier", "namespace", "package", "repository", "path", "label",
@@ -30,6 +40,17 @@ TOKEN = re.compile(r'//[^\r\n]*|/\*[\s\S]*?\*/|(?:\$@|@\$|@)"(?:""|[^"])*"|\$?"(
 def git(root, *args):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never", GIT_ASKPASS="")
     return subprocess.check_output(["git", "-C", str(root), *args], env=env, timeout=60)
+
+
+def sibling_module(name):
+    """Load a rename helper when this file is launched directly from a bundle."""
+    spec = importlib.util.spec_from_file_location("_rename_" + name, HERE / (name + ".py"))
+    if spec is None or spec.loader is None:
+        raise ImportError("Missing rename helper: " + name)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sys.modules["rename." + name] = module
+    return module
 
 
 def blocked(path):
@@ -381,8 +402,10 @@ def check_closure(repositories):
 
 
 def verify(root, base, repo, versions, artifacts=None):
-    from rename.artifacts import requirements, coverage
-    from rename.build_generators import source_digest, recipe_digest
+    artifact_module = sibling_module("artifacts")
+    generator_module = sibling_module("build_generators")
+    requirements, coverage = artifact_module.requirements, artifact_module.coverage
+    source_digest, recipe_digest = generator_module.source_digest, generator_module.recipe_digest
     before = read_tree(root, base)
     expected, changes = plan(before, repo, versions)
     actual = {p: (root / p).read_bytes() for p in git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0") if p and (root / p).is_file()}
