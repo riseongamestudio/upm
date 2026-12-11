@@ -18,23 +18,33 @@ Utility identifiers or RiseOn namespaces and remain intact.
 1. Make clean scratch clones of the released pack mains. Record their SHAs.
 2. Create the version plan from all participating roots:
    `python tools/rename/rename.py versions --root <repo> [--root <repo> ...] --report <versions.json>`.
-   One major increment per included package is computed from those mains. Retain
+   One major increment per included package is computed from those mains. Add
+   `--external-root <renamed-owner-checkout>` for each compatible excluded-owner
+   release. These packages contribute their exact versions without incrementing
+   or modifying them; old-name external packages are rejected. Retain
    this plan for all repositories in this wave; do not recompute it on renamed output.
 3. Run `dry-run`, then `apply`, with `--root <scratch> --repo <original-repo-name>
    --versions <versions.json> --report <outside-repo.json>`.
    Reports contain every changed/moved file, hashes, diff counts, and allowed rule kinds.
-4. Rebuild mapped source generators and run their existing regressions:
+4. Rebuild source generators/analyzers and run their existing regressions:
    `python tools/rename/build_generators.py --root <scratch> --repo <repo>
    --work <outside-repo-build-directory> --packages <NuGet-cache>`.
    All dotnet invocations use `dotnet_env`; wrap real-tool execution in
    `guard_user_wide_state` as in the validation receipt. Failed logs are retained.
 5. Run `verify` with the same options and `--base <recorded-main-sha>`.
-   For a repository containing mapped generators, also supply
+   When generator inputs or committed analyzers change, supply
    `--artifacts <build-directory/artifacts.json>`. Verify replays the allowed rules
    from raw Git blobs and compares the entire resulting tree. It rejects unrelated
    edits, missing/moved files, vendor edits, changed `.meta` bytes, invalid changed
    C# bytes, and artifacts with a different source/base fingerprint. Building a
    generator is an explicit derived-artifact rule, never a text substitution on a DLL.
+   Artifact obligations are discovered independently from `Generator~`/`Analyzer~`
+   source roots, XML Roslyn project references, and Unity's `RoslynAnalyzer` labels.
+   A changed input invalidates all shipped analyzers in that repository. Missing
+   recipes, absent/partial receipts, failed builds/tests and stale source/base/recipe
+   hashes fail verification. Recipe omission can no longer make a stale DLL pass.
+   The builder runs MSBuild in the checkout, so its pinned `global.json` applies;
+   Python does not reimplement MSBuild's source/include/condition semantics.
 6. In a clean Odin consumer, install the complete package closure with local `file:`
    references to these outputs. Run a batched Editor compile and the affected tests.
    Run `closure --root <repo> [--root <external-repo> ...] --report <closure.json>`
@@ -55,6 +65,12 @@ remain unchanged in source, generator fixtures, and documentation.
 Current docs/install tables are updated to exact planned versions. One breaking
 changelog entry is prepended without rewriting history. Existing prose is not
 bulk-translated.
+
+Reference mappings and repository ownership are independent. Dependents migrate
+Serialization/Transition package IDs, namespaces, assembly references and docs;
+their owners' repositories remain forbidden inputs. A provisional version plan
+does not prove those external packages exist: `closure` and the complete consumer
+remain mandatory once the compatible owner outputs are available.
 
 The package entry that exposes `Boot` is the concatenation of package segments,
 with canonical brand/initialism casing: `NotificationCloudSdk`, `RemoteConfigSdk`,

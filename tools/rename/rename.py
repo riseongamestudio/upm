@@ -69,7 +69,11 @@ def read_tree(root, ref=None):
         return files
     if not ref and any((root / p).is_symlink() for p in tracked(root)):
         raise ValueError('Symlink inputs are not supported by the rename tool')
-    return {p: (root / p).read_bytes() for p in tracked(root)}
+    # After a path move the index may still list the deleted source until the
+    # caller stages the complete plan. The working-tree view must describe files
+    # that exist; cached deleted entries are represented by verify's full-tree
+    # comparison, not by a second phantom input to plan().
+    return {p: (root / p).read_bytes() for p in tracked(root) if (root / p).is_file()}
 
 
 def bounded(text, pairs):
@@ -209,6 +213,12 @@ def markdown(text, versions):
 
 def filename(path, repo):
     result = references(path)
+    # Filenames are identifier-bearing contracts too (an analyzer DLL or SDK
+    # entry may be loaded by its path). Apply only complete identifier tokens;
+    # substrings in ordinary prose paths stay untouched.
+    result = bounded(result, MAPPING["identifiers"])
+    if repo.lower() == "firebase":
+        result = result.replace("FirebaseInit.cs", "FirebaseSdk.cs")
     if repo.lower() == "utils":
         result = re.sub(r"(?<![\w])Utils(?=$|[/\.])", "Utility", result)
         result = result.replace("test_utils_generator", "test_utility_generator")
@@ -304,7 +314,7 @@ def plan(files, repo, versions):
     return result, changes
 
 
-def wave_versions(repositories):
+def wave_versions(repositories, external=()):
     versions = {}
     for root in repositories:
         for path in tracked(root):
@@ -315,6 +325,18 @@ def wave_versions(repositories):
             name = package_name(name)
             if name in versions: raise ValueError(f"Duplicate package: {name}")
             versions[name] = str(int(value["version"].split(".")[0]) + 1) + ".0.0"
+    # External owners supply already-renamed releases. Consume their exact
+    # versions; never increment or transform their repositories.
+    for root in external:
+        for path in tracked(root):
+            if Path(path).name != 'package.json' or blocked(path): continue
+            value = json.loads((root / path).read_bytes())
+            name = value.get('name', '')
+            if not name.startswith('com.riseon.'): continue
+            if package_name(name) != name:
+                raise ValueError('External package must already use its renamed ID: ' + name)
+            if name in versions: raise ValueError('Duplicate package: ' + name)
+            versions[name] = value['version']
     return dict(sorted(versions.items()))
 
 
@@ -349,27 +371,44 @@ def check_closure(repositories):
 
 
 def verify(root, base, repo, versions, artifacts=None):
-    expected, changes = plan(read_tree(root, base), repo, versions)
-    artifact_errors = []
-    if artifacts:
-        from rename.build_generators import source_digest
-        allowed = {r['output'] for r in MAPPING['generators'] if r['repo'] == repo}
-        if artifacts.get('repo') != repo or artifacts.get('base') != git(root, 'rev-parse', base).decode().strip() or artifacts.get('sourceDigest') != source_digest(root):
-            artifact_errors.append('Generator receipt source/base mismatch')
+    from rename.artifacts import requirements, coverage
+    from rename.build_generators import source_digest, recipe_digest
+    before = read_tree(root, base)
+    expected, changes = plan(before, repo, versions)
+    actual = {p: (root / p).read_bytes() for p in git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0") if p and (root / p).is_file()}
+    discovered = requirements(*({p: data for p, data in tree.items() if not blocked(p)} for tree in (before, expected, actual)))
+    recipes = {r['output']: r for r in MAPPING['generators'] if r['repo'] == repo}
+    artifact_errors = coverage(discovered, [r for r in MAPPING['generators'] if r['repo'] == repo])
+    required = set(discovered['requiredOutputs'])
+    if required and not artifacts:
+        artifact_errors.append('Missing generator build receipt: ' + ', '.join(sorted(required)))
+    if artifacts is not None:
+        valid = (artifacts.get('ok') is True and artifacts.get('schemaVersion') == 2 and
+                 artifacts.get('repo') == repo and artifacts.get('base') == git(root, 'rev-parse', base).decode().strip() and
+                 artifacts.get('sourceDigest') == source_digest(root) and artifacts.get('recipeDigest') == recipe_digest(repo))
+        commands = {c.get('label'): c for c in artifacts.get('commands', [])}
+        seen = set()
+        if not valid:
+            artifact_errors.append('Generator receipt source/base/recipe mismatch or failed build')
         for artifact in artifacts.get('artifacts', []):
-            path = artifact['path']
-            data = (root / path).read_bytes() if path in allowed and (root/path).is_file() else b''
-            if path not in allowed or hashlib.sha256(data).hexdigest() != artifact['sha256']:
-                artifact_errors.append('Invalid generator artifact: ' + path)
+            path = artifact.get('path')
+            recipe = recipes.get(path)
+            data = actual.get(path)
+            labels = [recipe['assembly'] + '-build'] if recipe else []
+            if recipe and 'tests' in recipe: labels.append(recipe['assembly'] + '-tests')
+            passed = all(label in commands and commands[label].get('exitCode') == 0 for label in labels)
+            if not valid or not recipe or path in seen or data is None or hashlib.sha256(data).hexdigest() != artifact.get('sha256') or not passed:
+                artifact_errors.append('Invalid or incomplete generator artifact: ' + str(path))
             else:
                 expected[path] = data
                 changes.append(dict(old=path, new=path, rules=['generator-build'], after=artifact['sha256']))
-    actual = {p: (root / p).read_bytes() for p in git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0") if p and (root / p).is_file()}
+            seen.add(path)
+        artifact_errors += ['Missing generator artifact receipt: ' + path for path in sorted(required - seen)]
     errors = artifact_errors + [p for p in sorted(set(expected) | set(actual)) if expected.get(p) != actual.get(p)]
     for change in changes:
         if not set(change["rules"]) <= RULE_KINDS | {'generator-build'}: errors.append("unapproved rule: " + change["new"])
         if change["new"].endswith(".cs") and bytes_format.inspect(actual.get(change["new"], b"")): errors.append("byte format: " + change["new"])
-    return dict(ok=not errors, unexpected=errors, changes=changes, base=git(root, "rev-parse", base).decode().strip())
+    return dict(ok=not errors, unexpected=errors, changes=changes, artifactRequirements=discovered, base=git(root, "rev-parse", base).decode().strip())
 
 
 def apply_plan(root, before, after):
@@ -402,6 +441,7 @@ def main():
     parser.add_argument("command", choices=["versions", "closure", "dry-run", "apply", "verify"])
     parser.add_argument("--root", type=Path, action="append", required=True)
     parser.add_argument("--repo")
+    parser.add_argument("--external-root", type=Path, action="append", default=[], help="Read exact versions from excluded owners' renamed releases (versions command only)")
     parser.add_argument("--versions", type=Path)
     parser.add_argument("--base", default="HEAD")
     parser.add_argument("--artifacts", type=Path)
@@ -410,7 +450,7 @@ def main():
     roots = [r.resolve() for r in args.root]
     if any(args.report.resolve().is_relative_to(r) for r in roots): parser.error("Report must be outside source repositories")
     if args.command == "versions":
-        report = wave_versions(roots)
+        report = wave_versions(roots, [r.resolve() for r in args.external_root])
     elif args.command == 'closure':
         report = check_closure(roots)
     else:

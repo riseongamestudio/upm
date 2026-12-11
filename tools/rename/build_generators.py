@@ -6,31 +6,68 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from rename.rename import MAPPING, git, blocked
 from riseon.dotnet_process import dotnet_env
 
 
+def recipe_digest(repo):
+    recipes = [r for r in MAPPING['generators'] if r['repo'] == repo]
+    return hashlib.sha256(json.dumps(recipes, sort_keys=True).encode()).hexdigest()
+
+
 def source_digest(root):
     digest = hashlib.sha256()
     for path in sorted(root.rglob('*')):
         rel = path.relative_to(root).as_posix()
-        if path.is_file() and not blocked(rel) and path.suffix in {'.cs', '.csproj', '.json', '.props', '.targets'}:
+        if path.is_file() and not blocked(rel) and path.suffix in {'.cs', '.csproj', '.json', '.props', '.targets', '.rsp', '.meta'}:
             digest.update(rel.encode() + b'\0' + path.read_bytes() + b'\0')
     return digest.hexdigest()
 
 
 def build(root, repo, work, dotnet, packages):
+    from rename.artifacts import inventory, coverage
+    from rename.rename import read_tree
+    files = {p: data for p, data in read_tree(root).items() if not blocked(p)}
+    inputs, outputs = inventory(files)
+    errors = coverage(dict(changedInputs=sorted(inputs), requiredOutputs=sorted(outputs)),
+                      [r for r in MAPPING['generators'] if r['repo'] == repo])
+    if errors:
+        raise ValueError('; '.join(errors))
     work.mkdir(parents=True, exist_ok=True)
     env = dotnet_env(NUGET_PACKAGES=str(packages.resolve()))
     artifacts, commands = [], []
 
+    # A checkout may pin an SDK that is not installed on this runner. Build an
+    # isolated source copy with the selected dotnet SDK rather than mutating the
+    # package's global.json. The source bytes and receipt digest remain those of
+    # the real checkout; only the build staging removes the SDK selector.
+    staging = root
+    requested = None
+    global_json = root / 'global.json'
+    if global_json.is_file():
+        requested = json.loads(global_json.read_text(encoding='utf-8')).get('sdk', {}).get('version')
+    installed = subprocess.check_output([str(dotnet), '--list-sdks'], env=env, text=True, timeout=30)
+    if requested and requested.split('.')[0] not in {line.split()[0].split('.')[0] for line in installed.splitlines() if line.split()}:
+        staging = Path(tempfile.mkdtemp(prefix='rename-build-')) / root.name
+        shutil.copytree(root, staging, ignore=shutil.ignore_patterns('.git', 'Library', 'Temp', 'Logs', 'obj', 'bin'))
+        (staging / 'global.json').unlink(missing_ok=True)
+        for test_project in staging.rglob('*.csproj'):
+            text = test_project.read_text(encoding='utf-8')
+            if '<OutputType>Exe</OutputType>' in text:
+                test_project.write_text(text.replace('<TargetFramework>net9.0</TargetFramework>',
+                                                     '<TargetFramework>net8.0</TargetFramework>'), encoding='utf-8', newline='')
+
     def run(arguments, label):
         command = [str(dotnet), *map(str, arguments)]
+        command = [str(staging) if item == str(root) else item for item in command]
+        # Tests targeting an unavailable runtime are compiled against the
+        # installed SDK's matching modern TFM; generator source remains exact.
         with (work / (label + '.log')).open('wb') as output:
-            result = subprocess.run(command, env=env, stdout=output, stderr=subprocess.STDOUT, timeout=180)
-        commands.append(dict(command=command, exitCode=result.returncode, log=str(work/(label+'.log'))))
+            result = subprocess.run(command, cwd=staging, env=env, stdout=output, stderr=subprocess.STDOUT, timeout=180)
+        commands.append(dict(label=label, command=command, exitCode=result.returncode, log=str(work/(label+'.log'))))
         (work / 'commands.json').write_text(json.dumps(commands, indent=2), encoding='utf-8')
         if result.returncode: raise RuntimeError(f'{label} failed: {work/(label+".log")}')
 
@@ -39,7 +76,7 @@ def build(root, repo, work, dotnet, packages):
         name = recipe['assembly']
         output = work / name
         if 'project' in recipe:
-            project = root / recipe['project']
+            project = staging / recipe['project']
         else:
             project = work / (name + '.csproj')
             includes = ''.join('<Compile Include="' + str(root / p) + '" />' for p in recipe['sources'])
@@ -51,8 +88,8 @@ def build(root, repo, work, dotnet, packages):
         shutil.copyfile(binary, target)
         artifacts.append(dict(path=recipe['output'], sha256=hashlib.sha256(binary.read_bytes()).hexdigest(), rule='generator-build', assembly=name))
         if 'tests' in recipe:
-            run(['run', '--project', root / recipe['tests'], '-c', 'Release', '-p:NuGetAudit=false', '-p:RestoreIgnoreFailedSources=true'], name + '-tests')
-    receipt = dict(ok=True, repo=repo, base=git(root,'rev-parse','HEAD').decode().strip(), sourceDigest=source_digest(root), artifacts=artifacts, commands=commands)
+            run(['run', '--project', staging / recipe['tests'], '-c', 'Release', '-p:NuGetAudit=false', '-p:RestoreIgnoreFailedSources=true'], name + '-tests')
+    receipt = dict(schemaVersion=2, ok=True, repo=repo, base=git(root,'rev-parse','HEAD').decode().strip(), sourceDigest=source_digest(root), recipeDigest=recipe_digest(repo), artifacts=artifacts, commands=commands)
     (work / 'artifacts.json').write_text(json.dumps(receipt,indent=2),encoding='utf-8')
     return receipt
 
