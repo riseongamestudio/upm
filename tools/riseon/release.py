@@ -575,7 +575,7 @@ def verify_origin(root, repository):
                 raise ReleaseError("E_REPOSITORY", f"origin {direction} URL {index}: {error}") from error
 
 
-def release_status(root, repository, name, version, *, registry=None):
+def release_status(root, repository, name, version, *, registry=None, branch=None):
     files = read_ref(root, "HEAD")
     folder, _ = select(files, name=name)
     tag = tag_for(name, version, folder)
@@ -588,8 +588,12 @@ def release_status(root, repository, name, version, *, registry=None):
     registry = dependency_registry(files, registry)
     if remote_commit(repository, tag) != commit:
         raise ReleaseError("E_REMOTE_CONFLICT", "Remote tag differs from local tag", 4)
+    if branch is None:
+        branch = git(root, "symbolic-ref", "--quiet", "--short", "HEAD", check=False).stdout.decode().strip()
+    if not branch:
+        raise ReleaseError("E_CI_BRANCH", "Detached release status requires --branch <release-branch>", 4)
     from . import ci
-    state.update(ci.verify(repository, commit, tag, files))
+    state.update(ci.verify(repository, commit, tag, files, branch=branch))
     validate(files, repository, folder, name, version, tag, registry=registry)
     remote_release = api(repository, "releases/tags/" + urllib.parse.quote(tag, safe=""), absent=True)
     if not remote_release:
@@ -811,7 +815,7 @@ def _release_command(args):
 def status_command(args):
     files = read_ref(args.root, "HEAD")
     repository = config.load(files["riseon-pack.json"])["repository"]
-    return release_status(args.root, repository, args.name, args.version)
+    return release_status(args.root, repository, args.name, args.version, branch=args.branch)
 
 
 def output_command(function):
@@ -838,4 +842,5 @@ def add_commands(commands):
     parser.add_argument("name")
     parser.add_argument("version")
     parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--branch", help="Release branch whose SHA-bound CI must pass; defaults to the current branch")
     parser.set_defaults(func=output_command(status_command))

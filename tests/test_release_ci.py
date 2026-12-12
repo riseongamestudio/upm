@@ -65,3 +65,13 @@ class ReleaseCITests(unittest.TestCase):
     def test_queued_duplicate_run_blocks_even_with_green_run(self):
         with self.assertRaisesRegex(release.ReleaseError, "run 3"):
             self.verify([run("main"), run("v1.0.0", 2), run("main", 3, status="queued", conclusion=None)])
+
+    def test_hotfix_requires_its_own_branch_and_tag_on_the_exact_sha(self):
+        branch = "hotfix/1.0.0"
+        result = self.verify([run(branch), run("v1.0.0", 2)], branch=branch)
+        self.assertEqual(result["ciState"], "CI_VERIFIED")
+        for rows, code in (([run("main"), run("v1.0.0", 2)], "E_CI_PENDING"),
+                           ([run(branch, head_sha="b" * 40), run("v1.0.0", 2)], "E_CI_PENDING"),
+                           ([run(branch, conclusion="failure"), run("v1.0.0", 2)], "E_CI_FAILED")):
+            with self.subTest(rows=rows), self.assertRaisesRegex(release.ReleaseError, code):
+                self.verify(rows, branch=branch)
