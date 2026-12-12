@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "3.0.1"
+  "latest": "3.0.2"
  },
  "name": "com.riseon.serializables",
  "time": {
@@ -20,7 +20,8 @@
   "2.3.1": "2026-12-05T00:24:57+00:00",
   "3.0.0": "2026-12-06T19:16:49+00:00",
   "3.0.1": "2026-12-07T04:13:57+00:00",
-  "modified": "2026-12-07T04:13:57+00:00"
+  "3.0.2": "2026-12-12T02:04:39+00:00",
+  "modified": "2026-12-12T02:04:39+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -357,6 +358,35 @@
    },
    "unity": "6000.3",
    "version": "3.0.1"
+  },
+  "3.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.utils": "6.1.3"
+   },
+   "description": "Odin drawers for serializable Unity object references, managed references, type identities, timestamps, and nullable inherited overrides.",
+   "displayName": "RiseOn Serializables",
+   "dist": {
+    "integrity": "sha512-nialz0sSwB/cm4VCvueMAyq1mHcFaqKJMI6LZ8FrMC+KJ6sdYST2vR96U4zMyt3KEhJ+/PEcTaWmfWI8rRRX2w==",
+    "shasum": "0e41a68ae715d370f5dbf6c75fef92b98129c637",
+    "tarball": "https://github.com/riseongamestudio/Serializables/releases/download/v3.0.2/com.riseon.serializables-3.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Serializables/blob/v3.0.2/README.md",
+   "keywords": [
+    "serialization",
+    "inspector",
+    "unity-editor",
+    "odin-inspector"
+   ],
+   "name": "com.riseon.serializables",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Serializables.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.2"
   }
  }
 }
