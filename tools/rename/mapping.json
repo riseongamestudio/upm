@@ -206,5 +206,15 @@
       "output": "Runtime/Generators/RiseOn.Transition.Generators.dll",
       "assembly": "RiseOn.Transition.Generators"
     }
-  ]
+  ],
+  "typeNamespaceCollisions": {
+    "Proposition": {
+      "owner": "propositions",
+      "namespace": "RiseOn.Proposition"
+    },
+    "Transition": {
+      "owner": "transitions",
+      "namespace": "RiseOn.Transition"
+    }
+  }
 }

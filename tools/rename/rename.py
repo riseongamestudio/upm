@@ -193,10 +193,8 @@ def qualify_types(text, repo):
     """Disambiguate imported types shadowed by new sibling namespaces."""
     from tree_sitter import Language, Parser
     from tree_sitter_c_sharp import language
-    collisions = {'Proposition': ('propositions', 'RiseOn.Proposition'),
-                  'Transition': ('transitions', 'RiseOn.Transition')}
-    selected = {name: namespace + '.' + name for name, (owner, namespace) in collisions.items()
-                if repo.casefold() != owner and re.search(r'\busing\s+' + re.escape(namespace) + r'\s*;', text)}
+    selected = {name: rule['namespace'] + '.' + name for name, rule in MAPPING['typeNamespaceCollisions'].items()
+                if repo.casefold() != rule['owner'] and re.search(r'\busing\s+' + re.escape(rule['namespace']) + r'\s*;', text)}
     if not selected:
         return text
     data = text.encode('utf-8');edits = []
