@@ -154,7 +154,8 @@
       "repository": "riseongamestudio/Notifications",
       "kind": "riseon",
       "packages": {
-        "com.riseon.notifications": "."
+        "com.riseon.notifications": "Core",
+        "com.riseon.notifications.cloud": "Cloud"
       }
     },
     {
