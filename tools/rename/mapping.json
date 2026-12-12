@@ -199,6 +199,12 @@
       ],
       "output": "Core/Runtime/Generator/RiseOnUtilityGenerator.dll",
       "assembly": "RiseOnUtilityGenerator"
+    },
+    {
+      "repo": "transitions",
+      "project": "Generators~/RiseOn.Transition.Generators.csproj",
+      "output": "Runtime/Generators/RiseOn.Transition.Generators.dll",
+      "assembly": "RiseOn.Transition.Generators"
     }
   ]
 }

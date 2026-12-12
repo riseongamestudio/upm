@@ -1,0 +1,27 @@
+"""Owner projections do not relax the normal source mutation boundary."""
+import json
+import unittest
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from rename import rename
+
+
+class OwnerFixtureTests(unittest.TestCase):
+    def test_normal_plan_still_rejects_owners_but_memory_projection_maps_them(self):
+        files={'package.json':json.dumps(dict(name='com.riseon.serializables',version='3.0.2',dependencies={'com.riseon.utils':'6.1.3'})).encode()}
+        before=dict(files)
+        with self.assertRaises(ValueError):rename.plan(files,'serializables',{})
+        result,_=rename.external_fixture(files,'serializables',{'com.riseon.serialization':'4.0.0','com.riseon.utility':'7.0.0'})
+        manifest=json.loads(result['package.json'])
+        self.assertEqual(manifest['name'],'com.riseon.serialization')
+        self.assertEqual(manifest['dependencies'],{'com.riseon.utility':'7.0.0'})
+        self.assertEqual(files,before)
+
+    def test_projection_rejects_unrelated_owner_or_package(self):
+        files={'package.json':b'{"name":"com.riseon.ui","version":"1.0.0"}'}
+        for owner in ['ui','serializables','transitions']:
+            with self.assertRaises(ValueError):rename.external_fixture(files,owner,{})
+
+
+if __name__=='__main__':unittest.main()

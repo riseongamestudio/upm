@@ -297,6 +297,28 @@ def plan(files, repo, versions):
         name = json.loads(raw).get('name', '')
         if any(name == excluded or name.startswith(excluded + '.') for excluded in MAPPING['excludedPackageRoots']):
             raise ValueError(f'Excluded package belongs to another owner: {name}')
+    return _transform(files, repo, versions)
+
+
+def external_fixture(files, repo, versions):
+    """Project a released owner snapshot in memory for joint consumer tests.
+
+    Normal plan/apply still reject these owners. This function does not read or
+    write a checkout and its result is never a publishable owner release.
+    """
+    owners = {'serializables': {'com.riseon.serializables', 'com.riseon.serialization'},
+              'transitions': {'com.riseon.transitions', 'com.riseon.transition'}}
+    allowed = owners.get(repo.casefold())
+    if allowed is None or 'ProjectSettings/ProjectVersion.txt' in files:
+        raise ValueError('Only released Serialization/Transition package snapshots can be consumer fixtures')
+    names = {json.loads(raw).get('name') for path, raw in files.items()
+             if Path(path).name == 'package.json' and not blocked(path)}
+    if not names or not names <= allowed:
+        raise ValueError('External fixture package identity does not match its owner')
+    return _transform(files, repo, versions)
+
+
+def _transform(files, repo, versions):
     result, changes = {}, []
     for path, raw in sorted(files.items()):
         dest, data, rules = path, raw, []
@@ -433,13 +455,13 @@ def check_closure(repositories):
     return dict(ok=not errors, packages={k:v.get('version') for k,v in sorted(packages.items())}, errors=errors, guidConflicts=conflicts)
 
 
-def verify(root, base, repo, versions, artifacts=None):
+def verify(root, base, repo, versions, artifacts=None, *, owner_fixture=False):
     artifact_module = sibling_module("artifacts")
     generator_module = sibling_module("build_generators")
     requirements, coverage = artifact_module.requirements, artifact_module.coverage
     source_digest, recipe_digest = generator_module.source_digest, generator_module.recipe_digest
     before = read_tree(root, base)
-    expected, changes = plan(before, repo, versions)
+    expected, changes = (external_fixture if owner_fixture else plan)(before, repo, versions)
     actual = {p: (root / p).read_bytes() for p in git(root, "ls-files", "--cached", "--others", "--exclude-standard", "-z").decode().split("\0") if p and (root / p).is_file()}
     discovered = requirements(*({p: data for p, data in tree.items() if not blocked(p)} for tree in (before, expected, actual)))
     recipes = {r['output']: r for r in MAPPING['generators'] if r['repo'] == repo}
