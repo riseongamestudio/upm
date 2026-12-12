@@ -186,7 +186,34 @@ def csharp(text, repo, path):
         if token == "Notifications" and repo.lower() == "notifications":
             if n < 2 or original[significant[n - 2]] != "Unity":
                 tokens[i] = "Notification"
-    return "".join(tokens)
+    return qualify_types("".join(tokens), repo)
+
+
+def qualify_types(text, repo):
+    """Disambiguate imported types shadowed by new sibling namespaces."""
+    from tree_sitter import Language, Parser
+    from tree_sitter_c_sharp import language
+    collisions = {'Proposition': ('propositions', 'RiseOn.Proposition'),
+                  'Transition': ('transitions', 'RiseOn.Transition')}
+    selected = {name: namespace + '.' + name for name, (owner, namespace) in collisions.items()
+                if repo.casefold() != owner and re.search(r'\busing\s+' + re.escape(namespace) + r'\s*;', text)}
+    if not selected:
+        return text
+    data = text.encode('utf-8');edits = []
+    def visit(node):
+        if node.type == 'identifier':
+            name = data[node.start_byte:node.end_byte].decode('utf-8')
+            parent = node.parent
+            if name in selected and parent is not None:
+                typed = parent.child_by_field_name('type') == node or parent.type in {'base_list', 'type_argument_list', 'nullable_type', 'array_type', 'pointer_type'}
+                if typed:
+                    edits.append((node.start_byte, node.end_byte, ('global::' + selected[name]).encode('utf-8')))
+        for child in node.named_children:
+            visit(child)
+    visit(Parser(Language(language())).parse(data).root_node)
+    for start, end, replacement in reversed(edits):
+        data = data[:start] + replacement + data[end:]
+    return data.decode('utf-8')
 
 
 def sdk_classes(text):

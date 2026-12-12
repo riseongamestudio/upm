@@ -8,6 +8,14 @@ from rename import rename
 
 
 class OwnerFixtureTests(unittest.TestCase):
+    def test_singular_namespace_does_not_shadow_imported_consumer_types(self):
+        source='using RiseOn.Transitions; namespace RiseOn.Scene { class Effect { private Transition value = new Transition(); } }'
+        result=rename.csharp(source,'scene','Runtime/Effect.cs')
+        self.assertIn('private global::RiseOn.Transition.Transition value',result)
+        self.assertIn('new global::RiseOn.Transition.Transition()',result)
+        source='using RiseOn.Propositions; namespace RiseOn.Debug.Editor { class Leaf : Proposition { } }'
+        self.assertIn(': global::RiseOn.Proposition.Proposition',rename.csharp(source,'debug','Editor/Leaf.cs'))
+
     def test_toc_anchors_follow_actual_headings_instead_of_lowercase_pack_words(self):
         text='## Opening notifications\n\n[Open](#opening-notifications)\n\n## Notifications\n\n[Pack](#notifications)\n'
         result=rename.markdown(text,{})
