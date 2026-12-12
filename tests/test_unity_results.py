@@ -120,6 +120,7 @@ class UnityResultTests(unittest.TestCase):
             lambda r: r["discoveredTestSuites"][0]["cases"][0].update(reason=""),
             lambda r: r["discoveredTestSuites"][0]["cases"][0].update(runState="Unknown"),
             lambda r: r["discoveredTestSuites"][0]["cases"][1].update(fullName="absent"),
+            lambda r: r["discoveredTestSuites"][0]["cases"][1].update(runState="Ignored"),
             lambda r: r["discoveredTestSuites"][0]["cases"][1].update(disposition="not-selected"),
             lambda r: r["discoveredTestSuites"][0]["cases"].pop(),
             lambda r: r.update(failed=False),

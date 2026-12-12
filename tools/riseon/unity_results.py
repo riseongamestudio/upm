@@ -131,6 +131,8 @@ def test_coverage(operations, rows, packages, *, validation=None):
                         elif (disposition != ("required" if selected else "not-selected") or
                               (automatic and disposition != "required") or case["reason"] or case["explicitSource"]):
                             raise ValueError("Invalid non-Explicit selection")
+                        elif selected and state != "Runnable":
+                            raise ValueError("Non-Explicit discovery case is not runnable")
                         inventory[key] = case
             if row.get("empty") is True:
                 if _integer(row["passed"]) != 0:
