@@ -10951,6 +10951,14 @@
   "size": 145365,
   "url": "https://github.com/riseongamestudio/Transitions/releases/download/v1.0.0/com.riseon.transitions-1.0.0.tgz"
  },
+ "com.riseon.transitions@1.1.0": {
+  "assetId": 868243554,
+  "integrity": "sha512-wjv3yPcCFzDJhN+YS8s+V1sHNXRUdOBXO2YOXTpLGT+vhrwtsEtpL5Hrz8cJK6fRu6hv9y9Xxhxq9CoM2A2WEQ==",
+  "sha256": "ed6548bb87359be356572e3f3d5507ce4803188b1cf507bfc8cfb1db6fd02b6e",
+  "shasum": "8307a696b6082cb79a6cfe8c9dbc9424013e2a30",
+  "size": 287038,
+  "url": "https://github.com/riseongamestudio/Transitions/releases/download/v1.1.0/com.riseon.transitions-1.1.0.tgz"
+ },
  "com.riseon.utils.litmotion@1.0.0": {
   "assetId": 799520068,
   "integrity": "sha512-zEnkWELAL3ibvmjxv+wvfpe0sOEYcwchcheOaXnIdjo40c23phCuG7KTB01yDRSgVHB+fzrb8gWl08PAH85jAg==",

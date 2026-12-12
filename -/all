@@ -301,10 +301,10 @@
   "version": "3.0.2"
  },
  "com.riseon.transitions": {
-  "date": "2026-12-04T06:19:51+00:00",
-  "description": "Transitions set up in the Inspector or in code, with relative effects mixed simultaneously in log space around one rest value per member, independent clocks, lifetime links, and modifiers for addition, multiplication, blend, rotation and axes over composable sources",
+  "date": "2026-12-12T02:27:27+00:00",
+  "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
   "name": "com.riseon.transitions",
-  "version": "1.0.0"
+  "version": "1.1.0"
  },
  "com.riseon.utils": {
   "date": "2026-12-11T17:32:31+00:00",
