@@ -159,6 +159,12 @@ def csharp(text, repo, path):
             word = labels.get(repo.lower())
             if word:
                 tokens[i] = re.sub(r"(?<![A-Za-z0-9_.])" + word + r"(?![A-Za-z0-9_])", MAPPING["labels"][word], tokens[i])
+            if repo.lower() == 'notifications':
+                for old, new in MAPPING['generatedNotificationType'].items():
+                    # Metadata lookup suffixes are not pack namespaces. Keep
+                    # them in sync with the generated class, leaving Unity's
+                    # qualified namespaces and unrelated consumer types alone.
+                    tokens[i] = tokens[i].replace('".' + old + '"', '".' + new + '"')
             # Dependent editor settings/help strings are pack-owned UX too.
             # CHANGELOG.md and vendor folders never enter this lexer path.
             tokens[i] = re.sub(r"(?<![A-Za-z0-9_.])Bootstrapper(?![A-Za-z0-9_])", "Bootstrap", tokens[i])

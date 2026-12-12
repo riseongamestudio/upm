@@ -8,6 +8,12 @@ from rename import rename
 
 
 class OwnerFixtureTests(unittest.TestCase):
+    def test_generated_type_metadata_suffix_tracks_emitted_notification_class(self):
+        source='class Lookup { object Find() => assembly.GetType(ns + ".Notifications"); string Vendor => "Unity.Notifications"; }'
+        result=rename.csharp(source,'notifications','Editor/Lookup.cs')
+        self.assertIn('ns + ".Notification"',result)
+        self.assertIn('"Unity.Notifications"',result)
+
     def test_pilot_pending_notes_join_the_canonical_unreleased_section(self):
         files={'package.json':b'{"name":"com.riseon.utils","version":"6.1.3"}',
                'CHANGELOG.md':b'# Changes\n\n## Unreleased - AI CLI\n\n- Typed actions.\n\n## [Unreleased]\n\n## [6.1.3] - 2026-12-11\n\n- Released fact.\n'}
