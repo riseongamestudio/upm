@@ -19,7 +19,10 @@ from pathlib import Path, PurePosixPath
 
 from .git_process import run_git
 from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, prose_encoding, semver
-from rename.rename import MAPPING as RENAME_MAPPING, namespace_name, sdk_name, sdk_classes
+if __package__ == "tools.riseon":
+    from ..rename.rename import MAPPING as RENAME_MAPPING, namespace_name, sdk_name, sdk_classes
+else:
+    from rename.rename import MAPPING as RENAME_MAPPING, namespace_name, sdk_name, sdk_classes
 from . import markdown_structure, package_export
 
 VIETNAMESE_MARKS = prose_encoding.VIETNAMESE_MARKS

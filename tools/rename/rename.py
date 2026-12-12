@@ -12,9 +12,14 @@ import sys
 import types
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
-from riseon import bytes_format
-from riseon import markdown as markdown_parser
+if __package__ == "tools.rename":
+    from ..riseon import bytes_format
+    from ..riseon import markdown as markdown_parser
+else:
+    if __name__ == "__main__":
+        sys.path.insert(0, str(HERE.parent))
+    from riseon import bytes_format
+    from riseon import markdown as markdown_parser
 
 if __name__ == "__main__":
     # A downloaded bundle launches this file directly, while the source tree
