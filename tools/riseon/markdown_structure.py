@@ -7,7 +7,26 @@ from . import markdown
 SECTIONS = {name.casefold() for name in (
     "Contents", "Requirements", "Installation", "Overview", "Quick start",
     "Components", "Change log", "License")}
-PACKAGE_ID = re.compile(r"\bcom\.[a-z0-9_-]+(?:\.[a-z0-9_-]+)+\b")
+PACKAGE_ID = re.compile(r"com\.[a-z0-9_-]+(?:\.[a-z0-9_-]+)+")
+
+
+def _has_package_id(children):
+    # CommonMark determines inline boundaries. Do not flatten code expressions,
+    # URLs or type names into substrings that happen to look like package IDs.
+    for child in children:
+        if child.type == "code_inline":
+            if PACKAGE_ID.fullmatch(child.content):
+                return True
+        elif child.type == "text":
+            for word in child.content.split():
+                # Accept ordinary surrounding prose punctuation, but not a
+                # partial identifier, path, URL or a call such as package().
+                word = word.lstrip("([\"'").rstrip(")]\"',;:!?")
+                if word.endswith("."):
+                    word = word[:-1].rstrip(")]\"'")
+                if PACKAGE_ID.fullmatch(word):
+                    return True
+    return False
 
 
 def errors(text):
@@ -39,7 +58,7 @@ def errors(text):
             if token.type == "inline" and (list_depth or table_depth) and title.casefold() != "requirements":
                 # Code spans in tables/lists are package identifiers too;
                 # fenced installation JSON is a code block, not a dependency list.
-                if PACKAGE_ID.search(markdown._text(token.children or [])):
+                if _has_package_id(token.children or []):
                     result.append((token.map[0] + 1, "Package dependency table/list must be under Requirements"))
             if token.type in ("fence", "code_block") and token.content.strip():
                 substantive = True

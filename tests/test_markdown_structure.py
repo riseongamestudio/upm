@@ -22,3 +22,34 @@ class MarkdownStructureTests(unittest.TestCase):
             for section in ("Components", "Installation"):
                 self.assertTrue(markdown_structure.errors("## " + section + "\n" + body))
         self.assertEqual(markdown_structure.errors('## Installation\n```json\n{"com.riseon.utils": "6.0"}\n```\n'), [])
+
+    def test_launcher_type_in_numbered_quick_start_is_not_a_dependency(self):
+        self.assertEqual(markdown_structure.errors(
+            "## Quick start\n1. The default Android launcher is "
+            "`com.google.firebase.MessagingUnityPlayerActivity`.\n"), [])
+
+    def test_complete_package_identifiers_in_inline_content_are_dependencies(self):
+        for value in ("com.riseon.utils", "com.vendor.my-package", "com.vendor.my_package",
+                      "`com.vendor.my-package`", "**com.vendor.my-package**",
+                      "[com.vendor.my-package](https://example.org)",
+                      "[`com.vendor.my-package`][package]\n\n[package]: https://example.org",
+                      "Install (com.vendor.my-package)."):
+            for body in ("- " + value, "| Package |\n|---|\n| " + value + " |"):
+                with self.subTest(body=body):
+                    errors = markdown_structure.errors("## Installation\n" + body + "\n")
+                    self.assertTrue(any("Package dependency" in message for _, message in errors))
+                    self.assertEqual(markdown_structure.errors("## Requirements\n" + body + "\n"), [])
+
+    def test_package_prefixes_in_types_urls_and_code_are_not_dependencies(self):
+        for value in ("com.google.firebase.MessagingUnityPlayerActivity",
+                      "`com.google.firebase.MessagingUnityPlayerActivity`",
+                      "https://com.vendor.package/path", "<https://com.vendor.package>",
+                      "`https://com.vendor.package`", "[documentation](https://com.vendor.package)",
+                      "`Load(com.vendor.package)`", '`{"com.vendor.package": "1.0"}`',
+                      "`com.vendor.package()`", "com.vendor.package()",
+                      "xcom.vendor.package", "com.vendor.packageSuffix", "com.vendor.package..broken",
+                      ".com.vendor.package", "com.vendor.package/Runtime", "com.vendor.package+suffix",
+                      "com.vendor.package@1.0", "com.vendor.package:member",
+                      "The launcher type is com.google.firebase.MessagingUnityPlayerActivity."):
+            with self.subTest(value=value):
+                self.assertEqual(markdown_structure.errors("## Quick start\n- " + value + "\n"), [])
