@@ -40,7 +40,7 @@ class RenameTests(unittest.TestCase):
             'Editor/DependentSettings.cs': bytes_format.canonical(
                 b'class Settings { void Show() { Help("Open Bootstrapper settings"); } }'),
             'tools/process_support.py': b'Path(__file__).resolve().parents[2]/"Utils/tools"\n'
-                b'raise RuntimeError("Clone Utils beside Data")\n',
+                b'raise RuntimeError("Data maintenance tools require Utils 6 tools. Clone Utils beside Data or set RISEON_UTILS_TOOLS.")\n',
             'tools/check.py': b'parser.add_argument("--utils", help="Local Utils/Core package")\n'
                 b'load(args.utils); load(args.serializables)\n'
                 b'load(repos/"Bootstrapper/tools/check.py")\n',
@@ -52,6 +52,9 @@ class RenameTests(unittest.TestCase):
         self.assertIn(b'Open Bootstrap settings', after['Editor/DependentSettings.cs'])
         self.assertIn(b'Utility/tools', after['tools/process_support.py'])
         self.assertIn(b'Clone Utility beside Data', after['tools/process_support.py'])
+        self.assertIn(b'require Utility tools', after['tools/process_support.py'])
+        self.assertIn(b'RISEON_UTILITY_TOOLS', after['tools/process_support.py'])
+        self.assertNotIn(b'RISEON_UTILS_TOOLS', after['tools/process_support.py'])
         self.assertIn(b'"--utility"', after['tools/check.py'])
         self.assertIn(b'args.utility', after['tools/check.py'])
         self.assertIn(b'args.serialization', after['tools/check.py'])
@@ -65,7 +68,7 @@ class RenameTests(unittest.TestCase):
         stale = b'-keep class com.riseon.bootstrapper.Decision { *; }\n-keep class com.riseon.friends.** { *; }'
         self.assertEqual(migration.retired_native_tokens(stale),
                          ['com.riseon.bootstrapper', 'com.riseon.friends'])
-        files = {'bridge' + suffix: stale for suffix in ['.pro', '.java', '.gradle', '.kts', '.kt', '.mm', '.swift', '.cpp']}
+        files = {'bridge' + suffix: stale for suffix in ['.pro', '.java', '.gradle', '.kts', '.kt', '.mm', '.swift', '.cpp', '.pbxproj', '.xcconfig', '.plist']}
         files['bridge.PRO'] = stale
         files['Editor/Settings.cs'] = bytes_format.canonical(
             b'class S { string help = "Open Bootstrapper settings"; string vendor = "Vendor.Bootstrapper"; }')
@@ -90,6 +93,27 @@ class RenameTests(unittest.TestCase):
         self.assertIn(b'[Transition](Runtime/Transitions/README.md)', after['README.md'])
         self.assertIn(b'[Utility](#utility)', after['README.md'])
         self.assertIn(b'Editor/Utility/README.md#colorutility', after['README.md'])
+        history = '## [1.0.0]\nOld Utils [ColorUtils](Editor/Utils/README.md#colorutils).'
+        self.assertEqual(migration.historical_markdown(history),
+                         '## [1.0.0]\nOld Utils [ColorUtils](Editor/Utility/README.md#colorutility).')
+
+    def test_verify_rejects_retired_native_contract_in_the_full_tree(self):
+        guard_user_wide_state(self)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            migration.git(root, 'init', '-q')
+            path = root / 'consumer-rules.pro'
+            path.write_bytes(b'-keep class com.riseon.friends.** { *; }\n')
+            migration.git(root, 'add', '.')
+            migration.git(root, '-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid',
+                          'commit', '-qm', '~Fixture')
+            result = migration.verify(root, 'HEAD', 'fixture', {})
+            self.assertIn('retired native package ID: consumer-rules.pro: com.riseon.friends',
+                          result['unexpected'])
+            before = migration.read_tree(root)
+            after, _ = migration.plan(before, 'fixture', {})
+            migration.apply_plan(root, before, after)
+            self.assertTrue(migration.verify(root, 'HEAD', 'fixture', {})['ok'])
 
     def test_unity_collisions_are_qualified_without_rebinding_pack_calls(self):
         source = 'class X { void F() { ColorUtility.ToHtmlStringRGB(x); HandleUtility.Repaint(); PrefabUtility.GetIconForGameObject(x); PrefabUtils.F(); UnityEditor.PrefabUtility.F(); } }'

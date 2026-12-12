@@ -92,7 +92,7 @@
     "Clone Utils beside Data": "Clone Utility beside Data",
     "Utils maintenance": "Utility maintenance",
     "matching Utils checkout": "matching Utility checkout",
-    "require Utils 6 tools": "require Utility 6 tools"
+    "require Utils 6 tools": "require Utility tools"
   },
   "labels": {"Utils": "Utility", "Bootstrapper": "Bootstrap", "Notifications": "Notification", "Friends": "Friend", "Propositions": "Proposition", "Serializables": "Serialization", "Transitions": "Transition"},
   "namespaceSegmentCase": {"adimpression": "AdImpression", "admob": "AdMob", "appsflyer": "AppsFlyer", "iap": "Iap", "ios": "IOS", "levelplay": "LevelPlay", "litmotion": "LitMotion", "nativeadmob": "NativeAdMob", "outline2d": "Outline2D", "remoteconfig": "RemoteConfig", "ui": "UI", "wipe2d": "Wipe2D"},

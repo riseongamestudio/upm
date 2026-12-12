@@ -58,7 +58,9 @@ Utility identifiers or RiseOn namespaces and remain intact.
 Changed C# is UTF-8 BOM, CRLF, without a final newline. C# identifiers, qualified
 names, literals, and trivia are processed separately. JSON is traversed by value;
 YAML GUIDs and `.meta` contents are preserved. ThirdParty/vendor/RTLTMPro folders,
-binary contents, generated caches, and released changelog sections are immutable.
+binary contents and generated caches are immutable. Released changelog prose,
+names and versions stay intact; link destinations follow renamed paths/headings
+so historical entries remain navigable.
 Apply removes emptied old directories so Unity cannot re-import retired paths
 and create replacement GUIDs. Native namespaces such as `Unity.Notifications`
 remain unchanged in source, generator fixtures, and documentation.
@@ -73,7 +75,7 @@ Run release shrinking/DEX packaging for changed keep rules; an Editor compile
 cannot validate them. Current dependent settings/help labels and maintenance
 scripts migrate too: sibling paths, the `RISEON_UTILITY_TOOLS` override, and
 `--utility`/`--serialization` arguments use the new identities without aliases.
-Vendor-qualified labels and released changelog history remain unchanged.
+Vendor-qualified labels and released changelog facts remain unchanged.
 
 The downloadable tooling bundle includes every rename verification helper.
 Its archive selection and fingerprint cover `artifacts.py`; the extracted-bundle

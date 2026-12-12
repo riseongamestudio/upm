@@ -31,7 +31,8 @@ TEXT_SUFFIXES = {".cs", ".json", ".asmdef", ".asmref", ".md", ".yml", ".yaml", "
                  ".props", ".targets", ".py", ".sh", ".ps1", ".java", ".xml", ".gradle",
                  ".pro", ".properties", ".asset", ".prefab", ".unity", ".txt", ".rsp", ".cginc", ".hlsl"}
 NATIVE_TEXT_SUFFIXES = {".java", ".gradle", ".kts", ".xml", ".pro", ".properties", ".txt",
-                        ".h", ".hpp", ".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".kt", ".swift"}
+                        ".h", ".hpp", ".c", ".cc", ".cpp", ".cxx", ".m", ".mm", ".kt", ".swift",
+                        ".pbxproj", ".xcconfig", ".plist"}
 TEXT_SUFFIXES |= NATIVE_TEXT_SUFFIXES
 VENDOR = {"thirdparty", "third-party", "vendor", "vendors", "rtltmpro"}
 SKIP = {".git", "library", "temp", "logs", "obj", "bin", "build", "builds", "node_modules"}
@@ -231,6 +232,23 @@ def json_transform(value, versions):
     return result
 
 
+def markdown_target(target):
+    path, mark, anchor = target.partition('#')
+    path = references(path)
+    path = re.sub(r'(?<![\w])Utils(?=$|[/\.])', 'Utility', path)
+    if mark:
+        pairs = {old.lower(): new.lower() for section in ('identifiers', 'labels')
+                 for old, new in MAPPING[section].items()}
+        anchor = bounded(anchor, pairs)
+    return path + mark + anchor
+
+
+def historical_markdown(text):
+    # Preserve released facts, labels, versions and prose. Only destinations
+    # follow the files/headings moved by this plan, so old entries stay usable.
+    return re.sub(r'\]\(([^\r\n)]+)\)', lambda m: '](' + markdown_target(m[1]) + ')', text)
+
+
 def markdown(text, versions):
     # Prose labels are not path segments. Preserve each link's path semantics
     # while migrating identifier-derived heading anchors separately.
@@ -241,15 +259,7 @@ def markdown(text, versions):
     text = re.sub(r'\]\(([^\r\n)]+)\)', hold, text)
     text = references(text, labels=True)
     for n, target in enumerate(links):
-        path, mark, anchor = target.partition('#')
-        path = references(path)
-        # Only Utility's own directory contract moves bare Utils folders.
-        path = re.sub(r'(?<![\w])Utils(?=$|[/\.])', 'Utility', path)
-        if mark:
-            pairs = {old.lower(): new.lower() for section in ('identifiers', 'labels')
-                     for old, new in MAPPING[section].items()}
-            anchor = bounded(anchor, pairs)
-        text = text.replace('__RISEON_LINK_' + str(n) + '__', path + mark + anchor)
+        text = text.replace('__RISEON_LINK_' + str(n) + '__', markdown_target(target))
     lines = text.splitlines(keepends=True)
     for i, line in enumerate(lines):
         # A dependency row/install example is keyed by its exact package ID.
@@ -295,7 +305,7 @@ def plan(files, repo, versions):
             dest = filename(path, repo)
             if dest != path:
                 rules.append("filename")
-            if Path(path).suffix.lower() in TEXT_SUFFIXES and not path.endswith("CHANGELOG.md"):
+            if Path(path).suffix.lower() in TEXT_SUFFIXES:
                 text = raw.decode("utf-8-sig")
                 suffix = Path(path).suffix.lower()
                 if suffix == ".cs":
@@ -325,7 +335,10 @@ def plan(files, repo, versions):
                         data = (json.dumps(updated, ensure_ascii=False, indent=2) + ending).replace("\n", newline).encode("utf-8")
                         rules += ["json", "package", "namespace", "repository", "version", "dependency", "label"]
                 else:
-                    changed = markdown(text, versions) if suffix == ".md" else references(text, labels=suffix in {".py", ".sh", ".ps1"})
+                    if Path(path).name == 'CHANGELOG.md':
+                        changed = historical_markdown(text)
+                    else:
+                        changed = markdown(text, versions) if suffix == ".md" else references(text, labels=suffix in {".py", ".sh", ".ps1"})
                     if changed != text:
                         data = (b"\xef\xbb\xbf" if raw.startswith(b"\xef\xbb\xbf") else b"") + changed.encode("utf-8")
                         rules += ["documentation" if suffix == ".md" else "identifier", "package", "namespace", "path", "repository"]
@@ -336,7 +349,7 @@ def plan(files, repo, versions):
             changes.append(dict(old=path, new=dest, rules=sorted(set(rules)), before=hashlib.sha256(raw).hexdigest(),
                                 after=hashlib.sha256(data).hexdigest(), added=sum(x.startswith('+') and not x.startswith('+++') for x in difflib.unified_diff(raw.decode('utf-8-sig',errors='replace').splitlines(), data.decode('utf-8-sig',errors='replace').splitlines())),
                                 removed=sum(x.startswith('-') and not x.startswith('---') for x in difflib.unified_diff(raw.decode('utf-8-sig',errors='replace').splitlines(), data.decode('utf-8-sig',errors='replace').splitlines()))))
-    # Changelog history is immutable; prepend one explicit breaking migration.
+    # Preserve changelog prose/history; prepend one explicit breaking migration.
     for path, raw in files.items():
         if Path(path).name != "package.json" or blocked(path): continue
         manifest = json.loads(raw)
