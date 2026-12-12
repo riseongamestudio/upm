@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from riseon import prepush, prepush_worker, release, workflows
+from riseon import cli, prepush, prepush_worker, release, workflows
 from riseon.validate import Report
 from test_release_init import TemporaryFixture, fixture
 from tooling_test_support import guard_user_wide_state
@@ -336,6 +336,30 @@ class PrepushFlowTests(TemporaryFixture):
         self.assertEqual(result["repetitions"], 1)
         self.assertEqual([(r["os"], r["repetition"]) for r in result["results"]],
                          [(os, 1) for os in ("linux", "macos", "windows")])
+
+    def test_cli_execution_modes_reach_inventory_planning_and_native_execution(self):
+        hosted = self.root / ".github/workflows/ci.yml"
+        hosted.write_bytes(b"on: [push]\njobs:\n  hosted:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: vendor/hosted-only@v1\n      - run: python hosted.py\n")
+        native = hosted.with_name("native.yml")
+        native.write_bytes(b"on: [push]\njobs:\n  native:\n    runs-on: [self-hosted, windows]\n    steps:\n      - run: python native.py\n")
+        release.git(self.root, "add", ".github/workflows")
+        release.git(self.root, "commit", "-m", "Separate hosted and native workflows")
+        for mode, plan in (("--native", False), ("--native", True), ("--hosted", True)):
+            with self.subTest(mode=mode, plan=plan), patch.object(prepush, "hosts", return_value={"windows": {}}), \
+                    patch.object(prepush, "run_host", side_effect=self.fake_host) as run, \
+                    patch("sys.stdout", new_callable=io.StringIO) as output:
+                args = cli.create_parser().parse_args(["prepush", mode, "--root", str(self.root)] +
+                                                     (["--plan"] if plan else []))
+                self.assertEqual(args.func(args), 0)
+                result = json.loads(output.getvalue())
+                expected = ["native"] if mode == "--native" else ["hosted", "native"]
+                self.assertEqual([job["job"] for job in result["jobs"]], expected)
+                self.assertEqual({job["os"] for job in result["jobs"]},
+                                 {"windows"} if mode == "--native" else {"linux", "windows"})
+                self.assertEqual(run.call_count, 0 if plan else 1)
+                if not plan:
+                    self.assertEqual(run.call_args.args[2], "windows")
+                    self.assertTrue(result["ok"])
 
     def test_failed_or_missing_native_run_blocks_green_evidence(self):
         for bad in ("failed", "missing", "contradictory"):

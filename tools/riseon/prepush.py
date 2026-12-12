@@ -446,14 +446,14 @@ def verify(root, *, tag=None, expected_sha=None, config_path=None, output=None, 
     repository = settings.get("repository", "riseongamestudio/upm")
     branch = git(root, "symbolic-ref", "--short", "HEAD", check=False).stdout.decode().strip() or "main"
     try:
-        jobs, pins = inventory(files, repository, sha, branch, tag, replay=not only_native)
+        jobs, pins = inventory(files, repository, sha, branch, tag, replay=not (only_native or hosted))
     except workflows.WorkflowError as error:
         raise ReleaseError("E_PREPUSH_LINT", str(error), 3) from error
+    if only_native:
+        jobs = [j for j in jobs if isinstance(j["runner"], list) and "self-hosted" in j["runner"]]
     plan = {"schemaVersion": 1, "sha": sha, "repository": repository, "jobs": jobs}
     if plan_only:
         return dict(plan, state="PREPUSH_PLANNED", ok=False)
-    if only_native:
-        jobs = [j for j in jobs if isinstance(j["runner"], list) and "self-hosted" in j["runner"]]
     selected_config = Path(config_path or os.environ.get("RISEON_PREPUSH_CONFIG", Path.home() / ".riseon/prepush.json")).expanduser().resolve()
     if selected_config.is_relative_to(root):
         raise ReleaseError("E_PREPUSH_CONFIG", "Host config must be outside the repository", 3)
@@ -500,7 +500,7 @@ def verify(root, *, tag=None, expected_sha=None, config_path=None, output=None, 
 
 def command(args):
     result = verify(args.root, tag=args.tag, config_path=args.config, output=args.json_output,
-                    plan_only=args.plan, hosted=args.hosted, version=args.version,
+                    plan_only=args.plan, hosted=args.hosted, only_native=args.native, version=args.version,
                     branch=args.branch, timeout=args.timeout)
     print(json.dumps(result, ensure_ascii=True, indent=2))
     return 0
