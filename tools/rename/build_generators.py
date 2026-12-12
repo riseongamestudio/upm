@@ -63,7 +63,7 @@ def build(root, repo, work, dotnet, packages):
         raise ValueError('Build staging already exists; preserve the prior receipt and use a fresh work directory')
     shutil.copytree(root, staging, ignore=shutil.ignore_patterns('.git', 'Library', 'Temp', 'Logs', 'obj', 'bin'))
     for global_json in staging.rglob('global.json'):
-        requested = json.loads(global_json.read_text(encoding='utf-8')).get('sdk', {}).get('version', '')
+        requested = json.loads(global_json.read_text(encoding='utf-8-sig')).get('sdk', {}).get('version', '')
         if requested.split('.')[0] not in majors:
             global_json.unlink()
     for test_project in staging.rglob('*.csproj'):
