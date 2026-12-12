@@ -110,14 +110,18 @@ class RenameTests(unittest.TestCase):
         self.assertEqual(after['ThirdParty/vendor.pro'], stale)
 
     def test_markdown_links_follow_paths_and_identifier_heading_anchors(self):
-        files = {'README.md': b'[Notifications](Runtime/Notifications/README.md)\n'
+        files = {'README.md': b'## Utils\n\n'
+                 b'[Notifications](Runtime/Notifications/README.md)\n'
                  b'[Transitions](Runtime/Transitions/README.md)\n'
                  b'[Utils](#utils) [ColorUtils](Editor/Utils/README.md#colorutils)\n'}
         after, _ = migration.plan(files, 'scene', {})
         self.assertIn(b'[Notification](Runtime/Notifications/README.md)', after['README.md'])
         self.assertIn(b'[Transition](Runtime/Transitions/README.md)', after['README.md'])
+        self.assertIn(b'## Utility\n', after['README.md'])
         self.assertIn(b'[Utility](#utility)', after['README.md'])
         self.assertIn(b'Editor/Utility/README.md#colorutility', after['README.md'])
+        # A missing self-link target has no known transformed heading slug.
+        self.assertEqual(migration.markdown('[Utils](#utils)', {}), '[Utility](#utils)')
         history = '## [1.0.0]\nOld Utils [ColorUtils](Editor/Utils/README.md#colorutils).'
         self.assertEqual(migration.historical_markdown(history),
                          '## [1.0.0]\nOld Utils [ColorUtils](Editor/Utility/README.md#colorutility).')

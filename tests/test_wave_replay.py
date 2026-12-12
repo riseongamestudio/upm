@@ -17,13 +17,14 @@ class WaveReplayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             def git(*args):
-                return wave_replay.git(root, '-c', 'user.name=Replay fixture',
-                                       '-c', 'user.email=fixture@example.invalid', *args)
+                return wave_replay.git(root, *args)
             def write(path, text):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(text, encoding='utf-8')
             git('init', '-b', 'main')
+            git('config', '--local', 'user.name', 'Replay fixture')
+            git('config', '--local', 'user.email', 'fixture@example.invalid')
             write('Core/README.md', 'Owner introduction\n\nOld placement\n\nOwner tail\n')
             write('Runtime.cs', 'original owner code')
             git('add', '-A'); git('commit', '-qm', '~Base')
@@ -76,13 +77,14 @@ class WaveReplayTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             def git(*args):
-                return wave_replay.git(root, '-c', 'user.name=Replay fixture',
-                                       '-c', 'user.email=fixture@example.invalid', *args)
+                return wave_replay.git(root, *args)
             def write(path, raw):
                 target = root / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(raw)
             git('init', '-b', 'main')
+            git('config', '--local', 'user.name', 'Replay fixture')
+            git('config', '--local', 'user.email', 'fixture@example.invalid')
             old = 'b' * 40
             write('package.json', b'{"name":"com.riseon.analytics","version":"1.0.0"}\n')
             write('Runtime.cs', b'original owner code')
