@@ -93,7 +93,7 @@ def build(root, repo, work, dotnet, packages):
             project = work / (name + '.csproj')
             includes = ''.join('<Compile Include="' + str(root / p) + '" />' for p in recipe['sources'])
             project.write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>netstandard2.0</TargetFramework><LangVersion>9.0</LangVersion><Deterministic>true</Deterministic><DebugType>none</DebugType><GenerateAssemblyInfo>false</GenerateAssemblyInfo><EnableDefaultCompileItems>false</EnableDefaultCompileItems><AssemblyName>' + name + '</AssemblyName></PropertyGroup><ItemGroup>' + includes + '<PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.3.1" /></ItemGroup></Project>', encoding='utf-8')
-        run(['build', project, '-c', 'Release', '-o', output, '--nologo', '-p:NuGetAudit=false', '-p:RestoreIgnoreFailedSources=true'], name + '-build')
+        run(['build', project, '-c', 'Release', '-o', output, '-p:OutDir=' + output.resolve().as_posix() + '/', '--nologo', '-p:NuGetAudit=false', '-p:RestoreIgnoreFailedSources=true'], name + '-build')
         binary = output / (name + '.dll')
         target = root / recipe['output']
         target.parent.mkdir(parents=True, exist_ok=True)
