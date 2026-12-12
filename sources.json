@@ -154,7 +154,8 @@
       "repository": "riseongamestudio/Notifications",
       "kind": "riseon",
       "packages": {
-        "com.riseon.notifications": "."
+        "com.riseon.notifications": "Core",
+        "com.riseon.notifications.cloud": "Cloud"
       }
     },
     {
@@ -238,6 +239,13 @@
       "packages": {
         "com.riseon.audio": "Core",
         "com.riseon.audio.scene": "Scene"
+      }
+    },
+    {
+      "repository": "riseongamestudio/Paint",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.paint": "."
       }
     }
   ],
