@@ -14,6 +14,7 @@ import types
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from riseon import bytes_format
+from riseon import markdown as markdown_parser
 
 if __name__ == "__main__":
     # A downloaded bundle launches this file directly, while the source tree
@@ -232,14 +233,20 @@ def json_transform(value, versions):
     return result
 
 
-def markdown_target(target):
+def markdown_target(target, heading_anchors=None):
     path, mark, anchor = target.partition('#')
     path = references(path)
     path = re.sub(r'(?<![\w])Utils(?=$|[/\.])', 'Utility', path)
     if mark:
-        pairs = {old.lower(): new.lower() for section in ('identifiers', 'labels')
-                 for old, new in MAPPING[section].items()}
-        anchor = bounded(anchor, pairs)
+        if not path and heading_anchors is not None:
+            # Ordinary lower-case prose such as "Opening notifications" is
+            # unchanged by the pack-label rules, so its anchor must stay too.
+            from urllib.parse import unquote
+            anchor = heading_anchors.get(unquote(anchor), anchor)
+        else:
+            pairs = {old.lower(): new.lower() for section in ('identifiers', 'labels')
+                     for old, new in MAPPING[section].items()}
+            anchor = bounded(anchor, pairs)
     return path + mark + anchor
 
 
@@ -252,14 +259,18 @@ def historical_markdown(text):
 def markdown(text, versions):
     # Prose labels are not path segments. Preserve each link's path semantics
     # while migrating identifier-derived heading anchors separately.
+    old_headings = markdown_parser.parse(text).headings
     links = []
     def hold(match):
         links.append(match[1])
         return '](__RISEON_LINK_' + str(len(links)-1) + '__)'
     text = re.sub(r'\]\(([^\r\n)]+)\)', hold, text)
     text = references(text, labels=True)
+    old_slugger, new_slugger = markdown_parser.GithubSlugger(), markdown_parser.GithubSlugger()
+    heading_anchors = {old_slugger.slug(a): new_slugger.slug(b)
+                       for a, b in zip(old_headings, markdown_parser.parse(text).headings)}
     for n, target in enumerate(links):
-        text = text.replace('__RISEON_LINK_' + str(n) + '__', markdown_target(target))
+        text = text.replace('__RISEON_LINK_' + str(n) + '__', markdown_target(target, heading_anchors))
     lines = text.splitlines(keepends=True)
     for i, line in enumerate(lines):
         # A dependency row/install example is keyed by its exact package ID.

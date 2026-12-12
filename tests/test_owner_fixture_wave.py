@@ -8,6 +8,13 @@ from rename import rename
 
 
 class OwnerFixtureTests(unittest.TestCase):
+    def test_toc_anchors_follow_actual_headings_instead_of_lowercase_pack_words(self):
+        text='## Opening notifications\n\n[Open](#opening-notifications)\n\n## Notifications\n\n[Pack](#notifications)\n'
+        result=rename.markdown(text,{})
+        self.assertIn('[Open](#opening-notifications)',result)
+        self.assertIn('## Notification\n',result)
+        self.assertIn('[Pack](#notification)',result)
+
     def test_normal_plan_still_rejects_owners_but_memory_projection_maps_them(self):
         files={'package.json':json.dumps(dict(name='com.riseon.serializables',version='3.0.2',dependencies={'com.riseon.utils':'6.1.3'})).encode()}
         before=dict(files)
