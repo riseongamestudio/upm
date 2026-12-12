@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Hotfix publishers verify CI on the actual release branch and tag at the exact SHA. Detached status checks require an explicit release branch. Git subprocesses preserve empty indexed configuration values after Windows environment restoration.
+
 - Người bảo trì registry ngừng phát hành riêng `com.riseon.audio.scene`; người tích hợp dùng module Scene tùy chọn trong `com.riseon.audio` 3.0.0. Version và artifact đã served của ID cũ vẫn bất biến.
 
 - Người phát hành pack có runner Unity tự quản tiếp tục kiểm workflow trên đúng Windows/macOS/Linux; nhận checkout hỗ trợ public pin SHA đầy đủ và cấp định danh riêng cho output của cổng local.

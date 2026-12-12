@@ -4,11 +4,11 @@ import urllib.parse
 from . import workflows
 
 
-def verify(repository, commit, tag, files):
+def verify(repository, commit, tag, files, *, branch="main"):
     from .release import ReleaseError, api
     try:
         expected = {(path, ref) for path, workflow in workflows.definitions(files).items()
-                    for ref, is_tag in (("main", False), (tag, True))
+                    for ref, is_tag in ((branch, False), (tag, True))
                     if workflows.push_enabled(workflow, ref, tag=is_tag)}
     except workflows.WorkflowError as error:
         raise ReleaseError("E_CI_INVENTORY", str(error), 3) from error
@@ -34,7 +34,7 @@ def verify(repository, commit, tag, files):
                         ("name", "path", "head_sha", "head_branch", "event", "status", "html_url"))):
                 raise ReleaseError("E_GITHUB_API", "Malformed or duplicate workflow run", 5)
             seen.add(run["id"])
-            if run["event"] == "push" and run["head_sha"] == commit and run["head_branch"] in ("main", tag):
+            if run["event"] == "push" and run["head_sha"] == commit and run["head_branch"] in (branch, tag):
                 runs.append(run)
         if page * 100 >= total:
             break
