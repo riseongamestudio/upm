@@ -11,21 +11,31 @@ PACKAGE_ID = re.compile(r"com\.[a-z0-9_-]+(?:\.[a-z0-9_-]+)+")
 
 
 def _has_package_id(children):
-    # CommonMark determines inline boundaries. Do not flatten code expressions,
-    # URLs or type names into substrings that happen to look like package IDs.
+    # Formatting/link delimiters are transparent within a visible word. Keep
+    # code provenance so whitespace/punctuation inside expressions cannot turn
+    # into prose delimiters around an apparent package identifier.
+    visible, code = [], []
     for child in children:
-        if child.type == "code_inline":
-            if PACKAGE_ID.fullmatch(child.content):
-                return True
-        elif child.type == "text":
-            for word in child.content.split():
-                # Accept ordinary surrounding prose punctuation, but not a
-                # partial identifier, path, URL or a call such as package().
-                word = word.lstrip("([\"'").rstrip(")]\"',;:!?")
-                if word.endswith("."):
-                    word = word[:-1].rstrip(")]\"'")
-                if PACKAGE_ID.fullmatch(word):
-                    return True
+        if child.type in ("text", "code_inline"):
+            is_code = child.type == "code_inline"
+            visible.extend("\0" if is_code and char.isspace() else char for char in child.content)
+            code.extend([is_code] * len(child.content))
+        elif child.type in ("softbreak", "hardbreak", "image"):
+            visible.append("\n" if child.type != "image" else "\0")
+            code.append(False)
+    text = "".join(visible)
+    for word in re.finditer(r"\S+", text):
+        start, end = word.span()
+        while start < end and not code[start] and text[start] in "([\"'":
+            start += 1
+        while start < end and not code[end - 1] and text[end - 1] in ")]\"',;:!?":
+            end -= 1
+        if start < end and not code[end - 1] and text[end - 1] == ".":
+            end -= 1
+            while start < end and not code[end - 1] and text[end - 1] in ")]\"'":
+                end -= 1
+        if PACKAGE_ID.fullmatch(text[start:end]):
+            return True
     return False
 
 
