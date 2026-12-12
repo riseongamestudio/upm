@@ -10,10 +10,12 @@ URL = re.compile(r"(?:[a-z][a-z0-9+.-]*://|mailto:|www\.)[^\s<>]+", re.I)
 QUESTION = re.compile(r"(?<=[^\W\d_])\?(?=[^\W\d_])")
 MARKDOWN = MarkdownIt("commonmark").enable("table").enable("strikethrough")
 CSHARP = Language(csharp_language())
+VIETNAMESE_PROSE = re.compile(
+    r"\b(?:khong|duoc|nguoi|truoc|hoac)\b|\bcau\s+hinh\b|\bthay\s+[d\u0111]oi\b|\u0111", re.I)
 
 
-def markdown_lines(text):
-    """Yield one-based lines containing '?' between letters in prose."""
+def markdown_lines(text, pattern=QUESTION):
+    """Yield one-based lines matching a pattern outside code and URLs."""
     def walk(tokens, line):
         auto_url = False
         for token in tokens:
@@ -25,7 +27,7 @@ def markdown_lines(text):
                 line += 1
             elif token.type == "text" and not auto_url:
                 for index, span in enumerate(token.content.split("\n"), line):
-                    if QUESTION.search(URL.sub(" ", span)):
+                    if pattern.search(URL.sub(" ", span)):
                         yield index
             elif token.type == "image":
                 yield from walk(token.children or (), line)
@@ -35,6 +37,11 @@ def markdown_lines(text):
             line = token.map[0] + 1
         if token.type == "inline":
             yield from walk(token.children or (), line)
+
+
+def vietnamese_lines(text):
+    """Catch unambiguous Vietnamese words even after accents were stripped."""
+    yield from markdown_lines(text, VIETNAMESE_PROSE)
 
 
 def _comments(node):

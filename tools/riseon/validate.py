@@ -771,6 +771,8 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                 match = VIETNAMESE_MARKS.search(text)
                 if match:
                     report.add("E_LANGUAGE", path, "README/CHANGELOG/CONTRIBUTING must be English", line=text[:match.start()].count("\n") + 1)
+                elif (lines := sorted(set(prose_encoding.vietnamese_lines(text)))):
+                    report.add("E_LANGUAGE", path, "Vietnamese prose must be translated into English, including text without accents", line=lines[0])
             if path.lower().endswith(".md"):
                 lines = prose_encoding.markdown_lines(data.decode("utf-8-sig", errors="replace"))
             elif path.lower().endswith(".cs"):
