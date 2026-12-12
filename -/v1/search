@@ -338,6 +338,14 @@
   },
   {
    "package": {
+    "date": "2026-12-12T02:15:55+00:00",
+    "description": "Firebase Cloud Messaging for RiseOn games",
+    "name": "com.riseon.notifications.cloud",
+    "version": "1.0.1"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-09T20:01:52+00:00",
     "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
     "name": "com.riseon.outline",
@@ -465,5 +473,5 @@
    }
   }
  ],
- "total": 58
+ "total": 59
 }
