@@ -16,7 +16,7 @@ import urllib.parse
 import urllib.request
 
 from .file_identity import file_identity
-from .git_process import run_git
+from .git_process import non_interactive_env, run_git
 from . import config, semver
 from .validate import Registry, read_archive, read_ref, validate_files
 
@@ -39,8 +39,9 @@ def redact(message):
 
 def run(command, *, root=None, check=True, env=None, input=None):
     try:
+        environment = non_interactive_env(env)
         runner = (lambda command, **kwargs: run_git(*command[1:], **kwargs)) if command[0] == "git" else subprocess.run
-        result = runner(command, cwd=root, env=env, input=input, capture_output=True, timeout=120)
+        result = runner(command, cwd=root, env=environment, input=input, capture_output=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired) as error:
         raise ReleaseError("E_COMMAND", f"{command[0]}: {type(error).__name__}", 5) from error
     if check and result.returncode:
@@ -178,12 +179,9 @@ def validate(files, repository, folder, name, version, tag, *, archive=False, re
 
 
 def package_files(files, folder):
+    from . import package_export
     prefix = "" if folder == "." else folder + "/"
-    excluded = {"tools", "tests", "riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md"}
-    return {p[len(prefix):]: data for p, data in files.items() if p.startswith(prefix)
-            and not p[len(prefix):].split("/")[0].startswith(".")
-            and p[len(prefix):].split("/")[0] not in excluded
-            and p[len(prefix):].removesuffix(".meta") not in excluded}
+    return {p[len(prefix):]: data for p, data in package_export.files(files, folder).items()}
 
 
 def export_package(root, ref, files, folder):
@@ -210,6 +208,35 @@ def archive_bytes(files):
     if len(data) > config.MAX_ARCHIVE_BYTES:
         raise ReleaseError("E_ARCHIVE", "Compressed package exceeds budget", 3)
     return data
+
+
+def create_release_plan(root, repository, tag, receipt, *, registry=None):
+    """Create one immutable raw/archive validation receipt for a release.
+
+    The archive is written beside the receipt and content-addressed.  Hosted
+    publishing can consume this pair without running source/archive validation
+    wrappers a second time.
+    """
+    if not (tag.startswith("v") or tag.count("/") == 1):
+        raise ReleaseError("E_TAG", "Invalid release tag", 2)
+    commit = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}").stdout.decode().strip()
+    files = read_ref(root, commit)
+    folder, manifest = select(files, tag=tag)
+    identity = (repository, folder, manifest["name"], manifest["version"], tag)
+    registry = dependency_registry(files, registry)
+    validate(files, *identity, registry=registry)
+    expected = export_package(root, commit, files, folder)
+    data = archive_bytes(expected)
+    receipt = Path(receipt)
+    archive = receipt.with_suffix(receipt.suffix + ".tgz")
+    atomic(archive, data)
+    validate(read_archive(archive), *identity, archive=True, registry=registry)
+    result = {"schemaVersion": 2, "state": "PLAN_VERIFIED", "repository": repository,
+              "tag": tag, "commit": commit, "package": manifest["name"], "version": manifest["version"],
+              "archive": str(archive), "archiveSha256": sha(data), "archiveBytes": len(data),
+              "files": sorted(expected), "identity": {"folder": folder}}
+    atomic(receipt, dump(result))
+    return result
 
 
 def inspect_asset(repository, asset, expected_files, identity, *, registry=None):
@@ -269,7 +296,8 @@ def remote_commit(repository, tag):
     return obj["sha"]
 
 
-def publish(root, repository, tag, *, dry_run=False, receipt=None, request_index=False, registry=None):
+def publish(root, repository, tag, *, dry_run=False, receipt=None, request_index=False,
+            registry=None, plan=None):
     # Reject shell-like input before Git, gh or writes, including direct entry point use.
     if tag.startswith("v"):
         semver.parse(tag[1:])
@@ -277,19 +305,42 @@ def publish(root, repository, tag, *, dry_run=False, receipt=None, request_index
         semver.parse(tag.split("/")[1])
     else:
         raise ReleaseError("E_TAG", "Invalid release tag", 2)
-    commit = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}").stdout.decode().strip()
-    files = read_ref(root, commit)
-    registry = dependency_registry(files, registry)
-    folder, manifest = select(files, tag=tag)
-    name, version = manifest["name"], manifest["version"]
-    identity = (repository, folder, name, version, tag)
-    validate(files, *identity, registry=registry)
-    expected = export_package(root, commit, files, folder)
-    data = archive_bytes(expected)
+    if plan:
+        plan_path = Path(plan)
+        try:
+            plan_value = json.loads(plan_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError, UnicodeError) as error:
+            raise ReleaseError("E_PLAN", "Release plan could not be read", 3) from error
+        if plan_value.get("tag") != tag or plan_value.get("repository") != repository or plan_value.get("state") != "PLAN_VERIFIED":
+            raise ReleaseError("E_PLAN", "Release plan identity/state differs from publish request", 4)
+        commit, name, version = plan_value["commit"], plan_value["package"], plan_value["version"]
+        current_tag_commit = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}").stdout.decode().strip()
+        if current_tag_commit != commit:
+            raise ReleaseError("E_PLAN", "Tag no longer resolves to the planned commit", 4)
+        archive_path = Path(plan_value["archive"])
+        data = archive_path.read_bytes()
+        if sha(data) != plan_value.get("archiveSha256"):
+            raise ReleaseError("E_PLAN", "Release archive differs from immutable plan", 4)
+        files = read_ref(root, commit)
+        folder = plan_value.get("identity", {}).get("folder", ".")
+        identity = (repository, folder, name, version, tag)
+        registry = dependency_registry(files, registry)
+        expected = export_package(root, commit, files, folder)
+    else:
+        commit = git(root, "rev-parse", "--verify", "--end-of-options", "refs/tags/" + tag + "^{commit}").stdout.decode().strip()
+        files = read_ref(root, commit)
+        registry = dependency_registry(files, registry)
+        folder, manifest = select(files, tag=tag)
+        name, version = manifest["name"], manifest["version"]
+        identity = (repository, folder, name, version, tag)
+        validate(files, *identity, registry=registry)
+        expected = export_package(root, commit, files, folder)
+        data = archive_bytes(expected)
     with tempfile.TemporaryDirectory(prefix="riseon-publish-") as temporary:
         path = Path(temporary) / f"{name}-{version}.tgz"
         path.write_bytes(data)
-        validate(read_archive(path), *identity, archive=True, registry=registry)
+        if not plan:
+            validate(read_archive(path), *identity, archive=True, registry=registry)
         result = {"schemaVersion": 1, "tag": tag, "commit": commit, "package": name, "version": version,
                   "state": "VALIDATED", "indexState": "INDEX_NOT_REQUESTED", "servedState": "NOT_CHECKED",
                   "sha256": sha(data), "dryRun": dry_run}
@@ -487,7 +538,7 @@ def verify_origin(root, repository):
                 command += ["-p", str(port)]
             command += ["--", host]
             try:
-                result = subprocess.run(command, cwd=root, capture_output=True, timeout=10)
+                result = subprocess.run(command, cwd=root, env=non_interactive_env(), capture_output=True, timeout=10)
             except (OSError, subprocess.TimeoutExpired) as error:
                 raise ValueError(f"SSH configuration resolution failed ({type(error).__name__})") from error
             if result.returncode:

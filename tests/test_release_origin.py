@@ -121,6 +121,8 @@ class EffectiveOriginTests(flow.TemporaryFixture):
         self.environment.start()
         self.addCleanup(self.environment.stop)
         flow.fixture(self.root)
+        # These tests inspect URL expansion only; no fetch/push transport is invoked.
+        release.git(self.root, "config", "remote.origin.url", "https://github.com/" + flow.REPO)
 
     def verify(self, expected=None):
         local = self.root / ".git/config"

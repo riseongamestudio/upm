@@ -12,6 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import uuid
+import unicodedata
 import zlib
 from dataclasses import asdict, dataclass, field
 from pathlib import Path, PurePosixPath
@@ -19,8 +20,9 @@ from pathlib import Path, PurePosixPath
 from .git_process import run_git
 from . import REVISION, asset_import, bytes_format, config, dotnet_sdk, markdown, prose_encoding, semver
 from rename.rename import MAPPING as RENAME_MAPPING, namespace_name, sdk_name, sdk_classes
+from . import markdown_structure, package_export
 
-VIETNAMESE_MARKS = re.compile(r"[\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
+VIETNAMESE_MARKS = prose_encoding.VIETNAMESE_MARKS
 
 
 @dataclass
@@ -416,6 +418,8 @@ def _docs(files, prefix, manifest, repository, folder, report):
     path = prefix + "README.md"
     text = _text(files, path, report)
     readme = markdown.parse(text)
+    for line, message in markdown_structure.errors(text):
+        report.add("E_DOC_STRUCTURE", path, message, line=line)
     sections = ["Contents", "Requirements", "Installation", "Overview", "Quick start", "Components", "Change log", "License"]
     for section in sections:
         if section.casefold() not in {heading.casefold() for heading in readme.headings}:
@@ -460,9 +464,10 @@ def _docs(files, prefix, manifest, repository, folder, report):
     if "MIT" not in license_text or "RiseOn Game Studio" not in license_text:
         report.add("E_LICENSE", prefix + "LICENSE.md", "Expected MIT license for RiseOn Game Studio")
     documents = {path: readme}
-    directories = {str(parent) for name in files for parent in PurePosixPath(name).parents}
+    exported = package_export.files(files, str(PurePosixPath(prefix.rstrip("/"))) if prefix else ".")
+    directories = {str(parent) for name in exported for parent in PurePosixPath(name).parents}
     for doc_path, data in files.items():
-        if not doc_path.startswith(prefix) or not doc_path.endswith(".md"):
+        if doc_path not in exported or not doc_path.endswith(".md"):
             continue
         try:
             doc = data.decode("utf-8-sig")
@@ -480,10 +485,10 @@ def _docs(files, prefix, manifest, repository, folder, report):
             display = urllib.parse.unquote(target)
             dest = str(PurePosixPath(doc_path).parent / relative) if relative else doc_path
             dest = os.path.normpath(dest).replace("\\", "/")
-            if dest not in files and dest not in directories:
+            if dest not in exported and dest not in directories:
                 report.add("E_DOC_LINK", doc_path, f"Missing relative link: {display}", line=line)
-            elif fragment and dest in files and dest.endswith(".md"):
-                destination = files[dest].decode("utf-8-sig", errors="replace")
+            elif fragment and dest in exported and dest.endswith(".md"):
+                destination = exported[dest].decode("utf-8-sig", errors="replace")
                 if dest not in documents:
                     documents[dest] = markdown.parse(destination)
                 if fragment not in documents[dest].anchors:
@@ -597,13 +602,14 @@ def valid_dependencies(deps):
 
 def validate_files(files, *, source="memory", repository=None, release=False, pack=None,
                    expected_name=None, expected_version=None, package_folder=None,
-                   profile="riseon", network=False, registry=None, tag=None, source_kind="worktree"):
+                   profile="riseon", network=False, registry=None, tag=None, source_kind="worktree",
+                   include_workflow=True, include_analyzers=True):
     if source_kind not in ("worktree", "ref", "archive"):
         raise ValueError("Unknown source kind")
     report = Report(source)
-    if source_kind != "archive" and profile == "riseon" and not release:
+    if source_kind != "archive" and profile == "riseon" and not release and include_workflow:
         dotnet_sdk.check(files, report)
-    if source_kind != "archive" and profile == "riseon" and not release:
+    if source_kind != "archive" and profile == "riseon" and not release and include_workflow:
         from . import workflows
         workflows.static_check(files, report)
     if repository and (not isinstance(repository, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository)):
@@ -642,7 +648,7 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
         configured = {(x["path"], x["name"]) for x in settings["packages"]}
         if actual != configured:
             report.add("E_CONFIG", "riseon-pack.json", "Configured package paths/names differ from tree")
-        if profile == "riseon" and source_kind != "archive":
+        if profile == "riseon" and source_kind != "archive" and include_analyzers:
             from .analyzers import static_check
             static_check(files, settings, report, pack, source_kind)
     names = set()
@@ -696,7 +702,7 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                 if not isinstance(manifest.get(key), str) or not manifest[key].strip():
                     report.add("E_METADATA", manifest_path, f"Missing {key}")
             description = manifest.get("description")
-            if isinstance(description, str) and VIETNAMESE_MARKS.search(description):
+            if isinstance(description, str) and VIETNAMESE_MARKS.search(unicodedata.normalize("NFC", description)):
                 report.add("E_LANGUAGE", manifest_path, "Package description must be English")
             keywords = manifest.get("keywords")
             if (not isinstance(keywords, list) or not keywords or
@@ -758,23 +764,44 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
     if pack and selected == 0:
         report.add("E_PACKAGE_LAYOUT", "package.json", f"Selected package not found: {pack}")
     if profile == "riseon":
+        language_exceptions = {}
+        for manifest_path, manifest in discovered:
+            if not isinstance(manifest, dict) or "languageExceptions" not in manifest:
+                continue
+            entries = manifest["languageExceptions"]
+            prefix = manifest_path[:-len("package.json")]
+            if not isinstance(entries, list):
+                report.add("E_LANGUAGE_EXCEPTION", manifest_path, "languageExceptions must be complete lines")
+                continue
+            for entry in entries:
+                if (not isinstance(entry, str) or len(entry.strip()) < 12 or
+                        "\n" in entry or "\r" in entry):
+                    report.add("E_LANGUAGE_EXCEPTION", manifest_path, "Exception must be one complete line of at least 12 characters")
+                    continue
+                matches = []
+                for path, data in files.items():
+                    leaf = PurePosixPath(path).name.lower()
+                    if not path.startswith(prefix) or not (leaf in {"changelog.md", "contributing.md"} or
+                            (leaf.startswith("readme") and leaf.endswith(".md"))):
+                        continue
+                    matches.extend((path, line) for line, text in enumerate(data.decode("utf-8-sig", errors="replace").splitlines(), 1)
+                                   if text == entry)
+                if not matches:
+                    report.add("E_LANGUAGE_EXCEPTION", manifest_path, "Exception does not occur verbatim as a complete reader-facing line")
+                for path, line in matches:
+                    language_exceptions.setdefault(path, set()).add(line)
+                    report.add("R_LANGUAGE_EXCEPTION", path, "Applied complete-line language exception", "review", line=line)
         for path, data in files.items():
             leaf = PurePosixPath(path).name.lower()
-            if (leaf == "changelog.md" or leaf == "contributing.md" or leaf.startswith("readme") and leaf.endswith(".md")):
-                text = data.decode("utf-8-sig", errors="replace")
-                exceptions = (manifest or {}).get("languageExceptions", [])
-                if not isinstance(exceptions, list):
-                    exceptions = []
-                for exception in exceptions:
-                    if isinstance(exception, str):
-                        text = text.replace(exception, "")
-                match = VIETNAMESE_MARKS.search(text)
-                if match:
-                    report.add("E_LANGUAGE", path, "README/CHANGELOG/CONTRIBUTING must be English", line=text[:match.start()].count("\n") + 1)
-                elif (lines := sorted(set(prose_encoding.vietnamese_lines(text)))):
-                    report.add("E_LANGUAGE", path, "Vietnamese prose must be translated into English, including text without accents", line=lines[0])
+            reader_facing = (leaf == "changelog.md" or leaf == "contributing.md" or
+                             (leaf.startswith("readme") and leaf.endswith(".md")))
             if path.lower().endswith(".md"):
-                lines = prose_encoding.markdown_lines(data.decode("utf-8-sig", errors="replace"))
+                text = data.decode("utf-8-sig", errors="replace")
+                if reader_facing:
+                    for line in sorted(set(prose_encoding.markdown_lines(text, VIETNAMESE_MARKS)) | set(prose_encoding.vietnamese_lines(text))):
+                        if line not in language_exceptions.get(path, set()):
+                            report.add("E_LANGUAGE", path, "Reader-facing Markdown must be English", line=line)
+                lines = prose_encoding.markdown_lines(text)
             elif path.lower().endswith(".cs"):
                 lines = prose_encoding.csharp_lines(data)
             else:
@@ -798,3 +825,50 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                     report.add("E_ASMDEF", path, f"Cross-tree duplicate assembly name (also {assembly_paths[name]})")
                 assembly_paths[name] = path
     return report
+
+
+def lint_repository(raw_files, worktree_files, *, source="lint", repository=None,
+                    pack=None, profile="riseon", network=False, tag=None):
+    """Evaluate the two source snapshots through one consolidated lint report.
+
+    Metadata, dependency and byte rules run once for each snapshot; workflow
+    coverage and analyzer declarations are shared checks and run once against
+    the immutable raw snapshot.  This keeps the report useful without making
+    callers invoke three independent tooling entry points.
+    """
+    sections = {}
+    diagnostics = []
+    common = dict(repository=repository, pack=pack, profile=profile,
+                  network=network, tag=tag)
+    for name, files, kind in (("raw-ref", raw_files, "ref"), ("worktree", worktree_files, "worktree")):
+        report = validate_files(files, source=name, source_kind=kind,
+                                include_workflow=False, include_analyzers=False,
+                                network=network and kind == "ref", **{k: v for k, v in common.items() if k != "network"})
+        value = report.to_dict()
+        sections[name] = value
+        diagnostics.extend(value["diagnostics"])
+
+    shared = Report("workflow-coverage")
+    try:
+        from . import workflows
+        workflows.static_check(raw_files, shared)
+    except (ValueError, TypeError, KeyError) as error:
+        shared.add("E_WORKFLOW", ".github/workflows", str(error))
+    sections["workflow-coverage"] = shared.to_dict()
+    diagnostics.extend(asdict(item) for item in shared.diagnostics)
+
+    analyzer = Report("analyzer-declarations")
+    try:
+        settings = config.load(raw_files["riseon-pack.json"])
+        from .analyzers import static_check
+        static_check(raw_files, settings, analyzer, pack, "ref")
+    except (KeyError, ValueError, UnicodeError, TypeError) as error:
+        if "riseon-pack.json" in raw_files:
+            analyzer.add("E_ANALYZER_CONFIG", "riseon-pack.json", str(error))
+    sections["analyzer-declarations"] = analyzer.to_dict()
+    diagnostics.extend(asdict(item) for item in analyzer.diagnostics)
+    errors = [item for item in diagnostics if item["severity"] == "error"]
+    return {"schemaVersion": 2, "toolingRevision": REVISION, "source": source,
+            "ok": not errors, "exitCode": 5 if any(item["code"] == "E_DEP_FETCH" for item in errors) else 3 if errors else 0,
+            "networkChecked": network, "sections": sections,
+            "diagnostics": diagnostics}

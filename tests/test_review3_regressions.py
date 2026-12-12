@@ -8,6 +8,16 @@ from test_review2_regressions import release
 
 
 class MarkdownReleaseRegressions(unittest.TestCase):
+    def test_rejects_vietnamese_heading_in_old_changelog_section(self):
+        files = good()
+        files["CHANGELOG.md"] += "\n## [0.9.0] - 2025-01-01\n\n### Thêm\n\n- Legacy entry.\n".encode()
+        with tempfile.TemporaryDirectory() as folder:
+            status, report, _ = release(files, Path(folder))
+        self.assertEqual(status, 3)
+        errors = [d for d in report["diagnostics"] if d["code"] == "E_LANGUAGE"]
+        self.assertEqual([(d["path"], d["line"]) for d in errors],
+                         [("CHANGELOG.md", files["CHANGELOG.md"].decode().splitlines().index("### Thêm") + 1)])
+
     def test_rejects_lossy_prose_and_csharp_comments(self):
         files = good()
         files["README.md"] += (

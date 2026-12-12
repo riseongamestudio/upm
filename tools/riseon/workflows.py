@@ -151,6 +151,10 @@ def condition(value, context):
         return True
     if value == "false":
         return False
+    prefix = re.fullmatch(r"(!?)startsWith\((github\.(?:ref|ref_name)),\s*'([^']*)'\)", value)
+    if prefix and prefix[2] in context:
+        result = str(context[prefix[2]]).startswith(prefix[3])
+        return not result if prefix[1] else result
     match = re.fullmatch(r"(github\.(?:repository|ref|ref_name|ref_type)|runner\.os|matrix\.[\w-]+)\s*(==|!=)\s*'([^']*)'", value)
     if match and match[1] in context:
         return (context[match[1]] == match[3]) == (match[2] == "==")
@@ -427,7 +431,7 @@ def static_check(files, report):
             # Use exactly the same expansion and step guards as execution,
             # including nested reusable workflows at their immutable pins.
             jobs, _ = inventory(files, settings.get("repository", "owner/repo"), "0" * 40,
-                                tag="v1.0.0", check_coverage=False)
+                                tag="v1.0.0", check_coverage=False, replay=False)
             commands = [command for job in jobs for command in job["commands"]]
         for path in coverage(files, commands):
             report.add("E_TEST_WORKFLOW", path, "Test/contract project has no push workflow executing dotnet run or a supported dotnet test runner")

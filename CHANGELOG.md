@@ -25,9 +25,9 @@
 
 - Người kiểm consumer không còn nhận lỗi import giả khi Unity nối thông báo Curl ngay sau trace importer; lỗi import thật vẫn bị chặn, kể cả trên cùng dòng. Mỗi job prepush cũng có home và cache pip/NuGet riêng, không thừa hưởng output từ home/cache của job trước.
 
-- Người phát hành chỉ nhận prepush xanh khi đủ ba lượt mỗi OS tại cùng SHA; từng job dùng checkout/venv/thư mục tạm riêng, giữ chia sẻ giữa step cùng job. Lint và prepush cùng đánh giá điều kiện step, kể cả reusable theo pin, nên step bị bỏ qua không tính coverage test.
+- Release operators run each required OS once on the exact candidate SHA through hosted CI on `rc/<version>`. Native replay is reserved for jobs without a hosted runner. Keep failed evidence, fix the root cause, and rerun only that step; do not repeat green jobs. Jobs retain isolated checkouts, environments, and temporary directories, with shared output between steps in one job.
 
-- Người phát hành chạy prepush trên mọi OS của workflow trước tag/push, kể cả khi resume; CLI kiểm mọi run push tag/main tại SHA phát hành trước `SERVED_VERIFIED`, báo run đỏ/chờ và không coi lỗi API là pass.
+- Release operators verify exact-SHA prepush evidence before tagging, including when resuming. The CLI checks tag/main push workflows before `SERVED_VERIFIED`, reports failed or pending runs, and never treats an API error as passing evidence.
 - Tác giả nối mọi project test/contract vào workflow push; lint và prepush chặn project bị bỏ quên. Reviewer áp quy ước module tùy chọn/pack riêng; lint chặn dependency RiseOn vừa bắt buộc vừa là điều kiện presence-gated của module.
 - Người kiểm consumer nhận lỗi khi harness tự phát warning; report/asset IO của harness chỉ suppress RODA001 tại đúng thao tác, giữ analyzer của pack cho code consumer.
 

@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
-from riseon import prepush, prepush_worker, release, workflows
+from riseon import cli, prepush, prepush_worker, release, workflows
 from riseon.validate import Report
 from test_release_init import TemporaryFixture, fixture
 from tooling_test_support import guard_user_wide_state
@@ -30,6 +30,31 @@ jobs:
 
 
 class InventoryTests(unittest.TestCase):
+    def test_hosted_inventory_does_not_require_an_unused_local_action_emulator(self):
+        source = b'''on: [push]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    container: python:3.11
+    steps:
+      - uses: vendor/test-action@v1
+      - uses: actions/checkout@v4
+        with:
+          path: .fixtures/PackageTemplate
+      - run: dotnet run --project Tests~/Contracts.csproj
+'''
+        files = {".github/workflows/ci.yml": source, "Tests~/Contracts.csproj": b"<Project />"}
+        jobs, _ = prepush.inventory(files, "org/repo", "a" * 40, replay=False)
+        self.assertEqual([row["run"] for row in jobs[0]["commands"]],
+                         ["dotnet run --project Tests~/Contracts.csproj"])
+        report = Report("fixture")
+        workflows.static_check(files, report)
+        self.assertEqual(report.diagnostics, [])
+        for native_source in (source, source.replace(b"ubuntu-latest", b"[self-hosted, Linux]")):
+            with self.assertRaises(workflows.WorkflowError):
+                prepush.inventory({".github/workflows/ci.yml": native_source}, "org/repo", "a" * 40,
+                                  replay=native_source == source)
+
     def test_reviewed_immutable_setup_actions_keep_the_same_validation_contract(self):
         context = {"runner.os": "Linux", "github.sha": "a" * 40}
         for pinned, versioned in prepush.SETUP_ACTION_PINS.items():
@@ -217,8 +242,9 @@ jobs:
         self.assertEqual(loader_calls, [("riseongamestudio/upm", pin)])
         self.assertEqual(set(pins), {pin})
 
-    def test_missing_equivalent_fails_lint(self):
-        bad = WORKFLOW.replace(b"run: python verify.py", b"uses: unknown/action@v1")
+    def test_missing_native_equivalent_fails_lint(self):
+        bad = WORKFLOW.replace(b"run: python verify.py", b"uses: unknown/action@v1").replace(
+            b"${{ matrix.os }}", b"[self-hosted, Windows]")
         report = Report("fixture")
         workflows.static_check({".github/workflows/ci.yml": bad}, report)
         self.assertIn("E_WORKFLOW", {d.code for d in report.diagnostics})
@@ -306,18 +332,42 @@ class PrepushFlowTests(TemporaryFixture):
             result = prepush.verify(self.root)
         self.assertTrue(result["ok"])
         self.assertEqual(result["sha"], self.sha)
-        self.assertEqual(run.call_count, 9)
-        self.assertEqual(result["repetitions"], 3)
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(result["repetitions"], 1)
         self.assertEqual([(r["os"], r["repetition"]) for r in result["results"]],
-                         [(os, repetition) for os in ("linux", "macos", "windows") for repetition in (1, 2, 3)])
+                         [(os, 1) for os in ("linux", "macos", "windows")])
 
-    def test_later_failed_or_missing_repetition_blocks_green_evidence(self):
+    def test_cli_execution_modes_reach_inventory_planning_and_native_execution(self):
+        hosted = self.root / ".github/workflows/ci.yml"
+        hosted.write_bytes(b"on: [push]\njobs:\n  hosted:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: vendor/hosted-only@v1\n      - run: python hosted.py\n")
+        native = hosted.with_name("native.yml")
+        native.write_bytes(b"on: [push]\njobs:\n  native:\n    runs-on: [self-hosted, windows]\n    steps:\n      - run: python native.py\n")
+        release.git(self.root, "add", ".github/workflows")
+        release.git(self.root, "commit", "-m", "Separate hosted and native workflows")
+        for mode, plan in (("--native", False), ("--native", True), ("--hosted", True)):
+            with self.subTest(mode=mode, plan=plan), patch.object(prepush, "hosts", return_value={"windows": {}}), \
+                    patch.object(prepush, "run_host", side_effect=self.fake_host) as run, \
+                    patch("sys.stdout", new_callable=io.StringIO) as output:
+                args = cli.create_parser().parse_args(["prepush", mode, "--root", str(self.root)] +
+                                                     (["--plan"] if plan else []))
+                self.assertEqual(args.func(args), 0)
+                result = json.loads(output.getvalue())
+                expected = ["native"] if mode == "--native" else ["hosted", "native"]
+                self.assertEqual([job["job"] for job in result["jobs"]], expected)
+                self.assertEqual({job["os"] for job in result["jobs"]},
+                                 {"windows"} if mode == "--native" else {"linux", "windows"})
+                self.assertEqual(run.call_count, 0 if plan else 1)
+                if not plan:
+                    self.assertEqual(run.call_args.args[2], "windows")
+                    self.assertTrue(result["ok"])
+
+    def test_failed_or_missing_native_run_blocks_green_evidence(self):
         for bad in ("failed", "missing", "contradictory"):
             calls = []
             def run(payload, settings, os_key):
                 calls.append(os_key)
                 report = self.fake_host(payload, settings, os_key)
-                if len(calls) == 3:
+                if len(calls) == 2:
                     if bad == "failed":
                         report["ok"] = False
                     elif bad == "missing":
@@ -327,7 +377,7 @@ class PrepushFlowTests(TemporaryFixture):
                 return report
             with patch.object(prepush, "hosts", return_value={os: {} for os in ("windows", "macos", "linux")}), patch.object(prepush, "run_host", side_effect=run), self.assertRaises(release.ReleaseError):
                 prepush.verify(self.root)
-            self.assertEqual(len(calls), 3)
+            self.assertEqual(len(calls), 2)
 
     def native_jobs(self, scripts, *, settings=None, step_env=None, transport=False, runner=None):
         guard_user_wide_state(self)
@@ -412,7 +462,8 @@ print('LICENSE_PROFILE_WITH_ISOLATED_SDK')
         sdk = os.environ["RISEON_ANALYZER_DOTNET"]
         hostile = {"DOTNET_ADD_GLOBAL_TOOLS_TO_PATH": "true", "DOTNET_GENERATE_ASPNET_CERTIFICATE": "true",
                    "DOTNET_CLI_HOME": str(self.root / "escape"), "APPDATA": str(Path.home()),
-                   "HOME": str(Path.home()), "USERPROFILE": str(Path.home())}
+                   "HOME": str(Path.home()), "USERPROFILE": str(Path.home()),
+                   "GIT_TERMINAL_PROMPT": "1", "GCM_INTERACTIVE": "Always", "GIT_ASKPASS": "prompt"}
         script = """import json, os, pathlib, subprocess
 home = pathlib.Path(os.environ['DOTNET_CLI_HOME'])
 assert home.name == 'dotnet-home' and home.parent.name.startswith('job-')
@@ -425,6 +476,7 @@ assert pathlib.Path(os.environ['USERPROFILE']).parent == home.parent
 assert pathlib.Path(os.environ['NUGET_HTTP_CACHE_PATH']).is_relative_to(home)
 assert pathlib.Path(os.environ['NUGET_PLUGINS_CACHE_PATH']).is_relative_to(home)
 assert os.environ['RISEON_ANALYZER_DOTNET'] == 'dotnet'
+assert [os.environ[key] for key in ('GIT_TERMINAL_PROMPT', 'GCM_INTERACTIVE', 'GIT_ASKPASS')] == ['0', 'Never', '']
 pathlib.Path('global.json').write_text(json.dumps({'sdk': {'version': '8.0.408', 'rollForward': 'disable'}}))
 pathlib.Path('Probe.csproj').write_text('<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net8.0</TargetFramework><NuGetAudit>false</NuGetAudit><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup></Project>')
 result = subprocess.run([SDK, 'build', 'Probe.csproj', '--disable-build-servers', '-p:UseSharedCompilation=false'], capture_output=True, text=True, timeout=120)
@@ -435,7 +487,9 @@ print('COLD_SDK_SAFE')
 """.replace('SDK,', repr(sdk) + ',')
         # Cover inherited environment, host config and per-step workflow overrides,
         # with two cold jobs through the actual transported support payload.
-        with patch.dict(os.environ, {k: hostile[k] for k in ("DOTNET_ADD_GLOBAL_TOOLS_TO_PATH", "DOTNET_GENERATE_ASPNET_CERTIFICATE")}):
+        inherited = ("DOTNET_ADD_GLOBAL_TOOLS_TO_PATH", "DOTNET_GENERATE_ASPNET_CERTIFICATE",
+                     "GIT_TERMINAL_PROMPT", "GCM_INTERACTIVE", "GIT_ASKPASS")
+        with patch.dict(os.environ, {key: hostile[key] for key in inherited}):
             report = self.native_jobs([[script], [script]], settings={"python": sys.executable, "env": hostile},
                                       step_env=hostile, transport=True)
         self.assertTrue(report["ok"], report)
@@ -521,3 +575,31 @@ print('COLD_SDK_SAFE')
 
     def test_plan_is_never_green_evidence(self):
         self.assertFalse(prepush.verify(self.root, plan_only=True)["ok"])
+
+    def test_hosted_receipt_waits_for_exact_rc_sha_once(self):
+        seen = []
+        response = {"total_count": 1, "workflow_runs": [{
+            "id": 7, "name": "Fixture CI", "path": ".github/workflows/ci.yml",
+            "head_sha": self.sha, "head_branch": "rc/1.0.0", "event": "push",
+            "status": "completed", "conclusion": "success", "html_url": "https://example/run/7"}]}
+        def api(repository, endpoint):
+            seen.append((repository, endpoint))
+            return response
+        with patch.object(prepush, "_hosted_runs") as wait, patch.object(release, "verify_origin"):
+            wait.return_value = {"state": "HOSTED_VERIFIED", "sha": self.sha, "branch": "rc/1.0.0", "runs": []}
+            result = prepush.verify_hosted(self.root, version="1.0.0", expected_sha=self.sha, push=False,
+                                           api_func=api)
+        self.assertEqual(result["branch"], "rc/1.0.0")
+        self.assertEqual(result["repetitions"], 1)
+        wait.assert_called_once()
+
+    def test_hosted_inventory_ignores_other_sha_and_branch_runs(self):
+        workflow = {"on": ["push"], "jobs": {"ci": {"runs-on": "ubuntu-latest", "steps": [{"run": "python verify.py"}]}}}
+        files = {".github/workflows/ci.yml": json.dumps(workflow).encode()}
+        runs = [{"id": 1, "path": ".github/workflows/ci.yml", "head_sha": "b" * 40,
+                 "head_branch": "rc/1.0.0", "event": "push", "status": "completed", "conclusion": "success"},
+                {"id": 2, "path": ".github/workflows/ci.yml", "head_sha": "a" * 40,
+                 "head_branch": "main", "event": "push", "status": "completed", "conclusion": "success"}]
+        with self.assertRaisesRegex(release.ReleaseError, "did not complete"):
+            prepush._hosted_runs("org/repo", "a" * 40, "rc/1.0.0", files,
+                                 timeout=0, poll=0, api_func=lambda *_: {"workflow_runs": runs})

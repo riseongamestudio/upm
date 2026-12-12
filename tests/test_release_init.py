@@ -43,7 +43,9 @@ def fixture(root, folder="."):
         release.git(root, "config", key, value)
     release.git(root, "add", "--", *files)
     release.git(root, "commit", "-m", "Fixture")
-    release.git(root, "remote", "add", "origin", "https://github.com/" + REPO + ".git")
+    origin = root.parent / "fixture-origin.git"
+    run_git("init", "--bare", str(origin), check=True, capture_output=True)
+    release.git(root, "remote", "add", "origin", str(origin))
     return files
 
 
@@ -85,6 +87,9 @@ class PublisherTests(TemporaryFixture):
         self.patch_run.start(); self.addCleanup(self.patch_run.stop)
 
     def fake_git(self, root, *args, **kwargs):
+        # GitHub identity is a fake transport; fixture remotes remain local.
+        if args[:2] == ("remote", "get-url") and self.real_git(root, *args, **kwargs).stdout.decode().strip().endswith("fixture-origin.git"):
+            return completed(("https://github.com/" + REPO + ".git\n").encode())
         if args[0] == "rev-parse" and args[-1] == "refs/tags/v1.0.0^{commit}":
             return completed((self.commit + "\n").encode())
         with patch.object(release, "run", wraps=self.real_run):
@@ -163,6 +168,21 @@ class PublisherTests(TemporaryFixture):
         self.assertEqual(self.publish(dry_run=True, receipt=receipt)["state"], "VALIDATED")
         self.assertFalse(self.commands)
         self.assertFalse(receipt.exists())
+
+    def test_release_plan_contains_immutable_archive_digest(self):
+        receipt = self.root / "release-plan.json"
+        plan = release.create_release_plan(self.root, REPO, "v1.0.0", receipt)
+        self.assertEqual(plan["state"], "PLAN_VERIFIED")
+        self.assertTrue(receipt.is_file())
+        archive = Path(plan["archive"])
+        self.assertEqual(plan["archiveSha256"], release.sha(archive.read_bytes()))
+
+    def test_publish_can_consume_plan_without_revalidating_archive(self):
+        receipt = self.root / "release-plan.json"
+        release.create_release_plan(self.root, REPO, "v1.0.0", receipt)
+        with patch.object(release, "validate", side_effect=AssertionError("plan must be reused")):
+            result = self.publish(dry_run=True, plan=receipt)
+        self.assertEqual(result["state"], "VALIDATED")
 
     def test_tag_shell_text_rejected_before_git(self):
         with patch.object(release, "git") as mock_git:
@@ -651,6 +671,8 @@ class ReleaseFlowTests(TemporaryFixture):
 
     def fake_git(self, root, *args, **kwargs):
         self.commands.append(args)
+        if args[:2] == ("remote", "get-url") and self.real_git(root, *args, **kwargs).stdout.decode().strip().endswith("fixture-origin.git"):
+            return completed(("https://github.com/" + REPO + ".git\n").encode())
         if args[0] == "show-ref":
             return completed(code=0 if args[-1] in self.tags else 1)
         if args[0] == "rev-parse" and args[-1].startswith("refs/tags/"):

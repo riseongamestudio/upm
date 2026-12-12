@@ -8,6 +8,7 @@ from unittest.mock import patch
 from test_tooling import good, write
 from riseon import consumer
 from riseon.cli import create_parser
+from tooling_test_support import complete_batch_fixture
 
 
 class ExistingConsumerTests(unittest.TestCase):
@@ -35,12 +36,13 @@ class ExistingConsumerTests(unittest.TestCase):
             def unity(exe, arguments, log, timeout):
                 self.assertNotIn("-createProject", arguments)
                 log.write_bytes(b"Import completed successfully\n")
+                complete_batch_fixture(arguments)
                 if "-riseonAssetResult" in arguments:
                     Path(arguments[arguments.index("-riseonAssetResult") + 1]).write_text('{"ok": true}', encoding="utf-8")
                 return 0
             with patch.object(consumer, "run_unity", side_effect=unity) as run, patch.object(consumer, "registry_bytes", return_value={}) as registry:
                 self.assertEqual(consumer.check(args), 0)
-            self.assertEqual(run.call_count, 2)
+            self.assertEqual(run.call_count, 1)
             self.assertEqual(registry.call_args.args[1], {})
             report = json.loads((args.output / "consumer.json").read_bytes())
             self.assertFalse(report["freshProject"])
@@ -69,20 +71,22 @@ class ExistingConsumerTests(unittest.TestCase):
             args = self.fixture(Path(temp).resolve())
             def unity(exe, arguments, log, timeout):
                 log.write_bytes(b"Failed to import Assets/broken.asset\n")
+                complete_batch_fixture(arguments)
                 return 0
             with patch.object(consumer, "run_unity", side_effect=unity), patch.object(consumer, "registry_bytes", return_value={}):
                 self.assertEqual(consumer.check(args), 7)
             self.assertFalse((args.project / "Assets/Editor" / consumer.ASSET_HARNESS.name).exists())
 
     def test_any_warning_from_harness_blocks_consumer_in_both_unity_phases(self):
-        for phase in ("import", "force-import"):
+        for phase in ("batched-import-and-force-import",):
             for code in ("RODA001", "ROXX999", "CS0168", "PACK_IO01"):
                 with self.subTest(phase=phase, code=code), tempfile.TemporaryDirectory() as temp:
                     args = self.fixture(Path(temp).resolve())
                     def unity(exe, arguments, log, timeout):
                         force = "-riseonAssetResult" in arguments
-                        text = f"Assets/Editor/RiseOnAssetChecks.cs(44,17): warning {code}: harness warning\n" if force == (phase == "force-import") else "ok\n"
+                        text = f"Assets/Editor/RiseOnAssetChecks.cs(44,17): warning {code}: harness warning\n"
                         log.write_text(text, encoding="utf-8")
+                        complete_batch_fixture(arguments)
                         if force:
                             Path(arguments[arguments.index("-riseonAssetResult") + 1]).write_text('{"ok":true}', encoding="utf-8")
                         return 0

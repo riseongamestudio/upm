@@ -50,10 +50,9 @@ class ReusableCheckoutTests(unittest.TestCase):
         git(root, 'clone', '-q', '--no-hardlinks', str(self.tooling), str(root / path))
 
     def test_reusable_lint_commands_ignore_workspace_artifacts_root_and_monorepo(self):
-        checks = [s for s in self.steps if 'cli.py check ' in s.get('run', '')]
-        self.assertEqual(len(checks), 2)
-        self.assertTrue(any('--ref HEAD' in s['run'] for s in checks))
-        self.assertTrue(any('--worktree' in s['run'] for s in checks))
+        checks = [s for s in self.steps if 'cli.py lint ' in s.get('run', '')]
+        self.assertEqual(len(checks), 1)
+        self.assertIn('--ref HEAD', checks[0]['run'])
         verify = next(s for s in self.steps if 'TOOLING_DIGEST' in s.get('env', {}))
         script = verify['run'].split("python - <<'PY'\n", 1)[1].rsplit('\nPY', 1)[0]
         for folder in ('.', 'Core'):
@@ -79,7 +78,7 @@ class ReusableCheckoutTests(unittest.TestCase):
                 env['TOOLING_SHA'] = self.sha
                 result = subprocess.run([sys.executable, '-B', '-c', script], cwd=root, env=env,
                                         capture_output=True, timeout=60)
-                self.assertEqual(result.returncode, 0, result.stderr.decode(errors='replace'))
+                self.assertEqual(result.returncode, 0, result.stdout.decode(errors='replace') + result.stderr.decode(errors='replace'))
                 for step in checks:
                     args = shlex.split(step['run'])
                     args = [a.replace('$GITHUB_REPOSITORY', 'riseongamestudio/Fixture')
@@ -89,7 +88,7 @@ class ReusableCheckoutTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stdout.decode(errors='replace') + result.stderr.decode(errors='replace'))
                     report = json.loads(Path(args[args.index('--json-output') + 1]).read_bytes())
                     self.assertTrue(report['ok'], report)
-                    self.assertEqual([p['name'] for p in report['packages']], ['com.riseon.fixture'])
+                    self.assertEqual([p['name'] for p in report['sections']['raw-ref']['packages']], ['com.riseon.fixture'])
                 self.assertEqual(read_worktree(root), files)
                 if folder != '.':
                     self.assertEqual(read_worktree(root / folder),

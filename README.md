@@ -77,7 +77,7 @@ Before pushing a caller or template, run `check-tooling-pin --root <repo-caller>
 
 Pack authors run the console contract with `dotnet run --project <literal.csproj>` so assertions execute in `Main`. `dotnet test <literal.csproj>` counts only for a supported VSTest project with a directly declared framework and adapter; restore, build, `IsTestProject=true`, or exit 0 alone do not prove execution. Prepush evidence keeps session IDs, payload checksums, job/command/cleanup markers, native exit codes, stdout, and stderr. Missing or corrupt evidence blocks release.
 
-Run all .NET processes through `dotnet_env`; use per-job home/config/cache and never add tools to the account PATH or create a development certificate. A `PREPUSH_VERIFIED` result requires every configured OS and job at the pinned SHA. The hosted gate evaluates `steps.if` in the same OS/matrix/ref context used for inventory.
+Run all .NET processes through `dotnet_env`; use per-job home/config/cache and never add tools to the account PATH or create a development certificate. A `PREPUSH_VERIFIED` result requires one run for every required OS and job at the pinned SHA. The hosted gate evaluates `steps.if` in the same OS/matrix/ref context used for inventory; push the candidate to `rc/<version>` and wait for every hosted workflow on that exact SHA. Do not repeat green jobs. After fixing a failed step's root cause, rerun only that step.
 
 Use `consumer-check` with exact versions once with Odin and once without Odin. Keep evidence outside the project. The Odin profile must compile the full RiseOn closure and force-import its Unity assets; the no-Odin profile may show only the documented Requirements errors. Parse/import errors block acceptance even when Unity exits 0.
 

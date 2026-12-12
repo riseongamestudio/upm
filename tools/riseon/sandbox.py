@@ -6,10 +6,10 @@ import shutil
 import sys
 from pathlib import Path
 
-from . import asset_import, compiler_log, config, semver
+from . import asset_import, compiler_log, config, package_inventory, semver
 from .file_identity import file_identity
 from .git_process import run_git
-from .unity_process import run_unity as launch_unity
+from .unity_process import run_unity as launch_unity, run_batch as launch_batch, search_startup
 from .validate import read_directory, read_worktree
 
 UNITY_VERSION = config.UNITY_VERSION
@@ -19,15 +19,42 @@ HARNESS = Path(__file__).resolve().parents[2] / "sandbox/Editor/RiseOnPackChecks
 def run_unity(unity, arguments, log, timeout, **options):
     if timeout <= 0:
         raise ValueError("Timeout must be positive")
+    if "-riseonBatchPlan" in arguments:
+        options["resolve_packages"] = False
     status = launch_unity(unity, ["-batchmode", "-nographics", *arguments], log, timeout, **options)
     if status == 124:
         raise ValueError(f"Unity timed out after {timeout}s; log: {log}")
     return status
 
 
+def batched_gate(unity, project, steps, log, timeout, *, expected_test_packages=None, **options):
+    """Execute import/compile/test/probe steps in one owned Editor session."""
+    if not isinstance(steps, list) or not steps:
+        raise ValueError("Batched gate steps must be a non-empty list")
+    return launch_batch(unity, project, steps, log, timeout,
+                        expected_test_packages=expected_test_packages, **options)
+
+
 def _write(path, value):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes((json.dumps(value, ensure_ascii=True, indent=2) + "\n").encode())
+
+
+def prepare_batch(unity, project, log, timeout, *, launcher=None):
+    """Resolve a cold dependency graph before calculating the immutable DLL profile.
+
+    The resolver parks user Assets; it does not import or compile the pack.
+    Warm projects already have the graph needed for a single batched session.
+    """
+    settings = project / "UserSettings/Search.settings"
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    search_startup(settings, disable=True)
+    try:
+        list(package_inventory.resolved_roots(project, package_inventory.builtin_packages(unity)))
+    except (ValueError, KeyError, OSError):
+        invoke = launcher or run_unity
+        package_inventory.resolve(project, log, lambda arguments, path:
+            invoke(unity, arguments, path, timeout, **({} if launcher else {"updater_profile": False})))
 
 
 def create(args):
@@ -133,6 +160,9 @@ def create(args):
             return 7
     deps.update(dependencies)
     deps.update(local_dependencies)
+    if args.profile == "odin":
+        deps.setdefault("com.unity.test-framework", "1.6.0")
+        manifest["testables"] = sorted(set(manifest.get("testables", [])) | set(local_dependencies))
     _write(manifest_path, manifest)
     _write(output / "riseon-sandbox.json", {"schemaVersion": 1, "unity": str(unity), "unityVersion": UNITY_VERSION,
         "profile": args.profile, "packages": [{"name": name, "source": str(source)} for source, name, _, _ in packages]})
@@ -180,6 +210,7 @@ def resolved_inventory(project, state):
             if dep.startswith("com.riseon.") and dep not in lock:
                 raise ValueError(f"Unresolved RiseOn dependency: {dep}")
         assemblies = []
+        test_assemblies = []
         requirements = []
         for path in sorted(root.rglob("*.asmdef")):
             if any(x.startswith((".", "~")) or x.endswith("~") for x in path.relative_to(root).parts):
@@ -191,6 +222,9 @@ def resolved_inventory(project, state):
             for key in ("includePlatforms", "excludePlatforms", "defineConstraints"):
                 if not isinstance(asm.get(key, []), list) or any(not isinstance(x, str) for x in asm.get(key, [])):
                     raise ValueError(f"Invalid {key}: {path}")
+            relative_parts = {part.casefold() for part in path.relative_to(root).parts}
+            is_test_assembly = ("TestAssemblies" in asm.get("optionalUnityReferences", []) or
+                                "tests" in relative_parts)
             if assembly.endswith(".Requirements"):
                 namespace = assembly.removesuffix(".Requirements")
                 source = path.parent / "OdinInspector.cs"
@@ -204,10 +238,21 @@ def resolved_inventory(project, state):
                 requirements.append({"namespace": namespace, "paths": aliases})
             else:
                 assemblies.append(asm)
+                if is_test_assembly:
+                    test_assemblies.append(assembly)
         if not requirements or not assemblies:
             raise ValueError(f"Missing resolved Requirements or pack assemblies: {name}")
-        inventory.append({"name": name, "root": str(root), "requirements": requirements, "assemblies": assemblies})
+        inventory.append({"name": name, "root": str(root), "requirements": requirements,
+                          "assemblies": assemblies,
+                          "testAssemblies": sorted(set(test_assemblies))})
     return inventory
+
+
+def test_packages(inventory, names):
+    """Describe assembly ownership; Unity alone decides which contain tests."""
+    return [{"name": package["name"], "assemblies": package["testAssemblies"],
+             "candidateAssemblies": sorted(asm["name"] for asm in package["assemblies"])}
+            for package in inventory if package["name"] in names]
 
 
 def editor_target():
@@ -284,37 +329,72 @@ def check(args):
         results.append({"target": "no-odin", "ok": ok, "unityExitCode": status, "compilerErrors": errors,
                         "assetImportErrors": failures, "inventory": inventory, "log": str(log)})
     else:
-        import_log = project / "resolve.log"
-        status = run_unity(unity, ["-projectPath", str(project), "-buildTarget", editor_target(), "-standaloneBuildSubtarget", "Player", "-quit"], import_log, args.timeout)
-        if status:
-            raise ValueError(f"Unity resolve/Editor import failed ({status}); log: {import_log}")
-        asset_import.require_clean(import_log.read_text(encoding="utf-8", errors="strict"))
+        # Test assemblies are package assets, not harness fixtures.  Unity only
+        # imports them when the package is listed in the project's testables;
+        # establish that package contract before the cold resolver runs.
+        manifest_path = project / "Packages/manifest.json"
+        if manifest_path.is_file():
+            manifest = config.json_object(manifest_path.read_bytes())
+            testables = manifest.get("testables", [])
+            if not isinstance(testables, list) or any(not isinstance(name, str) for name in testables):
+                raise ValueError("Project testables must be a string array")
+            local_names = [item.get("name") for item in state.get("packages", [])
+                           if isinstance(item, dict) and isinstance(item.get("name"), str)]
+            missing_testables = sorted(set(local_names) - set(testables))
+            if missing_testables:
+                manifest["testables"] = sorted(set(testables) | set(missing_testables))
+                _write(manifest_path, manifest)
+        prepare_batch(unity, project, project / "packages.log", args.timeout)
+        test_modes = [mode for mode in getattr(args, "tests", "EditMode,PlayMode").split(",") if mode]
+        if any(mode not in ("EditMode", "PlayMode") for mode in test_modes):
+            raise ValueError("Supported tests: EditMode,PlayMode")
+        harnesses = ["RiseOnAssetChecks.cs"] + (["RiseOnBatchTests.cs"] if test_modes else [])
+        for name in harnesses:
+            (project / "Assets/Editor" / name).write_bytes(HARNESS.with_name(name).read_bytes())
+        inventory = resolved_inventory(project, state)
+        local_names = {item.get("name") for item in state.get("packages", []) if isinstance(item, dict)}
+        package_tests = test_packages(inventory, local_names)
+        # Paths can declare a minimum test expectation, but cannot determine
+        # where NUnit tests live. Let Unity discover tests in every owned assembly.
+        expected_tests = sorted({name for package in package_tests for name in package["candidateAssemblies"]})
+        expected_by_target = {}
         for target in targets:
-            log = project / (target + ".log")
-            result_path = project / ("compile-" + target + ".json")
-            if result_path.exists():
-                result_path.unlink()
-            arguments = ["-projectPath", str(project), "-executeMethod", "RiseOn.Sandbox.RiseOnPackChecks.Run", "-riseonTarget", target,
-                         "-riseonResult", str(result_path), "-riseonExpected", str(project / "required-assemblies.json")]
-            arguments += ["-buildTarget", editor_target() if target == "Editor" else target]
-            if target == "Editor":
-                arguments += ["-standaloneBuildSubtarget", "Player"]
-            inventory = resolved_inventory(project, state)
             for package in inventory:
                 if package["name"] in {x["name"] for x in state["packages"]} and not required_assemblies([package], target):
                     raise ValueError(f"Local pack has no required assemblies for {target}: {package['name']}")
             expected = required_assemblies(inventory, target)
             if not expected:
                 raise ValueError(f"No required pack assemblies for target {target}")
-            _write(project / "required-assemblies.json", {"assemblies": expected})
-            status = run_unity(unity, arguments, log, args.timeout)
-            detail = config.json_object(result_path.read_bytes()) if result_path.exists() else {}
-            asset_import.require_clean(log.read_text(encoding="utf-8", errors="strict"))
+            expected_by_target[target] = expected
+        _write(project / "required-assemblies.json", {"byTarget": expected_by_target})
+        operations = [{"name": "import", "kind": "import"}]
+        operations += [{"name": "compile-" + target, "kind": "compile", "target": target,
+                        "expectedAssemblies": expected_by_target[target]} for target in targets]
+        # Do not select tests by path or assembly naming convention.  The Unity
+        # adapter asks TestRunnerApi for the semantic tree for each mode and
+        # runs every package test assembly it discovers.
+        operations += [{"name": mode, "kind": mode.lower(),
+                        "packageTestAssemblies": expected_tests} for mode in test_modes if expected_tests]
+        operations += [{"name": "pack-probe", "kind": "pack-probe"}]
+        log = project / "batched-gate.log"
+        status = batched_gate(unity, project, operations, log, args.timeout,
+                              expected_test_packages=package_tests if test_modes else [])
+        batch_path = project / "batch-result.json"
+        if not batch_path.exists():
+            raise ValueError("Batched Unity gate did not write batch-result.json")
+        batch = config.json_object(batch_path.read_bytes())
+        details = {row.get("target"): row for row in batch.get("targets", []) if isinstance(row, dict)}
+        if not log.exists():
+            raise ValueError("Batched Unity gate did not write its session log")
+        asset_import.require_clean(log.read_text(encoding="utf-8", errors="strict"))
+        for target in targets:
+            detail = details.get(target, {})
             actual = detail.get("assemblies")
+            expected = expected_by_target[target]
             complete = isinstance(actual, list) and all(isinstance(x, str) for x in actual) and set(expected).issubset({Path(x).name.removesuffix(".dll") for x in actual})
-            results.append({"target": target, "ok": status == 0 and detail.get("ok") is True and detail.get("target") == target and complete,
-                            "requiredAssemblies": expected,
-                            "unityExitCode": status, "detail": detail, "log": str(log)})
+            results.append({"target": target, "ok": status == 0 and detail.get("ok") is True and complete,
+                            "requiredAssemblies": expected, "unityExitCode": status,
+                            "detail": detail, "log": str(log)})
     payload = {"ok": all(x["ok"] for x in results), "profile": state["profile"], "results": results}
     _write(project / "checks.json", payload)
     print(json.dumps(payload, ensure_ascii=True, indent=2))
@@ -338,5 +418,6 @@ def add_commands(commands):
     verify = commands.add_parser("check")
     verify.add_argument("--project", type=Path, required=True)
     verify.add_argument("--targets", default="Editor,Android,iOS")
+    verify.add_argument("--tests", default="EditMode,PlayMode", help="Requested test modes; an empty value selects compile/probes only for an untouched test path")
     verify.add_argument("--timeout", type=int, default=900)
     verify.set_defaults(func=check)

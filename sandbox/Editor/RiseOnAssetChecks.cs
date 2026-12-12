@@ -9,15 +9,17 @@ using UnityEngine;
 namespace RiseOn.Sandbox {
     internal static class RiseOnAssetChecks {
         public static void Run() {
-            var report = new Result();
             var args = Environment.GetCommandLineArgs();
-            var resultPath = "";
+            var index = Array.IndexOf(args, "-riseonAssetResult");
+            if (index < 0 || index + 1 >= args.Length) throw new ArgumentException("Missing -riseonAssetResult");
+            EditorApplication.Exit(Check(args[index + 1]) ? 0 : 7);
+        }
+
+        public static bool Check(string resultPath) {
+            var report = new Result();
             var errors = new List<string>();
             Application.logMessageReceived += Capture;
             try {
-                var index = Array.IndexOf(args, "-riseonAssetResult");
-                if (index < 0 || index + 1 >= args.Length) throw new ArgumentException("Missing -riseonAssetResult");
-                resultPath = args[index + 1];
                 var extensions = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { ".prefab", ".asset", ".unity", ".mat", ".controller", ".anim", ".overridecontroller", ".mask", ".playable", ".rendertexture", ".guiskin", ".physicmaterial", ".physicsmaterial2d", ".flare", ".lighting", ".terrainlayer", ".spriteatlas", ".preset", ".uxml", ".uss" };
                 var assets = new List<string>();
                 foreach (var package in UnityEditor.PackageManager.PackageInfo.GetAllRegisteredPackages().Where(value => value.name.StartsWith("com.riseon.", StringComparison.Ordinal))) {
@@ -46,8 +48,8 @@ namespace RiseOn.Sandbox {
 #pragma warning disable RODA001
                 if (resultPath.Length != 0) File.WriteAllText(DiskPath(resultPath), JsonUtility.ToJson(report, true));
 #pragma warning restore RODA001
-                EditorApplication.Exit(report.ok ? 0 : 7);
             }
+            return report.ok;
 
             static bool IsYaml(string path) {
 // Harness report and asset inspection IO is not player save data.

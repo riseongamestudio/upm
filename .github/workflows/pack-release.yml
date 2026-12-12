@@ -15,12 +15,16 @@ concurrency:
   group: pack-release-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
 env:
+  GIT_TERMINAL_PROMPT: '0'
+  GCM_INTERACTIVE: Never
+  GIT_ASKPASS: ''
   DOTNET_ADD_GLOBAL_TOOLS_TO_PATH: 'false'
   DOTNET_GENERATE_ASPNET_CERTIFICATE: 'false'
   DOTNET_NOLOGO: '1'
   DOTNET_CLI_TELEMETRY_OPTOUT: '1'
 jobs:
   release:
+    if: ${{ !startsWith(github.ref_name, 'rc/') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -40,7 +44,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: 75512edeb9eecc21e74c863ea83899b4f199df7cfe6fbfcdd13fbdda53df1d95
+          TOOLING_DIGEST: 59f2b99623d5b9de90b6fa86e007893617294fa7d81072108d1465bbef364859
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -51,8 +55,13 @@ jobs:
           root = pathlib.Path('.upm')
           def canonical(path):
               return path.relative_to(root).as_posix()
-          files = sorted((root / 'tools/riseon').glob('*.py'), key=canonical) + sorted((root / 'sandbox').rglob('*.cs'), key=canonical) + [root / 'sandbox/sandbox.json', root / 'tools/riseon/requirements.txt', root / 'pack_release.py']
-          files = files[:-3] + sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=lambda p: p.as_posix()) + [root / 'tools/hiddendesk' / name for name in ('UnityLifetime.cs', 'hiddendesk.cs', 'hiddendesk.ps1')] + [root / 'tools/unity.py', root / 'tools/riseon.py'] + files[-3:]
+          files = sorted((root / 'tools/riseon').glob('*.py'), key=canonical)
+          files += sorted((root / 'sandbox').rglob('*.cs'), key=canonical)
+          files += sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=canonical)
+          files += [root / 'tools/rename' / name for name in ('artifacts.py', 'build_generators.py', 'mapping.json', 'rename.py')]
+          files += [root / 'tools/hiddendesk' / name for name in ('UnityLifetime.cs', 'hiddendesk.cs', 'hiddendesk.ps1')]
+          files += [root / name for name in ('tools/unity.py', 'tools/riseon.py', 'sandbox/sandbox.json', 'tools/riseon/requirements.txt')]
+          files += [root / 'pack_release.py']
           digest = hashlib.sha256()
           for path in files:
               digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes() + b'\0')
@@ -60,13 +69,10 @@ jobs:
           PY
       - name: Install pinned tooling dependencies
         run: python -m pip install -r .upm/tools/riseon/requirements.txt
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.408'
-      - name: Check analyzer parity and semantic tests
-        run: python .upm/tools/riseon/cli.py analyzers check --root . --ref HEAD --json-output "$RUNNER_TEMP/release-analyzers.json"
-      - name: Validate, publish and request Index
-        run: python .upm/pack_release.py "$GITHUB_REF_NAME" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"
+      - name: Create immutable release plan
+        run: python .upm/pack_release.py "$GITHUB_REF_NAME" --create-plan --receipt "$RUNNER_TEMP/release-plan.json"
+      - name: Publish the planned archive and request Index
+        run: python .upm/pack_release.py "$GITHUB_REF_NAME" --plan-receipt "$RUNNER_TEMP/release-plan.json" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"
         env:
           GH_TOKEN: ${{ github.token }}
           UPM_INDEX_TOKEN: ${{ secrets.UPM_INDEX_TOKEN }}

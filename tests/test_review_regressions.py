@@ -92,9 +92,9 @@ class ValidatorRegressions(unittest.TestCase):
         report = validate_files(files, repository='riseongamestudio/Other')
         self.assertTrue({'E_CONFIG', 'E_REPOSITORY', 'E_DOC_URL'}.issubset({x.code for x in report.diagnostics}))
         workflow = (Path(__file__).resolve().parents[1] / '.github/workflows/pack-lint.yml').read_text(encoding='utf-8')
-        commands = [line for line in workflow.splitlines() if 'run: python .upm/tools/riseon/cli.py check' in line]
-        self.assertEqual(len(commands), 2)
-        self.assertTrue(all('--repository "$GITHUB_REPOSITORY"' in line for line in commands))
+        commands = [line for line in workflow.splitlines() if 'run: python .upm/tools/riseon/cli.py lint' in line]
+        self.assertEqual(len(commands), 1)
+        self.assertIn('--repository "$GITHUB_REPOSITORY"', commands[0])
 
     def test_r09_non_json_constants_nested(self):
         for token in ['NaN', 'Infinity', '-Infinity']:
@@ -185,17 +185,18 @@ class SandboxRegressions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder); self.inventory(project)
             (project / 'Assets/Editor').mkdir(parents=True)
-            inventory = [{'name': 'com.riseon.fixture', 'assemblies': [{'name': 'RiseOn.Fixture'}, {'name': 'RiseOn.Fixture.Android', 'includePlatforms': ['Editor', 'Android']}, {'name': 'RiseOn.Fixture.IOS', 'includePlatforms': ['Editor', 'iOS']}]}]
+            inventory = [{'name': 'com.riseon.fixture', 'testAssemblies': [], 'assemblies': [{'name': 'RiseOn.Fixture'}, {'name': 'RiseOn.Fixture.Android', 'includePlatforms': ['Editor', 'Android']}, {'name': 'RiseOn.Fixture.IOS', 'includePlatforms': ['Editor', 'iOS']}]}]
             for target in ['Editor', 'Android', 'iOS']:
                 required = sandbox.required_assemblies(inventory, target)
                 for missing in required + [None]:
                     actual = [name + ('.dll' if target != 'Editor' else '') for name in required if name != missing] + ['Unity.Mathematics.dll']
-                    def run(unity, arguments, log, timeout):
+                    def run(unity, project_path, steps, log, timeout, **options):
                         Path(log).write_bytes(b"Import completed successfully\n")
-                        if '-riseonResult' in arguments:
-                            Path(arguments[arguments.index('-riseonResult') + 1]).write_bytes(encoded({'ok': True, 'target': target, 'assemblies': actual}))
+                        (project / "batch-result.json").write_bytes(encoded({
+                            "ok": True, "operations": [dict(step, ok=True) for step in steps],
+                            "targets": [{"ok": True, "target": target, "assemblies": actual}]}))
                         return 0
-                    with patch.object(sandbox, 'resolved_inventory', return_value=inventory), patch.object(sandbox, 'run_unity', side_effect=run), contextlib.redirect_stdout(io.StringIO()):
+                    with patch.object(sandbox, 'resolved_inventory', return_value=inventory), patch.object(sandbox, 'batched_gate', side_effect=run), contextlib.redirect_stdout(io.StringIO()):
                         status = sandbox.check(SimpleNamespace(project=project, targets=target, timeout=10))
                     self.assertEqual(status, 0 if missing is None else 7, (target, missing))
 

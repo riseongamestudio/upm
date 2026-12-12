@@ -9,6 +9,7 @@ from unittest.mock import patch
 from test_tooling import good, tgz, write
 from riseon import consumer
 from riseon.cli import create_parser
+from tooling_test_support import complete_batch_fixture
 
 
 class ArchiveConsumerTests(unittest.TestCase):
@@ -25,7 +26,14 @@ class ArchiveConsumerTests(unittest.TestCase):
                 "--profile", profile, "--allow-local-packages"]
         if profile == "odin":
             argv += ["--odin-source", str(odin)]
-        return create_parser().parse_args(argv), files, archive
+        args = create_parser().parse_args(argv)
+        # Simulate the package-only cold resolver; the batch transport is tested separately.
+        if profile == "odin":
+            resolver = patch.object(consumer, "prepare_batch", side_effect=lambda unity, project, log, timeout:
+                                    self.unity(args, files, archive)(unity, [], log, timeout))
+            resolver.start()
+            self.addCleanup(resolver.stop)
+        return args, files, archive
 
     def unity(self, args, files, archive, tamper=None):
         def run(exe, arguments, log, timeout):
@@ -57,6 +65,7 @@ class ArchiveConsumerTests(unittest.TestCase):
                 log.write_text(str(requirement) + "(2,8): error CS1029: #error: 'RiseOn.Fixture needs Odin Inspector.'\n", encoding="utf-8")
                 return 1
             log.write_bytes(b"Compiled and imported\n")
+            complete_batch_fixture(arguments)
             if "-riseonAssetResult" in arguments:
                 Path(arguments[arguments.index("-riseonAssetResult") + 1]).write_text('{"ok":true}', encoding="utf-8")
             return 0
@@ -69,7 +78,7 @@ class ArchiveConsumerTests(unittest.TestCase):
                 digest = hashlib.sha256(archive.read_bytes()).hexdigest()
                 with patch.object(consumer, "run_unity", side_effect=self.unity(args, files, archive)) as run, patch.object(consumer, "registry_bytes", return_value={}) as registry:
                     self.assertEqual(consumer.check(args), 0)
-                self.assertEqual(run.call_count, 3 if profile == "odin" else 2)
+                self.assertEqual(run.call_count, 2)
                 self.assertEqual(registry.call_args.args[1], {})
                 report = json.loads((args.output / "consumer.json").read_bytes())
                 self.assertTrue(report["freshProject"])

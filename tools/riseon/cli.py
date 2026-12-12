@@ -13,7 +13,7 @@ if __package__ in (None, ""):
     __package__ = "riseon"
 
 from . import REVISION
-from .validate import Report, read_archive, read_ref, read_worktree, validate_files
+from .validate import Report, lint_repository, read_archive, read_ref, read_worktree, validate_files
 
 
 def check(args):
@@ -49,31 +49,71 @@ def check(args):
     return report.exit_code
 
 
+def lint(args):
+    """Run the complete source/workflow/analyzer gate once and emit one report."""
+    try:
+        raw = read_ref(args.root, args.ref or "HEAD")
+        worktree = read_worktree(args.root)
+        payload = lint_repository(raw, worktree, repository=args.repository, pack=args.pack,
+                                  profile=args.profile, network=args.network, tag=args.tag)
+    except (OSError, EOFError, ValueError, UnicodeError, subprocess.SubprocessError, tarfile.TarError) as error:
+        payload = {"schemaVersion": 2, "toolingRevision": REVISION, "source": "lint",
+                   "ok": False, "exitCode": 3,
+                   "diagnostics": [{"code": "E_SOURCE", "path": str(args.root),
+                                    "message": str(error), "severity": "error", "line": 1}],
+                   "sections": {}}
+    text = json.dumps(payload, ensure_ascii=True, indent=2) + "\n"
+    if args.json_output:
+        Path(args.json_output).write_bytes(text.encode("utf-8"))
+    if getattr(args, "annotations", None):
+        lines = []
+        for diagnostic in payload.get("diagnostics", []):
+            level = "error" if diagnostic.get("severity") == "error" else "warning"
+            lines.append(f"::{level} file={diagnostic.get('path','')},line={diagnostic.get('line',1)},title={diagnostic.get('code','lint')}::{diagnostic.get('message','')}")
+        Path(args.annotations).write_text("\n".join(lines) + ("\n" if lines else ""), encoding="utf-8")
+    if getattr(args, "github_annotations", False):
+        print("\n".join(f"::{('error' if d.get('severity') == 'error' else 'warning')} file={d.get('path','')},line={d.get('line',1)},title={d.get('code','lint')}::{d.get('message','')}" for d in payload.get("diagnostics", [])))
+    print(text, end="")
+    return payload["exitCode"]
+
+
 def create_parser():
     parser = argparse.ArgumentParser(description="RiseOn tooling contract revision 1; Python 3.11+")
     parser.add_argument("--version", action="version", version=f"riseon revision {REVISION}")
     commands = parser.add_subparsers(dest="command", required=True)
-    lint = commands.add_parser("check", help="Read-only package validation")
-    lint.add_argument("--root", type=Path, default=Path.cwd())
-    sources = lint.add_mutually_exclusive_group()
+    check_parser = commands.add_parser("check", help="Read-only package validation")
+    check_parser.add_argument("--root", type=Path, default=Path.cwd())
+    sources = check_parser.add_mutually_exclusive_group()
     sources.add_argument("--worktree", action="store_true")
     sources.add_argument("--ref")
     sources.add_argument("--archive", type=Path)
-    choice = lint.add_mutually_exclusive_group()
+    choice = check_parser.add_mutually_exclusive_group()
     choice.add_argument("--all", action="store_true")
     choice.add_argument("--pack")
-    lint.add_argument("--repository", help="owner/repository")
-    lint.add_argument("--tag", help="Expected tag, checked against package name/path/version")
-    lint.add_argument("--package-folder", help="Original monorepo folder for an exported archive; '.' for single pack")
-    lint.add_argument("--expected-name")
-    lint.add_argument("--expected-version")
-    lint.add_argument("--release", action="store_true", help="Require published changelog and live dependency closure")
-    lint.add_argument("--network", action="store_true", help="Check exact dependency closure on a development tree")
-    lint.add_argument("--profile", choices=["riseon", "vendor"], default="riseon")
-    lint.add_argument("--json-output", type=Path)
-    lint.add_argument("--annotations", type=Path)
-    lint.add_argument("--github-annotations", action="store_true")
-    lint.set_defaults(func=check)
+    check_parser.add_argument("--repository", help="owner/repository")
+    check_parser.add_argument("--tag", help="Expected tag, checked against package name/path/version")
+    check_parser.add_argument("--package-folder", help="Original monorepo folder for an exported archive; '.' for single pack")
+    check_parser.add_argument("--expected-name")
+    check_parser.add_argument("--expected-version")
+    check_parser.add_argument("--release", action="store_true", help="Require published changelog and live dependency closure")
+    check_parser.add_argument("--network", action="store_true", help="Check exact dependency closure on a development tree")
+    check_parser.add_argument("--profile", choices=["riseon", "vendor"], default="riseon")
+    check_parser.add_argument("--json-output", type=Path)
+    check_parser.add_argument("--annotations", type=Path)
+    check_parser.add_argument("--github-annotations", action="store_true")
+    check_parser.set_defaults(func=check)
+    consolidated = commands.add_parser("lint", help="Run raw-ref, worktree, workflow and analyzer checks once")
+    consolidated.add_argument("--root", type=Path, default=Path.cwd())
+    consolidated.add_argument("--ref", default="HEAD")
+    consolidated.add_argument("--repository")
+    consolidated.add_argument("--pack")
+    consolidated.add_argument("--tag")
+    consolidated.add_argument("--network", action="store_true")
+    consolidated.add_argument("--profile", choices=["riseon", "vendor"], default="riseon")
+    consolidated.add_argument("--json-output", type=Path)
+    consolidated.add_argument("--annotations", type=Path)
+    consolidated.add_argument("--github-annotations", action="store_true")
+    consolidated.set_defaults(func=lint)
     from . import sandbox, init_pack, release, upgrade_game, tooling_pin, analyzers, consumer, prepush, repo_meta
     sandbox.add_commands(commands)
     init_pack.add_commands(commands)

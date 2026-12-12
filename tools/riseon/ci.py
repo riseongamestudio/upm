@@ -4,12 +4,14 @@ import urllib.parse
 from . import workflows
 
 
-def verify(repository, commit, tag, files):
+def verify(repository, commit, tag, files, *, refs=None, changed=None, excluded=()):
     from .release import ReleaseError, api
     try:
+        selected_refs = refs if refs is not None else (("main", False), (tag, True))
         expected = {(path, ref) for path, workflow in workflows.definitions(files).items()
-                    for ref, is_tag in (("main", False), (tag, True))
-                    if workflows.push_enabled(workflow, ref, tag=is_tag)}
+                    for ref, is_tag in selected_refs
+                    if path not in excluded and workflows.push_enabled(workflow, ref, tag=is_tag, changed=changed)}
+        ref_names = {ref for ref, _ in selected_refs}
     except workflows.WorkflowError as error:
         raise ReleaseError("E_CI_INVENTORY", str(error), 3) from error
     runs, page, total_expected, seen = [], 1, None, set()
@@ -34,7 +36,7 @@ def verify(repository, commit, tag, files):
                         ("name", "path", "head_sha", "head_branch", "event", "status", "html_url"))):
                 raise ReleaseError("E_GITHUB_API", "Malformed or duplicate workflow run", 5)
             seen.add(run["id"])
-            if run["event"] == "push" and run["head_sha"] == commit and run["head_branch"] in ("main", tag):
+            if run["event"] == "push" and run["head_sha"] == commit and run["head_branch"] in ref_names and run["path"].split("@")[0] not in excluded:
                 runs.append(run)
         if page * 100 >= total:
             break

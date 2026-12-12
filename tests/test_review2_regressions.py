@@ -156,7 +156,7 @@ class SandboxPlatformRegressions(unittest.TestCase):
                         self.assertEqual(bool(sandbox.required_assemblies(inventory, target)), target == 'Editor')
 
     def test_r2_01_consent_inventory_cli_and_missing_dll(self):
-        inventory = [{'name': 'com.riseon.fixture', 'assemblies': [{'name': 'RiseOn.Fixture'}]},
+        inventory = [{'name': 'com.riseon.fixture', 'testAssemblies': [], 'assemblies': [{'name': 'RiseOn.Fixture'}]},
                      {'name': 'com.riseon.consent', 'assemblies': [
                          {'name': 'RiseOn.Consent'},
                          {'name': 'RiseOn.Consent.Platforms.Editor', 'defineConstraints': ['UNITY_EDITOR', 'ODIN_INSPECTOR']},
@@ -173,17 +173,16 @@ class SandboxPlatformRegressions(unittest.TestCase):
                 else:
                     expected += ['RiseOn.Consent.Platforms.' + ('IOS' if target == 'iOS' else target)]
                 for missing in [None, *expected]:
-                    def run(unity, arguments, log, timeout):
+                    def run(unity, project_path, steps, log, timeout, **options):
                         Path(log).write_bytes(b"Import completed successfully\n")
-                        if '-riseonResult' not in arguments or target == 'Editor':
-                            self.assertEqual(arguments[arguments.index('-buildTarget') + 1], sandbox.editor_target())
-                            self.assertEqual(arguments[arguments.index('-standaloneBuildSubtarget') + 1], 'Player')
-                        else:
-                            self.assertEqual(arguments[arguments.index('-buildTarget') + 1], target)
-                        if '-riseonResult' in arguments:
-                            Path(arguments[arguments.index('-riseonResult') + 1]).write_bytes(encoded({'ok': True, 'target': target,
-                                'assemblies': [name + '.dll' for name in expected if name != missing]}))
+                        compile_step = next(step for step in steps if step["kind"] == "compile")
+                        self.assertEqual(compile_step["target"], target)
+                        self.assertEqual(set(compile_step["expectedAssemblies"]), set(expected))
+                        (project / "batch-result.json").write_bytes(encoded({
+                            "ok": True, "operations": [dict(step, ok=True) for step in steps],
+                            "targets": [{"ok": True, "target": target,
+                                         "assemblies": [name + ".dll" for name in expected if name != missing]}]}))
                         return 0
-                    with patch.object(sandbox, 'resolved_inventory', return_value=inventory), patch.object(sandbox, 'run_unity', side_effect=run), contextlib.redirect_stdout(io.StringIO()):
+                    with patch.object(sandbox, 'resolved_inventory', return_value=inventory), patch.object(sandbox, 'prepare_batch'), patch.object(sandbox, 'batched_gate', side_effect=run), contextlib.redirect_stdout(io.StringIO()):
                         status = cli.main(['sandbox', 'check', '--project', str(project), '--targets', target, '--timeout', '10'])
                     self.assertEqual(status, 0 if missing is None else 7, (target, missing))

@@ -1,6 +1,7 @@
-"""Detect loss of Unicode in prose without treating source syntax as prose."""
+"""Check prose language and Unicode without treating source syntax as prose."""
 
 import re
+import unicodedata
 
 from markdown_it import MarkdownIt
 from tree_sitter import Language, Parser
@@ -8,6 +9,11 @@ from tree_sitter_c_sharp import language as csharp_language
 
 URL = re.compile(r"(?:[a-z][a-z0-9+.-]*://|mailto:|www\.)[^\s<>]+", re.I)
 QUESTION = re.compile(r"(?<=[^\W\d_])\?(?=[^\W\d_])")
+# Vietnamese-specific letters and tone-marked vowel forms. Shared accents such
+# as the acute in "café" are not language evidence by themselves.
+VIETNAMESE_MARKS = re.compile(
+    r"[\u00C2\u00C3\u00CA\u00D4\u00E2\u00E3\u00EA\u00F4"
+    r"\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
 MARKDOWN = MarkdownIt("commonmark").enable("table").enable("strikethrough")
 CSHARP = Language(csharp_language())
 VIETNAMESE_PROSE = re.compile(
@@ -15,7 +21,7 @@ VIETNAMESE_PROSE = re.compile(
 
 
 def markdown_lines(text, pattern=QUESTION):
-    """Yield one-based lines matching a pattern outside code and URLs."""
+    """Yield one-based matching prose lines, excluding code and URL destinations."""
     def walk(tokens, line):
         auto_url = False
         for token in tokens:
@@ -27,7 +33,7 @@ def markdown_lines(text, pattern=QUESTION):
                 line += 1
             elif token.type == "text" and not auto_url:
                 for index, span in enumerate(token.content.split("\n"), line):
-                    if pattern.search(URL.sub(" ", span)):
+                    if pattern.search(unicodedata.normalize("NFC", URL.sub(" ", span))):
                         yield index
             elif token.type == "image":
                 yield from walk(token.children or (), line)
@@ -37,11 +43,6 @@ def markdown_lines(text, pattern=QUESTION):
             line = token.map[0] + 1
         if token.type == "inline":
             yield from walk(token.children or (), line)
-
-
-def vietnamese_lines(text):
-    """Catch unambiguous Vietnamese words even after accents were stripped."""
-    yield from markdown_lines(text, VIETNAMESE_PROSE)
 
 
 def _comments(node):
@@ -66,3 +67,8 @@ def csharp_lines(data):
             for row, line in enumerate(comment.split("\n"), node.start_point.row):
                 lines[row].append(re.sub(r"^\s*\*? ?", "", line, count=1))
     yield from markdown_lines("\n".join(" ".join(parts) for parts in lines))
+
+
+def vietnamese_lines(text):
+    """Reject unambiguous Vietnamese words after accent stripping."""
+    yield from markdown_lines(text, VIETNAMESE_PROSE)
