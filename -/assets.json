@@ -9583,6 +9583,14 @@
   "size": 67823,
   "url": "https://github.com/riseongamestudio/Bootstrapper/releases/download/v4.0.2/com.riseon.bootstrapper-4.0.2.tgz"
  },
+ "com.riseon.bootstrapper@4.0.3": {
+  "assetId": 870295284,
+  "integrity": "sha512-n+xstSw3kGtwqyFA9Y5veG4VEE9Ysb9JXHicl4dXqkCHg3fG68+fC0BOwWw3qxSKjYHjzSVjNET6YejklYFPaA==",
+  "sha256": "76cb938e6c72bf2ffb6136c42cf2a8f96f7a01996d6775bdc736f47e4c6533f6",
+  "shasum": "46b4f12a5e3c5185dd2b2b54c239e53fa7d9c740",
+  "size": 68308,
+  "url": "https://github.com/riseongamestudio/Bootstrapper/releases/download/v4.0.3/com.riseon.bootstrapper-4.0.3.tgz"
+ },
  "com.riseon.consent@1.0.0": {
   "assetId": 799502498,
   "integrity": "sha512-0gqUKxNicmySWcwT2bw7otiERjV2loY0/LCs1FkTpGLDuGwtlj0wGkFM3859M/4Rrb31mqyJLnjIlr8wuG2lKg==",
