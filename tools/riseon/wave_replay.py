@@ -8,6 +8,10 @@ from .git_process import run_git
 
 METADATA = {"riseon-tooling.json", "tools/riseon.py", ".gitattributes", "CONTRIBUTING.md"}
 CALLER = re.compile(r"uses:\s*riseongamestudio/upm/\.github/workflows/pack-(lint|release)\.yml@([^\s#]+)")
+REVIEWED_DOCUMENTATION = {
+    "Analytics": ("a686da16a7464e59328d1034239809df120ac1e7", "Core/README.md"),
+    "Notifications": ("cb92152f486a227cfaea98f8c8773ad4259de519", "Cloud/README.md"),
+}
 
 
 def git(root, *args):
@@ -35,6 +39,24 @@ def merge_wave(root, wave, *, frozen, message, read_tree):
     if wave != main:
         git(root, "merge", "--no-ff", wave, "-m", message)
     return git(root, "rev-parse", "HEAD")
+
+
+def merge_reviewed_documentation(root, repository, *, message):
+    """Apply only the exact owner-doc inputs approved for this frozen wave."""
+    if repository not in REVIEWED_DOCUMENTATION:
+        return None
+    commit, path = REVIEWED_DOCUMENTATION[repository]
+    parents = git(root, "rev-list", "--parents", "-n", "1", commit).split()
+    if len(parents) != 2 or parents[0] != commit:
+        raise ValueError("Reviewed documentation input must be one exact single-parent commit")
+    changed = git(root, "diff", "--name-only", "-z", parents[1], commit).strip("\0").split("\0")
+    if changed != [path]:
+        raise ValueError("Reviewed documentation input has unexpected paths: " + ", ".join(changed))
+    before = git(root, "rev-parse", "HEAD")
+    # A normal merge preserves then-current owner content and stops on conflicts.
+    git(root, "merge", "--no-ff", commit, "-m", message)
+    return dict(repository=repository, commit=commit, path=path, before=before,
+                after=git(root, "rev-parse", "HEAD"))
 
 
 def verify_tooling(files, selected, public):
