@@ -21,7 +21,7 @@ namespace RiseOn.Sandbox
         {
             var searchSettings = "UserSettings/Search.settings";
             if (File.Exists(searchSettings))
-                Debug.Log("[RiseOn package resolve] Search.settings: " + File.ReadAllText(searchSettings).Replace("\r", "").Replace("\n", ""));
+                global::UnityEngine.Debug.Log("[RiseOn package resolve] Search.settings: " + File.ReadAllText(searchSettings).Replace("\r", "").Replace("\n", ""));
             // This project has no imported package code. Keep import and domain
             // reload suspended until the disposable Editor process exits.
             AssetDatabase.StartAssetEditing();
@@ -45,7 +45,7 @@ namespace RiseOn.Sandbox
 
         private static void Fail(UnityEditor.PackageManager.Error error)
         {
-            Debug.LogError("Unable to prepare the Unity API Updater package inventory: " + error.message);
+            global::UnityEngine.Debug.LogError("Unable to prepare the Unity API Updater package inventory: " + error.message);
             EditorApplication.Exit(1);
         }
     }
