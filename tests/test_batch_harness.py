@@ -59,6 +59,8 @@ internal static class Program {
                 Check(target, union, false);
                 Check(target, null, false);
             }
+            PackageCoverage("OnlyExplicit", false);
+            PackageCoverage("Other", true);
             Console.WriteLine("BATCH_TARGETS_PASS");
             return 0;
             void Check(string target, string[] expected, bool ok) {
@@ -67,6 +69,32 @@ internal static class Program {
                     throw new Exception("Wrong assembly expectation result for " + target);
             }
         } catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+    private static void PackageCoverage(string packageAssembly, bool expected) {
+        var owner = typeof(RiseOn.Sandbox.RiseOnPackChecks);
+        object New(string name) => Activator.CreateInstance(owner.GetNestedType(name, BindingFlags.NonPublic), true);
+        void Set(object obj, string field, object value) => obj.GetType().GetField(field).SetValue(obj, value);
+        Array One(string name, object value) { var array = Array.CreateInstance(owner.GetNestedType(name, BindingFlags.NonPublic), 1); array.SetValue(value, 0); return array; }
+        var state = New("BatchState"); var plan = New("BatchPlan"); var report = New("BatchResult");
+        var operation = New("Operation"); var row = New("OperationResult"); var package = New("TestPackage");
+        Set(package, "name", "fixture"); Set(package, "assemblies", new[]{packageAssembly});
+        Set(plan, "operations", One("Operation", operation)); Set(plan, "expectedTestPackages", One("TestPackage", package));
+        Set(plan, "resultPath", "coverage-result.json");
+        Set(row, "ok", true); Set(row, "passed", 1);
+        Set(row, "testAssemblies", new[]{"OnlyExplicit", "Other"});
+        Set(row, "compiledTestAssemblies", new[]{"OnlyExplicit", "Other"});
+        Set(row, "discoveredTestSuites", new[] {
+            new RiseOn.Sandbox.RiseOnPackChecks.TestSuite { assembly="OnlyExplicit", cases=new[] {
+                new RiseOn.Sandbox.RiseOnPackChecks.TestCase { disposition="excluded-explicit" } } },
+            new RiseOn.Sandbox.RiseOnPackChecks.TestSuite { assembly="Other", cases=new[] {
+                new RiseOn.Sandbox.RiseOnPackChecks.TestCase { disposition="required" } } }
+        });
+        Set(report, "operations", One("OperationResult", row)); Set(state, "report", report); Set(state, "plan", plan);
+        Set(state, "statePath", "coverage-state.json");
+        owner.GetField("state", BindingFlags.NonPublic | BindingFlags.Static).SetValue(null, state);
+        owner.GetMethod("Advance", BindingFlags.NonPublic | BindingFlags.Static).Invoke(null, null);
+        if ((bool)report.GetType().GetField("ok").GetValue(report) != expected)
+            throw new Exception("Explicit-only package bypassed the native zero-test gate");
     }
 }
 '''

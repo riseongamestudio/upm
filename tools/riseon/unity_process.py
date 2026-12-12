@@ -164,10 +164,16 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
                 len(rows) != len(operations) or result.get("planId") != plan_id or
                 result.get("ok") is not True):
             raise ValueError("Unity batch receipt is incomplete or failed: missing=" + repr(missing) + ", failed=" + repr(failed))
+        validation = {"schemaVersion": 1, "planId": plan_id, "kind": "case-evidence-validation", "ok": False}
         try:
-            unity_results.test_coverage(operations, [results[item["name"]] for item in operations], test_packages)
+            unity_results.test_coverage(operations, [results[item["name"]] for item in operations], test_packages,
+                                        validation=validation)
+            validation["ok"] = True
         except ValueError as error:
+            validation["error"] = str(error)
             raise ValueError("Unity batch receipt is incomplete or failed: " + str(error)) from error
+        finally:
+            _write(session / "validation.json", validation)
     return code
 
 

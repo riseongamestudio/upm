@@ -13,8 +13,10 @@ namespace RiseOn.Sandbox {
         private static readonly Callbacks callbacks = new Callbacks();
 
         public static void Register() {
-            if (api != null) return;
-            api = ScriptableObject.CreateInstance<TestRunnerApi>();
+            if (api == null) api = ScriptableObject.CreateInstance<TestRunnerApi>();
+            // Unity may destroy the API object between runs while retaining the
+            // global callback holder. Remove this instance before registering.
+            api.UnregisterCallbacks(callbacks);
             api.RegisterCallbacks(callbacks);
         }
 
@@ -25,53 +27,89 @@ namespace RiseOn.Sandbox {
             // package assemblies are a required subset of that semantic tree;
             // they are never accepted merely because an asmdef exists on disk.
             api.RetrieveTestList(mode, root => {
-                var discovered = Discover(root, mode);
-                var automatic = packageAssemblies != null && packageAssemblies.Length != 0;
-                var declared = packageAssemblies ?? System.Array.Empty<string>();
-                if (automatic) {
-                    var compiled = CompilationPipeline.GetAssemblies(AssembliesType.Editor)
-                        .Select(assembly => assembly.name);
-                    var compiledDeclared = declared.Intersect(compiled, StringComparer.Ordinal).ToArray();
-                    var available = discovered.Where(suite => declared.Contains(suite.assembly, StringComparer.Ordinal)).ToArray();
-                    if (available.Length == 0) {
-                        // A package can have EditMode-only or PlayMode-only
-                        // assemblies. The final batch receipt unions both
-                        // modes and fails if an assembly is absent everywhere.
-                        RiseOnPackChecks.SkipTests(compiledDeclared);
+                try {
+                    var discovered = Discover(root, mode, names);
+                    var automatic = packageAssemblies != null && packageAssemblies.Length != 0;
+                    var declared = packageAssemblies ?? System.Array.Empty<string>();
+                    if (automatic) {
+                        var compiled = CompilationPipeline.GetAssemblies(AssembliesType.Editor)
+                            .Select(assembly => assembly.name);
+                        var compiledDeclared = declared.Intersect(compiled, StringComparer.Ordinal).ToArray();
+                        var available = discovered.Where(suite => declared.Contains(suite.assembly, StringComparer.Ordinal)).ToArray();
+                        if (available.Length == 0) {
+                            // A package can have EditMode-only or PlayMode-only
+                            // assemblies. The final batch receipt unions both
+                            // modes and fails if an assembly is absent everywhere.
+                            RiseOnPackChecks.SkipTests(compiledDeclared);
+                            return;
+                        }
+                        var selected = available.Select(suite => suite.assembly).ToArray();
+                        RiseOnPackChecks.BeginTests(selected, compiledDeclared, available);
+                        Execute(mode, available);
                         return;
                     }
-                    var selected = available.Select(suite => suite.assembly).ToArray();
-                    RiseOnPackChecks.BeginTests(selected, compiledDeclared, available);
-                    Execute(mode, selected, names);
-                    return;
-                }
-                var discoveredNames = discovered.Select(suite => suite.assembly).ToArray();
-                var required = assemblies ?? discoveredNames;
-                var missing = required.Where(name => !discoveredNames.Contains(name, StringComparer.Ordinal)).ToArray();
-                if (required.Length == 0 || discovered.Length == 0)
-                    RiseOnPackChecks.FailTests("Unity Test Framework discovered no test assemblies for " + kind);
-                else if (missing.Length != 0)
-                    RiseOnPackChecks.FailTests("Requested test assemblies were not discovered by Unity Test Framework: " + string.Join(", ", missing));
-                else {
-                    RiseOnPackChecks.BeginTests(required, required, discovered.Where(suite => required.Contains(suite.assembly)).ToArray());
-                    Execute(mode, required, names);
-                }
+                    var discoveredNames = discovered.Select(suite => suite.assembly).ToArray();
+                    var required = assemblies ?? discoveredNames;
+                    var missing = required.Where(name => !discoveredNames.Contains(name, StringComparer.Ordinal)).ToArray();
+                    if (required.Length == 0 || discovered.Length == 0)
+                        RiseOnPackChecks.FailTests("Unity Test Framework discovered no test assemblies for " + kind);
+                    else if (missing.Length != 0)
+                        RiseOnPackChecks.FailTests("Requested test assemblies were not discovered by Unity Test Framework: " + string.Join(", ", missing));
+                    else {
+                        var available = discovered.Where(suite => required.Contains(suite.assembly)).ToArray();
+                        RiseOnPackChecks.BeginTests(required, required, available);
+                        Execute(mode, available);
+                    }
+                } catch (Exception error) { RiseOnPackChecks.FailTests(error.ToString()); }
             });
         }
 
-        private static void Execute(TestMode mode, string[] assemblies, string[] names) {
-            api.Execute(new ExecutionSettings(new Filter {
-                testMode = mode, assemblyNames = assemblies, testNames = names
-            }));
+        private static void Execute(TestMode mode, RiseOnPackChecks.TestSuite[] suites) {
+            // Exact leaf allowlists prevent assembly/fixture filters from opting in
+            // Explicit descendants. Never send an empty filter (it means run all).
+            var filters = suites.Select(suite => new Filter {
+                testMode = mode, assemblyNames = new[] { suite.assembly },
+                testNames = suite.cases.Where(test => test.disposition == "required").Select(test => test.fullName).ToArray()
+            }).Where(filter => filter.testNames.Length != 0).ToArray();
+            if (filters.Length == 0) RiseOnPackChecks.ExcludeTests();
+            else api.Execute(new ExecutionSettings(filters));
         }
 
-        private static RiseOnPackChecks.TestSuite[] Discover(ITestAdaptor root, TestMode mode) {
+        private static RiseOnPackChecks.TestSuite[] Discover(ITestAdaptor root, TestMode mode, string[] names) {
             var assemblies = new List<ITestAdaptor>();
             Visit(root, mode, assemblies);
             return assemblies.Where(test => test.TestCaseCount > 0)
-                .Select(test => new RiseOnPackChecks.TestSuite {
-                    assembly = AssemblyName(test.Name), testCases = test.TestCaseCount
+                .Select(test => {
+                    var cases = new List<RiseOnPackChecks.TestCase>();
+                    Cases(test, null, AssemblyName(test.Name), mode, names, Array.Empty<string>(), cases);
+                    if (cases.Count != test.TestCaseCount || cases.Select(item => item.fullName).Distinct().Count() != cases.Count)
+                        throw new InvalidOperationException("Invalid Unity case discovery: " + test.Name);
+                    return new RiseOnPackChecks.TestSuite {
+                        assembly = AssemblyName(test.Name), testCases = test.TestCaseCount, cases = cases.ToArray()
+                    };
                 }).OrderBy(suite => suite.assembly).ToArray();
+
+            static void Cases(ITestAdaptor test, ITestAdaptor explicitSource, string assembly, TestMode mode,
+                                      string[] names, string[] ancestors,
+                                      ICollection<RiseOnPackChecks.TestCase> cases) {
+                if (test.RunState is RunState.Explicit) explicitSource = test;
+                var lineage = ancestors.Concat(new[] { test.FullName }).ToArray();
+                var included = names == null || names.Length == 0 || names.All(name => name.StartsWith("!", StringComparison.Ordinal)) || names.Any(lineage.Contains);
+                var excluded = names != null && names.Any(name => name.StartsWith("!", StringComparison.Ordinal) && lineage.Contains(name.Substring(1)));
+                if (test.IsSuite) {
+                    foreach (var child in test.Children) Cases(child, explicitSource, assembly, mode, names, lineage, cases);
+                    return;
+                }
+                if (string.IsNullOrEmpty(test.FullName) || test.FullName.StartsWith("!", StringComparison.Ordinal))
+                    throw new InvalidOperationException("Invalid Unity case name");
+                cases.Add(new RiseOnPackChecks.TestCase {
+                    fullName = test.FullName, ancestors = ancestors, assembly = assembly, mode = mode is TestMode.EditMode ? "editmode" : "playmode",
+                    runState = explicitSource == null ? test.RunState.ToString() : "Explicit",
+                    disposition = explicitSource != null ? "excluded-explicit" : (included && !excluded ? "required" : "not-selected"),
+                    explicitSource = explicitSource?.FullName ?? "",
+                    reason = explicitSource == null ? "" : (string.IsNullOrEmpty(explicitSource.SkipReason) ? "NUnit Explicit" : explicitSource.SkipReason)
+                });
+            }
         }
 
         private static string AssemblyName(string name) {
@@ -96,7 +134,7 @@ namespace RiseOn.Sandbox {
             public void RunFinished(ITestResultAdaptor result) {
                 var path = RiseOnPackChecks.TestResultPath();
                 TestRunnerApi.SaveResultToFile(result, path);
-                var assemblyError = VerifyResultAssemblies(result, RiseOnPackChecks.ActiveTestAssemblies());
+                var assemblyError = VerifyResultAssemblies(result, RiseOnPackChecks.ActiveRequiredTestAssemblies());
                 RiseOnPackChecks.FinishTests(result.PassCount, result.FailCount, result.InconclusiveCount, result.Message, assemblyError);
             }
         }

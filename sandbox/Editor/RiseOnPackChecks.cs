@@ -134,10 +134,13 @@ namespace RiseOn.Sandbox {
                     .Where(name => !discovered.Contains(name)).ToArray();
                 var executed = new HashSet<string>(state.report.operations
                     .Where(result => result.ok && result.passed > 0)
-                    .SelectMany(result => result.testAssemblies ?? Array.Empty<string>()), StringComparer.Ordinal);
+                    .SelectMany(result => result.discoveredTestSuites
+                        .Where(suite => suite.cases.Any(test => test.disposition == "required"))
+                        .Select(suite => suite.assembly)), StringComparer.Ordinal);
                 var emptyPackages = (state.plan.expectedTestPackages ?? Array.Empty<TestPackage>())
                     .Where(package => (package.assemblies ?? Array.Empty<string>()).Length != 0 &&
-                        !(package.candidateAssemblies ?? package.assemblies).Any(executed.Contains))
+                        !(package.candidateAssemblies != null && package.candidateAssemblies.Length != 0
+                            ? package.candidateAssemblies : package.assemblies).Any(executed.Contains))
                     .Select(package => package.name).ToArray();
                 state.report.ok = state.report.operations.Length == state.plan.operations.Length &&
                                   state.report.operations.All(result => result.ok) && missingTests.Length == 0 && emptyPackages.Length == 0;
@@ -215,10 +218,13 @@ namespace RiseOn.Sandbox {
         }
 
         public static string TestResultPath() {
-            return state.plan.resultPath + "." + state.plan.operations[state.report.operations.Length].kind + ".xml";
+            return state.plan.resultPath + "." + state.report.operations.Length + "." + state.plan.operations[state.report.operations.Length].kind + ".xml";
         }
 
-        public static string[] ActiveTestAssemblies() { return state.activeTestAssemblies; }
+        internal static string[] ActiveRequiredTestAssemblies() {
+            return state.discoveredTestSuites.Where(suite => suite.cases.Any(test => test.disposition == "required"))
+                .Select(suite => suite.assembly).ToArray();
+        }
 
         public static void BeginTests(string[] assemblies, string[] discovered, TestSuite[] suites) {
             state.activeTestAssemblies = assemblies ?? Array.Empty<string>();
@@ -230,8 +236,19 @@ namespace RiseOn.Sandbox {
         public static void SkipTests(string[] discovered) {
             var operation = state.plan.operations[state.report.operations.Length];
             Complete(new OperationResult { name = operation.name, kind = operation.kind,
-                ok = true, empty = true, passed = 0, failed = 0,
+                ok = true, empty = true, passed = 0, failed = 0, caseEvidenceVersion = 1,
                 testAssemblies = Array.Empty<string>(), compiledTestAssemblies = discovered ?? Array.Empty<string>(), testNames = operation.testNames });
+        }
+
+        internal static void ExcludeTests() {
+            var operation = state.plan.operations[state.report.operations.Length];
+            var onlyExplicit = state.discoveredTestSuites.SelectMany(suite => suite.cases)
+                .All(test => test.disposition == "excluded-explicit");
+            Complete(new OperationResult { name = operation.name, kind = operation.kind,
+                ok = onlyExplicit, empty = true, caseEvidenceVersion = 1,
+                testAssemblies = state.activeTestAssemblies, compiledTestAssemblies = state.compiledTestAssemblies,
+                discoveredTestSuites = state.discoveredTestSuites, testNames = operation.testNames,
+                error = onlyExplicit ? "" : "Requested test filter selected zero non-Explicit cases" });
         }
 
         public static void FinishTests(int passed, int failed, int inconclusive, string message, string assemblyError) {
@@ -242,6 +259,7 @@ namespace RiseOn.Sandbox {
                 testAssemblies = state.activeTestAssemblies, testNames = operation.testNames,
                 compiledTestAssemblies = state.compiledTestAssemblies,
                 discoveredTestSuites = state.discoveredTestSuites,
+                caseEvidenceVersion = 1,
                 ok = failed == 0 && inconclusive == 0 && passed > 0 && assemblyError == null && File.Exists(TestResultPath()),
                 passed = passed, failed = failed,
                 error = assemblyError ?? (passed == 0 ? "Requested test phase ran no passing tests" : message)
@@ -328,6 +346,13 @@ namespace RiseOn.Sandbox {
         public sealed class TestSuite {
             public string assembly;
             public int testCases;
+            public TestCase[] cases = Array.Empty<TestCase>();
+        }
+
+        [Serializable]
+        internal sealed class TestCase {
+            public string fullName, assembly, mode, runState, disposition, explicitSource, reason;
+            public string[] ancestors;
         }
 
         [Serializable]
@@ -336,6 +361,7 @@ namespace RiseOn.Sandbox {
             public bool ok;
             public bool empty;
             public int passed, failed;
+            public int caseEvidenceVersion;
             public double seconds;
             public string[] assemblies = Array.Empty<string>();
             public string[] testAssemblies = Array.Empty<string>();
