@@ -88,28 +88,28 @@ namespace RiseOn.Sandbox {
                         assembly = AssemblyName(test.Name), testCases = test.TestCaseCount, cases = cases.ToArray()
                     };
                 }).OrderBy(suite => suite.assembly).ToArray();
-        }
 
-        private static void Cases(ITestAdaptor test, ITestAdaptor explicitSource, string assembly, TestMode mode,
-                                  string[] names, string[] ancestors,
-                                  ICollection<RiseOnPackChecks.TestCase> cases) {
-            if (test.RunState == RunState.Explicit) explicitSource = test;
-            var lineage = ancestors.Concat(new[] { test.FullName }).ToArray();
-            var included = names == null || names.Length == 0 || names.All(name => name.StartsWith("!", StringComparison.Ordinal)) || names.Any(lineage.Contains);
-            var excluded = names != null && names.Any(name => name.StartsWith("!", StringComparison.Ordinal) && lineage.Contains(name.Substring(1)));
-            if (test.IsSuite) {
-                foreach (var child in test.Children) Cases(child, explicitSource, assembly, mode, names, lineage, cases);
-                return;
+            static void Cases(ITestAdaptor test, ITestAdaptor explicitSource, string assembly, TestMode mode,
+                                      string[] names, string[] ancestors,
+                                      ICollection<RiseOnPackChecks.TestCase> cases) {
+                if (test.RunState is RunState.Explicit) explicitSource = test;
+                var lineage = ancestors.Concat(new[] { test.FullName }).ToArray();
+                var included = names == null || names.Length == 0 || names.All(name => name.StartsWith("!", StringComparison.Ordinal)) || names.Any(lineage.Contains);
+                var excluded = names != null && names.Any(name => name.StartsWith("!", StringComparison.Ordinal) && lineage.Contains(name.Substring(1)));
+                if (test.IsSuite) {
+                    foreach (var child in test.Children) Cases(child, explicitSource, assembly, mode, names, lineage, cases);
+                    return;
+                }
+                if (string.IsNullOrEmpty(test.FullName) || test.FullName.StartsWith("!", StringComparison.Ordinal))
+                    throw new InvalidOperationException("Invalid Unity case name");
+                cases.Add(new RiseOnPackChecks.TestCase {
+                    fullName = test.FullName, ancestors = ancestors, assembly = assembly, mode = mode is TestMode.EditMode ? "editmode" : "playmode",
+                    runState = explicitSource == null ? test.RunState.ToString() : "Explicit",
+                    disposition = explicitSource != null ? "excluded-explicit" : (included && !excluded ? "required" : "not-selected"),
+                    explicitSource = explicitSource?.FullName ?? "",
+                    reason = explicitSource == null ? "" : (string.IsNullOrEmpty(explicitSource.SkipReason) ? "NUnit Explicit" : explicitSource.SkipReason)
+                });
             }
-            if (string.IsNullOrEmpty(test.FullName) || test.FullName.StartsWith("!", StringComparison.Ordinal))
-                throw new InvalidOperationException("Invalid Unity case name");
-            cases.Add(new RiseOnPackChecks.TestCase {
-                fullName = test.FullName, ancestors = ancestors, assembly = assembly, mode = mode == TestMode.EditMode ? "editmode" : "playmode",
-                runState = explicitSource == null ? test.RunState.ToString() : "Explicit",
-                disposition = explicitSource != null ? "excluded-explicit" : (included && !excluded ? "required" : "not-selected"),
-                explicitSource = explicitSource?.FullName ?? "",
-                reason = explicitSource == null ? "" : (string.IsNullOrEmpty(explicitSource.SkipReason) ? "NUnit Explicit" : explicitSource.SkipReason)
-            });
         }
 
         private static string AssemblyName(string name) {

@@ -221,7 +221,7 @@ namespace RiseOn.Sandbox {
             return state.plan.resultPath + "." + state.report.operations.Length + "." + state.plan.operations[state.report.operations.Length].kind + ".xml";
         }
 
-        public static string[] ActiveRequiredTestAssemblies() {
+        internal static string[] ActiveRequiredTestAssemblies() {
             return state.discoveredTestSuites.Where(suite => suite.cases.Any(test => test.disposition == "required"))
                 .Select(suite => suite.assembly).ToArray();
         }
@@ -240,7 +240,7 @@ namespace RiseOn.Sandbox {
                 testAssemblies = Array.Empty<string>(), compiledTestAssemblies = discovered ?? Array.Empty<string>(), testNames = operation.testNames });
         }
 
-        public static void ExcludeTests() {
+        internal static void ExcludeTests() {
             var operation = state.plan.operations[state.report.operations.Length];
             var onlyExplicit = state.discoveredTestSuites.SelectMany(suite => suite.cases)
                 .All(test => test.disposition == "excluded-explicit");
@@ -350,7 +350,7 @@ namespace RiseOn.Sandbox {
         }
 
         [Serializable]
-        public sealed class TestCase {
+        internal sealed class TestCase {
             public string fullName, assembly, mode, runState, disposition, explicitSource, reason;
             public string[] ancestors;
         }
