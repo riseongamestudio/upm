@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.0.0"
+  "latest": "2.0.1"
  },
  "name": "com.riseon.achievement",
  "time": {
@@ -10,7 +10,8 @@
   "1.0.3": "2026-12-07T20:29:23+00:00",
   "1.0.4": "2026-12-08T13:17:40+00:00",
   "2.0.0": "2026-12-09T00:12:53+00:00",
-  "modified": "2026-12-09T00:12:53+00:00"
+  "2.0.1": "2026-12-12T07:49:09+00:00",
+  "modified": "2026-12-12T07:49:09+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -184,6 +185,39 @@
    },
    "unity": "6000.3",
    "version": "2.0.0"
+  },
+  "2.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.bootstrapper": "4.0.0",
+    "com.riseon.data": "3.0.0",
+    "com.riseon.serializables": "3.0.1",
+    "com.riseon.utils": "6.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Typed local achievements committed through RiseOn Data.",
+   "displayName": "RiseOn Achievement",
+   "dist": {
+    "integrity": "sha512-IkJgZoQ6uV7alstEPZ9wwW+fJ4Ux/wvP/Hn2hiznuqeN0BmeYg5zlttTKtyfCFqTLzEyp3j2NlazjruASI4xWw==",
+    "shasum": "df9638ff1561f5b6fa1de9bf4c2f93b60f6c9d2c",
+    "tarball": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement/2.0.1/com.riseon.achievement-2.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement/2.0.1/Core/README.md",
+   "keywords": [
+    "achievement",
+    "progression",
+    "unity"
+   ],
+   "name": "com.riseon.achievement",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Achievement.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.1"
   }
  }
 }

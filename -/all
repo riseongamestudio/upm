@@ -103,10 +103,10 @@
   "version": "2.3.0"
  },
  "com.riseon.achievement": {
-  "date": "2026-12-09T00:12:53+00:00",
+  "date": "2026-12-12T07:49:09+00:00",
   "description": "Typed local achievements committed through RiseOn Data.",
   "name": "com.riseon.achievement",
-  "version": "2.0.0"
+  "version": "2.0.1"
  },
  "com.riseon.achievement.cloud": {
   "date": "2026-12-11T17:50:05+00:00",
@@ -205,10 +205,10 @@
   "version": "3.0.1"
  },
  "com.riseon.debug": {
-  "date": "2026-12-11T17:44:01+00:00",
+  "date": "2026-12-12T07:49:10+00:00",
   "description": "Build types, compile-time flags, and typed developer tools for Unity",
   "name": "com.riseon.debug",
-  "version": "3.0.3"
+  "version": "3.1.0"
  },
  "com.riseon.firebase": {
   "date": "2026-12-12T01:54:39+00:00",
@@ -247,10 +247,10 @@
   "version": "2.1.1"
  },
  "com.riseon.notifications": {
-  "date": "2026-12-12T02:12:10+00:00",
+  "date": "2026-12-12T07:49:10+00:00",
   "description": "Persistent local notification reminders for Unity",
   "name": "com.riseon.notifications",
-  "version": "3.0.0"
+  "version": "3.1.0"
  },
  "com.riseon.notifications.cloud": {
   "date": "2026-12-12T02:15:55+00:00",

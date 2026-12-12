@@ -8527,6 +8527,14 @@
   "size": 32541,
   "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement/2.0.0/com.riseon.achievement-2.0.0.tgz"
  },
+ "com.riseon.achievement@2.0.1": {
+  "assetId": 869142200,
+  "integrity": "sha512-IkJgZoQ6uV7alstEPZ9wwW+fJ4Ux/wvP/Hn2hiznuqeN0BmeYg5zlttTKtyfCFqTLzEyp3j2NlazjruASI4xWw==",
+  "sha256": "576af775f039a7b3d96aed6fb506c678b6cda66cd341abf63ce69e1ba0f423ac",
+  "shasum": "df9638ff1561f5b6fa1de9bf4c2f93b60f6c9d2c",
+  "size": 30146,
+  "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement/2.0.1/com.riseon.achievement-2.0.1.tgz"
+ },
  "com.riseon.adimpression@1.0.0": {
   "assetId": 799493532,
   "integrity": "sha512-pwt1aMic/uLjoRWsXXkKhS9JbsqtSj0j3jFzhGcTV/IM+RDvruoydT+3Kj2y4R2MUojhKbvrU73yR/mviUkDaQ==",
@@ -9847,6 +9855,14 @@
   "size": 91847,
   "url": "https://github.com/riseongamestudio/Debug/releases/download/v3.0.3/com.riseon.debug-3.0.3.tgz"
  },
+ "com.riseon.debug@3.1.0": {
+  "assetId": 869035605,
+  "integrity": "sha512-CejT5mOANZxg5CEaCbjwJxNU0lrEafOqrS5TiITKm6kEFfrVETndGyH/29/11wMgDO0TbvfZamYwuD7PrkPw6Q==",
+  "sha256": "7da2482c7375f22b2334891ea3893242f99afac5dadeb1addf263b9ffcea1ef6",
+  "shasum": "a660716455b68b98177ed25785fed0646a75a85b",
+  "size": 92404,
+  "url": "https://github.com/riseongamestudio/Debug/releases/download/v3.1.0/com.riseon.debug-3.1.0.tgz"
+ },
  "com.riseon.firebase.remoteconfig@1.0.0": {
   "assetId": 799504418,
   "integrity": "sha512-SUZ+w4yOlWn4KzrPyc0L/cPacOxeOxC9+vlXcyhcJuJNwtc4Gqh5ZpRO6Gh4Tk6p9aDwQNBYO7SE5vkaDA3Xqg==",
@@ -10470,6 +10486,14 @@
   "shasum": "27f03b24dc45959688afa9ab795424de9b2b2d38",
   "size": 83267,
   "url": "https://github.com/riseongamestudio/Notifications/releases/download/com.riseon.notifications/3.0.0/com.riseon.notifications-3.0.0.tgz"
+ },
+ "com.riseon.notifications@3.1.0": {
+  "assetId": 869035043,
+  "integrity": "sha512-Tfl2UJnKzSLUYzC0O4G5E8WAC2cGyrphlNAiaQqKrPfXHGYXeCpAtdr9R7vHOE/nIgyjkyy+Ax9b5AGvV7DIFw==",
+  "sha256": "6d8819accbe49f9d4b695828c00097f6ecb10d7b38507086d848cac79afcc889",
+  "shasum": "48f8a6f49d4078b173b29c27ae644a3eaec7ad90",
+  "size": 87206,
+  "url": "https://github.com/riseongamestudio/Notifications/releases/download/com.riseon.notifications/3.1.0/com.riseon.notifications-3.1.0.tgz"
  },
  "com.riseon.outline2d@1.0.0": {
   "assetId": 799506889,
