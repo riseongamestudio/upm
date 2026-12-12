@@ -22,6 +22,15 @@ class LanguageWaveTests(unittest.TestCase):
         self.assertEqual(list(prose_encoding.vietnamese_lines('thay doi the settings')), [1])
         self.assertEqual(list(prose_encoding.vietnamese_lines('thay \u0111oi the settings')), [1])
 
+    def test_untranslated_link_labels_and_mixed_english_prose_fail(self):
+        for prose in ('Xem [CHANGELOG.md](CHANGELOG.md).', 'MIT, xem [LICENSE.md](LICENSE.md).',
+                      'Group di moves without another capture.', '## Trong Canvas',
+                      'Utilities cho drawer', 'Fade theo delta unscaled'):
+            with self.subTest(prose=prose):
+                files = good()
+                files['README.md'] += ('\n' + prose + '\n').encode()
+                self.assertIn('E_LANGUAGE', codes(files))
+
 
 if __name__ == '__main__':
     unittest.main()

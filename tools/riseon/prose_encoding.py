@@ -17,7 +17,8 @@ VIETNAMESE_MARKS = re.compile(
 MARKDOWN = MarkdownIt("commonmark").enable("table").enable("strikethrough")
 CSHARP = Language(csharp_language())
 VIETNAMESE_PROSE = re.compile(
-    r"\b(?:khong|duoc|nguoi|truoc|hoac)\b|\bcau\s+hinh\b|\bthay\s+[d\u0111]oi\b|\u0111", re.I)
+    r"\b(?:khong|duoc|nguoi|truoc|hoac|xem|trong)\b|\bcau\s+hinh\b|\bthay\s+[d\u0111]oi\b|\u0111|"
+    r"\bcho\s+(?:drawer|renderer|UGUI|Odin|collapsible|field)\b|\btheo\s+delta\b|\bGroup\s+di\s+moves\b", re.I)
 
 
 def markdown_lines(text, pattern=QUESTION):

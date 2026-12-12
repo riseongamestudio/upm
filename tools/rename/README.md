@@ -91,6 +91,16 @@ current commands and documentation follow the same move without compatibility sc
 At rollout, update downstream pins to the reviewed UPM commit and its bundle
 fingerprint together. The UPM source repository has no caller tooling pin.
 
+The joint integration driver merges each reviewed wave branch into its current
+main. For content-frozen owners, `riseon.wave_replay.merge_wave` first verifies
+that the branch delta contains only the tooling pin, launcher, attributes,
+contribution rules and RiseOn caller workflows. A normal three-way merge retains
+new owner content and custom workflow jobs; content edits and merge conflicts
+stop the replay. Before accepting any renamed output, `verify_tooling` checks
+its pin, launcher, both workflow callers and contribution-rule link against the
+same selected public tooling bundle. Update every wave pin before replay;
+an explicit `--tooling-sha` on the integration driver must match them all.
+
 Reference mappings and repository ownership are independent. Dependents migrate
 Serialization/Transition package IDs, namespaces, assembly references and docs;
 their owners' repositories remain forbidden inputs. A provisional version plan
