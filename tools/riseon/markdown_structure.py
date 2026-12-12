@@ -7,7 +7,36 @@ from . import markdown
 SECTIONS = {name.casefold() for name in (
     "Contents", "Requirements", "Installation", "Overview", "Quick start",
     "Components", "Change log", "License")}
-PACKAGE_ID = re.compile(r"\bcom\.[a-z0-9_-]+(?:\.[a-z0-9_-]+)+\b")
+PACKAGE_ID = re.compile(r"com\.[a-z0-9_-]+(?:\.[a-z0-9_-]+)+")
+
+
+def _has_package_id(children):
+    # Formatting/link delimiters are transparent within a visible word. Keep
+    # code provenance so whitespace/punctuation inside expressions cannot turn
+    # into prose delimiters around an apparent package identifier.
+    visible, code = [], []
+    for child in children:
+        if child.type in ("text", "code_inline"):
+            is_code = child.type == "code_inline"
+            visible.extend("\0" if is_code and char.isspace() else char for char in child.content)
+            code.extend([is_code] * len(child.content))
+        elif child.type in ("softbreak", "hardbreak", "image"):
+            visible.append("\n" if child.type != "image" else "\0")
+            code.append(False)
+    text = "".join(visible)
+    for word in re.finditer(r"\S+", text):
+        start, end = word.span()
+        while start < end and not code[start] and text[start] in "([\"'":
+            start += 1
+        while start < end and not code[end - 1] and text[end - 1] in ")]\"',;:!?":
+            end -= 1
+        if start < end and not code[end - 1] and text[end - 1] == ".":
+            end -= 1
+            while start < end and not code[end - 1] and text[end - 1] in ")]\"'":
+                end -= 1
+        if PACKAGE_ID.fullmatch(text[start:end]):
+            return True
+    return False
 
 
 def errors(text):
@@ -39,7 +68,7 @@ def errors(text):
             if token.type == "inline" and (list_depth or table_depth) and title.casefold() != "requirements":
                 # Code spans in tables/lists are package identifiers too;
                 # fenced installation JSON is a code block, not a dependency list.
-                if PACKAGE_ID.search(markdown._text(token.children or [])):
+                if _has_package_id(token.children or []):
                     result.append((token.map[0] + 1, "Package dependency table/list must be under Requirements"))
             if token.type in ("fence", "code_block") and token.content.strip():
                 substantive = True
