@@ -1,4 +1,5 @@
 import json
+import struct
 from pathlib import Path
 import tempfile
 import unittest
@@ -7,6 +8,34 @@ from riseon import assembly_updater, package_inventory
 
 
 class AssemblyUpdaterProfileTests(unittest.TestCase):
+    def test_native_pe_dlls_are_not_managed_updater_targets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            project = Path(directory)
+            plugins = project / "Assets/Plugins"
+            plugins.mkdir(parents=True)
+            for magic, size, table in ((0x10b, 224, 96), (0x20b, 240, 112)):
+                for managed in (False, True):
+                    data = bytearray(64 + 24 + size)
+                    data[:2] = b"MZ"
+                    struct.pack_into("<I", data, 60, 64)
+                    data[64:68] = b"PE\0\0"
+                    struct.pack_into("<HH", data, 84, size, 0x2000)
+                    struct.pack_into("<H", data, 88, magic)
+                    struct.pack_into("<I", data, 88 + table - 4, 16)
+                    if managed:
+                        struct.pack_into("<II", data, 88 + table + 14 * 8, 0x2000, 72)
+                    name = ("Managed" if managed else "Native") + str(magic) + ".dll"
+                    (plugins / name).write_bytes(data)
+            (plugins / "Unknown.dll").write_bytes(b"MZ")
+            profile = assembly_updater.profile(["-projectPath", str(project)], project)
+            self.assertEqual(profile["targets"], ["Managed267.dll", "Managed523.dll", "Unknown.dll"])
+            log = project / "Editor.log"
+            log.write_text("\n".join("Ignoring assembly Assets/Plugins/" + name +
+                           " as requested by command line parameter" for name in profile["targets"]))
+            self.assertEqual(assembly_updater.audit(log, profile)["missingSkippedFiles"], [])
+            log.write_text("")
+            self.assertEqual(len(assembly_updater.audit(log, profile)["missingSkippedFiles"]), 3)
+
     def test_uses_project_lock_when_cached_version_and_dll_name_change(self):
         with tempfile.TemporaryDirectory() as directory:
             project = Path(directory)
