@@ -65,6 +65,7 @@
     "VectorUtils": "VectorUtility"
   },
   "paths": {
+    "test_utils_generator.py": "test_utility_generator.py",
     "RiseOn/Utils": "RiseOn/Utility",
     "RiseOn/Bootstrapper": "RiseOn/Bootstrap",
     "RiseOn/Notifications": "RiseOn/Notification",

@@ -7,8 +7,15 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import types
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+if __name__ == '__main__':
+    # Direct scripts otherwise resolve sibling rename.py before the namespace
+    # package, including when launched from an extracted tooling bundle.
+    package = types.ModuleType('rename')
+    package.__path__ = [str(Path(__file__).resolve().parent)]
+    sys.modules['rename'] = package
 from rename.rename import MAPPING, git, blocked
 from riseon.dotnet_process import dotnet_env
 

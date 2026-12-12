@@ -282,7 +282,6 @@ def filename(path, repo):
         result = result.replace("FirebaseInit.cs", "FirebaseSdk.cs")
     if repo.lower() == "utils":
         result = re.sub(r"(?<![\w])Utils(?=$|[/\.])", "Utility", result)
-        result = result.replace("test_utils_generator", "test_utility_generator")
     if repo.lower() == "bootstrapper":
         result = result.replace("Bootstrapper.androidlib", "Bootstrap.androidlib")
     return result

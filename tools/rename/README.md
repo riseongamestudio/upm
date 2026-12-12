@@ -79,7 +79,10 @@ Vendor-qualified labels and released changelog facts remain unchanged.
 
 The downloadable tooling bundle includes every rename verification helper.
 Its archive selection and fingerprint cover `artifacts.py`; the extracted-bundle
-regression executes the documented `rename.py verify` command in a fresh process.
+regression executes the documented `rename.py verify` command in a fresh process
+and checks both documented CLIs with `--help` in source and extracted trees.
+Moved maintenance-script filenames use the shared reference mapping, so their
+current commands and documentation follow the same move without compatibility scripts.
 At rollout, update downstream pins to the reviewed UPM commit and its bundle
 fingerprint together. The UPM source repository has no caller tooling pin.
 

@@ -12,6 +12,31 @@ from tooling_test_support import guard_user_wide_state
 
 
 class RenameTests(unittest.TestCase):
+    def test_moved_maintenance_script_and_its_callers_share_the_mapping(self):
+        script = 'tools/test_utils_generator.py'
+        files = {script: b'print("fixture")\n', script + '.meta': b'guid: 123\n',
+                 'Core/Generator~/README.md': b'python -I tools/test_utils_generator.py --unity-data DATA --workdir WORK\n'
+                    b'[check](../../tools/test_utils_generator.py)\n',
+                 'tools/check.py': b'run("tools/test_utils_generator.py")\n',
+                 '.github/workflows/check.yml': b'run: python tools/test_utils_generator.py\n',
+                 'ThirdParty/README.md': b'tools/test_utils_generator.py\n',
+                 'notes.txt': b'prefix_test_utils_generator.py test_utils_generator.py.bak\n'}
+        after, _ = migration.plan(files, 'utils', {})
+        target = 'tools/test_utility_generator.py'
+        self.assertNotIn(script, after)
+        self.assertEqual(after[target], files[script])
+        self.assertEqual(after[target + '.meta'], files[script + '.meta'])
+        command = after['Core/Generator~/README.md'].decode().splitlines()[0].split()[2]
+        self.assertEqual(command, target)
+        self.assertIn(command, after)
+        for path in ('Core/Generator~/README.md', 'tools/check.py', '.github/workflows/check.yml'):
+            self.assertNotIn(script.encode(), after[path])
+            self.assertIn(target.encode(), after[path])
+        self.assertEqual(after['ThirdParty/README.md'], files['ThirdParty/README.md'])
+        self.assertIn(b'prefix_test_utils_generator.py', after['notes.txt'])
+        dependent, _ = migration.plan({'README.md': files['Core/Generator~/README.md']}, 'data', {})
+        self.assertIn(target.encode(), dependent['README.md'])
+
     def test_token_and_vendor_boundaries_preserve_behavior_and_guid(self):
         source = 'using RiseOn.Utils; namespace RiseOn.Propositions { class X { string x = "CollectionUtilsExtra"; object y = nameof(Propositions); void F() { CollectionUtils.F(); Unity.Notifications.X(); } } }'
         files = {'Runtime/Test.cs': source.encode(), 'Runtime/Test.cs.meta': b'guid: 123\r\n',
