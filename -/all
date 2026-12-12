@@ -175,10 +175,10 @@
   "version": "4.0.0"
  },
  "com.riseon.auth": {
-  "date": "2026-12-09T15:25:05+00:00",
+  "date": "2026-12-12T07:52:28+00:00",
   "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
   "name": "com.riseon.auth",
-  "version": "3.0.1"
+  "version": "3.1.0"
  },
  "com.riseon.bootstrapper": {
   "date": "2026-12-11T17:39:20+00:00",
