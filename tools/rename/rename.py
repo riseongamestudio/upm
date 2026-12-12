@@ -420,6 +420,18 @@ def _transform(files, repo, versions):
                   f"(`{sdk_name(name)}` when the pack exposes Boot). Replace XxxUtils with XxxUtility; "
                   "update assembly references and singular RiseOn settings/resource paths together. No compatibility aliases are provided.\n\n")
         text = result[change].decode("utf-8-sig")
+        draft = re.search(r'(?ms)^## Unreleased - ([^\r\n]+)\r?\n(.*?)(?=^## |\Z)', text)
+        if draft:
+            # Pilot notes are pending facts, not a released historical section.
+            # Keep one canonical pending section so release metadata consumes
+            # the complete AI CLI change alongside the breaking rename.
+            title, body = draft[1], draft[2].strip()
+            text = text[:draft.start()] + text[draft.end():]
+            pending = re.search(r'(?m)^## \[Unreleased\][^\r\n]*(?:\r?\n)?', text)
+            if pending:
+                text = text[:pending.end()] + '\n### ' + title + '\n\n' + body + '\n\n' + text[pending.end():]
+            else:
+                text = '## [Unreleased]\n\n### ' + title + '\n\n' + body + '\n\n' + text
         if marker in text:
             continue
         pos = re.search(r"(?m)^## ", text)

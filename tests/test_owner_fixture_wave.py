@@ -8,6 +8,16 @@ from rename import rename
 
 
 class OwnerFixtureTests(unittest.TestCase):
+    def test_pilot_pending_notes_join_the_canonical_unreleased_section(self):
+        files={'package.json':b'{"name":"com.riseon.utils","version":"6.1.3"}',
+               'CHANGELOG.md':b'# Changes\n\n## Unreleased - AI CLI\n\n- Typed actions.\n\n## [Unreleased]\n\n## [6.1.3] - 2026-12-11\n\n- Released fact.\n'}
+        result,_=rename.plan(files,'utils',{'com.riseon.utility':'7.0.0'})
+        text=result['CHANGELOG.md'].decode()
+        self.assertEqual(text.count('## [Unreleased]'),1)
+        self.assertNotIn('## Unreleased -',text)
+        self.assertIn('### AI CLI\n\n- Typed actions.',text)
+        self.assertIn('## [6.1.3] - 2026-12-11\n\n- Released fact.',text)
+
     def test_singular_namespace_does_not_shadow_imported_consumer_types(self):
         source='using RiseOn.Transitions; namespace RiseOn.Scene { class Effect { private Transition value = new Transition(); } }'
         result=rename.csharp(source,'scene','Runtime/Effect.cs')
