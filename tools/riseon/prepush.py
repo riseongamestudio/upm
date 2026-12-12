@@ -39,7 +39,7 @@ def pinned_files(repository, sha, local=TOOLING):
     return public_files({"commit": sha})
 
 
-def commands_for(workflow, job, context):
+def commands_for(workflow, job, context, *, native=True):
     commands = []
     defaults = dict(workflow.get("defaults", {}).get("run", {}), **job.get("defaults", {}).get("run", {}))
     env = dict(workflow.get("env", {}), **job.get("env", {}))
@@ -47,6 +47,10 @@ def commands_for(workflow, job, context):
         if not workflows.condition(step.get("if"), context):
             continue
         if "uses" in step:
+            if not native:
+                # GitHub executes hosted actions. Inventory their run steps
+                # for coverage without compiling an unused local emulator.
+                continue
             action = SETUP_ACTION_PINS.get(step["uses"], step["uses"])
             if action not in SETUP_ACTIONS:
                 raise workflows.WorkflowError("Job has no local equivalent for action: " + action)
@@ -99,27 +103,28 @@ def commands_for(workflow, job, context):
         run = step["run"]
         # The publisher's checked dry-run is its local validation contract. It
         # validates immutable Git and archive bytes without release/API writes.
-        if run == 'python .upm/pack_release.py "$GITHUB_REF_NAME" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"':
+        if native and run == 'python .upm/pack_release.py "$GITHUB_REF_NAME" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"':
             run = 'python .upm/pack_release.py "$GITHUB_REF_NAME" --dry-run'
-        elif re.search(r"\b(?:git\s+push|gh\s+(?:release|workflow)|--request-index)\b", run):
+        elif native and re.search(r"\b(?:git\s+push|gh\s+(?:release|workflow)|--request-index)\b", run):
             raise workflows.WorkflowError("Publishing step requires a read-only local equivalent")
         step_env = dict(env, **step.get("env", {}))
         # Local validation never injects GitHub credentials into commands.
         step_env = {k: v for k, v in step_env.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "UPM_INDEX_TOKEN")}
         shell = step.get("shell", defaults.get("shell", "pwsh" if context["runner.os"] == "Windows" else "bash"))
-        if shell not in ("pwsh", "bash", "python"):
+        if native and shell not in ("pwsh", "bash", "python"):
             raise workflows.WorkflowError("No local equivalent for shell: " + shell)
         # runner paths are bound on the actual host, all other expressions now.
         deferred = dict(context, **{"runner.temp": "${{ runner.temp }}", "github.workspace": "${{ github.workspace }}"})
         commands.append({"run": workflows.expand(run, deferred), "shell": shell,
                          "cwd": workflows.expand(step.get("working-directory", defaults.get("working-directory", ".")), deferred),
                          "env": workflows.expand(step_env, deferred)})
-    if not any("run" in step for step in job.get("steps", [])):
+    if native and not any("run" in step for step in job.get("steps", [])):
         raise workflows.WorkflowError("Job has no declared local validation command")
     return commands
 
 
-def inventory(files, repository, sha, branch="main", tag=None, loader=None, check_coverage=True, changed=None):
+def inventory(files, repository, sha, branch="main", tag=None, loader=None, check_coverage=True, changed=None,
+              replay=True):
     loader = loader or pinned_files
     jobs, pins = [], {}
     commands = []
@@ -129,8 +134,6 @@ def inventory(files, repository, sha, branch="main", tag=None, loader=None, chec
         for job_id, job in workflow["jobs"].items():
             if not isinstance(job, dict):
                 raise workflows.WorkflowError("Job must be an object")
-            if any(key in job for key in ("container", "services")):
-                raise workflows.WorkflowError("Job container/services have no native local equivalent")
             for row in workflows.matrix(job):
                 context = {"matrix." + k: v for k, v in row.items()}
                 context.update({"inputs." + k: v for k, v in (inputs or {}).items()})
@@ -155,7 +158,10 @@ def inventory(files, repository, sha, branch="main", tag=None, loader=None, chec
                 label = workflows.expand(job.get("runs-on"), context)
                 os_key = workflows.os_name(label)
                 context["runner.os"] = {"windows": "Windows", "macos": "macOS", "linux": "Linux"}[os_key]
-                local = commands_for(workflow, job, context) if not job_skipped else []
+                translate = replay or (isinstance(label, list) and "self-hosted" in label)
+                if translate and any(key in job for key in ("container", "services")):
+                    raise workflows.WorkflowError("Job container/services have no native local equivalent")
+                local = commands_for(workflow, job, context, native=translate) if not job_skipped else []
                 if not job_skipped:
                     commands.extend(local)
                 jobs.append({"workflow": chain, "definition": path, "job": job_id, "os": os_key, "runner": label,
@@ -388,7 +394,7 @@ def verify_hosted(root, *, version=None, expected_sha=None, config_path=None, ou
         base = ancestor.stdout.decode().strip() if ancestor.returncode == 0 else None
     changed = (git(root, "diff", "--name-only", base, sha).stdout.decode().splitlines()
                if base and base != sha else None)
-    jobs, _ = inventory(files, repository, sha, branch, check_coverage=True, changed=changed)
+    jobs, _ = inventory(files, repository, sha, branch, check_coverage=True, changed=changed, replay=False)
     native = [j for j in jobs if isinstance(j["runner"], list) and "self-hosted" in j["runner"] and not j["conditionSkipped"]]
     def workflow_path(job):
         return re.match(r"(.github/workflows/[^/]+\.ya?ml)", job["workflow"])[1]
@@ -440,7 +446,7 @@ def verify(root, *, tag=None, expected_sha=None, config_path=None, output=None, 
     repository = settings.get("repository", "riseongamestudio/upm")
     branch = git(root, "symbolic-ref", "--short", "HEAD", check=False).stdout.decode().strip() or "main"
     try:
-        jobs, pins = inventory(files, repository, sha, branch, tag)
+        jobs, pins = inventory(files, repository, sha, branch, tag, replay=not only_native)
     except workflows.WorkflowError as error:
         raise ReleaseError("E_PREPUSH_LINT", str(error), 3) from error
     plan = {"schemaVersion": 1, "sha": sha, "repository": repository, "jobs": jobs}

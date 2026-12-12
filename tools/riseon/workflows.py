@@ -431,7 +431,7 @@ def static_check(files, report):
             # Use exactly the same expansion and step guards as execution,
             # including nested reusable workflows at their immutable pins.
             jobs, _ = inventory(files, settings.get("repository", "owner/repo"), "0" * 40,
-                                tag="v1.0.0", check_coverage=False)
+                                tag="v1.0.0", check_coverage=False, replay=False)
             commands = [command for job in jobs for command in job["commands"]]
         for path in coverage(files, commands):
             report.add("E_TEST_WORKFLOW", path, "Test/contract project has no push workflow executing dotnet run or a supported dotnet test runner")

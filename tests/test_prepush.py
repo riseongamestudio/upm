@@ -30,6 +30,31 @@ jobs:
 
 
 class InventoryTests(unittest.TestCase):
+    def test_hosted_inventory_does_not_require_an_unused_local_action_emulator(self):
+        source = b'''on: [push]
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    container: python:3.11
+    steps:
+      - uses: vendor/test-action@v1
+      - uses: actions/checkout@v4
+        with:
+          path: .fixtures/PackageTemplate
+      - run: dotnet run --project Tests~/Contracts.csproj
+'''
+        files = {".github/workflows/ci.yml": source, "Tests~/Contracts.csproj": b"<Project />"}
+        jobs, _ = prepush.inventory(files, "org/repo", "a" * 40, replay=False)
+        self.assertEqual([row["run"] for row in jobs[0]["commands"]],
+                         ["dotnet run --project Tests~/Contracts.csproj"])
+        report = Report("fixture")
+        workflows.static_check(files, report)
+        self.assertEqual(report.diagnostics, [])
+        for native_source in (source, source.replace(b"ubuntu-latest", b"[self-hosted, Linux]")):
+            with self.assertRaises(workflows.WorkflowError):
+                prepush.inventory({".github/workflows/ci.yml": native_source}, "org/repo", "a" * 40,
+                                  replay=native_source == source)
+
     def test_reviewed_immutable_setup_actions_keep_the_same_validation_contract(self):
         context = {"runner.os": "Linux", "github.sha": "a" * 40}
         for pinned, versioned in prepush.SETUP_ACTION_PINS.items():
@@ -217,8 +242,9 @@ jobs:
         self.assertEqual(loader_calls, [("riseongamestudio/upm", pin)])
         self.assertEqual(set(pins), {pin})
 
-    def test_missing_equivalent_fails_lint(self):
-        bad = WORKFLOW.replace(b"run: python verify.py", b"uses: unknown/action@v1")
+    def test_missing_native_equivalent_fails_lint(self):
+        bad = WORKFLOW.replace(b"run: python verify.py", b"uses: unknown/action@v1").replace(
+            b"${{ matrix.os }}", b"[self-hosted, Windows]")
         report = Report("fixture")
         workflows.static_check({".github/workflows/ci.yml": bad}, report)
         self.assertIn("E_WORKFLOW", {d.code for d in report.diagnostics})
