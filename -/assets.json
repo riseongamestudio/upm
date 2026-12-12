@@ -9271,6 +9271,14 @@
   "size": 19044,
   "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.firebase/5.0.0/com.riseon.analytics.firebase-5.0.0.tgz"
  },
+ "com.riseon.analytics.firebase@5.0.1": {
+  "assetId": 868196064,
+  "integrity": "sha512-zkSfSqAqRYFy+ZZT50Ih/bIHqvIBLnpywZWi0B4gtT7rVlgjkDYZ7qNKXRYikw+Er6fAUH0Nff2eINw1pXSU4Q==",
+  "sha256": "7e6814136c7786c7ba2a496e4780c39f8b08d6022d829b5a1ccd3448256351e5",
+  "shasum": "2880a1a6c84dea1754fbeacd1b0f73b1f3f78da5",
+  "size": 17840,
+  "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.firebase/5.0.1/com.riseon.analytics.firebase-5.0.1.tgz"
+ },
  "com.riseon.analytics@1.0.0": {
   "assetId": 799499581,
   "integrity": "sha512-LnYazrUs1znsegjiiz6VAVBtlT5Ta1GED186v1fV6ybbiVraIulmase6VMPbg7VlzVa5c8ofQnnsKdX0yVn/Rg==",
