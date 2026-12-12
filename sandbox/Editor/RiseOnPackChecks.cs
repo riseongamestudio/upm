@@ -136,7 +136,8 @@ namespace RiseOn.Sandbox {
                     .Where(result => result.ok && result.passed > 0)
                     .SelectMany(result => result.testAssemblies ?? Array.Empty<string>()), StringComparer.Ordinal);
                 var emptyPackages = (state.plan.expectedTestPackages ?? Array.Empty<TestPackage>())
-                    .Where(package => !(package.assemblies ?? Array.Empty<string>()).Any(executed.Contains))
+                    .Where(package => (package.assemblies ?? Array.Empty<string>()).Length != 0 &&
+                        !(package.candidateAssemblies ?? package.assemblies).Any(executed.Contains))
                     .Select(package => package.name).ToArray();
                 state.report.ok = state.report.operations.Length == state.plan.operations.Length &&
                                   state.report.operations.All(result => result.ok) && missingTests.Length == 0 && emptyPackages.Length == 0;
@@ -219,9 +220,10 @@ namespace RiseOn.Sandbox {
 
         public static string[] ActiveTestAssemblies() { return state.activeTestAssemblies; }
 
-        public static void BeginTests(string[] assemblies, string[] discovered) {
+        public static void BeginTests(string[] assemblies, string[] discovered, TestSuite[] suites) {
             state.activeTestAssemblies = assemblies ?? Array.Empty<string>();
             state.compiledTestAssemblies = discovered ?? Array.Empty<string>();
+            state.discoveredTestSuites = suites ?? Array.Empty<TestSuite>();
             Save();
         }
 
@@ -239,6 +241,7 @@ namespace RiseOn.Sandbox {
                 name = operation.name, kind = operation.kind, resultPath = TestResultPath(),
                 testAssemblies = state.activeTestAssemblies, testNames = operation.testNames,
                 compiledTestAssemblies = state.compiledTestAssemblies,
+                discoveredTestSuites = state.discoveredTestSuites,
                 ok = failed == 0 && inconclusive == 0 && passed > 0 && assemblyError == null && File.Exists(TestResultPath()),
                 passed = passed, failed = failed,
                 error = assemblyError ?? (passed == 0 ? "Requested test phase ran no passing tests" : message)
@@ -311,6 +314,7 @@ namespace RiseOn.Sandbox {
         private sealed class TestPackage {
             public string name;
             public string[] assemblies;
+            public string[] candidateAssemblies;
         }
 
         [Serializable]
@@ -318,6 +322,12 @@ namespace RiseOn.Sandbox {
             public string name, kind, target, method;
             public string[] expectedAssemblies;
             public string[] testAssemblies, testNames, packageTestAssemblies;
+        }
+
+        [Serializable]
+        public sealed class TestSuite {
+            public string assembly;
+            public int testCases;
         }
 
         [Serializable]
@@ -330,6 +340,7 @@ namespace RiseOn.Sandbox {
             public string[] assemblies = Array.Empty<string>();
             public string[] testAssemblies = Array.Empty<string>();
             public string[] compiledTestAssemblies = Array.Empty<string>();
+            public TestSuite[] discoveredTestSuites = Array.Empty<TestSuite>();
             public string[] testNames = Array.Empty<string>();
         }
 
@@ -340,6 +351,7 @@ namespace RiseOn.Sandbox {
             public bool waiting;
             public string[] activeTestAssemblies = Array.Empty<string>();
             public string[] compiledTestAssemblies = Array.Empty<string>();
+            public TestSuite[] discoveredTestSuites = Array.Empty<TestSuite>();
             public double started;
             public BatchResult report = new BatchResult();
         }

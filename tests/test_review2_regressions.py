@@ -156,7 +156,7 @@ class SandboxPlatformRegressions(unittest.TestCase):
                         self.assertEqual(bool(sandbox.required_assemblies(inventory, target)), target == 'Editor')
 
     def test_r2_01_consent_inventory_cli_and_missing_dll(self):
-        inventory = [{'name': 'com.riseon.fixture', 'assemblies': [{'name': 'RiseOn.Fixture'}]},
+        inventory = [{'name': 'com.riseon.fixture', 'testAssemblies': [], 'assemblies': [{'name': 'RiseOn.Fixture'}]},
                      {'name': 'com.riseon.consent', 'assemblies': [
                          {'name': 'RiseOn.Consent'},
                          {'name': 'RiseOn.Consent.Platforms.Editor', 'defineConstraints': ['UNITY_EDITOR', 'ODIN_INSPECTOR']},

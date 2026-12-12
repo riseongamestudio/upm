@@ -25,14 +25,14 @@ namespace RiseOn.Sandbox {
             // package assemblies are a required subset of that semantic tree;
             // they are never accepted merely because an asmdef exists on disk.
             api.RetrieveTestList(mode, root => {
-                var discovered = Discover(root, mode, out var all);
+                var discovered = Discover(root, mode);
                 var automatic = packageAssemblies != null && packageAssemblies.Length != 0;
                 var declared = packageAssemblies ?? System.Array.Empty<string>();
                 if (automatic) {
                     var compiled = CompilationPipeline.GetAssemblies(AssembliesType.Editor)
                         .Select(assembly => assembly.name);
                     var compiledDeclared = declared.Intersect(compiled, StringComparer.Ordinal).ToArray();
-                    var available = declared.Intersect(discovered, StringComparer.Ordinal).ToArray();
+                    var available = discovered.Where(suite => declared.Contains(suite.assembly, StringComparer.Ordinal)).ToArray();
                     if (available.Length == 0) {
                         // A package can have EditMode-only or PlayMode-only
                         // assemblies. The final batch receipt unions both
@@ -40,18 +40,20 @@ namespace RiseOn.Sandbox {
                         RiseOnPackChecks.SkipTests(compiledDeclared);
                         return;
                     }
-                    RiseOnPackChecks.BeginTests(available, compiledDeclared);
-                    Execute(mode, available, names);
+                    var selected = available.Select(suite => suite.assembly).ToArray();
+                    RiseOnPackChecks.BeginTests(selected, compiledDeclared, available);
+                    Execute(mode, selected, names);
                     return;
                 }
-                var required = assemblies ?? discovered;
-                var missing = required.Where(name => !discovered.Contains(name, StringComparer.Ordinal)).ToArray();
+                var discoveredNames = discovered.Select(suite => suite.assembly).ToArray();
+                var required = assemblies ?? discoveredNames;
+                var missing = required.Where(name => !discoveredNames.Contains(name, StringComparer.Ordinal)).ToArray();
                 if (required.Length == 0 || discovered.Length == 0)
                     RiseOnPackChecks.FailTests("Unity Test Framework discovered no test assemblies for " + kind);
                 else if (missing.Length != 0)
                     RiseOnPackChecks.FailTests("Requested test assemblies were not discovered by Unity Test Framework: " + string.Join(", ", missing));
                 else {
-                    RiseOnPackChecks.BeginTests(required, required);
+                    RiseOnPackChecks.BeginTests(required, required, discovered.Where(suite => required.Contains(suite.assembly)).ToArray());
                     Execute(mode, required, names);
                 }
             });
@@ -63,11 +65,13 @@ namespace RiseOn.Sandbox {
             }));
         }
 
-        private static string[] Discover(ITestAdaptor root, TestMode mode, out string[] all) {
-            var assemblies = new System.Collections.Generic.List<ITestAdaptor>();
+        private static RiseOnPackChecks.TestSuite[] Discover(ITestAdaptor root, TestMode mode) {
+            var assemblies = new List<ITestAdaptor>();
             Visit(root, mode, assemblies);
-            all = assemblies.Select(test => AssemblyName(test.Name)).Distinct().OrderBy(name => name).ToArray();
-            return assemblies.Where(test => test.TestCaseCount != 0).Select(test => AssemblyName(test.Name)).Distinct().OrderBy(name => name).ToArray();
+            return assemblies.Where(test => test.TestCaseCount > 0)
+                .Select(test => new RiseOnPackChecks.TestSuite {
+                    assembly = AssemblyName(test.Name), testCases = test.TestCaseCount
+                }).OrderBy(suite => suite.assembly).ToArray();
         }
 
         private static string AssemblyName(string name) {

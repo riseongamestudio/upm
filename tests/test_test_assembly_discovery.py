@@ -15,12 +15,12 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class TestAssemblyDiscoveryTests(unittest.TestCase):
     def test_all_release_packages_declare_assemblies_without_guessing_modes(self):
-        self.assertEqual(sandbox.test_assemblies([
-            {"testAssemblies": ["Unconventional.Name", "Shared"]},
-            {"testAssemblies": ["Other.Tests", "Shared"]},
-        ]), ["Other.Tests", "Shared", "Unconventional.Name"])
-        with self.assertRaises(ValueError):
-            sandbox.test_assemblies([{"testAssemblies": {"EditMode": []}}])
+        inventory = [dict(name=name, testAssemblies=[name + ".Helper"],
+                          assemblies=[dict(name=name + suffix) for suffix in (".Helper", ".Runtime")])
+                     for name in ("Local.One", "Local.Two", "Dependency")]
+        self.assertEqual(sandbox.test_packages(inventory, {"Local.One", "Local.Two"}), [
+            dict(name=name, assemblies=[name + ".Helper"], candidateAssemblies=[name + ".Helper", name + ".Runtime"])
+            for name in ("Local.One", "Local.Two")])
 
     def test_zero_package_tests_cannot_be_hidden_by_other_packages_or_placeholders(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -50,6 +50,20 @@ class TestAssemblyDiscoveryTests(unittest.TestCase):
                 return 0
             with self.assertRaisesRegex(ValueError, "incomplete or failed"):
                 unity_process.run_batch(Path("Unity"), root, [step], root / "gate.log", 30, launcher=launch)
+
+    def test_package_coverage_cannot_drop_a_mode_or_narrow_owned_assemblies(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            packages = [dict(name="com.riseon.pack", assemblies=["Tests"], candidateAssemblies=["Tests", "Odd.Runtime"])]
+            complete = [dict(name=mode, kind=mode, packageTestAssemblies=["Tests", "Odd.Runtime"])
+                        for mode in ("editmode", "playmode")]
+            def launch(*args):
+                self.fail("Invalid package coverage reached Unity")
+            for steps in (complete[:1], [dict(item, packageTestAssemblies=["Tests"]) for item in complete],
+                          [dict(item, testNames=["OneTest"]) for item in complete]):
+                with self.subTest(steps=steps), self.assertRaises(ValueError):
+                    unity_process.run_batch(Path("Unity"), root, steps, root / "gate.log", 30,
+                                            launcher=launch, expected_test_packages=packages)
 
     @unittest.skipUnless(os.environ.get("RISEON_ANALYZER_DOTNET"), "Pinned SDK integration")
     def test_semantic_discovery_rejects_zero_and_missing_package_tests(self):
@@ -102,8 +116,9 @@ namespace UnityEditor.TestTools.TestRunner.Api {
         public string Name { get; set; } public bool IsTestAssembly { get; set; } = true;
         public TestMode TestMode { get; set; } = TestMode.EditMode;
         public int TestCaseCount { get; set; } = 1;
-        public bool HasChildren => false;
-        public IEnumerable<ITestAdaptor> Children => Array.Empty<ITestAdaptor>();
+        public Node[] Nodes;
+        public bool HasChildren => Nodes != null;
+        public IEnumerable<ITestAdaptor> Children => Nodes ?? Array.Empty<Node>();
     }
     public class TestRunnerApi {
         public static ITestAdaptor Root;
@@ -119,7 +134,8 @@ namespace RiseOn.Sandbox {
         public static string Error; public static bool Empty; public static string[] Active;
         public static void FailTests(string error) { Error = error; }
         public static void SkipTests(string[] compiled) { Empty = true; }
-        public static void BeginTests(string[] names, string[] compiled) { Active = names; }
+        public class TestSuite { public string assembly; public int testCases; }
+        public static void BeginTests(string[] names, string[] compiled, TestSuite[] suites) { Active = names; }
         public static string[] ActiveTestAssemblies() => Active;
         public static string TestResultPath() => "result.xml";
         public static void FinishTests(int p, int f, int i, string m, string error) { Error = error; }
@@ -129,6 +145,10 @@ internal static class Program {
     private static int Main() {
         try {
             Check(new Node { Name="Odd.Name.dll" }, new[]{"Odd.Name"}, false, false);
+            Check(new Node { IsTestAssembly=false, Nodes=new[] {
+                new Node { Name="Odd.Name.dll" }, new Node { Name="Runtime.dll", TestMode=TestMode.EditMode | TestMode.PlayMode },
+                new Node { Name="Other.Package.dll" }, new Node { Name="Only.Player.dll", TestMode=TestMode.PlayMode }
+            }}, new[]{"Odd.Name", "Runtime"}, false, false);
             Check(new Node { Name="Odd.Name.dll", TestCaseCount=0 }, new[]{"Odd.Name"}, false, true);
             Check(null, new[]{"Odd.Name"}, false, true);
             Check(new Node { Name="Harness.Placeholder.dll" }, new[]{"Odd.Name"}, false, true);
@@ -143,7 +163,8 @@ internal static class Program {
         RiseOn.Sandbox.RiseOnBatchTests.Run("editmode", null, null, required);
         if ((RiseOn.Sandbox.RiseOnPackChecks.Error != null) != fail || RiseOn.Sandbox.RiseOnPackChecks.Empty != empty)
             throw new Exception("Wrong semantic discovery result: " + RiseOn.Sandbox.RiseOnPackChecks.Error);
-        if (!fail && !empty && TestRunnerApi.Executed[0] != required[0]) throw new Exception("Missing package execution");
+        if (!fail && !empty && string.Join(",", TestRunnerApi.Executed) != string.Join(",", required))
+            throw new Exception("Missing package execution or unrelated package selected");
     }
 }
 '''

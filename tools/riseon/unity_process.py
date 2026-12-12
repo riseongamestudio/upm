@@ -12,7 +12,7 @@ import sys
 import re
 
 from .file_identity import physical_path
-from . import assembly_updater, package_inventory
+from . import assembly_updater, package_inventory, unity_results
 
 
 def _write(path, value):
@@ -99,19 +99,25 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
     test_packages = expected_test_packages if expected_test_packages is not None else []
     if not isinstance(test_packages, list) or any(
             not isinstance(item, dict) or not isinstance(item.get("name"), str) or
-            not isinstance(item.get("assemblies"), list) or not item["assemblies"] or
-            any(not isinstance(name, str) or not name for name in item["assemblies"])
+            not isinstance(item.get("assemblies"), list) or
+            any(not isinstance(name, str) or not name for name in item["assemblies"]) or
+            not isinstance(item.get("candidateAssemblies", item["assemblies"]), list) or
+            any(not isinstance(name, str) or not name for name in item.get("candidateAssemblies", item["assemblies"])) or
+            not set(item["assemblies"]).issubset(item.get("candidateAssemblies", item["assemblies"]))
             for item in test_packages):
         raise ValueError("Expected test packages must declare their assembly names")
     declared = {name for package in test_packages for name in package["assemblies"]}
-    expected_test_names = declared
+    candidates = {name for package in test_packages
+                  for name in package.get("candidateAssemblies", package["assemblies"])}
     value = {"schemaVersion": 2, "planId": plan_id, "project": str(Path(project)),
              "expectedTestAssemblies": sorted(declared), "expectedTestPackages": test_packages,
              "resultPath": str(result_path), "operations": operations}
     automatic = [item for item in operations if item.get("packageTestAssemblies")]
-    if automatic and (not declared or any(set(item["packageTestAssemblies"]) != declared or
+    if automatic and (not candidates or any(set(item["packageTestAssemblies"]) != candidates or
                                           "testNames" in item or "testAssemblies" in item for item in automatic)):
         raise ValueError("Package tests require the complete declared package assembly set without name filters")
+    if test_packages and ({item["kind"] for item in automatic} != {"editmode", "playmode"} or len(automatic) != 2):
+        raise ValueError("Complete package coverage requires both Unity test modes exactly once")
     _write(plan, value)
     _write(log.parent / (log.stem + ".batch-plan.json"), value)
     published_result = Path(project) / "batch-result.json"
@@ -153,31 +159,15 @@ def run_batch(unity, project, steps, log, timeout, *, method="RiseOn.Sandbox.Ris
         assemblies_complete = all(isinstance(results.get(item["name"], {}).get("assemblies"), list) and
             set(item["expectedAssemblies"]).issubset({Path(name).name.removesuffix(".dll") for name in results[item["name"]]["assemblies"] if isinstance(name, str)})
             for item in operations if item["kind"] == "compile")
-        test_rows = [results.get(item["name"], {}) for item in operations
-                     if item["kind"] in {"editmode", "playmode"}]
-        test_operations = [item for item in operations if item["kind"] in {"editmode", "playmode"}]
-        tests_complete = all(
-            isinstance(row.get("passed"), int) and row.get("failed") == 0 and
-            isinstance(row.get("testAssemblies"), list) and
-            isinstance(row.get("compiledTestAssemblies"), list) and
-            ((operation.get("packageTestAssemblies") and row.get("empty") is True and row.get("passed") == 0 and not row["testAssemblies"]) or
-             (row.get("empty") is not True and row.get("passed") > 0 and bool(row["testAssemblies"])))
-            for operation, row in zip(test_operations, test_rows))
-        tests_ran = any(row.get("empty") is not True and row.get("passed", 0) > 0 for row in test_rows)
-        discovered_tests = {name for item in rows if isinstance(item, dict)
-                            and item.get("kind") in {"editmode", "playmode"}
-                            for name in item.get("compiledTestAssemblies", []) if isinstance(name, str)}
-        executed_tests = {name for row in test_rows if row.get("passed", 0) > 0 and row.get("ok") is True
-                          for name in row.get("testAssemblies", []) if isinstance(name, str)}
-        expected_tests = expected_test_names
-        if (missing or failed or not identities or not assemblies_complete or not tests_complete or
-                (expected_test_names and not tests_ran) or
-                not expected_tests.issubset(discovered_tests) or
-                any(not executed_tests.intersection(package["assemblies"]) for package in test_packages) or
+        if (missing or failed or not identities or not assemblies_complete or
                 len(results) != len(rows) or
                 len(rows) != len(operations) or result.get("planId") != plan_id or
                 result.get("ok") is not True):
             raise ValueError("Unity batch receipt is incomplete or failed: missing=" + repr(missing) + ", failed=" + repr(failed))
+        try:
+            unity_results.test_coverage(operations, [results[item["name"]] for item in operations], test_packages)
+        except ValueError as error:
+            raise ValueError("Unity batch receipt is incomplete or failed: " + str(error)) from error
     return code
 
 

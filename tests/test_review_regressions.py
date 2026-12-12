@@ -185,7 +185,7 @@ class SandboxRegressions(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder); self.inventory(project)
             (project / 'Assets/Editor').mkdir(parents=True)
-            inventory = [{'name': 'com.riseon.fixture', 'assemblies': [{'name': 'RiseOn.Fixture'}, {'name': 'RiseOn.Fixture.Android', 'includePlatforms': ['Editor', 'Android']}, {'name': 'RiseOn.Fixture.IOS', 'includePlatforms': ['Editor', 'iOS']}]}]
+            inventory = [{'name': 'com.riseon.fixture', 'testAssemblies': [], 'assemblies': [{'name': 'RiseOn.Fixture'}, {'name': 'RiseOn.Fixture.Android', 'includePlatforms': ['Editor', 'Android']}, {'name': 'RiseOn.Fixture.IOS', 'includePlatforms': ['Editor', 'iOS']}]}]
             for target in ['Editor', 'Android', 'iOS']:
                 required = sandbox.required_assemblies(inventory, target)
                 for missing in required + [None]:

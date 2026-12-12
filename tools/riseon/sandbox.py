@@ -248,15 +248,11 @@ def resolved_inventory(project, state):
     return inventory
 
 
-def test_assemblies(inventory):
-    """Declare package test assemblies; Unity owns mode and test discovery."""
-    names = set()
-    for package in inventory:
-        declared = package.get("testAssemblies", [])
-        if not isinstance(declared, list) or any(not isinstance(name, str) or not name for name in declared):
-            raise ValueError("Invalid package test assembly declaration")
-        names.update(declared)
-    return sorted(names)
+def test_packages(inventory, names):
+    """Describe assembly ownership; Unity alone decides which contain tests."""
+    return [{"name": package["name"], "assemblies": package["testAssemblies"],
+             "candidateAssemblies": sorted(asm["name"] for asm in package["assemblies"])}
+            for package in inventory if package["name"] in names]
 
 
 def editor_target():
@@ -357,10 +353,10 @@ def check(args):
             (project / "Assets/Editor" / name).write_bytes(HARNESS.with_name(name).read_bytes())
         inventory = resolved_inventory(project, state)
         local_names = {item.get("name") for item in state.get("packages", []) if isinstance(item, dict)}
-        expected_tests = test_assemblies(
-            [package for package in inventory if package.get("name") in local_names])
-        test_packages = [{"name": package["name"], "assemblies": package["testAssemblies"]}
-                         for package in inventory if package.get("name") in local_names and package.get("testAssemblies")]
+        package_tests = test_packages(inventory, local_names)
+        # Paths can declare a minimum test expectation, but cannot determine
+        # where NUnit tests live. Let Unity discover tests in every owned assembly.
+        expected_tests = sorted({name for package in package_tests for name in package["candidateAssemblies"]})
         expected_by_target = {}
         for target in targets:
             for package in inventory:
@@ -382,7 +378,7 @@ def check(args):
         operations += [{"name": "pack-probe", "kind": "pack-probe"}]
         log = project / "batched-gate.log"
         status = batched_gate(unity, project, operations, log, args.timeout,
-                              expected_test_packages=test_packages if test_modes else [])
+                              expected_test_packages=package_tests if test_modes else [])
         batch_path = project / "batch-result.json"
         if not batch_path.exists():
             raise ValueError("Batched Unity gate did not write batch-result.json")
