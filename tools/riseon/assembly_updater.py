@@ -1,6 +1,7 @@
 """Build and audit the per-project API Updater profile used by Unity gates."""
 
 import re
+import struct
 from pathlib import PurePosixPath
 
 from .package_inventory import resolved_roots
@@ -11,12 +12,41 @@ IGNORED = re.compile(r"Ignoring assembly \[?(.+?\.dll)\]? as requested by comman
 UPDATE = re.compile(r'AssemblyUpdater\.dll"? (?:checkupdaterconfigs|update) -a "([^"]+\.dll)"', re.I)
 
 
+def _native_dll(path):
+    """Recognize native PE DLLs; unknown/truncated files remain audited."""
+    with path.open("rb") as stream:
+        header = stream.read(64)
+        if len(header) != 64 or header[:2] != b"MZ":
+            return False
+        offset = struct.unpack_from("<I", header, 60)[0]
+        if offset < 64 or offset > 1024 * 1024:
+            return False
+        stream.seek(offset)
+        pe = stream.read(24)
+        if len(pe) != 24 or pe[:4] != b"PE\0\0" or not struct.unpack_from("<H", pe, 22)[0] & 0x2000:
+            return False
+        size = struct.unpack_from("<H", pe, 20)[0]
+        optional = stream.read(size)
+        if len(optional) != size or size < 2:
+            return False
+        magic = struct.unpack_from("<H", optional)[0]
+        directory = 96 if magic == 0x10b else 112 if magic == 0x20b else None
+        if directory is None or size < directory:
+            return False
+        count = struct.unpack_from("<I", optional, directory - 4)[0]
+        if count <= 14:
+            return True
+        if size < directory + 15 * 8:
+            return False
+        return struct.unpack_from("<II", optional, directory + 14 * 8) == (0, 0)
+
+
 def _dlls(root):
     for path in root.rglob("*"):
         if path.suffix.lower() != ".dll" or not path.is_file():
             continue
         relative = path.relative_to(root)
-        if not any(part.startswith(".") or part.endswith("~") for part in relative.parts):
+        if not any(part.startswith(".") or part.endswith("~") for part in relative.parts) and not _native_dll(path):
             yield relative.as_posix()
 
 
