@@ -15,6 +15,8 @@ namespace RiseOn.Sandbox {
         private static BatchState state;
         private static double resumeAfter;
 
+        // Harness batch-state IO is not player save data.
+#pragma warning disable RODA001
         static RiseOnPackChecks() {
             var path = SessionState.GetString(SessionKey, "");
             if (String.IsNullOrEmpty(path) || !File.Exists(path)) return;
@@ -22,6 +24,7 @@ namespace RiseOn.Sandbox {
             if (state == null) return;
             Register();
         }
+#pragma warning restore RODA001
         public static void InstallOdinDefines() {
             var odin = System.Reflection.Assembly.Load("Sirenix.OdinInspector.Attributes");
             if (odin.GetType("Sirenix.OdinInspector.ShowInInspectorAttribute") == null) throw new InvalidOperationException("Licensed Odin attributes are unavailable.");
