@@ -43,8 +43,13 @@ Utility identifiers or RiseOn namespaces and remain intact.
    A changed input invalidates all shipped analyzers in that repository. Missing
    recipes, absent/partial receipts, failed builds/tests and stale source/base/recipe
    hashes fail verification. Recipe omission can no longer make a stale DLL pass.
-   The builder runs MSBuild in the checkout, so its pinned `global.json` applies;
-   Python does not reimplement MSBuild's source/include/condition semantics.
+   The builder runs MSBuild in an isolated staging tree inside the owned build
+   directory. Root and nested SDK selectors are retained when their SDK is
+   installed; unavailable selectors are omitted only in staging. Net9 executable
+   checks use net8 when that is the selected installed SDK. The receipt binds the
+   original source/base/recipe bytes, and the command records the selected SDK.
+   MSBuild owns source/include/condition semantics. Explicit OutDir keeps projects
+   that set their own output directory inside the receipt's artifact directory.
 6. In a clean Odin consumer, install the complete package closure with local `file:`
    references to these outputs. Run a batched Editor compile and the affected tests.
    Run `closure --root <repo> [--root <external-repo> ...] --report <closure.json>`
@@ -91,6 +96,22 @@ Serialization/Transition package IDs, namespaces, assembly references and docs;
 their owners' repositories remain forbidden inputs. A provisional version plan
 does not prove those external packages exist: `closure` and the complete consumer
 remain mandatory once the compatible owner outputs are available.
+
+For integration preparation, `external_fixture(files, repo, versions)` projects
+only a released Serializables/Transitions snapshot in memory. It does not write
+an owner checkout, and ordinary plan/apply still reject excluded owners. The
+integration driver writes these projections only to consumer fixture clones,
+rebuilds changed analyzers, verifies them with `owner_fixture=True`, and records
+the exact released source commits. Such fixtures prove compatibility, not owner
+publication or release readiness; a release-day replay requires actual compatible
+owner releases. The additional Transition generator recipe exists for this
+fixture build and for the owners' review; it grants no publication permission.
+
+Self links follow the transformed document's actual heading slugs. Ordinary
+lowercase words such as "Opening notifications" retain their anchors. Imported
+types shadowed by renamed sibling namespaces are qualified at C# type syntax
+positions using `mapping.json`'s `typeNamespaceCollisions`; local declarations,
+member names, comments, and strings retain their own meaning.
 
 The package entry that exposes `Boot` is the concatenation of package segments,
 with canonical brand/initialism casing: `NotificationCloudSdk`, `RemoteConfigSdk`,
