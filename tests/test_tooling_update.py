@@ -23,6 +23,8 @@ class ToolingUpdateTests(unittest.TestCase):
         write(root, {"riseon-tooling.json": json.dumps(dict(fixture.manifest, commit=old)).encode(),
                      "tools/riseon.py": b"old launcher", ".gitattributes": b"*.cs -text\r\n",
                      "CONTRIBUTING.md": ("Link https://github.com/riseongamestudio/upm/blob/" + old + "/CONTRIBUTING.md\r\n").encode()})
+        with (root / "CONTRIBUTING.md").open("ab") as stream:
+            stream.write(("Older https://github.com/riseongamestudio/upm/blob/" + "c" * 40 + "/docs/sandbox.md\r\n").encode())
         for kind in ("lint", "release"):
             write(root, {f".github/workflows/{kind}.yml": (f"# Keep this comment\r\nuses: riseongamestudio/upm/.github/workflows/pack-{kind}.yml@{old}\r\nwith:\r\n  tooling-sha: {old}\r\n# Keep custom jobs\r\n").encode()})
         args = create_parser().parse_args(["update-tooling", "--root", str(root), "--tooling-root", str(root / "upm"), "--tooling-sha", fixture.sha, "--dry-run"])
@@ -46,6 +48,7 @@ class ToolingUpdateTests(unittest.TestCase):
             self.assertIn(b"# Keep custom jobs\r\n", (root / ".github/workflows/lint.yml").read_bytes())
             self.assertIn(b"/tools/riseon.py -text\r\n", (root / ".gitattributes").read_bytes())
             self.assertIn(args.tooling_sha.encode(), (root / "CONTRIBUTING.md").read_bytes())
+            self.assertNotIn(("c" * 40).encode(), (root / "CONTRIBUTING.md").read_bytes())
 
     def test_bad_bundle_stops_before_writes(self):
         with tempfile.TemporaryDirectory() as temp:

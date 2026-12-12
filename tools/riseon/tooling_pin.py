@@ -161,8 +161,12 @@ def update(args):
     contributing = root / "CONTRIBUTING.md"
     if contributing.exists():
         data = contributing.read_bytes()
-        text = data.decode("utf-8-sig").replace("https://github.com/riseongamestudio/upm/blob/" + old_pin["commit"] + "/",
-                                               "https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/")
+        # A previous partial update can leave rule links older than old_pin.
+        # Contribution rules describe the current contract, so update every
+        # immutable UPM documentation link rather than only the last pin.
+        text = re.sub(r"https://github\.com/riseongamestudio/upm/blob/(?:[0-9a-f]{40}|main)/",
+                      "https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/",
+                      data.decode("utf-8-sig"))
         output["CONTRIBUTING.md"] = replace_text(data, text)
     previous, changes = {}, {}
     for relative, content in output.items():
