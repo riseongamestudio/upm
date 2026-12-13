@@ -346,10 +346,10 @@
   },
   {
    "package": {
-    "date": "2026-12-13T03:43:49+00:00",
+    "date": "2026-12-13T12:12:45+00:00",
     "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
     "name": "com.riseon.outline",
-    "version": "1.0.2"
+    "version": "1.0.3"
    }
   },
   {
