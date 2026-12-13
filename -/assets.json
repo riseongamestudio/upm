@@ -10663,6 +10663,14 @@
   "size": 105501,
   "url": "https://github.com/riseongamestudio/Outline/releases/download/v1.0.0/com.riseon.outline-1.0.0.tgz"
  },
+ "com.riseon.outline@1.0.1": {
+  "assetId": 872417844,
+  "integrity": "sha512-M2A0G9H2ZZGUOj94ObTs6+5aQgQyCDy7HWo6X4NBXCFiw4e/VEC7kvHfM8T7law1zX4VoKLKu4pwpK83N0qFiA==",
+  "sha256": "019164f330065b3b0d85842c28d9403b75433556ff703002b9f03c054d71667b",
+  "shasum": "ecb13246aaaff8389b1c866848ca57bbea0d623d",
+  "size": 118663,
+  "url": "https://github.com/riseongamestudio/Outline/releases/download/v1.0.1/com.riseon.outline-1.0.1.tgz"
+ },
  "com.riseon.paint@1.0.0": {
   "assetId": 866637154,
   "integrity": "sha512-9jTpgyn0Zj7HqkuGM8i/I02SIV/GC5FcLSs8kNNL8SFYNvn47vanTwUzTBUegvS5A6HWzZPQraW5DYcYXorSAA==",
