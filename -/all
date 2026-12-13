@@ -259,10 +259,10 @@
   "version": "1.0.1"
  },
  "com.riseon.outline": {
-  "date": "2026-12-13T00:49:42+00:00",
+  "date": "2026-12-13T03:43:49+00:00",
   "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
   "name": "com.riseon.outline",
-  "version": "1.0.1"
+  "version": "1.0.2"
  },
  "com.riseon.outline2d": {
   "date": "2026-12-09T09:56:01+00:00",
