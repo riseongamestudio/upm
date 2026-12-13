@@ -205,10 +205,10 @@
   "version": "3.0.1"
  },
  "com.riseon.debug": {
-  "date": "2026-12-13T17:28:08+00:00",
+  "date": "2026-12-13T21:58:03+00:00",
   "description": "Build types, compile-time flags, and typed developer tools for Unity",
   "name": "com.riseon.debug",
-  "version": "3.2.0"
+  "version": "3.2.1"
  },
  "com.riseon.firebase": {
   "date": "2026-12-12T01:54:39+00:00",
