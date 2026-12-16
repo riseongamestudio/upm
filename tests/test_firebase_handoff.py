@@ -29,16 +29,22 @@ def firebase_asset(module, version, identity, data=None):
 class HandoffHttp(FakeHttp):
     def __init__(self, assets=(), release_flags=None):
         super().__init__(assets, release_flags)
-        # The real allowlist now includes the Core/Utils repository rename.
-        # Replay the immutable-ID and both exact-name witnesses; do not bypass
-        # resolve_source or accept arbitrary identity/name endpoints.
-        witness = {"id": 1380851246, "private": False,
-                   "full_name": "riseongamestudio/Core"}
+        # Independent witnesses for the real allowlist, in resolution order.
+        # Do not derive trusted IDs from the policy under test.
         self.identities = {}
-        for endpoint in ("repositories/1380851246",
-                         "repos/riseongamestudio/Core",
-                         "repos/riseongamestudio/Utils"):
-            self.identities["https://api.github.com/" + endpoint] = dict(witness)
+        for identity, current, previous in (
+            (1483259041, "Bootstrap", "Bootstrapper"),
+            (1484716909, "Friend", "Friends"),
+            (1483357869, "Notification", "Notifications"),
+            (1380862239, "Proposition", "Propositions"),
+            (1380879125, "Serialization", "Serializables"),
+            (1444190346, "Transition", "Transitions"),
+            (1380851246, "Core", "Utils"),
+        ):
+            witness = dict(id=identity, private=False, full_name=f"riseongamestudio/{current}")
+            for endpoint in (f"repositories/{identity}", f"repos/riseongamestudio/{current}",
+                             f"repos/riseongamestudio/{previous}"):
+                self.identities["https://api.github.com/" + endpoint] = dict(witness)
 
     def get(self, url, **kwargs):
         if url in self.identities:
@@ -85,11 +91,7 @@ class FirebaseHandoffTests(unittest.TestCase):
         self.assertEqual(report["state"], "COMPLETE")
         self.assertEqual(report["exitCode"], 0)
         self.assertFalse(report["issues"])
-        self.assertEqual(http.calls[:3], [
-            "https://api.github.com/repositories/1380851246",
-            "https://api.github.com/repos/riseongamestudio/Core",
-            "https://api.github.com/repos/riseongamestudio/Utils",
-        ])
+        self.assertEqual(http.calls[:len(http.identities)], list(http.identities))
         expected = {"com.riseon.consent@1.0.0"} | {"com.google.firebase." + module + "@" + version for module, version in HISTORICAL}
         self.assertEqual(set(report["added"]), expected)
         for item, data in values:
@@ -133,17 +135,18 @@ class FirebaseHandoffTests(unittest.TestCase):
         self.assert_hard_stop(HandoffHttp([(misplaced, data)] + values[1:]), "E_OWNERSHIP")
 
     def test_unrelated_allowlist_identity_mismatch_stops_before_download_or_staging(self):
-        http = HandoffHttp(self.historical_assets())
-        http.identities["https://api.github.com/repositories/1380851246"]["id"] = 999999
-        self.assert_hard_stop(http, "E_OWNERSHIP")
-        self.assertEqual(http.calls, ["https://api.github.com/repositories/1380851246"])
+        self.assert_identity_rejected("repositories/")
 
     def test_unrelated_allowlist_alias_reuse_stops_before_download_or_staging(self):
-        http = HandoffHttp(self.historical_assets())
-        http.identities["https://api.github.com/repos/riseongamestudio/Utils"]["id"] = 999999
-        self.assert_hard_stop(http, "E_OWNERSHIP")
-        self.assertEqual(http.calls, [
-            "https://api.github.com/repositories/1380851246",
-            "https://api.github.com/repos/riseongamestudio/Core",
-            "https://api.github.com/repos/riseongamestudio/Utils",
-        ])
+        self.assert_identity_rejected("repos/")
+
+    def assert_identity_rejected(self, prefix):
+        for url in HandoffHttp().identities:
+            if not url.startswith("https://api.github.com/" + prefix):
+                continue
+            with self.subTest(endpoint=url):
+                http = HandoffHttp(self.historical_assets())
+                http.identities[url]["id"] = 999999
+                self.assert_hard_stop(http, "E_OWNERSHIP")
+                expected = list(http.identities)
+                self.assertEqual(http.calls, expected[:expected.index(url) + 1])
