@@ -79,11 +79,16 @@
       }
     },
     {
-      "repository": "riseongamestudio/Bootstrapper",
+      "repository": "riseongamestudio/Bootstrap",
       "kind": "riseon",
       "packages": {
-        "com.riseon.bootstrapper": "."
-      }
+        "com.riseon.bootstrapper": ".",
+        "com.riseon.bootstrap": "."
+      },
+      "repositoryId": 1483259041,
+      "repositoryAliases": [
+        "riseongamestudio/Bootstrapper"
+      ]
     },
     {
       "repository": "riseongamestudio/Consent",
@@ -116,11 +121,16 @@
       }
     },
     {
-      "repository": "riseongamestudio/Friends",
+      "repository": "riseongamestudio/Friend",
       "kind": "riseon",
       "packages": {
-        "com.riseon.friends": "."
-      }
+        "com.riseon.friends": ".",
+        "com.riseon.friend": "."
+      },
+      "repositoryId": 1484716909,
+      "repositoryAliases": [
+        "riseongamestudio/Friends"
+      ]
     },
     {
       "repository": "riseongamestudio/IAP",
@@ -151,12 +161,18 @@
       }
     },
     {
-      "repository": "riseongamestudio/Notifications",
+      "repository": "riseongamestudio/Notification",
       "kind": "riseon",
       "packages": {
         "com.riseon.notifications": "Core",
-        "com.riseon.notifications.cloud": "Cloud"
-      }
+        "com.riseon.notifications.cloud": "Cloud",
+        "com.riseon.notification": "Core",
+        "com.riseon.notification.cloud": "Cloud"
+      },
+      "repositoryId": 1483357869,
+      "repositoryAliases": [
+        "riseongamestudio/Notifications"
+      ]
     },
     {
       "repository": "riseongamestudio/Outline",
@@ -173,11 +189,16 @@
       }
     },
     {
-      "repository": "riseongamestudio/Propositions",
+      "repository": "riseongamestudio/Proposition",
       "kind": "riseon",
       "packages": {
-        "com.riseon.propositions": "."
-      }
+        "com.riseon.propositions": ".",
+        "com.riseon.proposition": "."
+      },
+      "repositoryId": 1380862239,
+      "repositoryAliases": [
+        "riseongamestudio/Propositions"
+      ]
     },
     {
       "repository": "riseongamestudio/RemoteConfig",
@@ -194,18 +215,28 @@
       }
     },
     {
-      "repository": "riseongamestudio/Serializables",
+      "repository": "riseongamestudio/Serialization",
       "kind": "riseon",
       "packages": {
-        "com.riseon.serializables": "."
-      }
+        "com.riseon.serializables": ".",
+        "com.riseon.serialization": "."
+      },
+      "repositoryId": 1380879125,
+      "repositoryAliases": [
+        "riseongamestudio/Serializables"
+      ]
     },
     {
-      "repository": "riseongamestudio/Transitions",
+      "repository": "riseongamestudio/Transition",
       "kind": "riseon",
       "packages": {
-        "com.riseon.transitions": "."
-      }
+        "com.riseon.transitions": ".",
+        "com.riseon.transition": "."
+      },
+      "repositoryId": 1444190346,
+      "repositoryAliases": [
+        "riseongamestudio/Transitions"
+      ]
     },
     {
       "repository": "riseongamestudio/Core",

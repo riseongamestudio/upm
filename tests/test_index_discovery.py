@@ -95,3 +95,45 @@ class DiscoveryTests(FixtureBase, unittest.TestCase):
                 http.errors[endpoint] = index.IndexFailure(failure, "denied")
                 with self.assertRaisesRegex(index.IndexFailure, failure):
                     self.build(http, source=stage)
+
+    def root_alias(self):
+        http, stage, endpoint, release, new = self.lagging()
+        sources = json.loads(self.sources.read_bytes())
+        sources["sources"][0]["packages"]["com.riseon.legacy"] = "."
+        index.write_json(self.sources, sources)
+        return http, stage, endpoint, release, new
+
+    def test_root_alias_recovers_by_asset_without_rechecking_served_tag(self):
+        for name in (NAME, "com.riseon.legacy"):
+            with self.subTest(name=name):
+                http, stage, endpoint, release, _ = self.root_alias()
+                new, data = asset("3.0.0", 77, name=name)
+                release["assets"] = [new]
+                http.data[new["browser_download_url"]] = data
+                report, saved = self.build(http, source=stage)
+                self.assertEqual(report["added"], [name + "@3.0.0"])
+                self.assertEqual(http.calls.count(endpoint), 1)
+                http.calls.clear()
+                again, _ = self.build(http, source=saved)
+                self.assertFalse(again["added"])
+                self.assertNotIn(endpoint, http.calls)
+
+    def test_root_alias_listed_release_needs_no_lookup(self):
+        http, stage, endpoint, _, new = self.root_alias()
+        http.assets.append(new)
+        report, _ = self.build(http, source=stage)
+        self.assertEqual(report["added"], [NAME + "@3.0.0"])
+        self.assertNotIn(endpoint, http.calls)
+
+    def test_root_alias_pending_does_not_guess_unrelated_asset(self):
+        http, stage, endpoint, release, _ = self.root_alias()
+        release["assets"] = [asset("3.0.1", 78, name="com.riseon.legacy")[0]]
+        with self.assertRaisesRegex(index.IndexFailure, "ASSET_PENDING"):
+            self.build(http, source=stage)
+        self.assertEqual(http.calls.count(endpoint), 3)
+
+    def test_root_alias_rejects_ambiguous_exact_endpoint(self):
+        http, stage, _, release, _ = self.root_alias()
+        release["assets"].append(asset("3.0.0", 79, name="com.riseon.legacy")[0])
+        with self.assertRaisesRegex(index.IndexFailure, "E_COLLISION"):
+            self.build(http, source=stage)

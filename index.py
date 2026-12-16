@@ -272,14 +272,18 @@ def releases(http, repo, source, documents):
                       if folder == "." and tag.startswith("v")]
         candidates += [(name, tag[len(name)+1:]) for name, folder in source["packages"].items()
                        if folder != "." and tag.startswith(name + "/")]
-        if len(candidates) != 1:
+        if not candidates:
             continue
-        name, version = candidates[0]
+        # A root tag identifies the release version. Its archive identifies
+        # which of the repository's historical or current package IDs owns it.
+        version = candidates[0][1]
         try:
             semver.parse(version)
         except ValueError:
             continue
-        if f"{name}-{version}.tgz" in listed or version in documents.get(name, {}).get("versions", {}):
+        expected = {f"{name}-{version}.tgz" for name, _ in candidates}
+        if listed.intersection(expected) or any(
+                version in documents.get(name, {}).get("versions", {}) for name, _ in candidates):
             continue
         endpoint = f"https://api.github.com/repos/{repo}/releases/tags/" + urllib.parse.quote(tag, safe="")
         try:
@@ -291,7 +295,7 @@ def releases(http, repo, source, documents):
         if release.get("tag_name") != tag:
             raise IndexFailure("E_RESPONSE", "Release tag differs from requested tag")
         assets = list(release_assets(release))
-        if not release["draft"] and not any(a["name"] == f"{name}-{version}.tgz" for a in assets):
+        if not release["draft"] and not any(a["name"] in expected for a in assets):
             # A public release may become visible before its upload. Retry a bounded
             # number of times, then fail visibly so the next Index can retry it.
             for delay in (2, 4):
@@ -300,10 +304,12 @@ def releases(http, repo, source, documents):
                 if release.get("tag_name") != tag:
                     raise IndexFailure("E_RESPONSE", "Release tag differs from requested tag")
                 assets = list(release_assets(release))
-                if release["draft"] or any(a["name"] == f"{name}-{version}.tgz" for a in assets):
+                if release["draft"] or any(a["name"] in expected for a in assets):
                     break
             else:
                 raise IndexFailure("ASSET_PENDING", f"Published release {repo}/{tag} has no package asset", 8)
+        if len(candidates) > 1 and sum(a["name"] in expected for a in assets) > 1:
+            raise IndexFailure("E_COLLISION", f"Ambiguous root package release {repo}/{tag}", 3)
         yield from assets
 
 
