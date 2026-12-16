@@ -342,6 +342,12 @@
   "name": "com.riseon.serializables",
   "version": "3.0.2"
  },
+ "com.riseon.serialization": {
+  "date": "2026-12-16T15:59:10+00:00",
+  "description": "Odin drawers for serializable Unity object references, managed references, type identities, timestamps, and nullable inherited overrides.",
+  "name": "com.riseon.serialization",
+  "version": "4.0.0"
+ },
  "com.riseon.transitions": {
   "date": "2026-12-12T02:27:27+00:00",
   "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
