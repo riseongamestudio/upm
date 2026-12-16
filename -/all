@@ -216,6 +216,12 @@
   "name": "com.riseon.core.pause",
   "version": "2.0.0"
  },
+ "com.riseon.core.platformkit": {
+  "date": "2026-12-16T15:13:36+00:00",
+  "description": "Platform-faithful UI stand-ins and system feedback for RiseOn packs.",
+  "name": "com.riseon.core.platformkit",
+  "version": "2.0.0"
+ },
  "com.riseon.core.ui": {
   "date": "2026-12-16T15:07:59+00:00",
   "description": "UGUI utilities: safe-area content containers, layout helpers, raycast blockers and Image color utilities.",
