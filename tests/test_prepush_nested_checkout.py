@@ -27,7 +27,8 @@ class NestedCheckoutTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='checkout-boundary-')
         self.addCleanup(self.temp.cleanup)
-        self.root = Path(self.temp.name)
+        # macOS temporary paths can enter through /var and resolve under /private/var.
+        self.root = Path(self.temp.name).resolve(strict=True)
         self.old_cwd = Path.cwd()
         os.chdir(self.root)
         self.addCleanup(os.chdir, self.old_cwd)
