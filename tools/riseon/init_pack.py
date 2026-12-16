@@ -79,9 +79,20 @@ def build(args):
     manifest = config.json_object(output[path])
     manifest.update(name=args.package, version=args.version, description=args.description,
                     displayName=args.display_name or args.namespace.replace(".", " "))
-    # New manifests carry domain keywords so repository metadata can be derived
-    # deterministically after init and on every release.
-    manifest.setdefault("keywords", [args.namespace.removeprefix("RiseOn.").lower()])
+    # Drop skeleton labels; preserve usable keywords owned by the pinned source.
+    placeholders = {"template", "packagename"}
+    reserved = {"unity", "upm", "openupm", "package"}
+    keywords = [key for key in manifest.get("keywords", [])
+                if isinstance(key, str) and re.fullmatch(r"[a-z0-9][a-z0-9-]*", key)
+                and key not in placeholders]
+    if not any(key not in reserved for key in keywords):
+        domain = re.sub(r"[^a-z0-9]+", "-", args.namespace.removeprefix("RiseOn.").lower()).strip("-")
+        if not domain or domain in reserved | placeholders:
+            domain = re.sub(r"[^a-z0-9]+", "-", args.package.removeprefix("com.riseon.")).strip("-")
+        if domain in reserved | placeholders:
+            domain = "riseon-" + domain
+        keywords.append(domain)
+    manifest["keywords"] = keywords
     manifest["documentationUrl"], manifest["repository"] = urls(args.repo, args.package, args.version, args.path)
     output[path] = replace_text(output[path], json.dumps(manifest, ensure_ascii=False, indent=2))
     path = prefix + "README.md"
@@ -196,16 +207,7 @@ def initialize(args):
         return dict(state, state="DRY_RUN")
     if not changes:
         result = dict(state, state="ALREADY_INITIALIZED")
-        if getattr(args, "apply", False):
-            try:
-                from . import repo_meta
-                repository = args.repo.split("/", 1)[1]
-                expected_meta = repo_meta.expected(repository, root)
-                repo_meta._set(repository, expected_meta)
-                result["repoMeta"] = expected_meta
-            except Exception as error:
-                raise ReleaseError("E_INIT_REPO_META", "Repository is initialized but GitHub metadata apply failed: " + str(error), 3)
-        return result
+        return _finish(args, root, result)
     journal = root / ".riseon-state/init.json"
     if not file_identity(journal, root).is_relative_to(file_identity(root, root)) or journal.parent.is_symlink() or journal.is_symlink():
         raise ReleaseError("E_INIT_PATH", "Transaction journal must stay within destination root")
@@ -240,11 +242,21 @@ def initialize(args):
         atomic(journal, dump(state))
         raise
     result = {k: v for k, v in state.items() if k != "before"}
+    return _finish(args, root, result)
+
+
+def _finish(args, root, result):
     if getattr(args, "apply", False):
         try:
             from . import repo_meta
-            expected = repo_meta.expected(args.repo.split("/", 1)[1], root)
-            repo_meta._set(args.repo.split("/", 1)[1], expected)
+            owner, repository = args.repo.split("/", 1)
+            if owner.casefold() != repo_meta.OWNER.casefold():
+                raise ValueError("Metadata sync only supports the RiseOn organization")
+            info = json.loads(repo_meta._run("gh", "api", f"repos/{args.repo}"))
+            if info.get("full_name", "").casefold() != args.repo.casefold() or info.get("is_template") is not False:
+                raise ValueError("Package initialization requires a verified non-template repository")
+            expected = repo_meta.expected(repository, root, is_template=False)
+            repo_meta._set(repository, expected)
             result["repoMeta"] = expected
         except Exception as error:
             raise ReleaseError("E_INIT_REPO_META", "Repository files were initialized but GitHub metadata apply failed: " + str(error), 3)

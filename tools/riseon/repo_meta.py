@@ -48,7 +48,7 @@ def _gh_json(repo, path=None, ref=None):
 
 def _repo_list():
     return json.loads(_run("gh", "repo", "list", OWNER, "--limit", "1000",
-                           "--json", "name,isPrivate,isArchived,defaultBranchRef,description,repositoryTopics,homepageUrl"))
+                           "--json", "name,isPrivate,isArchived,isTemplate,defaultBranchRef,description,repositoryTopics,homepageUrl"))
 
 
 def _manifest_path(configured, repo):
@@ -182,10 +182,18 @@ def _openupm(name):
         raise RuntimeError(f"OpenUPM lookup failed: {type(error).__name__}: {error}") from error
 
 
-def expected(repo, local_root=None, openupm_registered=None, ref=None):
+def _template_topics(topics, is_template):
+    return [topic for topic in topics if not is_template or topic not in {"package", "project"}]
+
+
+def expected(repo, local_root=None, openupm_registered=None, ref=None, *, is_template=False):
+    # Missing/null GitHub status is unknown, not evidence of a real repository.
+    if not isinstance(is_template, bool):
+        raise ValueError(f"{repo}: GitHub isTemplate must be a boolean")
     pack, entries = _local_manifest(repo, local_root, ref=ref)
     if pack and "topics" in pack and "packages" not in pack:
-        return {"description": pack["description"], "topics": pack["topics"], "homepage": pack["homepage"]}
+        return {"description": pack["description"], "topics": _template_topics(pack["topics"], is_template),
+                "homepage": pack["homepage"]}
     topics = ["unity", "upm", "package"] + _keywords(entries, repo)[:6]
     names = [x.get("name") for x in entries if x.get("name")]
     registered = [name for name in names if
@@ -197,7 +205,7 @@ def expected(repo, local_root=None, openupm_registered=None, ref=None):
         homepage = "https://openupm.com/packages/" + registered[0] + "/"
     description = _description(pack, entries, repo)
     return {"description": description,
-            "topics": list(dict.fromkeys(topics)), "homepage": homepage}
+            "topics": _template_topics(list(dict.fromkeys(topics)), is_template), "homepage": homepage}
 
 
 def _current(item):
@@ -237,7 +245,7 @@ def execute(args):
                     raise ValueError("--local requires --root and exactly one --repo")
                 local = args.root
             ref = ((item.get("defaultBranchRef") or {}).get("name") or "main")
-            meta = expected(item["name"], local, None, ref=ref)
+            meta = expected(item["name"], local, None, ref=ref, is_template=item.get("isTemplate"))
             actual = _current(item)
             drift = actual != {**meta, "topics": sorted(meta["topics"])}
             if args.mode == "apply" and drift:
