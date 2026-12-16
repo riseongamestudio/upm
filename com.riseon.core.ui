@@ -1,0 +1,43 @@
+{
+ "dist-tags": {
+  "latest": "3.0.0"
+ },
+ "name": "com.riseon.core.ui",
+ "time": {
+  "3.0.0": "2026-12-16T15:07:59+00:00",
+  "modified": "2026-12-16T15:07:59+00:00"
+ },
+ "versions": {
+  "3.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.core": "7.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "UGUI utilities: safe-area content containers, layout helpers, raycast blockers and Image color utilities.",
+   "displayName": "RiseOn Core UI",
+   "dist": {
+    "integrity": "sha512-43AmzORJGAUMUkMZruDDywAtCiU8HLJ+ordlK/yqSkyKWqqBCqzGwr+X88c+qYDWK7z1V+3i68qBgErH3K7dtw==",
+    "shasum": "1e0b0b58b3e65d1aa95f121e3267cd83481e1ac8",
+    "tarball": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.ui/3.0.0/com.riseon.core.ui-3.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Core/blob/com.riseon.core.ui/3.0.0/UI/README.md",
+   "keywords": [
+    "ui",
+    "layout",
+    "safe-area"
+   ],
+   "name": "com.riseon.core.ui",
+   "repository": {
+    "directory": "UI",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Core.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.0"
+  }
+ }
+}

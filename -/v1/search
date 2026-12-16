@@ -290,6 +290,14 @@
   },
   {
    "package": {
+    "date": "2026-12-16T15:07:59+00:00",
+    "description": "UGUI utilities: safe-area content containers, layout helpers, raycast blockers and Image color utilities.",
+    "name": "com.riseon.core.ui",
+    "version": "3.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-11T11:01:41+00:00",
     "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
     "name": "com.riseon.data",
@@ -505,5 +513,5 @@
    }
   }
  ],
- "total": 63
+ "total": 64
 }
