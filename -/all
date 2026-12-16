@@ -180,6 +180,12 @@
   "name": "com.riseon.auth",
   "version": "3.1.0"
  },
+ "com.riseon.bootstrap": {
+  "date": "2026-12-16T18:40:14+00:00",
+  "description": "Typed application boot steps, recovery, and loading progress for Unity.",
+  "name": "com.riseon.bootstrap",
+  "version": "5.0.0"
+ },
  "com.riseon.bootstrapper": {
   "date": "2026-12-12T13:50:55+00:00",
   "description": "Typed application boot steps, recovery, and loading progress for Unity",

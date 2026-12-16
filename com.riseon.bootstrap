@@ -1,0 +1,45 @@
+{
+ "dist-tags": {
+  "latest": "5.0.0"
+ },
+ "name": "com.riseon.bootstrap",
+ "time": {
+  "5.0.0": "2026-12-16T18:40:14+00:00",
+  "modified": "2026-12-16T18:40:14+00:00"
+ },
+ "versions": {
+  "5.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.core": "7.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Typed application boot steps, recovery, and loading progress for Unity.",
+   "displayName": "RiseOn Bootstrap",
+   "dist": {
+    "integrity": "sha512-8hbVonrgt9nKqtxIYgVI1qLm1KiQE1jNP+hwtxOqTvD7Mfbml1vNU5v8Kapj/gkkOJXJ16pM2rFLchUhF9jPmQ==",
+    "shasum": "d938901856136461a2e06666c37d1781d68d2b4b",
+    "tarball": "https://github.com/riseongamestudio/Bootstrap/releases/download/v5.0.0/com.riseon.bootstrap-5.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Bootstrap/blob/v5.0.0/README.md",
+   "keywords": [
+    "bootstrap",
+    "initialization",
+    "recovery"
+   ],
+   "name": "com.riseon.bootstrap",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Bootstrap.git"
+   },
+   "unity": "6000.3",
+   "version": "5.0.0"
+  }
+ }
+}
