@@ -266,6 +266,14 @@
   },
   {
    "package": {
+    "date": "2026-12-16T14:57:37+00:00",
+    "description": "LitMotion utilities: EaseExt, an ease or a hand-drawn curve, drawn on one row in the Inspector.",
+    "name": "com.riseon.core.litmotion",
+    "version": "3.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-16T14:39:30+00:00",
     "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check.",
     "name": "com.riseon.core.network",
@@ -489,5 +497,5 @@
    }
   }
  ],
- "total": 61
+ "total": 62
 }
