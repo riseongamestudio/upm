@@ -51,7 +51,7 @@ def load_sources(path=ROOT / "sources.json"):
     value = config.json_object(Path(path).read_bytes())
     if value.get("schemaVersion") != 1 or not isinstance(value.get("sources"), list) or not value["sources"]:
         raise IndexFailure("E_SOURCES", "Expected nonempty schemaVersion 1 sources", 3)
-    owners, repos = {}, set()
+    owners, repos, identities = {}, set(), set()
     for source in value["sources"]:
         if not isinstance(source, dict):
             raise IndexFailure("E_SOURCES", "Source must be an object", 3)
@@ -60,7 +60,20 @@ def load_sources(path=ROOT / "sources.json"):
                 or repo.lower() in repos or source.get("kind") not in ("riseon", "mirror")
                 or not isinstance(packs, dict) or not packs):
             raise IndexFailure("E_SOURCES", "Invalid or duplicate source repository", 3)
-        repos.add(repo.lower())
+        aliases = source.get("repositoryAliases")
+        identity = source.get("repositoryId")
+        if "repositoryAliases" in source or "repositoryId" in source:
+            if (type(identity) is not int or identity <= 0 or identity in identities
+                    or not isinstance(aliases, list) or not aliases
+                    or any(not isinstance(alias, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", alias)
+                           for alias in aliases)):
+                raise IndexFailure("E_SOURCES", "Repository renames require a unique positive ID and explicit aliases", 3)
+            identities.add(identity)
+        names = [repo, *(aliases or [])]
+        normalized = [name.lower() for name in names]
+        if len(set(normalized)) != len(normalized) or repos.intersection(normalized):
+            raise IndexFailure("E_OWNERSHIP", "Repository names and aliases must have one owner", 3)
+        repos.update(normalized)
         for name, folder in packs.items():
             if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name):
                 raise IndexFailure("E_SOURCES", "Invalid package ID", 3)
@@ -79,15 +92,59 @@ def load_sources(path=ROOT / "sources.json"):
     return value["sources"], owners, retired
 
 
+def resolve_source(source, http):
+    """Resolve an allowlisted rename by immutable GitHub ID, never by API redirect."""
+    result = dict(source)
+    result.pop("_verifiedRepositories", None)
+    if "repositoryId" not in source:
+        return result
+    identity = source["repositoryId"]
+    remote = http.object(f"https://api.github.com/repositories/{identity}", api=True)
+    names = [source["repository"], *source["repositoryAliases"]]
+    if (type(remote.get("id")) is not int or remote["id"] != identity
+            or remote.get("private") is not False or not isinstance(remote.get("full_name"), str)
+            or remote["full_name"].lower() not in {name.lower() for name in names}):
+        raise IndexFailure("E_OWNERSHIP", "Repository ID, public visibility or approved rename differs", 3)
+    # Every approved name must still identify this repository. Recheck even
+    # the current name: the ID and name endpoints can change between requests.
+    # Only the not-yet-used canonical destination may be absent before rename.
+    for name in names:
+        try:
+            named = http.object(f"https://api.github.com/repos/{name}", api=True,
+                                repository_id=identity)
+        except IndexFailure as error:
+            if (error.code == "HTTP_404" and name == source["repository"]
+                    and remote["full_name"].lower() in {a.lower() for a in source["repositoryAliases"]}):
+                continue
+            raise
+        if (type(named.get("id")) is not int or named["id"] != identity
+                or ("private" in named and named["private"] is not False)
+                or ("full_name" in named and (not isinstance(named["full_name"], str)
+                    or named["full_name"].lower() != remote["full_name"].lower()))):
+            raise IndexFailure("E_OWNERSHIP", "Approved repository name was reused", 3)
+    result["repository"] = remote["full_name"]
+    result["_verifiedRepositories"] = tuple(dict.fromkeys([remote["full_name"], *names]))
+    return result
+
+
+def served_repositories(source):
+    # Only resolve_source supplies aliases after a successful immutable-ID GET.
+    return source.get("_verifiedRepositories", (source["repository"],))
+
+
 class Http:
     """Bounded GET only; credentials are sent solely to api.github.com."""
     def __init__(self, opener=None, sleep=time.sleep):
         self.opener, self.sleep = opener or urllib.request.build_opener(NoApiRedirect()).open, sleep
 
-    def get(self, url, *, api=False, limit=config.MAX_ARCHIVE_BYTES):
+    def get(self, url, *, api=False, limit=config.MAX_ARCHIVE_BYTES, repository_id=None):
         parsed = urllib.parse.urlsplit(url)
         if parsed.scheme != "https" or parsed.username or parsed.password or parsed.fragment:
             raise IndexFailure("E_URL", "Expected credential-free HTTPS URL", 3)
+        if repository_id is not None and (not api or type(repository_id) is not int
+                or repository_id <= 0 or not re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", parsed.path)
+                or parsed.query):
+            raise IndexFailure("E_URL", "Repository identity probe requires an exact API name endpoint", 3)
         headers = {"User-Agent": "riseon-upm-index", "Accept": "application/vnd.github+json" if api else "*/*"}
         if api:
             if parsed.netloc != "api.github.com":
@@ -101,6 +158,8 @@ class Http:
                 request = urllib.request.Request(url, headers=headers)
                 if api:
                     request.add_header("X-GitHub-Api-Version", "2022-11-28")
+                if repository_id is not None:
+                    request._riseon_repository_id = repository_id
                 with self.opener(request, timeout=30) as response:
                     data = response.read(limit + 1)
                 if len(data) > limit:
@@ -114,6 +173,10 @@ class Http:
                     if expected != len(data):
                         raise IndexFailure("E_TRANSPORT", "Response body differs from Content-Length")
                 return data
+            except RepositoryNameRedirect as redirect:
+                # A permanent Location to the already-verified immutable ID is
+                # an identity witness. No redirected request is ever sent.
+                return encoded({"id": redirect.repository_id})
             except urllib.error.HTTPError as error:
                 if error.code in (429, 500, 502, 503, 504) and attempt < 2:
                     retry = error.headers.get("Retry-After") if error.headers else None
@@ -129,19 +192,29 @@ class Http:
                 raise IndexFailure("E_TRANSPORT", f"GET {parsed.hostname}: {type(error).__name__}") from error
         raise AssertionError("unreachable")
 
-    def object(self, url, *, api=False):
+    def object(self, url, *, api=False, repository_id=None):
         try:
-            return config.json_object(self.get(url, api=api, limit=config.MAX_FILE_BYTES))
+            return config.json_object(self.get(url, api=api, limit=config.MAX_FILE_BYTES,
+                                               repository_id=repository_id))
         except (ValueError, UnicodeError) as error:
             if isinstance(error, IndexFailure):
                 raise
             raise IndexFailure("E_RESPONSE", "Expected JSON object") from error
 
 
+class RepositoryNameRedirect(Exception):
+    def __init__(self, repository_id):
+        self.repository_id = repository_id
+
+
 class NoApiRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if req.has_header("Authorization"):
-            raise IndexFailure("E_REDIRECT", "Authenticated API redirect requires inspection")
+        identity = getattr(req, "_riseon_repository_id", None)
+        if (identity is not None and urllib.parse.urlsplit(req.full_url).netloc == "api.github.com"
+                and code == 301 and newurl == f"https://api.github.com/repositories/{identity}"):
+            raise RepositoryNameRedirect(identity)
+        if req.has_header("Authorization") or urllib.parse.urlsplit(req.full_url).netloc == "api.github.com":
+            raise IndexFailure("E_REDIRECT", "API redirect requires explicit identity inspection")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -234,12 +307,15 @@ def releases(http, repo, source, documents):
         yield from assets
 
 
-def asset_url(repo, asset):
+def asset_url(repo, asset, *, repositories=None):
     url = asset.get("browser_download_url")
     parsed = urllib.parse.urlsplit(url) if isinstance(url, str) else None
-    prefix = f"/{repo}/releases/download/"
-    if (not parsed or parsed.scheme != "https" or parsed.netloc != "github.com" or parsed.query
-            or parsed.fragment or not parsed.path.startswith(prefix) or parsed.username or parsed.password
+    prefixes = tuple(f"/{name}/releases/download/" for name in (repositories or (repo,)))
+    # A prefix is not an owner boundary if URL normalization can escape it.
+    decoded = urllib.parse.unquote(parsed.path) if parsed else ""
+    unsafe_segments = any(segment in (".", "..") for segment in decoded.split("/")) or "\\" in decoded
+    if (not parsed or unsafe_segments or parsed.scheme != "https" or parsed.netloc != "github.com" or parsed.query
+            or parsed.fragment or not parsed.path.startswith(prefixes) or parsed.username or parsed.password
             or urllib.parse.unquote(parsed.path.rsplit("/", 1)[-1]) != asset["name"]):
         raise IndexFailure("E_ASSET_URL", f"Invalid download URL for {repo}", 3)
     return url
@@ -336,10 +412,12 @@ def load_documents(files, owners):
             dist = manifest.get("dist")
             if not isinstance(dist, dict) or not all(isinstance(dist.get(k), str) for k in ("tarball", "integrity", "shasum")):
                 raise IndexFailure("E_SNAPSHOT", f"Invalid dist {path}@{version}", 3)
-            parsed = urllib.parse.urlsplit(dist["tarball"])
-            repo = owners[path]["repository"]
-            if parsed.scheme != "https" or parsed.netloc != "github.com" or not parsed.path.startswith(f"/{repo}/releases/download/"):
-                raise IndexFailure("E_OWNERSHIP", f"Served dist is outside owner of {path}", 3)
+            source = owners[path]
+            try:
+                asset_url(source["repository"], {"browser_download_url": dist["tarball"],
+                          "name": f"{path}-{version}.tgz"}, repositories=served_repositories(source))
+            except IndexFailure as error:
+                raise IndexFailure("E_OWNERSHIP", f"Served dist is outside owner of {path}", 3) from error
         docs[path] = doc
     return docs
 
@@ -353,6 +431,8 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     http = http or http_client()
     entries, owners, retired = load_sources(sources)
     files = snapshot_files(site)
+    entries = [resolve_source(source, http) for source in entries]
+    owners = {name: source for source in entries for name in source["packages"]}
     documents = load_documents(files, owners)
     if not documents and not bootstrap:
         raise IndexFailure("E_BOOTSTRAP", "Empty registry requires explicit --bootstrap", 3)

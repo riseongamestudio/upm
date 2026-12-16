@@ -34,7 +34,7 @@ class RepoMetaTests(unittest.TestCase):
             actual = repo_meta.expected("Example", self.root)
         lookup.assert_called_once_with("com.riseon.example")
         self.assertEqual(actual["description"], "The exact package description owned by the manifest.")
-        self.assertEqual(actual["topics"], ["unity", "upm", "openupm", "domain", "runtime"])
+        self.assertEqual(actual["topics"], ["unity", "upm", "openupm", "package", "domain", "runtime"])
         self.assertEqual(actual["homepage"], "https://openupm.com/packages/com.riseon.example/")
 
     def test_openupm_transport_error_is_not_treated_as_unregistered(self):
@@ -106,7 +106,7 @@ class RepoMetaTests(unittest.TestCase):
                         else:
                             actual = repo_meta.expected("Example", self.root if mode == "local" else None,
                                                         openupm_registered=False)
-                            self.assertEqual(actual["topics"], ["unity", "upm", "domain"])
+                            self.assertEqual(actual["topics"], ["unity", "upm", "package", "domain"])
                             if mode == "remote":
                                 self.assertEqual(remote.call_args.args[1], normalized)
 
@@ -145,7 +145,7 @@ class RepoMetaTests(unittest.TestCase):
             "keywords": ["openupm", "unity", "domain"],
         }), encoding="utf-8")
         actual = repo_meta.expected("Example", self.root, openupm_registered=False)
-        self.assertEqual(actual["topics"], ["unity", "upm", "domain"])
+        self.assertEqual(actual["topics"], ["unity", "upm", "package", "domain"])
         self.assertEqual(actual["homepage"], "")
 
     def test_registered_openupm_projection_is_authoritative(self):
@@ -155,7 +155,7 @@ class RepoMetaTests(unittest.TestCase):
             "keywords": ["openupm", "domain"],
         }), encoding="utf-8")
         actual = repo_meta.expected("Example", self.root, openupm_registered=True)
-        self.assertEqual(actual["topics"], ["unity", "upm", "openupm", "domain"])
+        self.assertEqual(actual["topics"], ["unity", "upm", "openupm", "package", "domain"])
         self.assertEqual(actual["homepage"], "https://openupm.com/packages/com.riseon.example/")
 
     def test_mixed_monorepo_links_only_to_a_confirmed_package_and_checks_every_lookup(self):

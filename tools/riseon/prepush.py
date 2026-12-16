@@ -39,8 +39,21 @@ def pinned_files(repository, sha, local=TOOLING):
     return public_files({"commit": sha})
 
 
+def supporting_checkout_path(value):
+    """A portable workspace-relative path, without aliases or reserved roots."""
+    if not isinstance(value, str):
+        return False
+    parts = value.split("/")
+    reserved = {".git", ".upm", "con", "prn", "aux", "nul"}
+    reserved.update("com" + str(n) for n in range(1, 10))
+    reserved.update("lpt" + str(n) for n in range(1, 10))
+    return all(re.fullmatch(r"[.]?[A-Za-z0-9_-]+", part) and part.casefold() not in reserved
+               for part in parts)
+
+
 def commands_for(workflow, job, context, *, native=True):
     commands = []
+    supporting_paths = []
     defaults = dict(workflow.get("defaults", {}).get("run", {}), **job.get("defaults", {}).get("run", {}))
     env = dict(workflow.get("env", {}), **job.get("env", {}))
     for step in job.get("steps", []):
@@ -74,17 +87,44 @@ def commands_for(workflow, job, context, *, native=True):
                         and re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", options["repository"])
                         and re.fullmatch(r"[0-9a-f]{40}", str(options.get("ref", "")))
                         and options.get("persist-credentials") in (False, "false")
-                        and re.fullmatch(r"[.]?[A-Za-z0-9_-]+", str(options.get("path", "")))
-                        and options["path"] not in (".git", ".upm")
+                        and supporting_checkout_path(options.get("path", ""))
                         and not set(options) - {"repository", "ref", "path", "sparse-checkout", "persist-credentials"}):
                     # Fetch a public immutable supporting checkout. A full clone
                     # includes sparse inputs without excluding validation bytes.
                     repo, ref, path = options["repository"], options["ref"], options["path"]
-                    source = ("import os, subprocess\n"
+                    folded = path.casefold().split("/")
+                    if any(folded[:len(previous)] == previous or previous[:len(folded)] == folded
+                           for previous in supporting_paths):
+                        raise workflows.WorkflowError("Supporting checkout paths overlap")
+                    supporting_paths.append(folded)
+                    source = ("import os, stat, subprocess\n"
                               "git_env = dict(os.environ, GIT_TERMINAL_PROMPT='0', GCM_INTERACTIVE='Never', GIT_ASKPASS='')\n"
                               "for git_key in list(git_env):\n"
                               "    if git_key == 'GIT_CONFIG_COUNT' or git_key.startswith('GIT_CONFIG_KEY_') or git_key.startswith('GIT_CONFIG_VALUE_'):\n"
                               "        git_env.pop(git_key, None)\n"
+                              # Check every existing component without following links,
+                              # including Windows junctions and other reparse points.
+                              # The worker owns this isolated workspace; no existing
+                              # destination (even an empty directory) may be reused.
+                              f"checkout_parts = {path!r}.split('/')\n"
+                              "checkout_parent = os.path.realpath(os.getcwd())\n"
+                              "for checkout_index, checkout_part in enumerate(checkout_parts):\n"
+                              "    checkout_target = os.path.join(checkout_parent, checkout_part)\n"
+                              "    try:\n"
+                              "        checkout_info = os.lstat(checkout_target)\n"
+                              "    except FileNotFoundError:\n"
+                              "        if checkout_index == len(checkout_parts) - 1:\n"
+                              "            break\n"
+                              "        os.mkdir(checkout_target)\n"
+                              "        checkout_info = os.lstat(checkout_target)\n"
+                              "    if (stat.S_ISLNK(checkout_info.st_mode) or\n"
+                              "            getattr(checkout_info, 'st_file_attributes', 0) & getattr(stat, 'FILE_ATTRIBUTE_REPARSE_POINT', 0x400)):\n"
+                              "        raise ValueError('Supporting checkout path uses a link or reparse point')\n"
+                              "    if checkout_index == len(checkout_parts) - 1:\n"
+                              "        raise ValueError('Supporting checkout destination already exists')\n"
+                              "    if not stat.S_ISDIR(checkout_info.st_mode):\n"
+                              "        raise ValueError('Supporting checkout parent is not a directory')\n"
+                              "    checkout_parent = checkout_target\n"
                               f"subprocess.run(['git', 'clone', '--no-checkout', 'git@github-riseon:{repo}.git', {path!r}], check=True, env=git_env)\n"
                               f"subprocess.run(['git', '-C', {path!r}, 'checkout', '--detach', {ref!r}], check=True, env=git_env)\n"
                               f"assert subprocess.check_output(['git', '-C', {path!r}, 'rev-parse', 'HEAD'], text=True, env=git_env).strip() == {ref!r}\n")

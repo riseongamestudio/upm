@@ -208,3 +208,6 @@ def test_coverage(operations, rows, packages, *, validation=None):
         validation.update(executedAssemblies=sorted(executed), excludedExplicitCases=report,
                           passed=sum(row["passed"] for op, row in zip(operations, rows) if op["kind"] in {"editmode", "playmode"}))
     return executed
+
+# Helper API, not a pytest test function; callers invoke it directly.
+test_coverage.__test__ = False

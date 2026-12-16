@@ -208,7 +208,7 @@
       }
     },
     {
-      "repository": "riseongamestudio/Utils",
+      "repository": "riseongamestudio/Core",
       "kind": "riseon",
       "packages": {
         "com.riseon.utils": "Core",
@@ -216,8 +216,19 @@
         "com.riseon.utils.network": "Network",
         "com.riseon.utils.renderers": "Renderers",
         "com.riseon.utils.ui": "UI",
-        "com.riseon.utils.pause": "Pause"
-      }
+        "com.riseon.utils.pause": "Pause",
+        "com.riseon.core": "Core",
+        "com.riseon.core.litmotion": "LitMotion",
+        "com.riseon.core.network": "Network",
+        "com.riseon.core.pause": "Pause",
+        "com.riseon.core.platformkit": "PlatformKit",
+        "com.riseon.core.renderer": "Renderer",
+        "com.riseon.core.ui": "UI"
+      },
+      "repositoryId": 1380851246,
+      "repositoryAliases": [
+        "riseongamestudio/Utils"
+      ]
     },
     {
       "repository": "riseongamestudio/Vibration",

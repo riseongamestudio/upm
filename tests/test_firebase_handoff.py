@@ -27,7 +27,23 @@ def firebase_asset(module, version, identity, data=None):
 
 
 class HandoffHttp(FakeHttp):
+    def __init__(self, assets=(), release_flags=None):
+        super().__init__(assets, release_flags)
+        # The real allowlist now includes the Core/Utils repository rename.
+        # Replay the immutable-ID and both exact-name witnesses; do not bypass
+        # resolve_source or accept arbitrary identity/name endpoints.
+        witness = {"id": 1380851246, "private": False,
+                   "full_name": "riseongamestudio/Core"}
+        self.identities = {}
+        for endpoint in ("repositories/1380851246",
+                         "repos/riseongamestudio/Core",
+                         "repos/riseongamestudio/Utils"):
+            self.identities["https://api.github.com/" + endpoint] = dict(witness)
+
     def get(self, url, **kwargs):
+        if url in self.identities:
+            self.calls.append(url)
+            return index.encoded(self.identities[url])
         if url.startswith("https://api.github.com/repos/") and "/releases?" in url:
             self.calls.append(url)
             assets = [a for a in self.assets if url.startswith(
@@ -69,6 +85,11 @@ class FirebaseHandoffTests(unittest.TestCase):
         self.assertEqual(report["state"], "COMPLETE")
         self.assertEqual(report["exitCode"], 0)
         self.assertFalse(report["issues"])
+        self.assertEqual(http.calls[:3], [
+            "https://api.github.com/repositories/1380851246",
+            "https://api.github.com/repos/riseongamestudio/Core",
+            "https://api.github.com/repos/riseongamestudio/Utils",
+        ])
         expected = {"com.riseon.consent@1.0.0"} | {"com.google.firebase." + module + "@" + version for module, version in HISTORICAL}
         self.assertEqual(set(report["added"]), expected)
         for item, data in values:
@@ -110,3 +131,19 @@ class FirebaseHandoffTests(unittest.TestCase):
         item, data = values[0]
         misplaced = dict(item, browser_download_url=item["browser_download_url"].replace(REPOSITORY, "riseongamestudio/AppsFlyerMirror"))
         self.assert_hard_stop(HandoffHttp([(misplaced, data)] + values[1:]), "E_OWNERSHIP")
+
+    def test_unrelated_allowlist_identity_mismatch_stops_before_download_or_staging(self):
+        http = HandoffHttp(self.historical_assets())
+        http.identities["https://api.github.com/repositories/1380851246"]["id"] = 999999
+        self.assert_hard_stop(http, "E_OWNERSHIP")
+        self.assertEqual(http.calls, ["https://api.github.com/repositories/1380851246"])
+
+    def test_unrelated_allowlist_alias_reuse_stops_before_download_or_staging(self):
+        http = HandoffHttp(self.historical_assets())
+        http.identities["https://api.github.com/repos/riseongamestudio/Utils"]["id"] = 999999
+        self.assert_hard_stop(http, "E_OWNERSHIP")
+        self.assertEqual(http.calls, [
+            "https://api.github.com/repositories/1380851246",
+            "https://api.github.com/repos/riseongamestudio/Core",
+            "https://api.github.com/repos/riseongamestudio/Utils",
+        ])

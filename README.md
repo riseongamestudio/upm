@@ -26,7 +26,7 @@ RiseOn's static Unity Package Manager registry. This repository builds the index
 | [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 15 candidate `com.google.firebase.*` modules, including Dynamic Links and historical Instance ID; only downloadable Google versions are mirrored | One Release per Firebase version |
 | [AppsFlyerMirror](https://github.com/riseongamestudio/AppsFlyerMirror) | `appsflyer-unity-plugin` | One Release per version |
 
-Operators run Actions > Index > Run workflow or wait for the five-minute schedule; GitHub may delay scheduled runs. Release and mirror workflows request Index after publishing only when the repository has `UPM_INDEX_TOKEN`; without the secret the publisher records `INDEX_NOT_REQUESTED`. A Release created outside those workflows requires a manual Index run or the schedule. The registry maintainer approves owners and packages in [sources.json](sources.json); Index accepts only approved sources.
+Operators run Actions > Index > Run workflow or wait for the five-minute schedule; GitHub may delay scheduled runs. Release and mirror workflows request Index after publishing only when the repository has `UPM_INDEX_TOKEN`; without the secret the publisher records `INDEX_NOT_REQUESTED`. A Release created outside those workflows requires a manual Index run or the schedule. The registry maintainer approves owners and packages in [sources.json](sources.json); Index accepts only approved sources. Repository renames use reviewed [immutable-ID mappings](docs/repository-renames.md), preserving historical package metadata and archive URLs.
 
 ## Package lifecycle
 
@@ -108,4 +108,4 @@ python <clone-upm>/tools/riseon/cli.py repo-meta --check --repo <RepoName>
 python <clone-upm>/tools/riseon/cli.py repo-meta --apply --repo <RepoName>
 ```
 
-Topics always include `unity` and `upm`; `openupm` and its homepage appear only after an OpenUPM lookup confirms registration. All reader-facing README, CHANGELOG, and CONTRIBUTING text is English. Every RiseOn package requires Odin Inspector; install the licensed SDK before opening Unity.
+Manifest topics always include `unity`, `upm`, and `package`; `openupm` and its homepage appear only after an OpenUPM lookup confirms registration. All reader-facing README, CHANGELOG, and CONTRIBUTING text is English. Every RiseOn package requires Odin Inspector; install the licensed SDK before opening Unity.

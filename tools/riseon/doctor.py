@@ -174,6 +174,9 @@ def diagnose(name, version, *, sources=registry_index.ROOT / "sources.json", sit
                 return dict(result, state="E_SERVED_SOURCE_MISSING", missingSource=state, exitCode=3)
         return dict(result, state=state)
 
+    source = registry_index.resolve_source(source, http)
+    repo = source["repository"]
+    result["repository"] = repo
     commit = remote_tag(http, repo, tag)
     if commit is None:
         return pending("TAG_NOT_FOUND")
@@ -220,8 +223,19 @@ def diagnose(name, version, *, sources=registry_index.ROOT / "sources.json", sit
     if not isinstance(served, dict) or {k:v for k,v in served.items() if k != "dist"} != manifest:
         raise registry_index.IndexFailure("E_SERVED_METADATA", "Packument differs from asset manifest", 3)
     dist = served.get("dist")
-    if not isinstance(dist, dict) or dist.get("tarball") != digest["url"]:
-        raise registry_index.IndexFailure("E_SERVED_URL", "Served tarball URL differs from release asset", 3)
+    if not isinstance(dist, dict):
+        raise registry_index.IndexFailure("E_SERVED_URL", "Served distribution is missing", 3)
+    if dist.get("tarball") != digest["url"]:
+        # A renamed repo's API returns the current URL; the immutable packument
+        # keeps its original URL. Accept that historical owner only after ID
+        # verification, then independently verify the exact old public bytes.
+        try:
+            registry_index.asset_url(repo, {"browser_download_url": dist.get("tarball"),
+                "name": asset["name"]}, repositories=registry_index.served_repositories(source))
+        except registry_index.IndexFailure as error:
+            raise registry_index.IndexFailure("E_SERVED_URL", "Served tarball URL differs from release owner", 3) from error
+        if "_verifiedRepositories" not in source:
+            raise registry_index.IndexFailure("E_SERVED_URL", "Served tarball URL differs from release asset", 3)
     # Fetch the exact public dist URL separately from API/release metadata.
     public = registry_index.hashes(http.get(dist["tarball"]))
     if any(dist.get(k) != public[k] for k in ("shasum", "integrity")) or public["sha256"] != digest["sha256"]:

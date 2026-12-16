@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 OWNER = "riseongamestudio"
 EXCLUDED = {"FishSort-Tools", "Planka", "Cockdex", "riseon-store-cli"}
 _OPENUPM_INDEX = None
-_RESERVED_TOPICS = frozenset({"unity", "upm", "openupm"})
+_RESERVED_TOPICS = frozenset({"unity", "upm", "openupm", "package"})
 _ABSENT = object()
 
 
@@ -149,6 +149,10 @@ def _repo_meta(value, repo):
         raise ValueError(f"{repo}: openupm requires a package manifest and verified registration")
     if not isinstance(homepage, str):
         raise ValueError(f"{repo}: repo-meta.json homepage must be a string")
+    # A mirror declaration explicitly identifies a package producer even when it
+    # has no package.json. A generic template, registry, or tool does not.
+    if "mirror" in topics and "package" not in topics:
+        topics = [*topics, "package"]
     return {"description": description.strip(), "topics": list(dict.fromkeys(topics)), "homepage": homepage}
 
 
@@ -182,7 +186,7 @@ def expected(repo, local_root=None, openupm_registered=None, ref=None):
     pack, entries = _local_manifest(repo, local_root, ref=ref)
     if pack and "topics" in pack and "packages" not in pack:
         return {"description": pack["description"], "topics": pack["topics"], "homepage": pack["homepage"]}
-    topics = ["unity", "upm"] + _keywords(entries, repo)[:6]
+    topics = ["unity", "upm", "package"] + _keywords(entries, repo)[:6]
     names = [x.get("name") for x in entries if x.get("name")]
     registered = [name for name in names if
                   (_openupm(name) if openupm_registered is None else openupm_registered)]
