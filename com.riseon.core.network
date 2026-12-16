@@ -1,0 +1,41 @@
+{
+ "dist-tags": {
+  "latest": "4.0.0"
+ },
+ "name": "com.riseon.core.network",
+ "time": {
+  "4.0.0": "2026-12-16T14:39:30+00:00",
+  "modified": "2026-12-16T14:39:30+00:00"
+ },
+ "versions": {
+  "4.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.unity.modules.unitywebrequest": "1.0.0"
+   },
+   "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check.",
+   "displayName": "RiseOn Core Network",
+   "dist": {
+    "integrity": "sha512-JtsobluDMidR/qry8rgYG3aaXr7LCrNZVrnJBEJCihiUs8lDdUBRjK7EtS9Vo0IoP+72GDQzyHCj2c4dVOFqNA==",
+    "shasum": "aa50e05015df7cafb3a3ac85093603f0e0efc772",
+    "tarball": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.network/4.0.0/com.riseon.core.network-4.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Core/blob/com.riseon.core.network/4.0.0/Network/README.md",
+   "keywords": [
+    "networking",
+    "connectivity",
+    "network-time"
+   ],
+   "name": "com.riseon.core.network",
+   "repository": {
+    "directory": "Network",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Core.git"
+   },
+   "unity": "6000.3",
+   "version": "4.0.0"
+  }
+ }
+}

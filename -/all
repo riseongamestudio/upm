@@ -198,6 +198,12 @@
   "name": "com.riseon.core",
   "version": "7.0.0"
  },
+ "com.riseon.core.network": {
+  "date": "2026-12-16T14:39:30+00:00",
+  "description": "Network utilities: current time from NTP with an HTTP Date fallback, and a real internet connectivity check.",
+  "name": "com.riseon.core.network",
+  "version": "4.0.0"
+ },
  "com.riseon.data": {
   "date": "2026-12-11T11:01:41+00:00",
   "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",

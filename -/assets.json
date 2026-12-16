@@ -9735,6 +9735,14 @@
   "size": 62961,
   "url": "https://github.com/riseongamestudio/Consent/releases/download/v6.0.1/com.riseon.consent-6.0.1.tgz"
  },
+ "com.riseon.core.network@4.0.0": {
+  "assetId": 890896305,
+  "integrity": "sha512-JtsobluDMidR/qry8rgYG3aaXr7LCrNZVrnJBEJCihiUs8lDdUBRjK7EtS9Vo0IoP+72GDQzyHCj2c4dVOFqNA==",
+  "sha256": "decc6ea20c7f7c60e6ce964af474563b94e083b2aa1d0374e03958550c3c254a",
+  "shasum": "aa50e05015df7cafb3a3ac85093603f0e0efc772",
+  "size": 13129,
+  "url": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.network/4.0.0/com.riseon.core.network-4.0.0.tgz"
+ },
  "com.riseon.core@7.0.0": {
   "assetId": 890841245,
   "integrity": "sha512-SHI47Dt1wmpK7p+ZvlIlJ9zAeuG84LcWDAbW/wtx5zeqVmdf/Fb1mkKUfRgYhLkKCnICIiyD7/PXyshZQEFx/w==",
