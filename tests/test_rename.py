@@ -180,6 +180,14 @@ class RenameTests(unittest.TestCase):
         self.assertEqual(after['Runtime/NotificationCloudSdk.cs.meta'], b'guid: abc\n')
         self.assertTrue(after['CHANGELOG.md'].endswith(b'## [1.0.0]\nOld name\n'))
 
+    def test_text_effect_keeps_the_exact_public_name(self):
+        package = 'com.riseon.texteffect'
+        self.assertEqual(migration.namespace_name(package), 'RiseOn.TextEffect')
+        self.assertEqual(migration.sdk_name(package), 'TextEffectSdk')
+        self.assertNotIn('E_NAMESPACE', codes(good(name=package, namespace='RiseOn.TextEffect')))
+        self.assertIn('E_NAMESPACE', codes(good(name=package, namespace='RiseOn.Texteffect')))
+        self.assertEqual(migration.namespace_name('com.riseon.texteffects'), 'RiseOn.Texteffects')
+
     def test_namespace_and_retired_package_lint(self):
         self.assertIn('E_NAMESPACE', codes(good(name='com.riseon.other', namespace='RiseOn.Wrong')))
         self.assertNotIn('E_NAMESPACE', codes(good(name='com.riseon.analytics.appsflyer', namespace='RiseOn.Analytics.AppsFlyer')))
