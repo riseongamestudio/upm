@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "1.0.0"
+  "latest": "2.0.0"
  },
  "name": "com.riseon.paint",
  "time": {
   "1.0.0": "2026-12-11T18:19:54+00:00",
-  "modified": "2026-12-11T18:19:54+00:00"
+  "2.0.0": "2026-12-16T17:50:38+00:00",
+  "modified": "2026-12-16T17:50:38+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -37,6 +38,41 @@
    },
    "unity": "6000.3",
    "version": "1.0.0"
+  },
+  "2.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "7.0.0",
+    "com.riseon.serialization": "4.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.tilemap": "1.0.0",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.render-pipelines.universal": "17.3.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Runtime painting on sprites, UI images and static meshes, with a Wipe preset.",
+   "displayName": "RiseOn Paint",
+   "dist": {
+    "integrity": "sha512-OtZ0xsXUJCZywjsYHr0nZHlPwxCPOw/eVeRxZdO1QPRZCgAyQ2hF1rQUA1UBqyIAfAzNB77dZg8rXy4biGQglQ==",
+    "shasum": "af10f4c5ce20b844d28c6be0b5903f85f7eda62d",
+    "tarball": "https://github.com/riseongamestudio/Paint/releases/download/v2.0.0/com.riseon.paint-2.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Paint/blob/v2.0.0/README.md",
+   "keywords": [
+    "painting",
+    "sprites",
+    "textures"
+   ],
+   "name": "com.riseon.paint",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Paint.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.0"
   }
  }
 }
