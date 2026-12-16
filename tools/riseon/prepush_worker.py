@@ -13,6 +13,15 @@ import time
 import zipfile
 
 
+def bind_runner_paths(text, context):
+    """Bind only the host paths deliberately deferred by inventory."""
+    for key in ("runner.temp", "github.workspace"):
+        text = text.replace("${{ " + key + " }}", str(context[key]))
+    if "${{" in text:
+        raise ValueError("Unresolved worker expression")
+    return text
+
+
 def licensed_windows_profile(job, system, environment):
     """Self-hosted Unity needs the account's existing licensing cache."""
     labels = job.get("runner", [])
@@ -134,11 +143,7 @@ def execute(payload, settings, progress=lambda phase, **values: None):
             context = dict(job["context"], **{"runner.temp": str(job_base / "runner"), "github.workspace": str(root)})
             (job_base / "runner").mkdir(exist_ok=True)
             def expand(text):
-                for key, value in context.items():
-                    text = text.replace("${{ " + key + " }}", str(value))
-                if "${{" in text:
-                    raise ValueError("Unresolved worker expression")
-                return text
+                return bind_runner_paths(text, context)
             env["GITHUB_SHA"] = plan["sha"]
             env["GITHUB_REPOSITORY"] = plan["repository"]
             env["GITHUB_REF_NAME"] = job["refName"]

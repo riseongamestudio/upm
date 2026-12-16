@@ -140,12 +140,24 @@ def commands_for(workflow, job, context, *, native=True):
             continue
         if "run" not in step or not isinstance(step["run"], str):
             raise workflows.WorkflowError("Every job step requires a local command or recognized action")
-        run = step["run"]
+        deferred = dict(context, **{"runner.temp": "${{ runner.temp }}", "github.workspace": "${{ github.workspace }}"})
+        run = workflows.expand(step["run"], deferred)
+        # Actions input values are data, not recursively evaluated expressions.
+        # Only these host-owned paths may remain for the worker to bind later.
+        if native and "${{" in run.replace("${{ runner.temp }}", "").replace("${{ github.workspace }}", ""):
+            raise workflows.WorkflowError("Nested Actions expressions have no local equivalent")
         # The publisher's checked dry-run is its local validation contract. It
         # validates immutable Git and archive bytes without release/API writes.
-        if native and run == 'python .upm/pack_release.py "$GITHUB_REF_NAME" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"':
+        if native and run == 'python .upm/pack_release.py "$GITHUB_REF_NAME" --plan-receipt "$RUNNER_TEMP/release-plan.json" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"':
+            run = 'python .upm/pack_release.py "$GITHUB_REF_NAME" --plan-receipt "$RUNNER_TEMP/release-plan.json" --dry-run'
+        elif native and run == 'python .upm/pack_release.py "$GITHUB_REF_NAME" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"':
             run = 'python .upm/pack_release.py "$GITHUB_REF_NAME" --dry-run'
-        elif native and re.search(r"\b(?:git\s+push|gh\s+(?:release|workflow)|--request-index)\b", run):
+        elif native and re.search(r"(?:^|[;&|\n])\s*python(?:3(?:[.]\d+)?)?\s+[^\n]*pack_release[.]py\b", run) and run not in (
+                'python .upm/pack_release.py "$GITHUB_REF_NAME" --create-plan --receipt "$RUNNER_TEMP/release-plan.json"',
+                'python .upm/pack_release.py "$GITHUB_REF_NAME" --plan-receipt "$RUNNER_TEMP/release-plan.json" --dry-run',
+                'python .upm/pack_release.py "$GITHUB_REF_NAME" --dry-run'):
+            raise workflows.WorkflowError("Publishing step requires a read-only local equivalent")
+        elif native and re.search(r"\b(?:git\s+push|gh\s+(?:release|workflow))\b|(?<![\w-])--request-index\b", run):
             raise workflows.WorkflowError("Publishing step requires a read-only local equivalent")
         step_env = dict(env, **step.get("env", {}))
         # Local validation never injects GitHub credentials into commands.
@@ -155,7 +167,7 @@ def commands_for(workflow, job, context, *, native=True):
             raise workflows.WorkflowError("No local equivalent for shell: " + shell)
         # runner paths are bound on the actual host, all other expressions now.
         deferred = dict(context, **{"runner.temp": "${{ runner.temp }}", "github.workspace": "${{ github.workspace }}"})
-        commands.append({"run": workflows.expand(run, deferred), "shell": shell,
+        commands.append({"run": run, "shell": shell,
                          "cwd": workflows.expand(step.get("working-directory", defaults.get("working-directory", ".")), deferred),
                          "env": workflows.expand(step_env, deferred)})
     if native and not any("run" in step for step in job.get("steps", [])):

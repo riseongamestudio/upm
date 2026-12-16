@@ -50,6 +50,35 @@ class ToolingUpdateTests(unittest.TestCase):
             self.assertIn(args.tooling_sha.encode(), (root / "CONTRIBUTING.md").read_bytes())
             self.assertNotIn(("c" * 40).encode(), (root / "CONTRIBUTING.md").read_bytes())
 
+    def test_documented_old_pin_literal_preserves_unrelated_revisions_and_format(self):
+        for bom in (b"", b"\xef\xbb\xbf"):
+            for eol in ("\n", "\r\n"):
+                for final in (False, True):
+                    with self.subTest(bom=bool(bom), eol=repr(eol), final=final), tempfile.TemporaryDirectory() as temp:
+                        root = Path(temp)
+                        args, files = self.fixture(root)
+                        old, other = "b" * 40, "d" * 40
+                        text = eol.join([
+                            "The launcher, lint workflow and release workflow are pinned to `" + old + "`.",
+                            "Historical pin `" + old + "` and raw " + old + " remain documented.",
+                            "Unrelated revision pinned to `" + other + "` and `" + other + "`.",
+                            "Longer literal pinned to `" + old + "0`.",
+                            "https://github.com/riseongamestudio/upm/blob/" + "c" * 40 + "/docs/sandbox.md",
+                        ]) + (eol if final else "")
+                        before = bom + text.encode()
+                        (root / "CONTRIBUTING.md").write_bytes(before)
+                        expected = bom + text.replace("pinned to `" + old + "`", "pinned to `" + args.tooling_sha + "`").replace("/" + "c" * 40 + "/", "/" + args.tooling_sha + "/").encode()
+                        with patch.object(tooling_pin, "read_ref", return_value=files), contextlib.redirect_stdout(io.StringIO()):
+                            tooling_pin.update(args)
+                            self.assertEqual((root / "CONTRIBUTING.md").read_bytes(), before)
+                            args.apply = True
+                            tooling_pin.update(args)
+                            self.assertEqual((root / "CONTRIBUTING.md").read_bytes(), expected)
+                            output = io.StringIO()
+                            with contextlib.redirect_stdout(output):
+                                tooling_pin.update(args)
+                            self.assertEqual(json.loads(output.getvalue())["changedPaths"], [])
+
     def test_bad_bundle_stops_before_writes(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

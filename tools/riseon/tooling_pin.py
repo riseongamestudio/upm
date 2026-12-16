@@ -167,6 +167,9 @@ def update(args):
         text = re.sub(r"https://github\.com/riseongamestudio/upm/blob/(?:[0-9a-f]{40}|main)/",
                       "https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/",
                       data.decode("utf-8-sig"))
+        # Only rewrite the explicit old-pin literal; preserve unrelated revisions.
+        text = text.replace("pinned to `" + old_pin["commit"] + "`",
+                            "pinned to `" + args.tooling_sha + "`")
         output["CONTRIBUTING.md"] = replace_text(data, text)
     previous, changes = {}, {}
     for relative, content in output.items():
