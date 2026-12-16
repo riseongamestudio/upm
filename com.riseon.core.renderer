@@ -1,0 +1,43 @@
+{
+ "dist-tags": {
+  "latest": "2.0.0"
+ },
+ "name": "com.riseon.core.renderer",
+ "time": {
+  "2.0.0": "2026-12-16T15:25:39+00:00",
+  "modified": "2026-12-16T15:25:39+00:00"
+ },
+ "versions": {
+  "2.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "7.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.ugui": "2.0.0"
+   },
+   "description": "Renderer utilities: RendererAnchorer, RendererExt, RenderOrder2DRaycaster, SpriteRenderer color utilities.",
+   "displayName": "RiseOn Core Renderer",
+   "dist": {
+    "integrity": "sha512-MasZS8m2C7OMM0Ivb5GOepk8uVh/eMQIMOlPKkwW+soUTbSIckeSl6t2d+QLyg/iwG27y/3hgNt2XRusxke3Pw==",
+    "shasum": "15f24f24d53f41093ff26abeacef115fa6e120c8",
+    "tarball": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.renderer/2.0.0/com.riseon.core.renderer-2.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Core/blob/com.riseon.core.renderer/2.0.0/Renderer/README.md",
+   "keywords": [
+    "rendering",
+    "raycasting",
+    "sorting"
+   ],
+   "name": "com.riseon.core.renderer",
+   "repository": {
+    "directory": "Renderer",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Core.git"
+   },
+   "unity": "6000.3",
+   "version": "2.0.0"
+  }
+ }
+}

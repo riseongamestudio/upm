@@ -222,6 +222,12 @@
   "name": "com.riseon.core.platformkit",
   "version": "2.0.0"
  },
+ "com.riseon.core.renderer": {
+  "date": "2026-12-16T15:25:39+00:00",
+  "description": "Renderer utilities: RendererAnchorer, RendererExt, RenderOrder2DRaycaster, SpriteRenderer color utilities.",
+  "name": "com.riseon.core.renderer",
+  "version": "2.0.0"
+ },
  "com.riseon.core.ui": {
   "date": "2026-12-16T15:07:59+00:00",
   "description": "UGUI utilities: safe-area content containers, layout helpers, raycast blockers and Image color utilities.",
