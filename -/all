@@ -210,6 +210,12 @@
   "name": "com.riseon.core.network",
   "version": "4.0.0"
  },
+ "com.riseon.core.pause": {
+  "date": "2026-12-16T15:02:33+00:00",
+  "description": "Independent gameplay and audio pause lifetimes with generated handler registration.",
+  "name": "com.riseon.core.pause",
+  "version": "2.0.0"
+ },
  "com.riseon.data": {
   "date": "2026-12-11T11:01:41+00:00",
   "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
