@@ -1,0 +1,40 @@
+{
+ "dist-tags": {
+  "latest": "3.0.0"
+ },
+ "name": "com.riseon.proposition",
+ "time": {
+  "3.0.0": "2026-12-16T16:40:49+00:00",
+  "modified": "2026-12-16T16:40:49+00:00"
+ },
+ "versions": {
+  "3.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.serialization": "4.0.0"
+   },
+   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources.",
+   "displayName": "RiseOn Proposition",
+   "dist": {
+    "integrity": "sha512-FUsXWxCi89sj7ME2Iv70ww0O8CMSLWLCAR66mEib69NnUeS9ZN3QTC/ZMFSNH0GfAYeuLelFAk6sEIZXZHohNQ==",
+    "shasum": "6fba1624f96123688de0027d823ee74336bf5675",
+    "tarball": "https://github.com/riseongamestudio/Proposition/releases/download/v3.0.0/com.riseon.proposition-3.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Proposition/blob/v3.0.0/README.md",
+   "keywords": [
+    "logic",
+    "inspector",
+    "conditions"
+   ],
+   "name": "com.riseon.proposition",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Proposition.git"
+   },
+   "unity": "6000.3",
+   "version": "3.0.0"
+  }
+ }
+}
