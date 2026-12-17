@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "1.0.0"
+  "latest": "1.0.1"
  },
  "name": "com.riseon.texteffect",
  "time": {
   "1.0.0": "2026-12-17T18:10:51+00:00",
-  "modified": "2026-12-17T18:10:51+00:00"
+  "1.0.1": "2026-12-17T20:44:27+00:00",
+  "modified": "2026-12-17T20:44:27+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -41,6 +42,39 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "1.0.0"
+  },
+  "1.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "8.0.0",
+    "com.riseon.transition": "2.0.1",
+    "com.unity.splines": "2.8.4"
+   },
+   "description": "Whole-label transitions, motion and composable glyph effects for TextMesh Pro.",
+   "displayName": "RiseOn TextEffect",
+   "dist": {
+    "integrity": "sha512-pzPLpXDLcH+DcPt+Lj2geGuWADtdJiS6YQ7tg3KUVdkEuVQyN2wSy75w/CQBvr5Ji/cZAik8Vrcb2E572raItg==",
+    "shasum": "e35d9f8ea9e9d7eb48ec0ba56a727895615489ac",
+    "tarball": "https://github.com/riseongamestudio/TextEffect/releases/download/v1.0.1/com.riseon.texteffect-1.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/TextEffect/blob/v1.0.1/README.md",
+   "keywords": [
+    "textmeshpro",
+    "text-effects",
+    "glyphs",
+    "transitions"
+   ],
+   "license": "MIT",
+   "name": "com.riseon.texteffect",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/TextEffect.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.0.1"
   }
  }
 }

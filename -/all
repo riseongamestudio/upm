@@ -361,10 +361,10 @@
   "version": "5.0.0"
  },
  "com.riseon.texteffect": {
-  "date": "2026-12-17T18:10:51+00:00",
+  "date": "2026-12-17T20:44:27+00:00",
   "description": "Whole-label transitions, motion and composable glyph effects for TextMesh Pro.",
   "name": "com.riseon.texteffect",
-  "version": "1.0.0"
+  "version": "1.0.1"
  },
  "com.riseon.transition": {
   "date": "2026-12-17T19:46:21+00:00",
