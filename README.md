@@ -5,7 +5,6 @@ RiseOn's static Unity Package Manager registry. This repository builds the index
 | Source | Packages | Release |
 |---|---|---|
 | RiseOn pack repositories | `com.riseon.*` | One Release per tag, containing `<package>-<version>.tgz` |
-| [GooglePlayGamesMirror](https://github.com/riseongamestudio/GooglePlayGamesMirror) | `com.google.play.games` | One Release per approved version |
 | [Achievement](https://github.com/riseongamestudio/Achievement/tree/main/Core) | `com.riseon.achievement` | `com.riseon.achievement/<version>` |
 | [Achievement.Cloud](https://github.com/riseongamestudio/Achievement/tree/main/Cloud) | `com.riseon.achievement.cloud` | `com.riseon.achievement.cloud/<version>` |
 | [Auth](https://github.com/riseongamestudio/Auth) | `com.riseon.auth` | `v<version>` |
@@ -68,7 +67,9 @@ Add both registries to `Packages/manifest.json`, then declare package versions l
 
 OpenUPM supplies dependencies used by RiseOn and Firebase packs, including Google Play Games 2.3.0, UniTask, LitMotion, Google Mobile Ads, and External Dependency Manager. Do not add `com.riseon` to OpenUPM: every `com.riseon.*` package comes from this registry. Unity selects the registry with the longest matching scope, so `com.google.firebase` still comes from RiseOn even when OpenUPM declares `com.google`.
 
-New installs resolve `com.google.play.games` from OpenUPM through `com.google`. The GooglePlayGamesMirror source and its historical releases remain available; this default does not rewrite existing manifests or locks. Existing projects with an explicit `com.google.play.games` RiseOn scope keep that route until they deliberately remove that scope and resolve the reviewed version again.
+Google Play Games is supplied only by OpenUPM for active integrations. Remove any explicit `com.google.play.games` RiseOn scope (and any broader Google Play scope pointing to RiseOn), keep `com.google.firebase` on RiseOn and `com.google` on OpenUPM, then resolve `com.google.play.games` 2.3.0 again and verify its lock URL is `https://package.openupm.com`. Do not fall back to the old mirror if OpenUPM is unavailable.
+
+GooglePlayGamesMirror has `historicalOnly: true` in [sources.json](sources.json). Index retains its existing packument, distribution URLs, tags and ledger bytes for historical exact-version retrieval, but never polls or indexes new mirror releases and excludes the package from `-/all` and `-/v1/search`. Topic automation excludes the retired mirror. This does not modify historical GitHub releases or automatically rewrite existing project manifests/locks.
 
 The `com.apple.unityplugin` scope routes optional Apple packages to RiseOn. Adding a scope does not install packages or add an Apple dependency to existing projects. Projects that need Apple GameKit explicitly select the reviewed version after verifying that it is served; see [Apple mirror setup and provenance](docs/apple-mirror.md).
 

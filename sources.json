@@ -32,6 +32,7 @@
     {
       "repository": "riseongamestudio/GooglePlayGamesMirror",
       "kind": "mirror",
+      "historicalOnly": true,
       "packages": {
         "com.google.play.games": "."
       }

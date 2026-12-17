@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 OWNER = "riseongamestudio"
-EXCLUDED = {"FishSort-Tools", "Planka", "Cockdex", "riseon-store-cli"}
+EXCLUDED = {"FishSort-Tools", "Planka", "Cockdex", "riseon-store-cli", "GooglePlayGamesMirror"}
 _OPENUPM_INDEX = None
 _RESERVED_TOPICS = frozenset({"unity", "upm", "openupm", "package"})
 _ABSENT = object()

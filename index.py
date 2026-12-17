@@ -60,6 +60,8 @@ def load_sources(path=ROOT / "sources.json"):
                 or repo.lower() in repos or source.get("kind") not in ("riseon", "mirror")
                 or not isinstance(packs, dict) or not packs):
             raise IndexFailure("E_SOURCES", "Invalid or duplicate source repository", 3)
+        if type(source.get("historicalOnly", False)) is not bool:
+            raise IndexFailure("E_SOURCES", "historicalOnly must be a boolean", 3)
         aliases = source.get("repositoryAliases")
         identity = source.get("repositoryId")
         if "repositoryAliases" in source or "repositoryId" in source:
@@ -439,6 +441,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     files = snapshot_files(site)
     entries = [resolve_source(source, http) for source in entries]
     owners = {name: source for source in entries for name in source["packages"]}
+    historical = {name for name, source in owners.items() if source.get("historicalOnly", False)}
     documents = load_documents(files, owners)
     if not documents and not bootstrap:
         raise IndexFailure("E_BOOTSTRAP", "Empty registry requires explicit --bootstrap", 3)
@@ -462,6 +465,8 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     observed, issues, added, cached_issues = {}, [], [], []
     # Finish all API enumeration and ownership checks before accepting any bytes.
     for source in entries:
+        if source.get("historicalOnly", False):
+            continue
         repo = source["repository"]
         for asset in releases(http, repo, source, documents):
             if type(asset.get("id")) is not int or asset["id"] <= 0:
@@ -529,7 +534,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
         stable = [v for v in doc["versions"] if not semver.parse(v).prerelease]
         if not doc["versions"]:
             raise IndexFailure("E_SNAPSHOT", f"Empty packument {name}", 3)
-        if name not in retired:
+        if name not in retired and name not in historical:
             doc["dist-tags"] = dict(doc["dist-tags"], latest=max(stable or list(doc["versions"]), key=semver.version_order))
         # Preserve bytes of unchanged packuments, including all served version metadata.
         if name not in files or config.json_object(files[name]) != doc:
@@ -542,7 +547,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
         version = doc["dist-tags"].get("latest")
         if version not in doc["versions"] or version not in doc["time"]:
             raise IndexFailure("E_SNAPSHOT", f"Invalid latest/time for {name}", 3)
-        if name in retired:
+        if name in retired or name in historical:
             continue
         latest.append({"name":name, "version":version, "date":doc["time"][version],
                        "description":doc["versions"][version].get("description", "")})
