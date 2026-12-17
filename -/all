@@ -403,9 +403,9 @@
   "version": "2.1.2"
  },
  "com.riseon.vibration": {
-  "date": "2026-12-16T14:31:08+00:00",
+  "date": "2026-12-17T08:18:00+00:00",
   "description": "Short vibrations for Android and iOS through one static call: light, medium and heavy levels, or your own pulses and patterns.",
   "name": "com.riseon.vibration",
-  "version": "3.1.2"
+  "version": "4.0.0"
  }
 }
