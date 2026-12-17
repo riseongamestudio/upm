@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "8.0.4"
+  "latest": "8.0.5"
  },
  "name": "com.riseon.firebase",
  "time": {
@@ -24,7 +24,8 @@
   "7.0.0": "2026-12-17T00:08:07+00:00",
   "8.0.0": "2026-12-17T19:55:00+00:00",
   "8.0.4": "2026-12-17T22:42:33+00:00",
-  "modified": "2026-12-17T22:42:33+00:00"
+  "8.0.5": "2026-12-17T22:51:04+00:00",
+  "modified": "2026-12-17T22:51:04+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -545,6 +546,39 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "8.0.4"
+  },
+  "8.0.5": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.app": "13.17.0",
+    "com.riseon.bootstrap": "6.0.2",
+    "com.riseon.core": "8.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Firebase initialization through FirebaseSdk.Boot with explicit retry and Editor simulation",
+   "displayName": "RiseOn Firebase",
+   "dist": {
+    "integrity": "sha512-qyAzcwLVARv2Fq9kUDM4ZSmTXlWpty2VjHxp6vQIHPBS5zW1NALq2rhK3glCR/UcDKlqDi0nIkSzMs3cbgRJVQ==",
+    "shasum": "62505b1914f0e0f92303b691eaa653e817df6236",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/8.0.5/com.riseon.firebase-8.0.5.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase/8.0.5/Core/README.md",
+   "keywords": [
+    "firebase",
+    "initialization"
+   ],
+   "name": "com.riseon.firebase",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Firebase.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "8.0.5"
   }
  }
 }
