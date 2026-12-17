@@ -218,10 +218,10 @@
   },
   {
    "package": {
-    "date": "2026-12-17T22:17:58+00:00",
+    "date": "2026-12-17T22:22:49+00:00",
     "description": "AppsFlyer as a com.riseon.analytics service: started after the consent flow with the TCF data the consent form wrote, the dev key and App Store id from the project settings, ad revenue and purchases in AppsFlyer's own shapes",
     "name": "com.riseon.analytics.appsflyer",
-    "version": "5.0.0"
+    "version": "6.0.0"
    }
   },
   {
