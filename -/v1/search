@@ -354,10 +354,10 @@
   },
   {
    "package": {
-    "date": "2026-12-17T00:08:07+00:00",
+    "date": "2026-12-17T19:55:00+00:00",
     "description": "Firebase initialization through FirebaseSdk.Boot with explicit retry and Editor simulation",
     "name": "com.riseon.firebase",
-    "version": "7.0.0"
+    "version": "8.0.0"
    }
   },
   {
@@ -450,18 +450,18 @@
   },
   {
    "package": {
-    "date": "2026-12-08T14:36:41+00:00",
+    "date": "2026-12-17T19:55:00+00:00",
     "description": "Typed Remote Config values through RemoteConfigInit.Boot, live updates and explicit key generation",
     "name": "com.riseon.remoteconfig",
-    "version": "3.0.0"
+    "version": "4.0.0"
    }
   },
   {
    "package": {
-    "date": "2026-12-17T18:47:33+00:00",
+    "date": "2026-12-17T19:55:00+00:00",
     "description": "Typed scene loading and coordinated transitions for Unity",
     "name": "com.riseon.scene",
-    "version": "4.0.0"
+    "version": "4.0.3"
    }
   },
   {
