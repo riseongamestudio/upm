@@ -298,10 +298,10 @@
   },
   {
    "package": {
-    "date": "2026-12-16T15:02:33+00:00",
+    "date": "2026-12-17T19:02:08+00:00",
     "description": "Independent gameplay and audio pause lifetimes with generated handler registration.",
     "name": "com.riseon.core.pause",
-    "version": "2.0.0"
+    "version": "3.0.0"
    }
   },
   {
