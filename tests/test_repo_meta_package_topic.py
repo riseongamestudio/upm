@@ -55,10 +55,11 @@ class PackageTopicTests(unittest.TestCase):
                              ["unity", "upm", "package", "alpha", "beta", "gamma"])
 
     def test_explicit_fallback_preserves_mirror_template_registry_and_tool_choices(self):
-        cases = [(["unity", "upm", "mirror", "firebase"],
-                  ["unity", "upm", "mirror", "firebase", "package"]),
+        cases = [(["package"], ["package"]),
+                 (["unity", "upm", "mirror", "firebase"],
+                  ["unity", "upm", "firebase", "package"]),
                  (["unity", "upm", "package", "mirror", "template"],
-                  ["unity", "upm", "package", "mirror", "template"]),
+                  ["unity", "upm", "package", "template"]),
                  (["unity", "upm", "package", "template"],
                   ["unity", "upm", "package", "template"]),
                  (["unity", "upm", "template"], ["unity", "upm", "template"]),

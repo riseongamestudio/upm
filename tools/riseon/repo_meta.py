@@ -16,7 +16,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 OWNER = "riseongamestudio"
 EXCLUDED = {"FishSort-Tools", "Planka", "Cockdex", "riseon-store-cli"}
 _OPENUPM_INDEX = None
-_RESERVED_TOPICS = frozenset({"unity", "upm", "openupm", "package"})
+_RESERVED_TOPICS = frozenset({"unity", "upm", "openupm", "package", "mirror"})
 _ABSENT = object()
 
 
@@ -143,8 +143,8 @@ def _repo_meta(value, repo):
         for topic in topics
     ):
         raise ValueError(f"{repo}: repo-meta.json topics must be lowercase slug strings")
-    if "unity" not in topics or "upm" not in topics:
-        raise ValueError(f"{repo}: repo-meta.json topics must include unity and upm")
+    if not ({"unity", "upm"}.issubset(topics) or "package" in topics or "mirror" in topics):
+        raise ValueError(f"{repo}: repo-meta.json topics require package or both unity and upm")
     if "openupm" in topics:
         raise ValueError(f"{repo}: openupm requires a package manifest and verified registration")
     if not isinstance(homepage, str):
@@ -153,7 +153,8 @@ def _repo_meta(value, repo):
     # has no package.json. A generic template, registry, or tool does not.
     if "mirror" in topics and "package" not in topics:
         topics = [*topics, "package"]
-    return {"description": description.strip(), "topics": list(dict.fromkeys(topics)), "homepage": homepage}
+    return {"description": description.strip(), "topics": list(dict.fromkeys(
+        topic for topic in topics if topic != "mirror")), "homepage": homepage}
 
 
 def _description(pack, entries, repo):
@@ -183,7 +184,8 @@ def _openupm(name):
 
 
 def _template_topics(topics, is_template):
-    return [topic for topic in topics if not is_template or topic not in {"package", "project"}]
+    return [topic for topic in topics if topic != "mirror"
+            and (not is_template or topic not in {"package", "project"})]
 
 
 def expected(repo, local_root=None, openupm_registered=None, ref=None, *, is_template=False):

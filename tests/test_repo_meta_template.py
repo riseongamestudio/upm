@@ -85,7 +85,7 @@ class TemplateTopicTests(unittest.TestCase):
             ({"repo-meta.json": {"description": "Owned metadata.",
                                   "topics": ["unity", "upm", "mirror", "template", "project", "domain"],
                                   "homepage": "https://example.com/owned"}},
-             ["unity", "upm", "mirror", "template", "domain"], "https://example.com/owned"),
+             ["unity", "upm", "template", "domain"], "https://example.com/owned"),
             ({"repo-meta.json": {"description": "Owned metadata.",
                                   "topics": ["unity", "upm", "package", "project", "domain"]}},
              ["unity", "upm", "domain"], ""),
@@ -155,7 +155,7 @@ class TemplateTopicTests(unittest.TestCase):
              ["domain", "package", "template", "unity", "upm"]),
             ({"repo-meta.json": {"description": "Owned metadata.",
                                   "topics": ["unity", "upm", "template", "mirror", "domain"]}},
-             ["domain", "mirror", "package", "template", "unity", "upm"]),
+             ["domain", "package", "template", "unity", "upm"]),
         ):
             with self.subTest(files=list(files)):
                 self.files = files
