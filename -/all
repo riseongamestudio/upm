@@ -259,10 +259,10 @@
   "version": "4.0.0"
  },
  "com.riseon.firebase": {
-  "date": "2026-12-12T01:54:39+00:00",
-  "description": "Firebase initialization through FirebaseInit.Boot with explicit retry and Editor simulation",
+  "date": "2026-12-17T00:08:07+00:00",
+  "description": "Firebase initialization through FirebaseSdk.Boot with explicit retry and Editor simulation",
   "name": "com.riseon.firebase",
-  "version": "6.1.0"
+  "version": "7.0.0"
  },
  "com.riseon.friends": {
   "date": "2026-12-09T15:44:17+00:00",
