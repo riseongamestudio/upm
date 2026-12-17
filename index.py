@@ -85,14 +85,16 @@ def load_sources(path=ROOT / "sources.json", *, include_delisted=False):
     if not isinstance(retired, dict):
         raise IndexFailure("E_LIFECYCLE", "retiredPackages must map package IDs to active replacements", 3)
     for name, replacement in retired.items():
-        if name not in owners or not isinstance(replacement, str) or replacement not in owners:
-            raise IndexFailure("E_LIFECYCLE", "Retirement requires an owned package and replacement", 3)
+        if (not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name)
+                or not isinstance(replacement, str) or replacement not in owners):
+            raise IndexFailure("E_LIFECYCLE", "Retirement requires a valid package ID and an active replacement", 3)
         if replacement == name or replacement in retired:
             raise IndexFailure("E_LIFECYCLE", "Retirement replacement must be active; chains/cycles are invalid", 3)
     delisted = value.get("delistedPackages", [])
     if (not isinstance(delisted, list)
             or any(not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name) for name in delisted)
-            or len(set(delisted)) != len(delisted) or set(delisted).intersection(owners)):
+            or len(set(delisted)) != len(delisted) or set(delisted).intersection(owners)
+            or not set(retired).issubset(set(owners) | set(delisted))):
         raise IndexFailure("E_LIFECYCLE", "Delisted packages must be unique valid IDs without active owners", 3)
     result = value["sources"], owners, retired
     return (*result, set(delisted)) if include_delisted else result

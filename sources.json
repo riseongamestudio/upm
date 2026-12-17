@@ -183,13 +183,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/Outline2D",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.outline2d": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Proposition",
       "kind": "riseon",
       "packages": {
@@ -270,13 +263,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/Wipe2D",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.wipe2d": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Audio",
       "kind": "riseon",
       "packages": {
@@ -313,6 +299,8 @@
     "com.riseon.outline2d": "com.riseon.outline"
   },
   "delistedPackages": [
-    "com.google.play.games"
+    "com.google.play.games",
+    "com.riseon.wipe2d",
+    "com.riseon.outline2d"
   ]
 }

@@ -143,10 +143,10 @@ class RetirementTests(FixtureBase, unittest.TestCase):
         self.assertEqual(owners["com.riseon.remoteconfig"]["repository"], "riseongamestudio/RemoteConfig")
         self.assertEqual(owners["com.riseon.audio.scene"]["repository"], "riseongamestudio/Audio")
         self.assertEqual(owners["com.riseon.audio"]["repository"], "riseongamestudio/Audio")
-        self.assertEqual(owners["com.riseon.wipe2d"]["repository"], "riseongamestudio/Wipe2D")
         self.assertEqual(owners["com.riseon.paint"]["repository"], "riseongamestudio/Paint")
-        self.assertEqual(owners["com.riseon.outline2d"]["repository"], "riseongamestudio/Outline2D")
         self.assertEqual(owners["com.riseon.outline"]["repository"], "riseongamestudio/Outline")
+        self.assertNotIn("com.riseon.wipe2d", owners)
+        self.assertNotIn("com.riseon.outline2d", owners)
 
 
 class LegacyDoctorTests(FixtureBase, unittest.TestCase):
