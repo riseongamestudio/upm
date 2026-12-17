@@ -103,6 +103,7 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -r tools/riseon/requirements.txt
       - name: Reject a superseded snapshot before deploying
+        if: ${{ inputs.redeploy != true }}
         run: python tools/pages_verify.py site --revision "$SNAPSHOT_REVISION" --local-only
       - id: deployment
         name: Deploy to GitHub Pages
