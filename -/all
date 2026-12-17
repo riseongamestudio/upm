@@ -6,6 +6,18 @@
   "name": "appsflyer-unity-plugin",
   "version": "7.0.42"
  },
+ "com.apple.unityplugin.core": {
+  "date": "2026-12-17T04:45:46+00:00",
+  "description": "Provides project settings, post-build automation tools, and other shared functionality for Apple Unity Plug-ins.",
+  "name": "com.apple.unityplugin.core",
+  "version": "3.3.0"
+ },
+ "com.apple.unityplugin.gamekit": {
+  "date": "2026-12-17T04:45:46+00:00",
+  "description": "Exposes Apple's GameKit.framework to Unity developers via C# script API",
+  "name": "com.apple.unityplugin.gamekit",
+  "version": "4.1.0"
+ },
  "com.google.firebase.analytics": {
   "date": "2026-11-20T01:55:38.000Z",
   "description": "Get free and unlimited game and player analytics\n\nGoogle Analytics helps you understand and engage your players by revealing what actions they're taking inside your game, where they spend the most time, and why they churn. From acquisition to app usage, Google Analytics will give you insights to make better decisions about your game. You can even combine your analytics data with Google Ads to make sure you're running campaigns that deliver you high-quality players.",
@@ -312,12 +324,6 @@
   "name": "com.riseon.outline",
   "version": "1.0.3"
  },
- "com.riseon.outline2d": {
-  "date": "2026-12-09T09:56:01+00:00",
-  "description": "Outline the merged silhouette of a group of renderers (sprites, meshes such as Spine skeletons) or UI Graphics, expanded exactly like Select > Modify > Expand, over an optional soft drop shadow, with a fixed texel budget and a performance profile: capture on demand or at an interval, exact on worker threads or fast on the GPU, asynchronous or in the same frame",
-  "name": "com.riseon.outline2d",
-  "version": "3.0.3"
- },
  "com.riseon.paint": {
   "date": "2026-12-16T17:50:38+00:00",
   "description": "Runtime painting on sprites, UI images and static meshes, with a Wipe preset.",
@@ -407,11 +413,5 @@
   "description": "Short vibrations for Android and iOS through one static call: light, medium and heavy levels, or your own pulses and patterns.",
   "name": "com.riseon.vibration",
   "version": "3.1.2"
- },
- "com.riseon.wipe2d": {
-  "date": "2026-12-09T10:16:04+00:00",
-  "description": "Wipe or reveal sprites and UI images with a brush, with GPU masks, progress tracking, auto-finish threshold and SpriteMask/Mask support",
-  "name": "com.riseon.wipe2d",
-  "version": "2.0.2"
  }
 }

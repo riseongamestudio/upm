@@ -1,0 +1,46 @@
+{
+ "dist-tags": {
+  "latest": "4.1.0"
+ },
+ "name": "com.apple.unityplugin.gamekit",
+ "time": {
+  "4.1.0": "2026-12-17T04:45:46+00:00",
+  "modified": "2026-12-17T04:45:46+00:00"
+ },
+ "versions": {
+  "4.1.0": {
+   "author": {
+    "email": "developer@apple.com",
+    "name": "Apple, Inc",
+    "url": "https://developer.apple.com"
+   },
+   "dependencies": {
+    "com.apple.unityplugin.core": "3.3.0"
+   },
+   "description": "Exposes Apple's GameKit.framework to Unity developers via C# script API",
+   "displayName": "Apple.GameKit",
+   "dist": {
+    "integrity": "sha512-l/CQAzTQTJ/amZ6wQWbIlBtroIRspkILFyaM+2S+2ZfU6qPRgvmAlNk1gTgNQ3oEuIdziK02cylPnjKn2Si+1A==",
+    "shasum": "0e0dd5156169dc0ab5cf12425d0c25f208147b95",
+    "tarball": "https://github.com/riseongamestudio/AppleMirror/releases/download/4.1.0/com.apple.unityplugin.gamekit-4.1.0.tgz"
+   },
+   "keywords": [
+    "gamekit",
+    "game center",
+    "achievements",
+    "matchmaking",
+    "apple"
+   ],
+   "name": "com.apple.unityplugin.gamekit",
+   "samples": [
+    {
+     "description": "Demo for GameKit integration",
+     "displayName": "GameKit Demo",
+     "path": "Demos~/Apple.GameKit.Sample"
+    }
+   ],
+   "unity": "2022.3",
+   "version": "4.1.0"
+  }
+ }
+}

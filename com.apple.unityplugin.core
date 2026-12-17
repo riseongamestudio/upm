@@ -1,0 +1,39 @@
+{
+ "dist-tags": {
+  "latest": "3.3.0"
+ },
+ "name": "com.apple.unityplugin.core",
+ "time": {
+  "3.3.0": "2026-12-17T04:45:46+00:00",
+  "modified": "2026-12-17T04:45:46+00:00"
+ },
+ "versions": {
+  "3.3.0": {
+   "author": {
+    "email": "developer@apple.com",
+    "name": "Apple, Inc",
+    "url": "https://developer.apple.com"
+   },
+   "description": "Provides project settings, post-build automation tools, and other shared functionality for Apple Unity Plug-ins.",
+   "displayName": "Apple.Core",
+   "dist": {
+    "integrity": "sha512-idHdFm/LVPNOAUCflCvVtzbbi5J+TD+bCHhYTLslf489LSAawZg2GPAsP3Wgo5R7Ip44CeEYd0qTRj4hKDv2kQ==",
+    "shasum": "674c223ab6d1501fafcff365e7adacb96c0f89e5",
+    "tarball": "https://github.com/riseongamestudio/AppleMirror/releases/download/3.3.0/com.apple.unityplugin.core-3.3.0.tgz"
+   },
+   "keywords": [
+    "apple"
+   ],
+   "name": "com.apple.unityplugin.core",
+   "samples": [
+    {
+     "description": "Demo for API Availability Checking",
+     "displayName": "API Availability Demo",
+     "path": "Demos~/Apple.Core.AvailabilitySample"
+    }
+   ],
+   "unity": "2022.3",
+   "version": "3.3.0"
+  }
+ }
+}

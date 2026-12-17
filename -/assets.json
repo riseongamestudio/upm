@@ -407,6 +407,22 @@
   "size": 455217,
   "url": "https://github.com/riseongamestudio/AppsFlyerMirror/releases/download/7.0.42/appsflyer-unity-plugin-7.0.42.tgz"
  },
+ "com.apple.unityplugin.core@3.3.0": {
+  "assetId": 894025202,
+  "integrity": "sha512-idHdFm/LVPNOAUCflCvVtzbbi5J+TD+bCHhYTLslf489LSAawZg2GPAsP3Wgo5R7Ip44CeEYd0qTRj4hKDv2kQ==",
+  "sha256": "11e9bd1179e133d80716e933044e0b01e17662f86a26ae4259e714c46e95da21",
+  "shasum": "674c223ab6d1501fafcff365e7adacb96c0f89e5",
+  "size": 2093886,
+  "url": "https://github.com/riseongamestudio/AppleMirror/releases/download/3.3.0/com.apple.unityplugin.core-3.3.0.tgz"
+ },
+ "com.apple.unityplugin.gamekit@4.1.0": {
+  "assetId": 894025479,
+  "integrity": "sha512-l/CQAzTQTJ/amZ6wQWbIlBtroIRspkILFyaM+2S+2ZfU6qPRgvmAlNk1gTgNQ3oEuIdziK02cylPnjKn2Si+1A==",
+  "sha256": "cf4cfbe2fd1c6f1858bc6a8378d70548b2bcc749e4f9ed9bbfba645e1f0473ac",
+  "shasum": "0e0dd5156169dc0ab5cf12425d0c25f208147b95",
+  "size": 7958592,
+  "url": "https://github.com/riseongamestudio/AppleMirror/releases/download/4.1.0/com.apple.unityplugin.gamekit-4.1.0.tgz"
+ },
  "com.google.firebase.analytics@10.0.0": {
   "assetId": 800024095,
   "integrity": "sha512-F1xMJfc5maFjiTkpEfLAcUIYrM2IKIOt20TcVnX3+Tv+yzAkEXxmRr0dsdplo4TXbVsc4QG/baFy+jTJOTm2uA==",
