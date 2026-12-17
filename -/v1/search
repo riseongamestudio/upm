@@ -170,10 +170,10 @@
   },
   {
    "package": {
-    "date": "2026-12-17T19:27:34+00:00",
+    "date": "2026-12-17T21:44:32+00:00",
     "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains.",
     "name": "com.riseon.ads",
-    "version": "10.0.3"
+    "version": "10.0.5"
    }
   },
   {
@@ -418,10 +418,10 @@
   },
   {
    "package": {
-    "date": "2026-12-17T20:15:45+00:00",
+    "date": "2026-12-17T21:44:33+00:00",
     "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
     "name": "com.riseon.outline",
-    "version": "1.0.4"
+    "version": "1.0.6"
    }
   },
   {
