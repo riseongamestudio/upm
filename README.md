@@ -49,7 +49,7 @@ Add both registries to `Packages/manifest.json`, then declare package versions l
   {
     "name": "RiseOn",
     "url": "https://upm.riseongamestudio.com",
-    "scopes": [ "com.riseon", "com.google.play.games", "com.google.firebase", "appsflyer-unity-plugin" ]
+    "scopes": [ "com.riseon", "com.google.firebase", "appsflyer-unity-plugin" ]
   },
   {
     "name": "OpenUPM",
@@ -65,7 +65,9 @@ Add both registries to `Packages/manifest.json`, then declare package versions l
 "appsflyer-unity-plugin": "7.0.41"
 ```
 
-OpenUPM supplies dependencies used by RiseOn and Firebase packs, including UniTask, LitMotion, Google Mobile Ads, and External Dependency Manager. Do not add `com.riseon` to OpenUPM: every `com.riseon.*` package comes from this registry. Unity selects the registry with the longest matching scope, so `com.google.firebase` still comes from RiseOn even when OpenUPM declares `com.google`.
+OpenUPM supplies dependencies used by RiseOn and Firebase packs, including Google Play Games 2.3.0, UniTask, LitMotion, Google Mobile Ads, and External Dependency Manager. Do not add `com.riseon` to OpenUPM: every `com.riseon.*` package comes from this registry. Unity selects the registry with the longest matching scope, so `com.google.firebase` still comes from RiseOn even when OpenUPM declares `com.google`.
+
+New installs resolve `com.google.play.games` from OpenUPM through `com.google`. The GooglePlayGamesMirror source and its historical releases remain available; this default does not rewrite existing manifests or locks. Existing projects with an explicit `com.google.play.games` RiseOn scope keep that route until they deliberately remove that scope and resolve the reviewed version again.
 
 ## Upgrade a game dependency
 

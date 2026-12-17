@@ -1,0 +1,32 @@
+{
+  "scopedRegistries": [
+    {
+      "name": "OpenUPM",
+      "url": "https://package.openupm.com",
+      "scopes": [
+        "com.github-glitchenzo",
+        "com.cysharp",
+        "com.annulusgames",
+        "com.google",
+        "com.yasirkula",
+        "com.tayx"
+      ]
+    },
+    {
+      "name": "RiseOn",
+      "url": "https://upm.riseongamestudio.com",
+      "scopes": [
+        "com.riseon",
+        "com.google.firebase",
+        "appsflyer-unity-plugin"
+      ]
+    },
+    {
+      "name": "AppLovin MAX",
+      "url": "https://unity.packages.applovin.com/",
+      "scopes": [
+        "com.applovin"
+      ]
+    }
+  ]
+}

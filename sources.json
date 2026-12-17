@@ -307,6 +307,8 @@
   ],
   "retiredPackages": {
     "com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig",
-    "com.riseon.audio.scene": "com.riseon.audio"
+    "com.riseon.audio.scene": "com.riseon.audio",
+    "com.riseon.wipe2d": "com.riseon.paint",
+    "com.riseon.outline2d": "com.riseon.outline"
   }
 }
