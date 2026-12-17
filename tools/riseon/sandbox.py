@@ -298,7 +298,7 @@ def no_odin_errors(text, expected, project):
     identities = {(x["namespace"], file_identity(path, project)) for x in expected for path in x["paths"]}
     for line in errors:
         match = compiler_log.ERROR.fullmatch(line)
-        if not match or re.search(r"\berror CS\d{4}:", match["message"]):
+        if not match or "\x00" in match["path"] or re.search(r"\berror CS\d{4}:", match["message"]):
             return False, errors
         requirement = re.search(r"\b(RiseOn\.[A-Za-z0-9_.]+) needs Odin Inspector\b", match["message"])
         if match["code"] != "CS1029" or not requirement:

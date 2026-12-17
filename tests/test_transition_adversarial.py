@@ -50,6 +50,15 @@ class AdversarialTests(unittest.TestCase):
             with self.subTest(prefix=prefix):
                 self.assertFalse(self.accepts(GOOD + '\n' + prefix + GOOD))
 
+    def test_null_inside_path_rejected_before_filesystem_lookup(self):
+        from unittest.mock import patch
+        bad = GOOD.replace('Editor/', 'Editor/\x00')
+        with patch.object(sandbox, 'file_identity', wraps=sandbox.file_identity) as identity:
+            ok, errors = sandbox.no_odin_errors(GOOD + '\n' + bad, EXPECTED, PROJECT)
+        self.assertFalse(ok)
+        self.assertEqual(errors, [GOOD, bad])
+        self.assertFalse(any('\x00' in str(call.args[0]) for call in identity.call_args_list))
+
     def test_lexical_path_escape_rejected(self):
         bad = GOOD.replace(PATH, 'Packages/com.riseon.fixture/../other/Editor/Requirements/OdinInspector.cs')
         self.assertFalse(self.accepts(GOOD + '\n' + PREFIX + bad))
