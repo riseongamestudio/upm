@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "8.0.3"
+  "latest": "10.0.3"
  },
  "name": "com.riseon.ads",
  "time": {
   "1.0.0": "2026-11-20T12:25:28.000Z",
   "1.0.1": "2026-11-20T13:00:28.000Z",
+  "10.0.3": "2026-12-17T19:27:34+00:00",
   "2.0.0": "2026-11-20T14:39:33.000Z",
   "3.0.0": "2026-11-26T17:14:53.000Z",
   "4.0.0": "2026-11-27T13:48:49.000Z",
@@ -20,7 +21,7 @@
   "8.0.1": "2026-12-08T17:27:33+00:00",
   "8.0.2": "2026-12-09T11:11:36+00:00",
   "8.0.3": "2026-12-14T15:24:48+00:00",
-  "modified": "2026-12-14T15:24:48+00:00"
+  "modified": "2026-12-17T19:27:34+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -68,6 +69,46 @@
    "name": "com.riseon.ads",
    "unity": "6000.0",
    "version": "1.0.1"
+  },
+  "10.0.3": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.bootstrap": "6.0.2",
+    "com.riseon.consent": "7.0.2",
+    "com.riseon.core": "8.0.0",
+    "com.riseon.core.pause": "3.0.0",
+    "com.riseon.serialization": "5.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+   },
+   "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains.",
+   "displayName": "RiseOn Ads",
+   "dist": {
+    "integrity": "sha512-LyPhG4d3p053vsc5szuP/Vb4FyRtPe9ElVkPKM9LFwhZePjlg/qZPC11Z9zMDwHWdmBl3qWaO+SJoRu9F1xc2g==",
+    "shasum": "14a0f04422d6eea08b5a26a1b07fb1599477afca",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads/10.0.3/com.riseon.ads-10.0.3.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads/10.0.3/Core/README.md",
+   "keywords": [
+    "advertising",
+    "mediation"
+   ],
+   "name": "com.riseon.ads",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Ads.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "10.0.3"
   },
   "2.0.0": {
    "author": {
