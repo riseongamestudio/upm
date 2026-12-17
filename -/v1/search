@@ -146,14 +146,6 @@
   },
   {
    "package": {
-    "date": "2026-12-04T17:48:59+00:00",
-    "description": "The Google Play Games plugin for Unity allows you to access the Google Play Games API through Unity's social interface.",
-    "name": "com.google.play.games",
-    "version": "2.3.0"
-   }
-  },
-  {
-   "package": {
     "date": "2026-12-12T07:49:09+00:00",
     "description": "Typed local achievements committed through RiseOn Data.",
     "name": "com.riseon.achievement",
@@ -553,5 +545,5 @@
    }
   }
  ],
- "total": 69
+ "total": 68
 }
