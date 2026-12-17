@@ -1,12 +1,13 @@
 {
  "dist-tags": {
-  "latest": "4.0.0"
+  "latest": "4.0.1"
  },
  "name": "com.riseon.proposition",
  "time": {
   "3.0.0": "2026-12-16T16:40:49+00:00",
   "4.0.0": "2026-12-17T16:49:46+00:00",
-  "modified": "2026-12-17T16:49:46+00:00"
+  "4.0.1": "2026-12-17T17:21:21+00:00",
+  "modified": "2026-12-17T17:21:21+00:00"
  },
  "versions": {
   "3.0.0": {
@@ -65,6 +66,35 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "4.0.0"
+  },
+  "4.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.serialization": "5.0.0"
+   },
+   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources.",
+   "displayName": "RiseOn Proposition",
+   "dist": {
+    "integrity": "sha512-kcXa6VSSLy4BAVed6mACUr8ezZU4tJVeaLhklSuUJrX2UngRmFQ4DDIsGNl2BJaaYFmPRWnwFAnDz84wGZAnMQ==",
+    "shasum": "919a1b938f99b6e60f9f2a453cc130007d8cdd75",
+    "tarball": "https://github.com/riseongamestudio/Proposition/releases/download/v4.0.1/com.riseon.proposition-4.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Proposition/blob/v4.0.1/README.md",
+   "keywords": [
+    "logic",
+    "inspector",
+    "conditions"
+   ],
+   "name": "com.riseon.proposition",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Proposition.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.0.1"
   }
  }
 }
