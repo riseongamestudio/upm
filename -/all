@@ -367,10 +367,10 @@
   "version": "1.0.0"
  },
  "com.riseon.transition": {
-  "date": "2026-12-17T17:49:13+00:00",
+  "date": "2026-12-17T19:46:21+00:00",
   "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
   "name": "com.riseon.transition",
-  "version": "2.0.0"
+  "version": "2.0.1"
  },
  "com.riseon.transitions": {
   "date": "2026-12-12T02:27:27+00:00",

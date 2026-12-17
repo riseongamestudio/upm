@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "2.0.0"
+  "latest": "2.0.1"
  },
  "name": "com.riseon.transition",
  "time": {
   "2.0.0": "2026-12-17T17:49:13+00:00",
-  "modified": "2026-12-17T17:49:13+00:00"
+  "2.0.1": "2026-12-17T19:46:21+00:00",
+  "modified": "2026-12-17T19:46:21+00:00"
  },
  "versions": {
   "2.0.0": {
@@ -43,6 +44,41 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "2.0.0"
+  },
+  "2.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.core": "8.0.0",
+    "com.riseon.core.litmotion": "4.0.0",
+    "com.riseon.serialization": "5.0.0",
+    "com.unity.nuget.mono-cecil": "1.11.6"
+   },
+   "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
+   "displayName": "RiseOn Transition",
+   "dist": {
+    "integrity": "sha512-mz//L6fi0/ywV/cub4KCnwC0A8gC3aGXvM8rPokdHcVlZ12OAyXaV4fhk2Ry66eaJT1YYP9yRKX4hTBwiZcjNA==",
+    "shasum": "5ac613de302c19f827c6c3c916b1db013e051dba",
+    "tarball": "https://github.com/riseongamestudio/Transition/releases/download/v2.0.1/com.riseon.transition-2.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Transition/blob/v2.0.1/README.md",
+   "keywords": [
+    "animation",
+    "inspector",
+    "transition",
+    "unity-editor"
+   ],
+   "name": "com.riseon.transition",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Transition.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "2.0.1"
   }
  }
 }
