@@ -434,10 +434,10 @@
   },
   {
    "package": {
-    "date": "2026-12-17T20:27:03+00:00",
+    "date": "2026-12-17T21:09:03+00:00",
     "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources.",
     "name": "com.riseon.proposition",
-    "version": "4.0.3"
+    "version": "4.0.4"
    }
   },
   {
