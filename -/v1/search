@@ -482,6 +482,14 @@
   },
   {
    "package": {
+    "date": "2026-12-17T17:49:13+00:00",
+    "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
+    "name": "com.riseon.transition",
+    "version": "2.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-12T02:27:27+00:00",
     "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
     "name": "com.riseon.transitions",
@@ -545,5 +553,5 @@
    }
   }
  ],
- "total": 68
+ "total": 69
 }
