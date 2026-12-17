@@ -338,10 +338,10 @@
   },
   {
    "package": {
-    "date": "2026-12-11T10:59:28+00:00",
+    "date": "2026-12-17T18:10:51+00:00",
     "description": "Whole-snapshot cloud reconciliation for RiseOn Data using Play Games Saved Games and GameKit.",
     "name": "com.riseon.data.cloud",
-    "version": "3.0.1"
+    "version": "5.0.3"
    }
   },
   {
@@ -482,6 +482,14 @@
   },
   {
    "package": {
+    "date": "2026-12-17T18:10:51+00:00",
+    "description": "Whole-label transitions, motion and composable glyph effects for TextMesh Pro.",
+    "name": "com.riseon.texteffect",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-17T17:49:13+00:00",
     "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
     "name": "com.riseon.transition",
@@ -553,5 +561,5 @@
    }
   }
  ],
- "total": 69
+ "total": 70
 }

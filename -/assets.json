@@ -10031,6 +10031,14 @@
   "size": 66403,
   "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data.cloud/3.0.1/com.riseon.data.cloud-3.0.1.tgz"
  },
+ "com.riseon.data.cloud@5.0.3": {
+  "assetId": 897130977,
+  "integrity": "sha512-sXANsjAKsJ2NzyjJVM98RzCrPjs6UoOMXnZiTLlgLmU4fuEWtlB4Z6ZWLbAI4RvQeXVsoJ+5WMNP1z1yzyTM1w==",
+  "sha256": "a05ac1e28620249d7b3e9f90f21dfbb50b6671cbb5f8a3584f73897d9ae95930",
+  "shasum": "2e8dfd2ab02e1be82cdf00a85027448b2436898e",
+  "size": 120776,
+  "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data.cloud/5.0.3/com.riseon.data.cloud-5.0.3.tgz"
+ },
  "com.riseon.data@1.0.0": {
   "assetId": 834241297,
   "integrity": "sha512-lJ9blysXIGKV9NJBps/InlNZ2RoZoixI18Be52cJBFp14zyfQjNNTY5eVrq/2v8+AMNqJLAD+/bKZZJkptjFeg==",
@@ -11446,6 +11454,14 @@
   "shasum": "7e1d023d7df54e14b3797fe8c7549906026250a9",
   "size": 89925,
   "url": "https://github.com/riseongamestudio/Serialization/releases/download/v5.0.0/com.riseon.serialization-5.0.0.tgz"
+ },
+ "com.riseon.texteffect@1.0.0": {
+  "assetId": 897134163,
+  "integrity": "sha512-e9QpxtyJZm3VHalDVsEtbtyqVhSVeroW0ZOcxEajpk8ur1CWFu65MM0cJBDEbv7KYJrQk93itv3bnsA1wzu39A==",
+  "sha256": "1ed2312ae8047d221bf33a994c4b7254683b6d9b740f5aa893461565fa3a240f",
+  "shasum": "22b914db0a1dc71d0ed560ccedcbb6359d5e2b93",
+  "size": 25533,
+  "url": "https://github.com/riseongamestudio/TextEffect/releases/download/v1.0.0/com.riseon.texteffect-1.0.0.tgz"
  },
  "com.riseon.transition@2.0.0": {
   "assetId": 897042709,

@@ -1,0 +1,46 @@
+{
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
+ "name": "com.riseon.texteffect",
+ "time": {
+  "1.0.0": "2026-12-17T18:10:51+00:00",
+  "modified": "2026-12-17T18:10:51+00:00"
+ },
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "8.0.0",
+    "com.riseon.transition": "2.0.0",
+    "com.unity.splines": "2.8.4",
+    "com.unity.ugui": "2.7.0"
+   },
+   "description": "Whole-label transitions, motion and composable glyph effects for TextMesh Pro.",
+   "displayName": "RiseOn TextEffect",
+   "dist": {
+    "integrity": "sha512-e9QpxtyJZm3VHalDVsEtbtyqVhSVeroW0ZOcxEajpk8ur1CWFu65MM0cJBDEbv7KYJrQk93itv3bnsA1wzu39A==",
+    "shasum": "22b914db0a1dc71d0ed560ccedcbb6359d5e2b93",
+    "tarball": "https://github.com/riseongamestudio/TextEffect/releases/download/v1.0.0/com.riseon.texteffect-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/TextEffect/blob/v1.0.0/README.md",
+   "keywords": [
+    "textmeshpro",
+    "text-effects",
+    "glyphs",
+    "transitions"
+   ],
+   "license": "MIT",
+   "name": "com.riseon.texteffect",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/TextEffect.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.0.0"
+  }
+ }
+}
