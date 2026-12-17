@@ -187,10 +187,10 @@
   "version": "5.0.3"
  },
  "com.riseon.bootstrap": {
-  "date": "2026-12-17T16:49:45+00:00",
+  "date": "2026-12-17T19:16:40+00:00",
   "description": "Typed application boot steps, recovery, and loading progress for Unity.",
   "name": "com.riseon.bootstrap",
-  "version": "6.0.1"
+  "version": "6.0.2"
  },
  "com.riseon.bootstrapper": {
   "date": "2026-12-12T13:50:55+00:00",
