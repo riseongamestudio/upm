@@ -386,10 +386,10 @@
   },
   {
    "package": {
-    "date": "2026-12-13T07:06:28+00:00",
+    "date": "2026-12-17T20:53:31+00:00",
     "description": "Typed local text and assets backed by Unity Localization",
     "name": "com.riseon.localization",
-    "version": "3.3.0"
+    "version": "3.3.2"
    }
   },
   {
