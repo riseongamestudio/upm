@@ -290,11 +290,16 @@ def required_assemblies(inventory, target):
 
 def no_odin_errors(text, expected, project):
     errors, found = compiler_log.errors(text), set()
+    # C# driver failures have no source location and cannot be Odin requirements.
+    errors += [line for line in compiler_log.diagnostic_lines(text)
+               if re.match(r"^(?:(?i:csc(?:\.exe)?)[ \t]*:[ \t]*)?error CS\d{4}:", line)]
     if not errors:
         return False, errors
     identities = {(x["namespace"], file_identity(path, project)) for x in expected for path in x["paths"]}
     for line in errors:
         match = compiler_log.ERROR.fullmatch(line)
+        if not match or re.search(r"\berror CS\d{4}:", match["message"]):
+            return False, errors
         requirement = re.search(r"\b(RiseOn\.[A-Za-z0-9_.]+) needs Odin Inspector\b", match["message"])
         if match["code"] != "CS1029" or not requirement:
             return False, errors
