@@ -43,7 +43,7 @@ class UpgradeTests(unittest.TestCase):
             {"name": "RiseOn", "url": up.RISEON, "scopes": ["com.riseon", "com.google.firebase"]}]}
         self.lock = {NAME: {"version": "1.0.0", "depth": 0, "source": "registry", "url": up.RISEON, "dependencies": {}}}
         self.docs = {NAME: {"name": NAME, "dist-tags": {"latest": "2.0.0"}, "versions": {
-            v: {"name": NAME, "version": v, "unity": "6000.3", "dependencies": {}} for v in ("1.0.0", "2.0.0")}}}
+            v: {"name": NAME, "version": v, "unity": "6000.7", "unityRelease": "0f1", "dependencies": {}} for v in ("1.0.0", "2.0.0")}}}
         self.save()
         write(self.root, "ProjectSettings/ProjectVersion.txt", "m_EditorVersion: " + config.UNITY_VERSION + "\n")
         write(self.root, "ProjectSettings/ProjectSettings.asset", "bundleVersion: 1.0\nAndroidBundleVersionCode: 17\n")
@@ -284,7 +284,7 @@ class UpgradeTests(unittest.TestCase):
         self.docs[NAME]["dist-tags"]["latest"] = "3.0.0-preview.1"
         self.assertEqual(self.plan()["packages"][0]["error"], "E_NO_COMPATIBLE_VERSION")
         self.docs[NAME]["dist-tags"]["latest"] = "2.0.0"
-        self.docs[NAME]["versions"]["2.0.0"]["unity"] = "6000.4"
+        self.docs[NAME]["versions"]["2.0.0"]["unity"] = "6000.8"
         self.assertEqual(self.plan()["packages"][0]["error"], "E_NO_COMPATIBLE_VERSION")
         self.assertLess(up.unity_tuple("6000.3.19b9"), up.unity_tuple("6000.3.19f1"))
 
@@ -299,7 +299,7 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(self.plan()["packages"][0]["error"], "E_DEP_CONFLICT")
         self.docs[NAME]["versions"]["2.0.0"]["dependencies"] = {"com.unity.ugui": "1.0.0"}
         plan = self.plan()["packages"][0]
-        self.assertEqual(plan["graph"]["com.unity.ugui"]["version"], "2.0.0")
+        self.assertEqual(plan["graph"]["com.unity.ugui"]["version"], config.UNITY_BUILTIN_PACKAGES["com.unity.ugui"]["version"])
         self.assertEqual(plan["graph"]["com.unity.modules.ui"]["source"], "builtin")
 
     def test_firebase_family_cannot_upgrade_multiple_roots(self):

@@ -29,7 +29,7 @@ def good(folder=".", name="com.riseon.fixture", namespace="RiseOn.Fixture"):
     prefix = "" if folder == "." else folder + "/"
     tag = "v1.0.0" if folder == "." else name + "/1.0.0"
     base = "https://github.com/riseongamestudio/Fixture"
-    manifest = {"name": name, "version": "1.0.0", "displayName": "Fixture", "description": "Offline fixture", "keywords": ["fixture"], "unity": "6000.3",
+    manifest = {"name": name, "version": "1.0.0", "displayName": "Fixture", "description": "Offline fixture", "keywords": ["fixture"], "unity": "6000.7", "unityRelease": "0f1",
         "documentationUrl": base + "/blob/" + tag + "/" + urllib.parse.quote(prefix) + "README.md",
         "repository": {"type": "git", "url": base + ".git"}, "dependencies": {}}
     if folder != ".":

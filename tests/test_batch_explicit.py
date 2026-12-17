@@ -46,7 +46,7 @@ class ExplicitBatchIntegration(unittest.TestCase):
             lock[name] = dict(version="1.0.0", depth=1, source="builtin", dependencies={})
         (project / "Packages/packages-lock.json").write_text(json.dumps(dict(dependencies=lock)), encoding="utf-8")
         (project / "Packages/manifest.json").write_text(json.dumps(dict(dependencies={})), encoding="utf-8")
-        (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.3.19f1\n", encoding="utf-8")
+        (project / "ProjectSettings/ProjectVersion.txt").write_text("m_EditorVersion: 6000.7.0f1\n", encoding="utf-8")
         packages = [dict(name="fixture", assemblies=["Explicit.Editor", "Explicit.Player"])]
         steps = [dict(name=mode, kind=mode, packageTestAssemblies=packages[0]["assemblies"]) for mode in ("editmode", "playmode")]
         normal = "ExplicitBatchFixture.Shared.Normal"

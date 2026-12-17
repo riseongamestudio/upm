@@ -75,7 +75,7 @@ Tác giả dùng helper internal `AnalyzerUtils` để duyệt reference graph, 
 
 Tác giả kiểm có/không reference façade, reference gián tiếp, từng adapter miễn và assembly tên gần giống; SDK thiếu/type giả từ assembly khác; alias/global/static, overload/generic/inheritance, method group, ctor, property/event, generated code và pragma/ruleset. Tác giả kiểm precedence khi rule giữa các pack chồng nhau. Harness chung báo lỗi compiler, AD0001, ID sai và diagnostic thiếu source location. Rule directives/native bridge cần fixture riêng của pack.
 
-Người tích hợp game kiểm asmdef tham chiếu provider khi dùng SDK provider trực tiếp. Game chỉ reference façade Core không tự nhận analyzer nằm dưới asmdef provider. Người kiểm Unity dùng sandbox 6000.3 để xác nhận importer, Console location, Editor/Android/iOS và warnings-as-errors; gate .NET không xác nhận Unity load hoặc player build. Dev game suppress cục bộ có lý do khi cố ý gọi API nền; warning mới có thể làm strict build lỗi.
+Người tích hợp game kiểm asmdef tham chiếu provider khi dùng SDK provider trực tiếp. Game chỉ reference façade Core không tự nhận analyzer nằm dưới asmdef provider. Người kiểm Unity dùng sandbox 6000.7 để xác nhận importer, Console location, Editor/Android/iOS và warnings-as-errors; gate .NET không xác nhận Unity load hoặc player build. Dev game suppress cục bộ có lý do khi cố ý gọi API nền; warning mới có thể làm strict build lỗi.
 
 ## Pin và phát hành tooling
 

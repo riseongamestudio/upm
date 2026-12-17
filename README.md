@@ -28,6 +28,10 @@ RiseOn's static Unity Package Manager registry. This repository builds the index
 
 Operators run Actions > Index > Run workflow or wait for the five-minute schedule; GitHub may delay scheduled runs. Release and mirror workflows request Index after publishing only when the repository has `UPM_INDEX_TOKEN`; without the secret the publisher records `INDEX_NOT_REQUESTED`. A Release created outside those workflows requires a manual Index run or the schedule. The registry maintainer approves owners and packages in [sources.json](sources.json); Index accepts only approved sources. Repository renames use reviewed [immutable-ID mappings](docs/repository-renames.md), preserving historical package metadata and archive URLs.
 
+## Unity baseline
+
+New RiseOn packages require **Unity 6000.7.0f1 or newer**. Init writes `"unity": "6000.7"` and `"unityRelease": "0f1"`; source checks reject an older minimum. Sandbox and consumer runs use exactly 6000.7.0f1 and its installed built-in inventory. Historical registry versions and downloads keep their original metadata. See [the baseline contract](docs/unity-baseline.md) for inventory provenance and validation limits.
+
 ## Package lifecycle
 
 Consumers discover active packages through `-/all` or `-/v1/search`. `com.riseon.firebase.remoteconfig` is retired; current integrations use `com.riseon.remoteconfig` and must not install both IDs because their assets share GUIDs.

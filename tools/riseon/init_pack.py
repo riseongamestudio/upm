@@ -78,7 +78,8 @@ def build(args):
     path = prefix + "package.json"
     manifest = config.json_object(output[path])
     manifest.update(name=args.package, version=args.version, description=args.description,
-                    displayName=args.display_name or args.namespace.replace(".", " "))
+                    displayName=args.display_name or args.namespace.replace(".", " "),
+                    unity=config.UNITY_MINIMUM, unityRelease=config.UNITY_RELEASE)
     # Drop skeleton labels; preserve usable keywords owned by the pinned source.
     placeholders = {"template", "packagename"}
     reserved = {"unity", "upm", "openupm", "package"}

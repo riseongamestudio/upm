@@ -85,8 +85,12 @@ class DriverInterleavingTests(unittest.TestCase):
             with self.subTest(label=label), tempfile.TemporaryDirectory() as temp:
                 project = Path(temp).resolve()
                 (project / 'Assets/Editor').mkdir(parents=True)
+                (project / 'ProjectSettings').mkdir()
+                (project / 'ProjectSettings/ProjectVersion.txt').write_text(
+                    'm_EditorVersion: ' + sandbox.UNITY_VERSION + '\n', encoding='utf-8')
                 (project / 'riseon-sandbox.json').write_text(json.dumps({
-                    'schemaVersion': 1, 'profile': 'no-odin', 'unity': str(project / 'Unity.exe')}), encoding='utf-8')
+                    'schemaVersion': 1, 'profile': 'no-odin', 'unity': str(project / 'Unity.exe'),
+                    'unityVersion': sandbox.UNITY_VERSION}), encoding='utf-8')
                 args = SimpleNamespace(project=project, targets='Editor', timeout=30)
 
                 def unity(exe, arguments, log, timeout):

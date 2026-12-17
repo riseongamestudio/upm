@@ -145,7 +145,7 @@ class SandboxRegressions(unittest.TestCase):
             lock[name] = {'source': source, 'version': 'file:../LocalPackages/' + name if source == 'local' else '1.0.0', 'dependencies': {}}
         lock['com.riseon.fixture']['dependencies'] = {'com.riseon.parent': '1.0.0'}
         lock['com.riseon.parent']['dependencies'] = {'com.riseon.child': '1.0.0'}
-        write(project, {'Packages/packages-lock.json': encoded({'dependencies': lock}), 'riseon-sandbox.json': encoded({'schemaVersion': 1, 'profile': 'odin', 'unity': 'Unity.exe', 'packages': [{'name': 'com.riseon.fixture'}]})})
+        write(project, {'Packages/packages-lock.json': encoded({'dependencies': lock}), 'ProjectSettings/ProjectVersion.txt': ('m_EditorVersion: ' + sandbox.UNITY_VERSION + '\n').encode(), 'riseon-sandbox.json': encoded({'schemaVersion': 1, 'profile': 'odin', 'unity': 'Unity.exe', 'unityVersion': sandbox.UNITY_VERSION, 'packages': [{'name': 'com.riseon.fixture'}]})})
         return sandbox.resolved_inventory(project, {'packages': [{'name': 'com.riseon.fixture'}]})
 
     def test_r02_registry_transitive_requirements_and_paths(self):

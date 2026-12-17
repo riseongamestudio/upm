@@ -164,7 +164,8 @@ class SandboxPlatformRegressions(unittest.TestCase):
                          {'name': 'RiseOn.Consent.Platforms.IOS', 'includePlatforms': ['Editor', 'iOS']}]}]
         with tempfile.TemporaryDirectory() as folder:
             project = Path(folder)
-            write(project, {'riseon-sandbox.json': encoded({'schemaVersion': 1, 'profile': 'odin', 'unity': 'Unity.exe', 'packages': [{'name': 'com.riseon.fixture'}]})})
+            write(project, {'ProjectSettings/ProjectVersion.txt': ('m_EditorVersion: ' + sandbox.UNITY_VERSION + '\n').encode(),
+                            'riseon-sandbox.json': encoded({'schemaVersion': 1, 'profile': 'odin', 'unity': 'Unity.exe', 'unityVersion': sandbox.UNITY_VERSION, 'packages': [{'name': 'com.riseon.fixture'}]})})
             (project / 'Assets/Editor').mkdir(parents=True)
             for target in ['Editor', 'Android', 'iOS']:
                 expected = ['RiseOn.Fixture', 'RiseOn.Consent']

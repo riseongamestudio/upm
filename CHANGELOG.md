@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+- Package authors now target Unity 6000.7.0f1 or newer. Init declares that floor, source validation enforces it, and sandbox/consumer tooling uses the 6000.7.0f1 built-in inventory and Test Framework 1.9.0. Historical index metadata and downloads remain immutable. Raising an existing package's Unity minimum requires a breaking major release.
+
 - Hotfix publishers verify CI on the actual release branch and tag at the exact SHA. Detached status checks require an explicit release branch. Git subprocesses preserve empty indexed configuration values after Windows environment restoration.
 
 - Người bảo trì registry ngừng phát hành riêng `com.riseon.audio.scene`; người tích hợp dùng module Scene tùy chọn trong `com.riseon.audio` 3.0.0. Version và artifact đã served của ID cũ vẫn bất biến.

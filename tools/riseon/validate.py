@@ -694,6 +694,9 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
             report.add("E_DEP_VERSION", manifest_path, "Dependencies must map package IDs to exact UPM versions")
             deps = {}
         if profile == "riseon":
+            if source_kind != "archive" and not config.unity_minimum_supported(manifest.get("unity"), manifest.get("unityRelease")):
+                report.add("E_UNITY_MINIMUM", manifest_path,
+                           f"New RiseOn source requires Unity {config.UNITY_VERSION} or newer; declare unity and unityRelease")
             if not name.startswith("com.riseon."):
                 report.add("E_METADATA", manifest_path, "Expected com.riseon.* package")
             if any(name == old or name.startswith(old + ".") for old in RENAME_MAPPING["packages"]):

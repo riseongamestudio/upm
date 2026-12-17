@@ -1,15 +1,15 @@
 # Sandbox Unity tái tạo được
 
-Tác giả pack dùng recipe này khi chỉ có clone GitHub và Unity Hub; không cần project PackageSandbox của máy khác. Recipe pin Unity **6000.3.19f1**. Người kiểm cài Editor, module Android/iOS và license hợp lệ; CLI không cài module/license hoặc đưa SDK có điều kiện phân phối lên GitHub.
+Tác giả pack dùng recipe này khi chỉ có clone GitHub và Unity Hub; không cần project PackageSandbox của máy khác. Recipe pin Unity **6000.7.0f1**. Người kiểm cài Editor, module Android/iOS và license hợp lệ; CLI không cài module/license hoặc đưa SDK có điều kiện phân phối lên GitHub.
 
 ## Tạo và kiểm
 
 Người dùng Windows chọn thư mục mới trong D:/Temp. CLI từ chối output đã tồn tại, nằm trong source package hoặc thiếu Odin source khi profile yêu cầu. CLI gọi Unity batchmode tạo project trống, giữ các dependency mặc định của Editor, thêm local package đã chép vào LocalPackages và scoped registries. Dependency gián tiếp được Unity cài theo package.json từ registry. Pack chưa clone cần được clone rõ ràng trước hoặc dùng dependency version đã served; không tự chọn latest.
 
 ```text
-python <clone-upm>/tools/riseon/cli.py sandbox create --output D:/Temp/PackCheck/no-odin --source D:/clones/Pack/Core --profile no-odin --unity "C:/Program Files/Unity/Hub/Editor/6000.3.19f1/Editor/Unity.exe" --timeout 900
+python <clone-upm>/tools/riseon/cli.py sandbox create --output D:/Temp/PackCheck/no-odin --source D:/clones/Pack/Core --profile no-odin --unity "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe" --timeout 900
 python <clone-upm>/tools/riseon/cli.py sandbox check --project D:/Temp/PackCheck/no-odin --timeout 900
-python <clone-upm>/tools/riseon/cli.py sandbox create --output D:/Temp/PackCheck/odin --source D:/clones/Pack/Core --profile odin --odin-source D:/licensed/Sirenix --unity "C:/Program Files/Unity/Hub/Editor/6000.3.19f1/Editor/Unity.exe" --timeout 900
+python <clone-upm>/tools/riseon/cli.py sandbox create --output D:/Temp/PackCheck/odin --source D:/clones/Pack/Core --profile odin --odin-source D:/licensed/Sirenix --unity "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe" --timeout 900
 python <clone-upm>/tools/riseon/cli.py sandbox check --project D:/Temp/PackCheck/odin --targets Editor,Android,iOS --timeout 900
 ```
 

@@ -40,6 +40,14 @@ def _write(path, value):
     path.write_bytes((json.dumps(value, ensure_ascii=True, indent=2) + "\n").encode())
 
 
+def _require_version(project):
+    version_file = project / "ProjectSettings/ProjectVersion.txt"
+    text = version_file.read_text(encoding="utf-8-sig") if version_file.is_file() else ""
+    versions = re.findall(r"(?m)^m_EditorVersion: (\S+)\r?$", text)
+    if versions != [UNITY_VERSION]:
+        raise ValueError(f"Sandbox requires Unity {UNITY_VERSION}")
+
+
 def prepare_batch(unity, project, log, timeout, *, launcher=None):
     """Resolve a cold dependency graph before calculating the immutable DLL profile.
 
@@ -78,6 +86,8 @@ def create(args):
         if not args.recipe:
             raise ValueError("--local-root requires --recipe with explicit package mappings")
         recipe = config.json_object(args.recipe.read_bytes())
+        if recipe.get("schemaVersion") != 1 or recipe.get("unity") != UNITY_VERSION:
+            raise ValueError(f"Recipe requires Unity {UNITY_VERSION}")
         entries = recipe.get("packages")
         if not isinstance(entries, list) or any(not isinstance(x, dict) or not isinstance(x.get("source"), str) for x in entries):
             raise ValueError("Recipe packages must be objects with string source paths")
@@ -119,9 +129,7 @@ def create(args):
     if status:
         print(json.dumps({"ok": False, "exitCode": 7, "stage": "create", "unityExitCode": status, "log": str(output / "create.log")}))
         return 7
-    version_file = output / "ProjectSettings/ProjectVersion.txt"
-    if not version_file.is_file() or f"m_EditorVersion: {UNITY_VERSION}" not in version_file.read_text(encoding="utf-8"):
-        raise ValueError(f"Recipe requires Unity {UNITY_VERSION}")
+    _require_version(output)
     manifest_path = output / "Packages/manifest.json"
     manifest = config.json_object(manifest_path.read_bytes())
     deps = manifest.setdefault("dependencies", {})
@@ -161,7 +169,7 @@ def create(args):
     deps.update(dependencies)
     deps.update(local_dependencies)
     if args.profile == "odin":
-        deps.setdefault("com.unity.test-framework", "1.6.0")
+        deps.setdefault("com.unity.test-framework", config.UNITY_BUILTIN_PACKAGES["com.unity.test-framework"]["version"])
         manifest["testables"] = sorted(set(manifest.get("testables", [])) | set(local_dependencies))
     _write(manifest_path, manifest)
     _write(output / "riseon-sandbox.json", {"schemaVersion": 1, "unity": str(unity), "unityVersion": UNITY_VERSION,
@@ -315,6 +323,9 @@ def check(args):
     state = config.json_object((project / "riseon-sandbox.json").read_bytes())
     if state.get("schemaVersion") != 1 or state.get("profile") not in ("odin", "no-odin") or not isinstance(state.get("unity"), str):
         raise ValueError("Invalid sandbox state")
+    if state.get("unityVersion") != UNITY_VERSION:
+        raise ValueError(f"Sandbox requires Unity {UNITY_VERSION}; create a new sandbox")
+    _require_version(project)
     unity = Path(state["unity"])
     (project / "Assets/Editor" / HARNESS.name).write_bytes(HARNESS.read_bytes())
     targets = args.targets.split(",")
