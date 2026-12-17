@@ -102,7 +102,7 @@ class HistoricalSourceTests(FixtureBase, unittest.TestCase):
             self.build(FakeHttp(), source=seed)
 
     def test_retired_mirror_is_not_processed_by_topic_automation(self):
-        item = {"name": "GooglePlayGamesMirror", "isArchived": False, "isPrivate": False}
+        item = {"name": "GooglePlayGamesMirror", "isArchived": True, "isPrivate": False}
         for mode in ("check", "apply"):
             with self.subTest(mode=mode), patch.object(repo_meta, "_repo_list", return_value=[item]), \
                     patch.object(repo_meta, "expected", side_effect=AssertionError("retired source inspected")), \
