@@ -8863,6 +8863,14 @@
   "size": 217394,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob.native/5.1.3/com.riseon.ads.admob.native-5.1.3.tgz"
  },
+ "com.riseon.ads.admob.native@6.0.4": {
+  "assetId": 897465484,
+  "integrity": "sha512-8nasLi1vObJEvX37VB8H0amiINjQgzQG1t7l5rG1ZmW5P4sDRXhghHcgsJ1OGd+/0MwNrdnsOU9PBnYzsCI/jA==",
+  "sha256": "c922d0ff4beb8383def3f27f35032e86c20f53edcc0ac1705bfd4561d0e4a6b4",
+  "shasum": "4c6ba8ddf00a6589d78f7703491a340362bf1d21",
+  "size": 216478,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob.native/6.0.4/com.riseon.ads.admob.native-6.0.4.tgz"
+ },
  "com.riseon.ads.admob@1.0.0": {
   "assetId": 799496107,
   "integrity": "sha512-2wg47Fs4Z3SsENUqjX/gSZgzOqLBpSBTosrHB+5z/cIpmt90dl3sRD8Q548+WxZmy2eqqzGKA7VF6iWGLSI4vw==",
@@ -9047,6 +9055,14 @@
   "size": 31971,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.levelplay/1.2.7/com.riseon.ads.levelplay-1.2.7.tgz"
  },
+ "com.riseon.ads.levelplay@3.0.4": {
+  "assetId": 897465349,
+  "integrity": "sha512-QG1E7esaBtmtIDhUha+XRhwnduNuHyss7PvxCKYOhunu5TVYkDLX4TEhnVdLuD5qF/+1Pgfhz/Z0CtUtoJap/g==",
+  "sha256": "e52734dccb4b7b338b4f562495042f1e48c04f28b2629895adad814ee5bb2615",
+  "shasum": "433750e48a24ae91958604cfa2ce575039339932",
+  "size": 32868,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.levelplay/3.0.4/com.riseon.ads.levelplay-3.0.4.tgz"
+ },
  "com.riseon.ads.max@1.0.0": {
   "assetId": 799498767,
   "integrity": "sha512-NaMgQnfJrBzVWpPhiQwqQxnmdIvu+p8F6l8HevWsqTidrBfKSSraRoqKmwSawTRMFcjcA4vRz1Qnk+VumqsXaw==",
@@ -9142,6 +9158,14 @@
   "shasum": "d56b7993c37aca8f5356204633adca4e92290b40",
   "size": 31464,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.max/1.3.7/com.riseon.ads.max-1.3.7.tgz"
+ },
+ "com.riseon.ads.max@3.0.4": {
+  "assetId": 897467409,
+  "integrity": "sha512-lVj/eMGfOa90Xow6JsAtm1ed0M2p1Adkgj58y/qGET33xp6dEcbqilcfYrZRhuDKOxF3KAA03bmyUerjqqyJGQ==",
+  "sha256": "2a7de07904f144831bd7ce695654187a31a6341d9c0e9c720b007eca3452c5a5",
+  "shasum": "c3ffa297e1a4e3d81771ff88d42a8359787f3aa0",
+  "size": 32062,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.max/3.0.4/com.riseon.ads.max-3.0.4.tgz"
  },
  "com.riseon.ads@1.0.0": {
   "assetId": 799494999,

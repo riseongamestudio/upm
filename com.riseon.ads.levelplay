@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "1.2.7"
+  "latest": "3.0.4"
  },
  "name": "com.riseon.ads.levelplay",
  "time": {
@@ -15,7 +15,8 @@
   "1.2.5": "2026-12-07T05:03:59+00:00",
   "1.2.6": "2026-12-08T15:29:32+00:00",
   "1.2.7": "2026-12-08T22:12:50+00:00",
-  "modified": "2026-12-08T22:12:50+00:00"
+  "3.0.4": "2026-12-17T19:34:17+00:00",
+  "modified": "2026-12-17T19:34:17+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -287,6 +288,41 @@
    },
    "unity": "6000.3",
    "version": "1.2.7"
+  },
+  "3.0.4": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.ads": "10.0.3",
+    "com.riseon.consent": "7.0.2",
+    "com.riseon.core": "8.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.services.levelplay": "9.5.1"
+   },
+   "description": "Unity LevelPlay provider for com.riseon.ads: banner, MRec, interstitial and rewarded.",
+   "displayName": "RiseOn Ads LevelPlay",
+   "dist": {
+    "integrity": "sha512-QG1E7esaBtmtIDhUha+XRhwnduNuHyss7PvxCKYOhunu5TVYkDLX4TEhnVdLuD5qF/+1Pgfhz/Z0CtUtoJap/g==",
+    "shasum": "433750e48a24ae91958604cfa2ce575039339932",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.levelplay/3.0.4/com.riseon.ads.levelplay-3.0.4.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.levelplay/3.0.4/LevelPlay/README.md",
+   "keywords": [
+    "advertising",
+    "levelplay"
+   ],
+   "name": "com.riseon.ads.levelplay",
+   "repository": {
+    "directory": "LevelPlay",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Ads.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "3.0.4"
   }
  }
 }
