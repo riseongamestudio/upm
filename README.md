@@ -25,6 +25,7 @@ RiseOn's static Unity Package Manager registry. This repository builds the index
 | [Utils Pause](https://github.com/riseongamestudio/Utils/tree/main/Pause) | `com.riseon.utils.pause` | `com.riseon.utils.pause/<version>` |
 | [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 15 candidate `com.google.firebase.*` modules, including Dynamic Links and historical Instance ID; only downloadable Google versions are mirrored | One Release per Firebase version |
 | [AppsFlyerMirror](https://github.com/riseongamestudio/AppsFlyerMirror) | `appsflyer-unity-plugin` | One Release per version |
+| [AppleMirror](https://github.com/riseongamestudio/AppleMirror) | `com.apple.unityplugin.core` 3.3.0; `com.apple.unityplugin.gamekit` 4.1.0 | Separate version tags; see [Apple mirror contract](docs/apple-mirror.md) |
 
 Operators run Actions > Index > Run workflow or wait for the five-minute schedule; GitHub may delay scheduled runs. Release and mirror workflows request Index after publishing only when the repository has `UPM_INDEX_TOKEN`; without the secret the publisher records `INDEX_NOT_REQUESTED`. A Release created outside those workflows requires a manual Index run or the schedule. The registry maintainer approves owners and packages in [sources.json](sources.json); Index accepts only approved sources. Repository renames use reviewed [immutable-ID mappings](docs/repository-renames.md), preserving historical package metadata and archive URLs.
 
@@ -49,7 +50,7 @@ Add both registries to `Packages/manifest.json`, then declare package versions l
   {
     "name": "RiseOn",
     "url": "https://upm.riseongamestudio.com",
-    "scopes": [ "com.riseon", "com.google.firebase", "appsflyer-unity-plugin" ]
+    "scopes": [ "com.riseon", "com.google.firebase", "appsflyer-unity-plugin", "com.apple.unityplugin" ]
   },
   {
     "name": "OpenUPM",
@@ -68,6 +69,8 @@ Add both registries to `Packages/manifest.json`, then declare package versions l
 OpenUPM supplies dependencies used by RiseOn and Firebase packs, including Google Play Games 2.3.0, UniTask, LitMotion, Google Mobile Ads, and External Dependency Manager. Do not add `com.riseon` to OpenUPM: every `com.riseon.*` package comes from this registry. Unity selects the registry with the longest matching scope, so `com.google.firebase` still comes from RiseOn even when OpenUPM declares `com.google`.
 
 New installs resolve `com.google.play.games` from OpenUPM through `com.google`. The GooglePlayGamesMirror source and its historical releases remain available; this default does not rewrite existing manifests or locks. Existing projects with an explicit `com.google.play.games` RiseOn scope keep that route until they deliberately remove that scope and resolve the reviewed version again.
+
+The `com.apple.unityplugin` scope routes optional Apple packages to RiseOn. Adding a scope does not install packages or add an Apple dependency to existing projects. Projects that need Apple GameKit explicitly select the reviewed version after verifying that it is served; see [Apple mirror setup and provenance](docs/apple-mirror.md).
 
 ## Upgrade a game dependency
 
@@ -103,7 +106,7 @@ For a monorepo, put each package in a directory directly under the root, keep on
 
 ## Add a mirror repository
 
-Create a mirror from [`riseongamestudio/MirrorTemplate`](https://github.com/riseongamestudio/MirrorTemplate), follow its README and workflow, implement the vendor version list, and add the repository to `SOURCES` in `index.py`. Add its package scope to this README and to every consumer manifest that uses the package.
+Create a mirror from [`riseongamestudio/MirrorTemplate`](https://github.com/riseongamestudio/MirrorTemplate), follow its README and workflow, implement the vendor version list, and submit its repository, `kind: mirror`, and package mappings in [sources.json](sources.json) for review. Add its package scope to this README, the tooling registry mapping, and consumer manifests that use the package. See the [mirror contract](docs/mirrors.md).
 
 ## Repository metadata
 

@@ -37,6 +37,14 @@
       }
     },
     {
+      "repository": "riseongamestudio/AppleMirror",
+      "kind": "mirror",
+      "packages": {
+        "com.apple.unityplugin.core": ".",
+        "com.apple.unityplugin.gamekit": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Achievement",
       "kind": "riseon",
       "packages": {

@@ -20,6 +20,7 @@ REGISTRIES = {
     "com.riseon": "https://upm.riseongamestudio.com",
     "com.google.firebase": "https://upm.riseongamestudio.com",
     "appsflyer-unity-plugin": "https://upm.riseongamestudio.com",
+    "com.apple.unityplugin": "https://upm.riseongamestudio.com",
     "com.google": "https://package.openupm.com",
     "com.cysharp": "https://package.openupm.com",
     "com.annulusgames": "https://package.openupm.com",
