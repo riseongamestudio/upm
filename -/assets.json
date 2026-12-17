@@ -10407,6 +10407,14 @@
   "size": 52960,
   "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase.remoteconfig/4.0.3/com.riseon.firebase.remoteconfig-4.0.3.tgz"
  },
+ "com.riseon.firebase.remoteconfig@4.0.8": {
+  "assetId": 898068964,
+  "integrity": "sha512-vO7EUWaYQhuJm3TzZ95oPWKX13D2tqFnAW4o3W1espOSng2ttdj2/E02dsrmra7ynu/yQQinBJV47MfZmO6Fvw==",
+  "sha256": "5ee592c38bfe69a1d640204f88fee09210a8622933ba5e3dad85121ec9b856b7",
+  "shasum": "0c4533da9b50bd8f081529c52108525d36d4846d",
+  "size": 42731,
+  "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase.remoteconfig/4.0.8/com.riseon.firebase.remoteconfig-4.0.8.tgz"
+ },
  "com.riseon.firebase@1.0.0": {
   "assetId": 799503433,
   "integrity": "sha512-mjhKtTM/XVJCa24kYeOjCtCmn4rEz3LZATIchM8CtrS7Rv0z8SkdrWy+PTDrP+LNo2HM02Pj2cxAdUgPQwPmiw==",
