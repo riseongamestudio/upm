@@ -183,13 +183,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/Outline2D",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.outline2d": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Proposition",
       "kind": "riseon",
       "packages": {
@@ -270,13 +263,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/Wipe2D",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.wipe2d": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Audio",
       "kind": "riseon",
       "packages": {
@@ -308,11 +294,11 @@
   ],
   "retiredPackages": {
     "com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig",
-    "com.riseon.audio.scene": "com.riseon.audio",
-    "com.riseon.wipe2d": "com.riseon.paint",
-    "com.riseon.outline2d": "com.riseon.outline"
+    "com.riseon.audio.scene": "com.riseon.audio"
   },
   "delistedPackages": [
-    "com.google.play.games"
+    "com.google.play.games",
+    "com.riseon.wipe2d",
+    "com.riseon.outline2d"
   ]
 }
