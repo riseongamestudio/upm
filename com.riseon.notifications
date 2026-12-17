@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "3.1.1"
+  "latest": "4.0.0"
  },
  "name": "com.riseon.notifications",
  "time": {
@@ -16,7 +16,8 @@
   "3.0.0": "2026-12-12T02:12:10+00:00",
   "3.1.0": "2026-12-12T07:49:10+00:00",
   "3.1.1": "2026-12-15T02:38:48+00:00",
-  "modified": "2026-12-15T02:38:48+00:00"
+  "4.0.0": "2026-12-17T23:29:38+00:00",
+  "modified": "2026-12-17T23:29:38+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -384,6 +385,39 @@
    },
    "unity": "6000.3",
    "version": "3.1.1"
+  },
+  "4.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.bootstrap": "6.0.2",
+    "com.riseon.debug": "5.0.7",
+    "com.riseon.proposition": "4.0.4",
+    "com.riseon.serialization": "5.0.0",
+    "com.unity.mobile.notifications": "2.5.0",
+    "com.unity.modules.uielements": "1.0.0"
+   },
+   "description": "Persistent local notification reminders for Unity",
+   "displayName": "RiseOn Notifications",
+   "dist": {
+    "integrity": "sha512-TEktj/7gSmcRKmSP9Oohfoc5Q4sc5NuAjrQrwPj0niJTyUP6QCvv3/E8NiNf8fef9Bar6KqxcyLcjo9flbT41Q==",
+    "shasum": "c10e60bb69b6642604c7364eb2c6c880decdc297",
+    "tarball": "https://github.com/riseongamestudio/Notification/releases/download/com.riseon.notifications/4.0.0/com.riseon.notifications-4.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notifications/4.0.0/Core/README.md",
+   "keywords": [
+    "local",
+    "notifications"
+   ],
+   "name": "com.riseon.notifications",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Notification.git"
+   },
+   "unity": "6000.7",
+   "version": "4.0.0"
   }
  }
 }
