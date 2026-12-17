@@ -307,10 +307,10 @@
   "version": "4.0.0"
  },
  "com.riseon.notifications.cloud": {
-  "date": "2026-12-12T02:15:55+00:00",
+  "date": "2026-12-17T23:36:02+00:00",
   "description": "Firebase Cloud Messaging for RiseOn games",
   "name": "com.riseon.notifications.cloud",
-  "version": "1.0.1"
+  "version": "2.0.4"
  },
  "com.riseon.outline": {
   "date": "2026-12-17T21:44:33+00:00",
