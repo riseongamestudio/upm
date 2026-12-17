@@ -2,7 +2,7 @@
 
 ## [Unreleased]
 
-- Google Play Games active integrations now use OpenUPM exclusively. Its former mirror is history-only: Index freezes served metadata and archives, stops polling new releases, and removes it from discovery. Retired mirror metadata is excluded from topic automation.
+- Google Play Games active integrations now use OpenUPM exclusively. Its former mirror is removed as a source, and its current packument and discovery entries are delisted without contacting that repository. The asset ledger and prior registry revisions remain audit history.
 
 - Package authors now target Unity 6000.7.0f1 or newer. Init declares that floor, source validation enforces it, and sandbox/consumer tooling uses the 6000.7.0f1 built-in inventory and Test Framework 1.9.0. Historical index metadata and downloads remain immutable. Raising an existing package's Unity minimum requires a breaking major release.
 

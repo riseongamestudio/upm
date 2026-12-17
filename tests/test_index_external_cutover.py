@@ -1,107 +1,128 @@
-"""Offline cutover: freeze mirror history without polling or advertising it."""
+"""Offline delisting: drop current metadata without contacting a deleted mirror."""
 import contextlib
 import io
 import json
+import shutil
 from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 import index
 from riseon import repo_meta
-from test_index_doctor import FakeHttp, FixtureBase, asset
+from test_index_doctor import FakeHttp, FixtureBase, NAME, asset
 
 GPG = "com.google.play.games"
 MIRROR = "riseongamestudio/GooglePlayGamesMirror"
 
 
-class HistoricalSourceTests(FixtureBase, unittest.TestCase):
-    def configure(self, historical=False):
-        index.write_json(self.sources, {"schemaVersion": 1, "sources": [{
-            "repository": MIRROR, "kind": "mirror", "historicalOnly": historical,
-            "packages": {GPG: "."}}]})
+class DelistedSourceTests(FixtureBase, unittest.TestCase):
+    def configure(self, delisted=False):
+        value = {"schemaVersion": 1, "sources": [{
+            "repository": "riseongamestudio/Fixture", "kind": "riseon",
+            "packages": {NAME: "."}}]}
+        if delisted:
+            value["delistedPackages"] = [GPG]
+        else:
+            value["sources"].append({"repository": MIRROR, "kind": "mirror", "packages": {GPG: "."}})
+        index.write_json(self.sources, value)
 
-    def test_seeded_cutover_preserves_exact_history_and_never_polls(self):
+    def seed_mirror(self):
         self.configure()
-        values = [asset("2.2.0", 1, name=GPG), asset("2.3.0", 2, name=GPG)]
-        for value, _ in values:
-            value["browser_download_url"] = value["browser_download_url"].replace(
-                "riseongamestudio/Fixture", MIRROR)
-        _, seed = self.build(FakeHttp(values))
-        doc = json.loads((seed / GPG).read_bytes())
-        doc["dist-tags"] = {"latest": "2.2.0", "legacy": "2.3.0"}
-        index.write_json(seed / GPG, doc)
+        value, data = asset("2.3.0", 2, name=GPG)
+        value["browser_download_url"] = value["browser_download_url"].replace(
+            "riseongamestudio/Fixture", MIRROR)
+        http = FakeHttp([asset()])
+        original = http.get
+        def route(url, **kwargs):
+            if url.startswith("https://api.github.com/repos/" + MIRROR + "/"):
+                if "/releases?" in url and url.endswith("&page=1"):
+                    return index.encoded([{"draft": False, "prerelease": False, "assets": [value]}])
+                return b"[]"
+            if url == value["browser_download_url"]:
+                return data
+            return original(url, **kwargs)
+        with patch.object(http, "get", side_effect=route):
+            _, seed = self.build(http)
+        return seed
+
+    def test_seeded_delisting_removes_dangling_metadata_and_keeps_audit_ledger(self):
+        seed = self.seed_mirror()
         before = index.snapshot_files(seed)
         self.configure(True)
         http = FakeHttp()
-        # No GitHub, mirror tarball, or fallback request is allowed at all.
-        with patch.object(http, "get", side_effect=AssertionError("retired source requested")):
+        original = http.get
+        def no_mirror(url, **kwargs):
+            self.assertNotIn("GooglePlayGamesMirror", url)
+            return original(url, **kwargs)
+        with patch.object(http, "get", side_effect=no_mirror):
             report, stage = self.build(http, source=seed)
         after = index.snapshot_files(stage)
         self.assertEqual(report["exitCode"], 0)
         self.assertEqual(report["added"], [])
         self.assertTrue(report["deploy"])
-        self.assertEqual(before[GPG], after[GPG])
+        self.assertNotIn(GPG, after)
+        self.assertEqual(before[NAME], after[NAME])
         self.assertEqual(before["-/assets.json"], after["-/assets.json"])
-        self.assertNotIn(GPG, json.loads(after["-/all"]))
-        self.assertEqual(json.loads(after["-/v1/search"]), {"objects": [], "total": 0})
-        # Cutover is idempotent and keeps original exact-version URLs and tags.
+        self.assertEqual(set(json.loads(after["-/all"])) - {"_updated"}, {NAME})
+        self.assertEqual({x['package']['name'] for x in json.loads(after['-/v1/search'])['objects']}, {NAME})
+        # Input snapshot and prior history have not been mutated.
+        self.assertEqual(index.snapshot_files(seed), before)
         index.record_deployment(stage, report["revision"], "offline-fixture")
-        with patch.object(http, "get", side_effect=AssertionError("retired source requested")):
+        with patch.object(http, "get", side_effect=no_mirror):
             again, restaged = self.build(http, source=stage)
         self.assertFalse(again["deploy"])
         self.assertEqual(index.snapshot_files(stage), index.snapshot_files(restaged))
 
-    def test_active_sources_continue_indexing_beside_frozen_history(self):
-        self.configure()
-        value, data = asset(name=GPG)
-        value["browser_download_url"] = value["browser_download_url"].replace(
-            "riseongamestudio/Fixture", MIRROR)
-        _, seed = self.build(FakeHttp([(value, data)]))
+    def test_saved_snapshot_copy_requires_one_time_root_packument_removal(self):
+        seed = self.seed_mirror()
         self.configure(True)
-        policy = json.loads(self.sources.read_bytes())
-        policy["sources"].append({"repository": "riseongamestudio/Fixture", "kind": "riseon",
-                                  "packages": {"com.riseon.fixture": "."}})
-        index.write_json(self.sources, policy)
-        http = FakeHttp([asset(identity=2)])
-        original = http.get
-        def active_only(url, **kwargs):
-            self.assertNotIn("GooglePlayGamesMirror", url)
-            return original(url, **kwargs)
-        with patch.object(http, "get", side_effect=active_only):
-            report, stage = self.build(http, source=seed)
-        self.assertEqual(report["added"], ["com.riseon.fixture@1.0.0"])
-        self.assertEqual(set(json.loads((stage / "-/all").read_bytes())) - {"_updated"},
-                         {"com.riseon.fixture"})
-        self.assertEqual((seed / GPG).read_bytes(), (stage / GPG).read_bytes())
+        report, stage = self.build(FakeHttp(), source=seed)
+        # Reproduce existing index.yml cp -a behavior without changing it.
+        saved = self.root / 'saved-registry'
+        shutil.copytree(seed, saved)
+        shutil.copytree(stage, saved, dirs_exist_ok=True)
+        self.assertNotEqual(index.revision(index.snapshot_files(saved)), report['revision'])
+        # Owner-approved deletion is exactly this one current root file.
+        ledger = (saved / '-/assets.json').read_bytes()
+        (saved / GPG).unlink()
+        self.assertEqual(index.revision(index.snapshot_files(saved)), report['revision'])
+        self.assertEqual((saved / '-/assets.json').read_bytes(), ledger)
 
-    def test_unseeded_history_does_not_fetch_or_add_versions(self):
+    def test_active_sources_continue_publishing_after_delisting(self):
+        seed = self.seed_mirror()
         self.configure(True)
-        http = FakeHttp([asset(name=GPG)])
-        with patch.object(http, "get", side_effect=AssertionError("retired source requested")):
-            with self.assertRaisesRegex(index.IndexFailure, "empty registry"):
-                self.build(http)
+        report, stage = self.build(FakeHttp([asset("1.0.1", 3)]), source=seed)
+        self.assertEqual(report['added'], [NAME + '@1.0.1'])
+        self.assertNotIn(GPG, index.snapshot_files(stage))
+        self.assertEqual(json.loads((stage / NAME).read_bytes())['dist-tags']['latest'], '1.0.1')
 
-    def test_historical_flag_requires_real_boolean(self):
-        for value in ("false", "true", 0, 1, None, [], {}):
+    def test_delisting_requires_unique_valid_ids_without_owners(self):
+        for value in ('not-a-list', None, {}, [None], ['../outside'], [GPG, GPG], [NAME]):
             with self.subTest(value=value):
-                self.configure(value)
-                with self.assertRaisesRegex(index.IndexFailure, "historicalOnly must be a boolean"):
+                self.configure(True)
+                policy = json.loads(self.sources.read_bytes())
+                policy['delistedPackages'] = value
+                index.write_json(self.sources, policy)
+                with self.assertRaisesRegex(index.IndexFailure, 'E_LIFECYCLE'):
                     index.load_sources(self.sources)
 
-    def test_historical_owner_does_not_weaken_served_dist_validation(self):
-        self.configure()
-        value, data = asset(name=GPG)
-        value["browser_download_url"] = value["browser_download_url"].replace(
-            "riseongamestudio/Fixture", MIRROR)
-        _, seed = self.build(FakeHttp([(value, data)]))
-        doc = json.loads((seed / GPG).read_bytes())
-        doc["versions"]["1.0.0"]["dist"]["tarball"] = "https://github.com/other/Repo/releases/download/v1.0.0/" + value["name"]
-        index.write_json(seed / GPG, doc)
+    def test_unlisted_unowned_packuments_still_fail(self):
+        seed = self.seed_mirror()
         self.configure(True)
-        with self.assertRaisesRegex(index.IndexFailure, "E_OWNERSHIP"):
+        policy = json.loads(self.sources.read_bytes())
+        policy['delistedPackages'] = []
+        index.write_json(self.sources, policy)
+        with self.assertRaisesRegex(index.IndexFailure, 'E_SNAPSHOT.*unowned'):
             self.build(FakeHttp(), source=seed)
 
-    def test_retired_mirror_is_not_processed_by_topic_automation(self):
+    def test_deleted_mirror_is_not_a_doctor_source(self):
+        from tools.riseon import doctor
+        self.configure(True)
+        with patch.object(doctor.registry_index, 'http_client', side_effect=AssertionError('network requested')):
+            with self.assertRaisesRegex(index.IndexFailure, 'E_OWNERSHIP'):
+                doctor.diagnose(GPG, '2.3.0', sources=self.sources)
+
+    def test_archived_mirror_is_not_processed_by_topic_automation(self):
         item = {"name": "GooglePlayGamesMirror", "isArchived": True, "isPrivate": False}
         for mode in ("check", "apply"):
             with self.subTest(mode=mode), patch.object(repo_meta, "_repo_list", return_value=[item]), \
@@ -112,5 +133,5 @@ class HistoricalSourceTests(FixtureBase, unittest.TestCase):
                 self.assertEqual(json.loads(output.getvalue())["rows"], [])
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     unittest.main()

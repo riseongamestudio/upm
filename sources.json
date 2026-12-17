@@ -30,14 +30,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/GooglePlayGamesMirror",
-      "kind": "mirror",
-      "historicalOnly": true,
-      "packages": {
-        "com.google.play.games": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/AppleMirror",
       "kind": "mirror",
       "packages": {
@@ -319,5 +311,8 @@
     "com.riseon.audio.scene": "com.riseon.audio",
     "com.riseon.wipe2d": "com.riseon.paint",
     "com.riseon.outline2d": "com.riseon.outline"
-  }
+  },
+  "delistedPackages": [
+    "com.google.play.games"
+  ]
 }

@@ -47,7 +47,7 @@ def write_json(path, value):
     path.write_bytes(encoded(value))
 
 
-def load_sources(path=ROOT / "sources.json"):
+def load_sources(path=ROOT / "sources.json", *, include_delisted=False):
     value = config.json_object(Path(path).read_bytes())
     if value.get("schemaVersion") != 1 or not isinstance(value.get("sources"), list) or not value["sources"]:
         raise IndexFailure("E_SOURCES", "Expected nonempty schemaVersion 1 sources", 3)
@@ -60,8 +60,6 @@ def load_sources(path=ROOT / "sources.json"):
                 or repo.lower() in repos or source.get("kind") not in ("riseon", "mirror")
                 or not isinstance(packs, dict) or not packs):
             raise IndexFailure("E_SOURCES", "Invalid or duplicate source repository", 3)
-        if type(source.get("historicalOnly", False)) is not bool:
-            raise IndexFailure("E_SOURCES", "historicalOnly must be a boolean", 3)
         aliases = source.get("repositoryAliases")
         identity = source.get("repositoryId")
         if "repositoryAliases" in source or "repositoryId" in source:
@@ -91,7 +89,13 @@ def load_sources(path=ROOT / "sources.json"):
             raise IndexFailure("E_LIFECYCLE", "Retirement requires an owned package and replacement", 3)
         if replacement == name or replacement in retired:
             raise IndexFailure("E_LIFECYCLE", "Retirement replacement must be active; chains/cycles are invalid", 3)
-    return value["sources"], owners, retired
+    delisted = value.get("delistedPackages", [])
+    if (not isinstance(delisted, list)
+            or any(not isinstance(name, str) or not re.fullmatch(r"[a-z0-9][a-z0-9._-]*", name) for name in delisted)
+            or len(set(delisted)) != len(delisted) or set(delisted).intersection(owners)):
+        raise IndexFailure("E_LIFECYCLE", "Delisted packages must be unique valid IDs without active owners", 3)
+    result = value["sources"], owners, retired
+    return (*result, set(delisted)) if include_delisted else result
 
 
 def resolve_source(source, http):
@@ -437,11 +441,14 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     if not site.is_dir():
         raise IndexFailure("E_SNAPSHOT", "Source snapshot folder is missing", 3)
     http = http or http_client()
-    entries, owners, retired = load_sources(sources)
+    entries, owners, retired, delisted = load_sources(sources, include_delisted=True)
     files = snapshot_files(site)
+    # Explicit delisting removes current metadata, never asset-ledger history.
+    # The saved registry branch must remove these same paths at rollout too.
+    for name in delisted:
+        files.pop(name, None)
     entries = [resolve_source(source, http) for source in entries]
     owners = {name: source for source in entries for name in source["packages"]}
-    historical = {name for name, source in owners.items() if source.get("historicalOnly", False)}
     documents = load_documents(files, owners)
     if not documents and not bootstrap:
         raise IndexFailure("E_BOOTSTRAP", "Empty registry requires explicit --bootstrap", 3)
@@ -465,8 +472,6 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     observed, issues, added, cached_issues = {}, [], [], []
     # Finish all API enumeration and ownership checks before accepting any bytes.
     for source in entries:
-        if source.get("historicalOnly", False):
-            continue
         repo = source["repository"]
         for asset in releases(http, repo, source, documents):
             if type(asset.get("id")) is not int or asset["id"] <= 0:
@@ -534,7 +539,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
         stable = [v for v in doc["versions"] if not semver.parse(v).prerelease]
         if not doc["versions"]:
             raise IndexFailure("E_SNAPSHOT", f"Empty packument {name}", 3)
-        if name not in retired and name not in historical:
+        if name not in retired:
             doc["dist-tags"] = dict(doc["dist-tags"], latest=max(stable or list(doc["versions"]), key=semver.version_order))
         # Preserve bytes of unchanged packuments, including all served version metadata.
         if name not in files or config.json_object(files[name]) != doc:
@@ -547,7 +552,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
         version = doc["dist-tags"].get("latest")
         if version not in doc["versions"] or version not in doc["time"]:
             raise IndexFailure("E_SNAPSHOT", f"Invalid latest/time for {name}", 3)
-        if name in retired or name in historical:
+        if name in retired:
             continue
         latest.append({"name":name, "version":version, "date":doc["time"][version],
                        "description":doc["versions"][version].get("description", "")})

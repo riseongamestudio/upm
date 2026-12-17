@@ -53,12 +53,12 @@ class PlayGamesRegistryTests(unittest.TestCase):
         self.assertEqual([item.code for item in report.diagnostics], ['E_DEP_MISSING'])
         self.assertEqual(calls, [OPENUPM + '/' + GPG])
 
-    def test_mirror_has_only_immutable_historical_ownership(self):
-        sources = json.loads((ROOT / 'sources.json').read_bytes())['sources']
-        owner = [item for item in sources if GPG in item['packages']]
-        self.assertEqual(len(owner), 1)
-        self.assertTrue(owner[0]['historicalOnly'])
-        self.assertFalse(any(GPG in item['packages'] for item in sources if not item.get('historicalOnly')))
+    def test_mirror_is_removed_from_registry_sources(self):
+        policy = json.loads((ROOT / 'sources.json').read_bytes())
+        self.assertIn(GPG, policy['delistedPackages'])
+        self.assertFalse(any(GPG in item['packages'] or
+                             item['repository'] == 'riseongamestudio/GooglePlayGamesMirror'
+                             for item in policy['sources']))
 
     def test_readme_default_scope_example_agrees_with_tooling(self):
         text = (ROOT / 'README.md').read_text(encoding='utf-8')

@@ -26,8 +26,10 @@ Người bảo trì dùng budget archive riêng: tgz 384 MiB, mỗi file 1 GiB, 
 
 Registry maintainer giữ mapping owner cho package retired trong `sources` và khai ID thay thế bằng `retiredPackages` tại [sources.json](../sources.json). Người kiểm lấy tập active từ `-/all` hoặc `-/v1/search`; project legacy vẫn resolve packument/version/dist lịch sử qua owner đã duyệt. Maintainer không dùng retirement để xóa ledger hoặc sửa asset đã served.
 
-## History-only external sources
+## Delisted external sources
 
-`historicalOnly: true` retains a source solely to validate immutable served ownership. Index does not enumerate its releases, accept new versions, recalculate latest tags, or advertise its packages in `-/all` or `-/v1/search`. Existing packuments and asset-ledger entries remain unchanged. Unlike `retiredPackages`, this policy supports a package moving to an external registry with the same package ID.
+`delistedPackages` is an explicit list of package IDs removed from the current registry. These IDs must have no source owner. Index omits their packuments before validating remaining ownership, removes them from discovery, and preserves the asset ledger unchanged. Unlisted ownership failures remain fatal. This differs from `retiredPackages`, whose historical packuments and source ownership remain available.
 
-GooglePlayGamesMirror is history-only. Active `com.google.play.games` consumers use OpenUPM, including when the old mirror has an unavailable version. Preserve Firebase on RiseOn through its longer `com.google.firebase` scope. Do not delete or replace old releases, assets, or historical ownership records.
+The former Google Play Games mirror has been removed. Active `com.google.play.games` consumers use OpenUPM only; keep Firebase on RiseOn through the longer `com.google.firebase` scope. Never fall back to a deleted mirror or repoint its historical tarballs to different bytes.
+
+At rollout the maintainer must also remove each delisted root packument from the saved registry branch once. The existing workflow copies staged files without deleting old destination files; this explicit one-time removal makes the saved snapshot and deployed artifact agree. Preserve `-/assets.json` and previous Git history. Subsequent Index runs require no access to the removed repository.
