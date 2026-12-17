@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "4.0.0"
+  "latest": "5.0.1"
  },
  "name": "com.riseon.debug",
  "time": {
@@ -16,7 +16,9 @@
   "3.2.0": "2026-12-13T17:28:08+00:00",
   "3.2.1": "2026-12-13T21:58:03+00:00",
   "4.0.0": "2026-12-16T17:23:37+00:00",
-  "modified": "2026-12-16T17:23:37+00:00"
+  "5.0.0": "2026-12-17T16:49:46+00:00",
+  "5.0.1": "2026-12-17T16:49:46+00:00",
+  "modified": "2026-12-17T16:49:46+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -423,6 +425,82 @@
    },
    "unity": "6000.3",
    "version": "4.0.0"
+  },
+  "5.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.core": "8.0.0",
+    "com.riseon.proposition": "4.0.0",
+    "com.riseon.serialization": "5.0.0",
+    "com.unity.inputsystem": "6.7.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.nuget.mono-cecil": "1.11.6"
+   },
+   "description": "Build types, compile-time flags, and typed developer tools for Unity",
+   "displayName": "RiseOn Debug",
+   "dist": {
+    "integrity": "sha512-TuShOrKywAlS4JA6OfvOWmEtYWNNjddQBGo2MDCbb13dzrZpYGPJcFK1qvdCF+TgNMjxs0aPbmHIN/vHv75e5w==",
+    "shasum": "bc34b4d646732a1cf0344785b469408c420c2471",
+    "tarball": "https://github.com/riseongamestudio/Debug/releases/download/v5.0.0/com.riseon.debug-5.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Debug/blob/v5.0.0/README.md",
+   "keywords": [
+    "debugging",
+    "build-types",
+    "developer-tools",
+    "scripting"
+   ],
+   "name": "com.riseon.debug",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Debug.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "5.0.0"
+  },
+  "5.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.core": "8.0.0",
+    "com.riseon.proposition": "4.0.0",
+    "com.riseon.serialization": "5.0.0",
+    "com.unity.inputsystem": "6.7.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.nuget.mono-cecil": "1.11.6"
+   },
+   "description": "Build types, compile-time flags, and typed developer tools for Unity",
+   "displayName": "RiseOn Debug",
+   "dist": {
+    "integrity": "sha512-3n4D9FPvP8VWkfbdXDm1vB/nOi6e6HAj/DwL8qP2Ujx/zydvTHyshdUymGKkAHKclyg1/GTpx4FJ3AOVhz4dJw==",
+    "shasum": "e651778a6137ef85b1f8c48c46307e486342f87b",
+    "tarball": "https://github.com/riseongamestudio/Debug/releases/download/v5.0.1/com.riseon.debug-5.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Debug/blob/v5.0.1/README.md",
+   "keywords": [
+    "debugging",
+    "build-types",
+    "developer-tools",
+    "scripting"
+   ],
+   "name": "com.riseon.debug",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Debug.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "5.0.1"
   }
  }
 }

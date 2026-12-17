@@ -181,16 +181,16 @@
   "version": "4.0.0"
  },
  "com.riseon.auth": {
-  "date": "2026-12-16T19:26:00+00:00",
+  "date": "2026-12-17T16:49:45+00:00",
   "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
   "name": "com.riseon.auth",
-  "version": "4.0.0"
+  "version": "5.0.0"
  },
  "com.riseon.bootstrap": {
-  "date": "2026-12-16T18:40:14+00:00",
+  "date": "2026-12-17T16:49:45+00:00",
   "description": "Typed application boot steps, recovery, and loading progress for Unity.",
   "name": "com.riseon.bootstrap",
-  "version": "5.0.0"
+  "version": "6.0.1"
  },
  "com.riseon.bootstrapper": {
   "date": "2026-12-12T13:50:55+00:00",
@@ -211,10 +211,10 @@
   "version": "8.0.0"
  },
  "com.riseon.core.litmotion": {
-  "date": "2026-12-16T14:57:37+00:00",
+  "date": "2026-12-17T16:49:46+00:00",
   "description": "LitMotion utilities: EaseExt, an ease or a hand-drawn curve, drawn on one row in the Inspector.",
   "name": "com.riseon.core.litmotion",
-  "version": "3.0.0"
+  "version": "4.0.0"
  },
  "com.riseon.core.network": {
   "date": "2026-12-16T14:39:30+00:00",
@@ -259,10 +259,10 @@
   "version": "3.0.1"
  },
  "com.riseon.debug": {
-  "date": "2026-12-16T17:23:37+00:00",
+  "date": "2026-12-17T16:49:46+00:00",
   "description": "Build types, compile-time flags, and typed developer tools for Unity",
   "name": "com.riseon.debug",
-  "version": "4.0.0"
+  "version": "5.0.1"
  },
  "com.riseon.firebase": {
   "date": "2026-12-17T00:08:07+00:00",
@@ -325,10 +325,10 @@
   "version": "2.0.0"
  },
  "com.riseon.proposition": {
-  "date": "2026-12-16T16:40:49+00:00",
+  "date": "2026-12-17T16:49:46+00:00",
   "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources.",
   "name": "com.riseon.proposition",
-  "version": "3.0.0"
+  "version": "4.0.0"
  },
  "com.riseon.propositions": {
   "date": "2026-12-09T15:31:42+00:00",
@@ -355,10 +355,10 @@
   "version": "3.0.2"
  },
  "com.riseon.serialization": {
-  "date": "2026-12-16T15:59:10+00:00",
+  "date": "2026-12-17T16:49:46+00:00",
   "description": "Odin drawers for serializable Unity object references, managed references, type identities, timestamps, and nullable inherited overrides.",
   "name": "com.riseon.serialization",
-  "version": "4.0.0"
+  "version": "5.0.0"
  },
  "com.riseon.transitions": {
   "date": "2026-12-12T02:27:27+00:00",
