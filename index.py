@@ -258,7 +258,7 @@ def release_assets(release):
                 yield asset
 
 
-def releases(http, repo, source, documents, retired=()):
+def releases(http, repo, source, documents, retired=(), delisted=()):
     listed = set()
     for release in api_pages(http, repo, "releases"):
         assets = list(release_assets(release))
@@ -486,7 +486,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     # Finish all API enumeration and ownership checks before accepting any bytes.
     for source in entries:
         repo = source["repository"]
-        for asset in releases(http, repo, source, documents, retired):
+        for asset in releases(http, repo, source, documents, retired, delisted):
             if type(asset.get("id")) is not int or asset["id"] <= 0:
                 raise IndexFailure("E_RESPONSE", "Asset ID must be a positive integer")
             try:
