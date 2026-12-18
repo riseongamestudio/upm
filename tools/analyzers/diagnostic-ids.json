@@ -20,7 +20,6 @@
     "com.riseon.utils": {"prefix": "RUC", "first": 1001, "last": 1999},
     "com.riseon.utils.litmotion": {"prefix": "RUL", "first": 1001, "last": 1999},
     "com.riseon.utils.ui": {"prefix": "RUU", "first": 1001, "last": 1999},
-    "com.riseon.adimpression": {"prefix": "RAI", "first": 1001, "last": 1999}
   },
   "reservedLegacy": {
     "com.riseon.bootstrapper": ["BOOT001"],
