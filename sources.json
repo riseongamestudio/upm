@@ -282,6 +282,14 @@
       "packages": {
         "com.riseon.transition": "."
       }
+    },
+    {
+      "repository": "riseongamestudio/AppleMirror",
+      "kind": "mirror",
+      "packages": {
+        "com.apple.unityplugin.core": ".",
+        "com.apple.unityplugin.gamekit": "."
+      }
     }
   ],
   "retiredPackages": {
