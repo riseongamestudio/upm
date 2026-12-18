@@ -37,6 +37,19 @@
       }
     },
     {
+      "repository": "riseongamestudio/Core",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.core": ".",
+        "com.riseon.core.litmotion": "LitMotion",
+        "com.riseon.core.network": "Network",
+        "com.riseon.core.pause": "Pause",
+        "com.riseon.core.platformkit": "PlatformKit",
+        "com.riseon.core.renderer": "Renderer",
+        "com.riseon.core.ui": "UI"
+      }
+    },
+    {
       "repository": "riseongamestudio/Achievement",
       "kind": "riseon",
       "packages": {
