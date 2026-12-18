@@ -331,10 +331,10 @@
   "version": "1.0.11"
  },
  "com.riseon.transition": {
-  "date": "2026-12-17T19:46:21+00:00",
+  "date": "2026-12-18T19:19:30+00:00",
   "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
   "name": "com.riseon.transition",
-  "version": "2.0.1"
+  "version": "2.0.2"
  },
  "com.riseon.ui": {
   "date": "2026-12-18T17:18:43+00:00",
