@@ -113,20 +113,20 @@ class ReleaseRegressions(unittest.TestCase):
 
     def test_r2_06_exact_odin_terms(self):
         path = 'Runtime/RiseOn.Fixture.asmdef'
-        cases = [(['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1_4'], True),
+        cases = [(['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1'], True),
                  (['ODIN_INSPECTOR_4_1', '!XODIN_INSPECTOR_4_1'], True),
-                 (['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1_4 || FEATURE'], True),
-                 (['ODIN_INSPECTOR_4_1', '! ODIN_INSPECTOR_4_1_4'], False),
+                 (['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1 || FEATURE'], True),
+                 (['ODIN_INSPECTOR_4_1', '! ODIN_INSPECTOR_4_1'], False),
                  (['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1 || FEATURE'], False),
                  (['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1'], False),
-                 (['ODIN_INSPECTOR_4_1 || FEATURE'], False), (['ODIN_INSPECTOR_4_1_4'], False), ([], False)]
+                 (['ODIN_INSPECTOR_4_1 || FEATURE'], False), (['ODIN_INSPECTOR_4_1'], False), ([], False)]
         with tempfile.TemporaryDirectory() as folder:
             for constraints, valid in cases:
                 files = good(); asm = json.loads(files[path]); asm['defineConstraints'] = constraints; files[path] = encoded(asm)
                 with self.subTest(constraints=constraints):
                     status, report, _ = release(files, Path(folder))
                     self.assertEqual(status, 0 if valid else 3)
-                    if not valid and '! ODIN_INSPECTOR_4_1_4' not in constraints:
+                    if not valid and '! ODIN_INSPECTOR_4_1' not in constraints:
                         self.assertIn('E_ODIN_GATE', {d['code'] for d in report['diagnostics']})
 
 
@@ -187,3 +187,4 @@ class SandboxPlatformRegressions(unittest.TestCase):
                     with patch.object(sandbox, 'resolved_inventory', return_value=inventory), patch.object(sandbox, 'prepare_batch'), patch.object(sandbox, 'batched_gate', side_effect=run), contextlib.redirect_stdout(io.StringIO()):
                         status = cli.main(['sandbox', 'check', '--project', str(project), '--targets', target, '--timeout', '10'])
                     self.assertEqual(status, 0 if missing is None else 7, (target, missing))
+
