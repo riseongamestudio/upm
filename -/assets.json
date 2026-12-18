@@ -10127,6 +10127,14 @@
   "size": 37359,
   "url": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.pause/3.0.0/com.riseon.core.pause-3.0.0.tgz"
  },
+ "com.riseon.core.pause@3.0.2": {
+  "assetId": 903042808,
+  "integrity": "sha512-0ULped25flb0gAvmfrwJdCh/762X3955FD6y8TznTPfnEz8NUoZicZkzjR7AMXVk36xLwOaJcdIs6g6pc03nrw==",
+  "sha256": "e8627e6ed6b5a889f1383a97b85ebf362e69a304034609e1c22b7a6e57aee246",
+  "shasum": "2b2d55b8c8cd14562dcbc27819489305852ec5d0",
+  "size": 37390,
+  "url": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.pause/3.0.2/com.riseon.core.pause-3.0.2.tgz"
+ },
  "com.riseon.core.platformkit@2.0.0": {
   "assetId": 891039185,
   "integrity": "sha512-rSdG6LxBkFyDOGJZ6sNExHgR41xfZhEI/nqCHZBHp92SjNmSPxUgsFotLwJ6UfqgqaJMWbACq+YVPRp1PJF+wQ==",
