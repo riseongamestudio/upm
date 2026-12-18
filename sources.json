@@ -50,6 +50,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Serialization",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.serialization": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Achievement",
       "kind": "riseon",
       "packages": {
