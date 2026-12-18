@@ -172,7 +172,7 @@ def _check(args):
             shutil.copytree(args.odin_source, project / "Assets/Plugins/Sirenix")
             settings = project / "ProjectSettings/ProjectSettings.asset"
             data, count = re.subn(rb"  scriptingDefineSymbols:(?: \{\})?\r?\n(?:    [^\r\n]*\r?\n)*",
-                                 b"  scriptingDefineSymbols:\n    Standalone: ODIN_INSPECTOR_4_1;ODIN_INSPECTOR_4_1\n", settings.read_bytes())
+                                 b"  scriptingDefineSymbols:\n    Standalone: ODIN_INSPECTOR_4_1\n", settings.read_bytes())
             if count != 1:
                 raise ValueError("Expected one scriptingDefineSymbols block")
             settings.write_bytes(data)
@@ -283,4 +283,3 @@ def add_commands(commands):
     parser.add_argument("--unity", type=Path, required=True)
     parser.add_argument("--timeout", type=int, default=900)
     parser.set_defaults(func=check)
-
