@@ -306,10 +306,10 @@
   },
   {
    "package": {
-    "date": "2026-12-16T15:07:59+00:00",
+    "date": "2026-12-18T20:47:47+00:00",
     "description": "UGUI utilities: safe-area content containers, layout helpers, raycast blockers and Image color utilities.",
     "name": "com.riseon.core.ui",
-    "version": "3.0.0"
+    "version": "3.0.1"
    }
   },
   {
