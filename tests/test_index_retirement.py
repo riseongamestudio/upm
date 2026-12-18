@@ -136,11 +136,11 @@ class RetirementTests(FixtureBase, unittest.TestCase):
     def test_real_policy_retires_declared_legacy_packages(self):
         _, owners, retired = index.load_sources()
         self.assertEqual(retired, {})
-        self.assertEqual(owners["com.riseon.remoteconfig"]["repository"], "riseongamestudio/RemoteConfig")
+        self.assertEqual(owners["com.riseon.firebase.remoteconfig"]["repository"], "riseongamestudio/Firebase")
         self.assertEqual(owners["com.riseon.audio"]["repository"], "riseongamestudio/Audio")
         self.assertEqual(owners["com.riseon.paint"]["repository"], "riseongamestudio/Paint")
         self.assertEqual(owners["com.riseon.outline"]["repository"], "riseongamestudio/Outline")
-        self.assertNotIn("com.riseon.firebase.remoteconfig", owners)
+        self.assertNotIn("com.riseon.remoteconfig", owners)
         self.assertNotIn("com.riseon.audio.scene", owners)
         self.assertNotIn("com.riseon.wipe2d", owners)
         self.assertNotIn("com.riseon.outline2d", owners)
@@ -179,3 +179,4 @@ class LegacyDoctorTests(FixtureBase, unittest.TestCase):
                 with self.assertRaisesRegex(index.IndexFailure, "E_RETIRED_CONFLICT.*remove.*migrate"):
                     doctor.diagnose(NAME, "1.0.0", sources=self.sources, client_manifest=manifest, http=http)
                 self.assertEqual(http.calls, [])
+

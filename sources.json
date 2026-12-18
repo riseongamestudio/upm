@@ -105,7 +105,8 @@
       "repository": "riseongamestudio/Firebase",
       "kind": "riseon",
       "packages": {
-        "com.riseon.firebase": "Core"
+        "com.riseon.firebase": "Core",
+        "com.riseon.firebase.remoteconfig": "RemoteConfig"
       }
     },
     {
@@ -163,13 +164,6 @@
       "kind": "riseon",
       "packages": {
         "com.riseon.proposition": "."
-      }
-    },
-    {
-      "repository": "riseongamestudio/RemoteConfig",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.remoteconfig": "."
       }
     },
     {
