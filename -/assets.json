@@ -9807,6 +9807,14 @@
   "size": 91950,
   "url": "https://github.com/riseongamestudio/Auth/releases/download/v5.0.4/com.riseon.auth-5.0.4.tgz"
  },
+ "com.riseon.auth@5.0.5": {
+  "assetId": 902581105,
+  "integrity": "sha512-Jps+wETgKbbMguIOtYKT6U+QVSr0uO1QPfi22STtFixFxF+d44ufz1ACLBVfcWYMWRUJESlip7y8EQDQd9AtRg==",
+  "sha256": "0f8b69c2e169beab56a116b99a595f76b1314c2eac62f11d92cafa83bb5d38aa",
+  "shasum": "219bf58eb6b31ede19c2b035fa689f44887f103b",
+  "size": 85960,
+  "url": "https://github.com/riseongamestudio/Auth/releases/download/v5.0.5/com.riseon.auth-5.0.5.tgz"
+ },
  "com.riseon.bootstrap@5.0.0": {
   "assetId": 891889006,
   "integrity": "sha512-8hbVonrgt9nKqtxIYgVI1qLm1KiQE1jNP+hwtxOqTvD7Mfbml1vNU5v8Kapj/gkkOJXJ16pM2rFLchUhF9jPmQ==",
