@@ -30,13 +30,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/GooglePlayGamesMirror",
-      "kind": "mirror",
-      "packages": {
-        "com.google.play.games": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Core",
       "kind": "riseon",
       "packages": {
