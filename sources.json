@@ -30,11 +30,10 @@
       }
     },
     {
-      "repository": "riseongamestudio/AppleMirror",
+      "repository": "riseongamestudio/GooglePlayGamesMirror",
       "kind": "mirror",
       "packages": {
-        "com.apple.unityplugin.core": ".",
-        "com.apple.unityplugin.gamekit": "."
+        "com.google.play.games": "."
       }
     },
     {
@@ -73,10 +72,10 @@
       }
     },
     {
-      "repository": "riseongamestudio/Bootstrap",
+      "repository": "riseongamestudio/Bootstrapper",
       "kind": "riseon",
       "packages": {
-        "com.riseon.bootstrap": "."
+        "com.riseon.bootstrapper": "."
       }
     },
     {
@@ -160,10 +159,24 @@
       }
     },
     {
-      "repository": "riseongamestudio/Proposition",
+      "repository": "riseongamestudio/Outline2D",
       "kind": "riseon",
       "packages": {
-        "com.riseon.proposition": "."
+        "com.riseon.outline2d": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Propositions",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.propositions": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/RemoteConfig",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.remoteconfig": "."
       }
     },
     {
@@ -174,30 +187,29 @@
       }
     },
     {
-      "repository": "riseongamestudio/Serialization",
+      "repository": "riseongamestudio/Serializables",
       "kind": "riseon",
       "packages": {
-        "com.riseon.serialization": "."
+        "com.riseon.serializables": "."
       }
     },
     {
-      "repository": "riseongamestudio/Transition",
+      "repository": "riseongamestudio/Transitions",
       "kind": "riseon",
       "packages": {
-        "com.riseon.transition": "."
+        "com.riseon.transitions": "."
       }
     },
     {
-      "repository": "riseongamestudio/Core",
+      "repository": "riseongamestudio/Utils",
       "kind": "riseon",
       "packages": {
-        "com.riseon.core": "Core",
-        "com.riseon.core.litmotion": "LitMotion",
-        "com.riseon.core.network": "Network",
-        "com.riseon.core.pause": "Pause",
-        "com.riseon.core.platformkit": "PlatformKit",
-        "com.riseon.core.renderer": "Renderer",
-        "com.riseon.core.ui": "UI"
+        "com.riseon.utils": "Core",
+        "com.riseon.utils.litmotion": "LitMotion",
+        "com.riseon.utils.network": "Network",
+        "com.riseon.utils.renderers": "Renderers",
+        "com.riseon.utils.ui": "UI",
+        "com.riseon.utils.pause": "Pause"
       }
     },
     {
@@ -208,10 +220,18 @@
       }
     },
     {
+      "repository": "riseongamestudio/Wipe2D",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.wipe2d": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Audio",
       "kind": "riseon",
       "packages": {
-        "com.riseon.audio": "Core"
+        "com.riseon.audio": "Core",
+        "com.riseon.audio.scene": "Scene"
       }
     },
     {
@@ -222,50 +242,22 @@
       }
     },
     {
-      "repository": "riseongamestudio/UI",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.ui": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/TextEffect",
       "kind": "riseon",
       "packages": {
         "com.riseon.texteffect": "."
       }
+    },
+    {
+      "repository": "riseongamestudio/UI",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.ui": "."
+      }
     }
   ],
-  "delistedPackages": [
-    "com.riseon.adimpression",
-    "com.riseon.bootstrapper",
-    "com.riseon.outline2d",
-    "com.riseon.propositions",
-    "com.riseon.serializables",
-    "com.riseon.transitions",
-    "com.riseon.utils",
-    "com.riseon.utils.litmotion",
-    "com.riseon.utils.network",
-    "com.riseon.utils.pause",
-    "com.riseon.utils.renderers",
-    "com.riseon.utils.ui",
-    "com.riseon.wipe2d",
-    "com.riseon.audio.scene"
-  ],
   "retiredPackages": {
-    "com.riseon.adimpression": "com.riseon.ads",
-    "com.riseon.wipe2d": "com.riseon.paint",
-    "com.riseon.outline2d": "com.riseon.outline",
-    "com.riseon.utils": "com.riseon.core",
-    "com.riseon.utils.litmotion": "com.riseon.core.litmotion",
-    "com.riseon.utils.network": "com.riseon.core.network",
-    "com.riseon.utils.pause": "com.riseon.core.pause",
-    "com.riseon.utils.renderers": "com.riseon.core.renderer",
-    "com.riseon.utils.ui": "com.riseon.core.ui",
-    "com.riseon.bootstrapper": "com.riseon.bootstrap",
-    "com.riseon.propositions": "com.riseon.proposition",
-    "com.riseon.serializables": "com.riseon.serialization",
-    "com.riseon.transitions": "com.riseon.transition",
+    "com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig",
     "com.riseon.audio.scene": "com.riseon.audio"
   }
 }
