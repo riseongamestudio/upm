@@ -1,12 +1,14 @@
 {
  "dist-tags": {
-  "latest": "1.0.1"
+  "latest": "1.0.11"
  },
  "name": "com.riseon.texteffect",
  "time": {
   "1.0.0": "2026-12-17T18:10:51+00:00",
   "1.0.1": "2026-12-17T20:44:27+00:00",
-  "modified": "2026-12-17T20:44:27+00:00"
+  "1.0.11": "2026-12-18T17:18:42+00:00",
+  "1.0.9": "2026-12-18T17:18:43+00:00",
+  "modified": "2026-12-18T17:18:43+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -75,6 +77,72 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "1.0.1"
+  },
+  "1.0.11": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "8.0.0",
+    "com.riseon.transition": "2.0.1",
+    "com.unity.splines": "2.8.4"
+   },
+   "description": "Whole-label transitions, motion and composable glyph effects for TextMesh Pro.",
+   "displayName": "RiseOn TextEffect",
+   "dist": {
+    "integrity": "sha512-EbZqBddA0pEnoOfgRl6wRHjFLUN19tBQ8zLh00z0lkq8q0g+SH2tpFbM8/XflqjMM2jybXsWDEKVZ3N7Iag9WQ==",
+    "shasum": "49ea9a127ce25cabe95d968b5615d7ee1415e190",
+    "tarball": "https://github.com/riseongamestudio/TextEffect/releases/download/v1.0.11/com.riseon.texteffect-1.0.11.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/TextEffect/blob/v1.0.11/README.md",
+   "keywords": [
+    "textmeshpro",
+    "glyphs",
+    "text-effects"
+   ],
+   "languageExceptions": [],
+   "license": "MIT",
+   "name": "com.riseon.texteffect",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/TextEffect.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.0.11"
+  },
+  "1.0.9": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "8.0.0",
+    "com.riseon.transition": "2.0.1",
+    "com.unity.splines": "2.8.4"
+   },
+   "description": "Whole-label transitions, motion and composable glyph effects for TextMesh Pro.",
+   "displayName": "RiseOn TextEffect",
+   "dist": {
+    "integrity": "sha512-57Hc72OaF08zR2aD94EZFt9jgoMryQqh1o4lLISfFg8667Or82Wlb26EuVmh80lBLIC5HcGEtP6+7BT7roHkug==",
+    "shasum": "837821de516774bf273f6837e837c61211e932fd",
+    "tarball": "https://github.com/riseongamestudio/TextEffect/releases/download/v1.0.9/com.riseon.texteffect-1.0.9.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/TextEffect/blob/v1.0.9/README.md",
+   "keywords": [
+    "textmeshpro",
+    "glyphs",
+    "text-effects"
+   ],
+   "languageExceptions": [],
+   "license": "MIT",
+   "name": "com.riseon.texteffect",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/TextEffect.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.0.9"
   }
  }
 }
