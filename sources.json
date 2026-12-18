@@ -145,16 +145,12 @@
       }
     },
     {
-      "repository": "riseongamestudio/Notification",
+      "repository": "riseongamestudio/Notifications",
       "kind": "riseon",
       "packages": {
         "com.riseon.notifications": "Core",
         "com.riseon.notifications.cloud": "Cloud"
-      },
-      "repositoryAliases": [
-        "riseongamestudio/Notifications"
-      ],
-      "repositoryId": 1483357869
+      }
     },
     {
       "repository": "riseongamestudio/Outline",
