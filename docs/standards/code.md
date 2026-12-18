@@ -5,9 +5,9 @@ Tác giả và reviewer áp luật này cho source do RiseOn sở hữu. Ngườ
 ## Bytes và assembly
 
 - Tác giả ghi mọi `.cs` bằng UTF-8 có BOM, CRLF, không newline cuối. Repo giữ `*.cs -text` trong `.gitattributes`; `.editorconfig` dùng `charset=utf-8-bom`, `end_of_line=crlf`, `insert_final_newline=false`. Reviewer kiểm worktree, raw Git blob và tgz; chỉ cấu hình checkout CRLF không bảo đảm blob đúng.
-- Tác giả gate mọi asmdef bằng một phần tử AND chính xác `ODIN_INSPECTOR`. `ODIN_INSPECTOR || OTHER` và `!ODIN_INSPECTOR` không thay thế gate này. Reviewer vẫn kiểm các constraint khác có ý nghĩa và references đúng code.
-- Mỗi pack có `Editor/Requirements/RiseOn.<Pack>.Requirements.asmdef`: name/rootNamespace trùng file, chỉ Editor, `noEngineReferences: true`, `autoReferenced: false`, không reference/DLL reference/constraint/versionDefine/overrideReferences. Thư mục chỉ chứa source `OdinInspector.cs`, có ba directive `#if !ODIN_INSPECTOR`, `#error RiseOn.<Pack> needs Odin Inspector...`, `#endif`; comment ngắn được phép. Không miễn gate chỉ vì tên file kết thúc Requirements.
-- Tác giả dùng name/rootNamespace cùng namespace đã cấu hình; runtime/editor/platform assemblies thêm hậu tố trong namespace đó. Feature define tự tạo có dạng `<PACK>_SUPPORT_<DEP>`; giữ symbol do Unity/SDK sở hữu như `ODIN_INSPECTOR`, `DOTWEEN`.
+- Tác giả gate mọi asmdef bằng một phần tử AND chính xác `ODIN_INSPECTOR_4_1`. `ODIN_INSPECTOR_4_1 || OTHER` và `!ODIN_INSPECTOR_4_1` không thay thế gate này. Reviewer vẫn kiểm các constraint khác có ý nghĩa và references đúng code.
+- Mỗi pack có `Editor/Requirements/RiseOn.<Pack>.Requirements.asmdef`: name/rootNamespace trùng file, chỉ Editor, `noEngineReferences: true`, `autoReferenced: false`, không reference/DLL reference/constraint/versionDefine/overrideReferences. Thư mục chỉ chứa source `OdinInspector.cs`, có ba directive `#if !ODIN_INSPECTOR_4_1`, `#error RiseOn.<Pack> needs Odin Inspector...`, `#endif`; comment ngắn được phép. Không miễn gate chỉ vì tên file kết thúc Requirements.
+- Tác giả dùng name/rootNamespace cùng namespace đã cấu hình; runtime/editor/platform assemblies thêm hậu tố trong namespace đó. Feature define tự tạo có dạng `<PACK>_SUPPORT_<DEP>`; giữ symbol do Unity/SDK sở hữu như `ODIN_INSPECTOR_4_1`, `DOTWEEN`.
 
 ## Bố cục và điểm mở rộng
 
