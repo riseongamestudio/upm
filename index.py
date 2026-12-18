@@ -487,6 +487,11 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
                 else:
                     issues.append((repo, asset, None, None, IndexFailure("E_VERSION", "Invalid asset identity", 3)))
                 continue
+            # Retired/delisted package releases remain on GitHub for history but
+            # are excluded from the active registry. Do not treat their old
+            # assets as ownership collisions during a current Index run.
+            if name in delisted:
+                continue
             if name not in owners or owners[name]["repository"] != repo:
                 raise IndexFailure("E_OWNERSHIP", f"{repo} cannot publish {name}", 3)
             key = name + "@" + version
