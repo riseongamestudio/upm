@@ -163,20 +163,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/Outline2D",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.outline2d": "."
-      }
-    },
-    {
-      "repository": "riseongamestudio/Propositions",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.propositions": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/RemoteConfig",
       "kind": "riseon",
       "packages": {
@@ -202,13 +188,6 @@
       "kind": "riseon",
       "packages": {
         "com.riseon.vibration": "."
-      }
-    },
-    {
-      "repository": "riseongamestudio/Wipe2D",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.wipe2d": "."
       }
     },
     {
