@@ -34,7 +34,7 @@ def good(folder=".", name="com.riseon.fixture", namespace="RiseOn.Fixture"):
         "repository": {"type": "git", "url": base + ".git"}, "dependencies": {}}
     if folder != ".":
         manifest["repository"]["directory"] = folder
-    asm = {"name": namespace, "rootNamespace": namespace, "references": [], "defineConstraints": ["ODIN_INSPECTOR"]}
+    asm = {"name": namespace, "rootNamespace": namespace, "references": [], "defineConstraints": ["ODIN_INSPECTOR_4_1"]}
     requirement = {"name": namespace + ".Requirements", "rootNamespace": namespace + ".Requirements", "references": [],
         "includePlatforms": ["Editor"], "excludePlatforms": [], "noEngineReferences": True, "autoReferenced": False, "defineConstraints": []}
     readme = "\n\n".join("## " + s + "\n\nFixture documentation." for s in ["Contents", "Requirements", "Installation", "Overview", "Quick start", "Components", "Change log", "License"])
@@ -47,7 +47,7 @@ def good(folder=".", name="com.riseon.fixture", namespace="RiseOn.Fixture"):
         "Runtime/" + namespace + ".asmdef": encoded(asm),
         "Runtime/Fixture.cs": bytes_format.canonical(b"namespace " + namespace.encode() + b" { public sealed class Fixture {} }"),
         "Editor/Requirements/" + namespace + ".Requirements.asmdef": encoded(requirement),
-        "Editor/Requirements/OdinInspector.cs": bytes_format.canonical(("#if !ODIN_INSPECTOR\n#error " + namespace + " needs Odin Inspector.\n#endif").encode()),
+        "Editor/Requirements/OdinInspector.cs": bytes_format.canonical(("#if !ODIN_INSPECTOR_4_1\n#error " + namespace + " needs Odin Inspector.\n#endif").encode()),
     }
     dirs = {str(parent) for p in files for parent in PurePosixPath(p).parents if str(parent) != "."}
     for path in list(files) + sorted(dirs):
@@ -141,14 +141,14 @@ class ValidatorTests(unittest.TestCase):
 
     def test_gate_and_fake_requirements(self):
         path = "Runtime/RiseOn.Fixture.asmdef"
-        for gate in [[], ["!ODIN_INSPECTOR"], ["ODIN_INSPECTOR || OTHER"], ["ODIN_INSPECTOR", "!ODIN_INSPECTOR"]]:
+        for gate in [[], ["!ODIN_INSPECTOR_4_1"], ["ODIN_INSPECTOR_4_1 || OTHER"], ["ODIN_INSPECTOR_4_1", "!ODIN_INSPECTOR_4_1"]]:
             files = good()
             asm = json.loads(files[path]); asm["defineConstraints"] = gate; files[path] = encoded(asm)
             with self.subTest(gate=gate):
                 self.assertIn("E_ODIN_GATE", codes(files))
-        files = good(); asm = json.loads(files[path]); asm["defineConstraints"] = []; asm["rootNamespace"] = "ODIN_INSPECTOR"; files[path] = encoded(asm)
+        files = good(); asm = json.loads(files[path]); asm["defineConstraints"] = []; asm["rootNamespace"] = "ODIN_INSPECTOR_4_1"; files[path] = encoded(asm)
         self.assertIn("E_ODIN_GATE", codes(files))
-        for key, value in [("defineConstraints", ["ODIN_INSPECTOR"]), ("references", ["UnityEngine"]), ("noEngineReferences", False), ("includePlatforms", []), ("autoReferenced", True), ("versionDefines", [{"define": "X"}])]:
+        for key, value in [("defineConstraints", ["ODIN_INSPECTOR_4_1"]), ("references", ["UnityEngine"]), ("noEngineReferences", False), ("includePlatforms", []), ("autoReferenced", True), ("versionDefines", [{"define": "X"}])]:
             files = good(); req = "Editor/Requirements/RiseOn.Fixture.Requirements.asmdef"
             asm = json.loads(files[req]); asm[key] = value; files[req] = encoded(asm)
             with self.subTest(key=key):
@@ -156,7 +156,7 @@ class ValidatorTests(unittest.TestCase):
 
     def test_fake_error(self):
         path = "Editor/Requirements/OdinInspector.cs"
-        for source in ["// #if !ODIN_INSPECTOR\n// #error RiseOn.Fixture needs Odin Inspector\n// #endif", "#if !ODIN_INSPECTOR\n#if FALSE\n#error RiseOn.Fixture needs Odin Inspector\n#endif\n#endif", "#if !ODIN_INSPECTOR\n#error Other needs Odin Inspector\n#endif"]:
+        for source in ["// #if !ODIN_INSPECTOR_4_1\n// #error RiseOn.Fixture needs Odin Inspector\n// #endif", "#if !ODIN_INSPECTOR_4_1\n#if FALSE\n#error RiseOn.Fixture needs Odin Inspector\n#endif\n#endif", "#if !ODIN_INSPECTOR_4_1\n#error Other needs Odin Inspector\n#endif"]:
             files = good(); files[path] = bytes_format.canonical(source.encode())
             self.assertIn("E_REQUIREMENTS", codes(files))
 

@@ -26,8 +26,8 @@ class BatchHarnessTests(unittest.TestCase):
                 return new ScriptCompilationResult { assemblies = System.Array.ConvertAll(names, name => name + ".dll") };
             }""")
             stubs = stubs.replace("=> Array.Empty<Assembly>();", """=> new[] {
-                new Assembly { name="RiseOn.Runtime", outputPath="Runtime.dll", defines=new[]{"ODIN_INSPECTOR"} },
-                new Assembly { name="RiseOn.Editor", outputPath="Editor.dll", defines=new[]{"ODIN_INSPECTOR"} }
+                new Assembly { name="RiseOn.Runtime", outputPath="Runtime.dll", defines=new[]{"ODIN_INSPECTOR_4_1"} },
+                new Assembly { name="RiseOn.Editor", outputPath="Editor.dll", defines=new[]{"ODIN_INSPECTOR_4_1"} }
             };""")
             (root / "Stubs.cs").write_text(stubs, encoding="utf-8")
             (root / "Harness.cs").write_bytes((ROOT / "sandbox/Editor/RiseOnPackChecks.cs").read_bytes())

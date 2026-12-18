@@ -616,7 +616,7 @@ class InitTests(TemporaryFixture):
         with patch.object(init_pack, "read_ref", return_value=dict(files, **{"Runtime.meta": b"guid"})):
             with self.assertRaisesRegex(release.ReleaseError, "E_INIT_META_PRESENT"):
                 init_pack.initialize(self.args())
-        files["Editor/Requirements/OdinInspector.cs"] = b"#if !ODIN_INSPECTOR\n#error RiseOn.PackageName needs Odin Inspector.\n#endif\n"
+        files["Editor/Requirements/OdinInspector.cs"] = b"#if !ODIN_INSPECTOR_4_1\n#error RiseOn.PackageName needs Odin Inspector.\n#endif\n"
         with patch.object(init_pack, "read_ref", return_value=files):
             with self.assertRaisesRegex(release.ReleaseError, "E_INIT_FORMAT"):
                 init_pack.initialize(self.args())
