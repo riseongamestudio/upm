@@ -247,5 +247,19 @@
     "com.riseon.utils.pause",
     "com.riseon.utils.ui"
   ],
-  "retiredPackages": []
+  "retiredPackages": {
+    "com.riseon.adimpression": "com.riseon.ads",
+    "com.riseon.wipe2d": "com.riseon.paint",
+    "com.riseon.outline2d": "com.riseon.outline",
+    "com.riseon.utils": "com.riseon.core",
+    "com.riseon.utils.litmotion": "com.riseon.core.litmotion",
+    "com.riseon.utils.network": "com.riseon.core.network",
+    "com.riseon.utils.pause": "com.riseon.core.pause",
+    "com.riseon.utils.renderers": "com.riseon.core.renderer",
+    "com.riseon.utils.ui": "com.riseon.core.ui",
+    "com.riseon.bootstrapper": "com.riseon.bootstrap",
+    "com.riseon.propositions": "com.riseon.proposition",
+    "com.riseon.serializables": "com.riseon.serialization",
+    "com.riseon.transitions": "com.riseon.transition"
+  }
 }
