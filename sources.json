@@ -249,7 +249,8 @@
     "com.riseon.utils.pause",
     "com.riseon.utils.renderers",
     "com.riseon.utils.ui",
-    "com.riseon.wipe2d"
+    "com.riseon.wipe2d",
+    "com.riseon.audio.scene"
   ],
   "retiredPackages": {
     "com.riseon.adimpression": "com.riseon.ads",
@@ -264,6 +265,7 @@
     "com.riseon.bootstrapper": "com.riseon.bootstrap",
     "com.riseon.propositions": "com.riseon.proposition",
     "com.riseon.serializables": "com.riseon.serialization",
-    "com.riseon.transitions": "com.riseon.transition"
+    "com.riseon.transitions": "com.riseon.transition",
+    "com.riseon.audio.scene": "com.riseon.audio"
   }
 }
