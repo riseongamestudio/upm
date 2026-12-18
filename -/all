@@ -169,10 +169,10 @@
   "version": "6.0.0"
  },
  "com.riseon.audio": {
-  "date": "2026-12-18T00:28:33+00:00",
-  "description": "Pooled 2D sound effects and lifetime-owned music for Unity",
+  "date": "2026-12-18T21:08:13+00:00",
+  "description": "Pooled 2D sound effects and lifetime-owned music for Unity.",
   "name": "com.riseon.audio",
-  "version": "5.0.0"
+  "version": "5.0.10"
  },
  "com.riseon.auth": {
   "date": "2026-12-18T19:05:47+00:00",
