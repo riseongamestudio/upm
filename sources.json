@@ -170,7 +170,7 @@
       }
     },
     {
-      "repository": "riseongamestudio/Notifications",
+      "repository": "riseongamestudio/Notification",
       "kind": "riseon",
       "packages": {
         "com.riseon.notifications": "Core",
