@@ -30,7 +30,7 @@ namespace RiseOn.Sandbox {
             if (odin.GetType("Sirenix.OdinInspector.ShowInInspectorAttribute") == null) throw new InvalidOperationException("Licensed Odin attributes are unavailable.");
             foreach (var target in new[] { NamedBuildTarget.Standalone, NamedBuildTarget.Android, NamedBuildTarget.iOS }) {
                 var symbols = PlayerSettings.GetScriptingDefineSymbols(target).Split(';').Where(value => !string.IsNullOrEmpty(value)).ToList();
-                if (!symbols.Contains("ODIN_INSPECTOR_4")) symbols.Add("ODIN_INSPECTOR_4");
+                if (!symbols.Contains("ODIN_INSPECTOR_4_1")) symbols.Add("ODIN_INSPECTOR_4_1");
                 PlayerSettings.SetScriptingDefineSymbols(target, string.Join(";", symbols));
             }
             AssetDatabase.SaveAssets();
@@ -49,12 +49,12 @@ namespace RiseOn.Sandbox {
             try {
                 if (EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Editor compilation failed.");
                 var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
-                if (!assemblies.Any(assembly => assembly.defines.Contains("ODIN_INSPECTOR_4"))) throw new InvalidOperationException("ODIN_INSPECTOR_4 is absent; install licensed Odin before checking.");
+                if (!assemblies.Any(assembly => assembly.defines.Contains("ODIN_INSPECTOR_4_1"))) throw new InvalidOperationException("ODIN_INSPECTOR_4_1 is absent; install licensed Odin before checking.");
                 report.assemblies = assemblies.Select(assembly => assembly.name).ToArray();
                 if (targetName == "Editor") {
                     foreach (var name in expected) {
                         var assembly = assemblies.SingleOrDefault(value => value.name == name);
-                        if (assembly == null || !File.Exists(assembly.outputPath) || !assembly.defines.Contains("ODIN_INSPECTOR_4")) throw new InvalidOperationException("Required Editor pack assembly is unavailable: " + name);
+                        if (assembly == null || !File.Exists(assembly.outputPath) || !assembly.defines.Contains("ODIN_INSPECTOR_4_1")) throw new InvalidOperationException("Required Editor pack assembly is unavailable: " + name);
                     }
                 }
                 if (targetName != "Editor") {
@@ -285,8 +285,8 @@ namespace RiseOn.Sandbox {
                 if (EditorUtility.scriptCompilationFailed) throw new InvalidOperationException("Editor compilation failed.");
                 if (expected == null || expected.Length == 0) throw new ArgumentException("Compile needs target-specific expectedAssemblies");
                 var assemblies = CompilationPipeline.GetAssemblies(AssembliesType.Editor);
-                if (!assemblies.Any(assembly => assembly.defines.Contains("ODIN_INSPECTOR_4")))
-                    throw new InvalidOperationException("ODIN_INSPECTOR_4 is absent; install licensed Odin before checking.");
+                if (!assemblies.Any(assembly => assembly.defines.Contains("ODIN_INSPECTOR_4_1")))
+                    throw new InvalidOperationException("ODIN_INSPECTOR_4_1 is absent; install licensed Odin before checking.");
                 report.assemblies = assemblies.Select(assembly => assembly.name).ToArray();
                 if (targetName == "Editor") {
                     foreach (var name in expected) {
