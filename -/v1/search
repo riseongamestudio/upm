@@ -506,10 +506,10 @@
   },
   {
    "package": {
-    "date": "2026-12-18T02:28:41+00:00",
+    "date": "2026-12-18T02:46:58+00:00",
     "description": "Screen stack, HUD, overlays and widgets for Unity uGUI",
     "name": "com.riseon.ui",
-    "version": "2.0.0"
+    "version": "2.0.1"
    }
   },
   {
