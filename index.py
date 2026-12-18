@@ -313,7 +313,7 @@ def releases(http, repo, source, documents, retired=()):
                 except ValueError:
                     old_name = None
                 historical.append(old_name)
-            if historical and all(name in retired for name in historical):
+            if historical and all(name in retired or name in source.get("packages", {}) or name in delisted for name in historical):
                 continue
             # A public release may become visible before its upload. Retry a bounded
             # number of times, then fail visibly so the next Index can retry it.
