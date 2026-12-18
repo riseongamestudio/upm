@@ -149,6 +149,7 @@ class RetirementTests(FixtureBase, unittest.TestCase):
             "com.riseon.propositions": "com.riseon.proposition",
             "com.riseon.serializables": "com.riseon.serialization",
             "com.riseon.transitions": "com.riseon.transition",
+            "com.riseon.audio.scene": "com.riseon.audio",
         })
         self.assertEqual(owners["com.riseon.firebase.remoteconfig"]["repository"], "riseongamestudio/Firebase")
         self.assertEqual(owners["com.riseon.audio"]["repository"], "riseongamestudio/Audio")
