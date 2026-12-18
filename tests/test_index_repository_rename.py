@@ -148,11 +148,12 @@ class RenameTests(FixtureBase, unittest.TestCase):
                                (".pause", "Pause"), (".ui", "UI")):
             self.assertEqual(owners["com.riseon.core" + suffix]["packages"]["com.riseon.core" + suffix], folder)
             self.assertNotIn("com.riseon.utils" + suffix, owners)
-            self.assertNotIn("com.riseon.utils" + suffix, retired)
+            self.assertEqual(retired["com.riseon.utils" + suffix], "com.riseon.core" + suffix)
         source = owners["com.riseon.core"]
         self.assertNotIn("repositoryId", source)
         self.assertNotIn("repositoryAliases", source)
         self.assertNotIn("com.riseon.utils.renderers", owners)
+        self.assertEqual(retired["com.riseon.utils.renderers"], "com.riseon.core.renderer")
         self.assertIn("com.riseon.core.platformkit", source["packages"])
 
 
