@@ -1,12 +1,13 @@
 {
  "dist-tags": {
-  "latest": "4.0.0"
+  "latest": "4.0.4"
  },
  "name": "com.riseon.core.litmotion",
  "time": {
   "3.0.0": "2026-12-16T14:57:37+00:00",
   "4.0.0": "2026-12-17T16:49:46+00:00",
-  "modified": "2026-12-17T16:49:46+00:00"
+  "4.0.4": "2026-12-18T21:26:24+00:00",
+  "modified": "2026-12-18T21:26:24+00:00"
  },
  "versions": {
   "3.0.0": {
@@ -67,6 +68,36 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "4.0.0"
+  },
+  "4.0.4": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.core": "8.0.13"
+   },
+   "description": "LitMotion utilities: EaseExt, an ease or a hand-drawn curve, drawn on one row in the Inspector.",
+   "displayName": "RiseOn Core LitMotion",
+   "dist": {
+    "integrity": "sha512-5r9MRIYzbO1VdoDVLrKl3aLfYc1cQnibDWSMwkXqWp9fwAGuci2uTeEla2H46cFpINiyPDleL0rjOmGsISfRUw==",
+    "shasum": "2993e8c70c70ba95056b22e6cfd7bbda1f5a0d34",
+    "tarball": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.litmotion/4.0.4/com.riseon.core.litmotion-4.0.4.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Core/blob/com.riseon.core.litmotion/4.0.4/LitMotion/README.md",
+   "keywords": [
+    "animation",
+    "litmotion"
+   ],
+   "name": "com.riseon.core.litmotion",
+   "repository": {
+    "directory": "LitMotion",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Core.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.0.4"
   }
  }
 }
