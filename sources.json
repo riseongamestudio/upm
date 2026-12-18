@@ -163,6 +163,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Proposition",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.proposition": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/RemoteConfig",
       "kind": "riseon",
       "packages": {
