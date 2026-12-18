@@ -245,8 +245,7 @@
     "com.riseon.utils.litmotion",
     "com.riseon.utils.network",
     "com.riseon.utils.pause",
-    "com.riseon.utils.renderers",
     "com.riseon.utils.ui"
   ],
   "retiredPackages": []
-}\n
+}
