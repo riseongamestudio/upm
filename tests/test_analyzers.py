@@ -80,7 +80,7 @@ def errors(files, settings):
 class AnalyzerContractTests(unittest.TestCase):
     def test_registry_has_disjoint_ranges_and_reserved_legacy_ids(self):
         registry = ana.registry()
-        self.assertEqual(len(registry["packs"]), 20)
+        self.assertEqual(len(registry["packs"]), 19)
         prefixes = [p["prefix"] for p in registry["packs"].values()]
         self.assertEqual(len(set(prefixes)), len(prefixes))
         self.assertEqual(registry["reservedLegacy"]["com.riseon.transitions"], ["RTR001", "RTR002", "RTR003", "RTR004"])
