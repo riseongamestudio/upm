@@ -109,7 +109,7 @@
       }
     },
     {
-      "repository": "riseongamestudio/Friends",
+      "repository": "riseongamestudio/Friend",
       "kind": "riseon",
       "packages": {
         "com.riseon.friends": "."
@@ -239,6 +239,20 @@
       "kind": "riseon",
       "packages": {
         "com.riseon.paint": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/TextEffect",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.texteffect": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/UI",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.ui": "."
       }
     }
   ],
