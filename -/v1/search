@@ -314,18 +314,18 @@
   },
   {
    "package": {
-    "date": "2026-12-18T19:52:01+00:00",
+    "date": "2026-12-18T20:13:50+00:00",
     "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
     "name": "com.riseon.data",
-    "version": "5.0.9"
+    "version": "5.0.11"
    }
   },
   {
    "package": {
-    "date": "2026-12-17T20:38:52+00:00",
+    "date": "2026-12-18T20:13:50+00:00",
     "description": "Whole-snapshot cloud reconciliation for RiseOn Data using Play Games Saved Games and GameKit.",
     "name": "com.riseon.data.cloud",
-    "version": "5.0.4"
+    "version": "5.0.9"
    }
   },
   {
