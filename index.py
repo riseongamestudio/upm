@@ -258,7 +258,7 @@ def release_assets(release):
                 yield asset
 
 
-def releases(http, repo, source, documents):
+def releases(http, repo, source, documents, retired=()):
     listed = set()
     for release in api_pages(http, repo, "releases"):
         assets = list(release_assets(release))
@@ -304,6 +304,17 @@ def releases(http, repo, source, documents):
             raise IndexFailure("E_RESPONSE", "Release tag differs from requested tag")
         assets = list(release_assets(release))
         if not release["draft"] and not any(a["name"] in expected for a in assets):
+            # A historical release may contain only a retired package ID. It is
+            # intentionally ignored after the replacement becomes canonical.
+            historical = []
+            for asset in assets:
+                try:
+                    old_name, _ = semver.asset_identity(asset["name"])
+                except ValueError:
+                    old_name = None
+                historical.append(old_name)
+            if historical and all(name in retired for name in historical):
+                continue
             # A public release may become visible before its upload. Retry a bounded
             # number of times, then fail visibly so the next Index can retry it.
             for delay in (2, 4):
@@ -475,7 +486,7 @@ def build(site, staging, *, sources=ROOT / "sources.json", http=None, bootstrap=
     # Finish all API enumeration and ownership checks before accepting any bytes.
     for source in entries:
         repo = source["repository"]
-        for asset in releases(http, repo, source, documents):
+        for asset in releases(http, repo, source, documents, retired):
             if type(asset.get("id")) is not int or asset["id"] <= 0:
                 raise IndexFailure("E_RESPONSE", "Asset ID must be a positive integer")
             try:
