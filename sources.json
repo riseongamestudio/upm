@@ -45,13 +45,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/AdImpression",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.adimpression": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Ads",
       "kind": "riseon",
       "packages": {
