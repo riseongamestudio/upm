@@ -30,6 +30,16 @@ class HandoffHttp(FakeHttp):
     def __init__(self, assets=(), release_flags=None):
         super().__init__(assets, release_flags)
     def get(self, url, **kwargs):
+        identities = {
+            "1484716909": {"id": 1484716909, "full_name": "riseongamestudio/Friend", "private": False},
+            "1483357869": {"id": 1483357869, "full_name": "riseongamestudio/Notification", "private": False},
+        }
+        prefix = "https://api.github.com/repositories/"
+        if url.startswith(prefix):
+            identity = url[len(prefix):]
+            if identity in identities:
+                self.calls.append(url)
+                return index.encoded(identities[identity])
         if url.startswith("https://api.github.com/repos/") and "/releases?" in url:
             self.calls.append(url)
             assets = [a for a in self.assets if url.startswith(
