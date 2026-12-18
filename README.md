@@ -9,24 +9,22 @@ RiseOn's static Unity Package Manager registry. This repository builds the index
 | [Achievement.Cloud](https://github.com/riseongamestudio/Achievement/tree/main/Cloud) | `com.riseon.achievement.cloud` | `com.riseon.achievement.cloud/<version>` |
 | [Auth](https://github.com/riseongamestudio/Auth) | `com.riseon.auth` | `v<version>` |
 | [Audio](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio` | `com.riseon.audio/<version>` |
-| [Audio Scene](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio.scene` (retired; use `com.riseon.audio`) | Immutable historical tags |
-| [Bootstrapper](https://github.com/riseongamestudio/Bootstrapper) | `com.riseon.bootstrapper` | `v<version>` |
+| [Bootstrap](https://github.com/riseongamestudio/Bootstrap) | `com.riseon.bootstrap` | `v<version>` |
 | [Scene](https://github.com/riseongamestudio/Scene) | `com.riseon.scene` | `v<version>` |
 | [Friends](https://github.com/riseongamestudio/Friends) | `com.riseon.friends` | `v<version>` |
 | [Leaderboard](https://github.com/riseongamestudio/Leaderboard) | `com.riseon.leaderboard` | `v<version>` |
 | [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |
 | [RemoteConfig](https://github.com/riseongamestudio/RemoteConfig) | `com.riseon.remoteconfig` | `v<version>` |
 | [Outline](https://github.com/riseongamestudio/Outline) | `com.riseon.outline` | `v<version>` |
-| [Notifications](https://github.com/riseongamestudio/Notifications) | `com.riseon.notifications` | `v<version>` |
+| [Notification](https://github.com/riseongamestudio/Notification) | `com.riseon.notification`, `com.riseon.notification.cloud` | `v<version>` or package tag |
 | [Data](https://github.com/riseongamestudio/Data/tree/main/Core) | `com.riseon.data` | `com.riseon.data/<version>` |
 | [Data.Cloud](https://github.com/riseongamestudio/Data/tree/main/Cloud) | `com.riseon.data.cloud` | `com.riseon.data.cloud/<version>` |
 | [Debug](https://github.com/riseongamestudio/Debug) | `com.riseon.debug` | `v<version>` |
-| [Utils Pause](https://github.com/riseongamestudio/Utils/tree/main/Pause) | `com.riseon.utils.pause` | `com.riseon.utils.pause/<version>` |
 | [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 15 candidate `com.google.firebase.*` modules, including Dynamic Links and historical Instance ID; only downloadable Google versions are mirrored | One Release per Firebase version |
 | [AppsFlyerMirror](https://github.com/riseongamestudio/AppsFlyerMirror) | `appsflyer-unity-plugin` | One Release per version |
 | [AppleMirror](https://github.com/riseongamestudio/AppleMirror) | `com.apple.unityplugin.core` 3.3.0; `com.apple.unityplugin.gamekit` 4.1.0 | Separate version tags; see [Apple mirror contract](docs/apple-mirror.md) |
 
-Operators run Actions > Index > Run workflow or wait for the five-minute schedule; GitHub may delay scheduled runs. Release and mirror workflows request Index after publishing only when the repository has `UPM_INDEX_TOKEN`; without the secret the publisher records `INDEX_NOT_REQUESTED`. A Release created outside those workflows requires a manual Index run or the schedule. The registry maintainer approves owners and packages in [sources.json](sources.json); Index accepts only approved sources. Repository renames use reviewed [immutable-ID mappings](docs/repository-renames.md), preserving historical package metadata and archive URLs.
+Operators run Actions > Index > Run workflow or wait for the five-minute schedule; GitHub may delay scheduled runs. Release and mirror workflows request Index after publishing only when the repository has `UPM_INDEX_TOKEN`; without the secret the publisher records `INDEX_NOT_REQUESTED`. A Release created outside those workflows requires a manual Index run or the schedule. The registry maintainer approves owners and packages in [sources.json](sources.json); Index accepts only approved sources. Repository ownership is explicit in [sources.json](sources.json), and every active package ID has one canonical source.
 
 ## Unity baseline
 
@@ -34,11 +32,7 @@ New RiseOn packages require **Unity 6000.7.0f1 or newer**. Init writes `"unity":
 
 ## Package lifecycle
 
-Consumers discover active packages through `-/all` or `-/v1/search`. `com.riseon.firebase.remoteconfig` is retired; current integrations use `com.riseon.remoteconfig` and must not install both IDs because their assets share GUIDs.
-
-To migrate a project, remove the retired ID, add `com.riseon.remoteconfig` from 1.0.1, change the using directive to `RiseOn.RemoteConfig`, and use Ads Core from 6.0.0 when advertising integration is required. Preserve numeric IDs and existing assets according to the pack CHANGELOG; do not change GUIDs while both IDs exist. Confirm target versions are served before directing a project to the real registry.
-
-The registry maintainer records `retiredPackages` in [sources.json](sources.json) as retired-ID to active-ID mappings and keeps both owners in `sources`. Index removes retired IDs from discovery while preserving their historical packument, latest, and served distributions. Keep the ledger, tags, and tgz immutable and verify the replacement packument before accepting retirement. Doctor checks exact retired versions and reports lifecycle and replacement information.
+Consumers discover the canonical package IDs through `-/all` or `-/v1/search`. Data user-save migration is handled by the Data package and is independent of package naming.
 
 ## Use in a project
 
@@ -60,7 +54,7 @@ Add both registries to `Packages/manifest.json`, then declare package versions l
 ```
 
 ```json
-"com.riseon.utils": "1.0.13",
+"com.riseon.core": "8.0.13",
 "com.google.firebase.analytics": "13.17.0",
 "appsflyer-unity-plugin": "7.0.41"
 ```
@@ -69,7 +63,7 @@ OpenUPM supplies dependencies used by RiseOn and Firebase packs, including Googl
 
 Google Play Games is supplied only by OpenUPM for active integrations. Remove any explicit `com.google.play.games` RiseOn scope (and any broader Google Play scope pointing to RiseOn), keep `com.google.firebase` on RiseOn and `com.google` on OpenUPM, then resolve `com.google.play.games` 2.3.0 again and verify its lock URL is `https://package.openupm.com`. Do not fall back to the old mirror if OpenUPM is unavailable.
 
-The former Google Play Games mirror is removed from [sources.json](sources.json). `delistedPackages` removes its current packument and discovery entries without contacting the deleted source repository. The asset ledger and prior registry Git revisions remain audit history; old mirror URLs are not an installation route. Existing project manifests/locks are not rewritten automatically. During rollout, the registry maintainer also removes the exact `com.google.play.games` file from the saved registry branch once: the existing snapshot-copy workflow does not propagate deletions. Do not alter the historical ledger, tags or prior commits.
+Google Play Games is provided through OpenUPM. The RiseOn registry contains no Google Play Games mirror.
 
 The `com.apple.unityplugin` scope routes optional Apple packages to RiseOn. Adding a scope does not install packages or add an Apple dependency to existing projects. Projects that need Apple GameKit explicitly select the reviewed version after verifying that it is served; see [Apple mirror setup and provenance](docs/apple-mirror.md).
 

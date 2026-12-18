@@ -8,7 +8,7 @@ This configuration can be deployed before the GitHub rename: the ID resolves the
 
 Already served packuments and their exact archive URL strings remain immutable. Only after identity verification may existing URLs name an approved historical repository. New or backfilled assets must use the verified current repository URL; the index never relaxes ownership for new downloads. It does not download or rewrite existing versions. Doctor separately reads the exact original public distribution URL and compares its bytes with the release asset and served checksums, so GitHub download redirect behavior does not become trust in a different owner.
 
-For the Utility family, repository ID `1380851246` is currently `riseongamestudio/Utils`; the approved destination is `riseongamestudio/Core`. The six `com.riseon.utils*` IDs and their original folder paths remain owned. The seven `com.riseon.core*` IDs are added. Do not retire the old IDs until their replacements are actually served; retirement is a separate reviewed change.
+Core is the canonical repository for shared utility functionality. Active packages use the `com.riseon.core*` IDs and their current package folders.
 
 Before a remote rename, review and deploy this index/configuration change through the normal UPM workflow and verify a complete snapshot with byte-identical old packuments and reachable old distributions. Then rename the same repository, preserve its public visibility, releases, tags and assets, and verify the unchanged numeric ID. Do not create a new repository at the old name: that may shadow GitHub's historical download redirects. Stop if old exact downloads fail; do not repair an outage by rewriting immutable packuments, deleting history or silently selecting another source.
 

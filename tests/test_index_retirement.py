@@ -133,32 +133,21 @@ class RetirementTests(FixtureBase, unittest.TestCase):
                 self.assertNotIn(legacy, json.loads(after["-/all"]))
                 self.assertIn(replacement, json.loads(after["-/all"]))
 
-    def test_real_policy_retires_declared_legacy_packages(self):
+    def test_real_policy_has_only_canonical_package_owners(self):
         _, owners, retired = index.load_sources()
-        self.assertEqual(retired, {
-            "com.riseon.adimpression": "com.riseon.ads",
-            "com.riseon.wipe2d": "com.riseon.paint",
-            "com.riseon.outline2d": "com.riseon.outline",
-            "com.riseon.utils": "com.riseon.core",
-            "com.riseon.utils.litmotion": "com.riseon.core.litmotion",
-            "com.riseon.utils.network": "com.riseon.core.network",
-            "com.riseon.utils.pause": "com.riseon.core.pause",
-            "com.riseon.utils.renderers": "com.riseon.core.renderer",
-            "com.riseon.utils.ui": "com.riseon.core.ui",
-            "com.riseon.bootstrapper": "com.riseon.bootstrap",
-            "com.riseon.propositions": "com.riseon.proposition",
-            "com.riseon.serializables": "com.riseon.serialization",
-            "com.riseon.transitions": "com.riseon.transition",
-            "com.riseon.audio.scene": "com.riseon.audio",
-        })
-        self.assertEqual(owners["com.riseon.firebase.remoteconfig"]["repository"], "riseongamestudio/Firebase")
+        self.assertEqual(retired, {})
+        for legacy in (
+                "com.riseon.adimpression", "com.riseon.wipe2d", "com.riseon.outline2d",
+                "com.riseon.utils", "com.riseon.utils.litmotion", "com.riseon.utils.network",
+                "com.riseon.utils.pause", "com.riseon.utils.renderers", "com.riseon.utils.ui",
+                "com.riseon.bootstrapper", "com.riseon.propositions", "com.riseon.serializables",
+                "com.riseon.transitions", "com.riseon.notifications", "com.riseon.notifications.cloud",
+                "com.riseon.firebase.remoteconfig", "com.riseon.audio.scene"):
+            self.assertNotIn(legacy, owners)
+        self.assertEqual(owners["com.riseon.remoteconfig"]["repository"], "riseongamestudio/RemoteConfig")
         self.assertEqual(owners["com.riseon.audio"]["repository"], "riseongamestudio/Audio")
         self.assertEqual(owners["com.riseon.paint"]["repository"], "riseongamestudio/Paint")
         self.assertEqual(owners["com.riseon.outline"]["repository"], "riseongamestudio/Outline")
-        self.assertNotIn("com.riseon.remoteconfig", owners)
-        self.assertNotIn("com.riseon.audio.scene", owners)
-        self.assertNotIn("com.riseon.wipe2d", owners)
-        self.assertNotIn("com.riseon.outline2d", owners)
 
 
 class LegacyDoctorTests(FixtureBase, unittest.TestCase):
