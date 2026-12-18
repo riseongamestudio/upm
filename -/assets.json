@@ -11479,6 +11479,14 @@
   "size": 78661,
   "url": "https://github.com/riseongamestudio/Paint/releases/download/v2.0.0/com.riseon.paint-2.0.0.tgz"
  },
+ "com.riseon.paint@2.0.1": {
+  "assetId": 902893554,
+  "integrity": "sha512-A+Ekwq0O2aIH97lI2E3ldF85b8924hxf22NvuiTN/xAGCqpbg17enFa4K14P6njh5mulPa1Xkq48Wtt//4DuPQ==",
+  "sha256": "fd03391a3c2f7ef2c77f58d4e04e8a61d1d0389021f48ceaa9f391baff2eafad",
+  "shasum": "18a618b7a13f04372aa6c7940797c446c182052c",
+  "size": 78655,
+  "url": "https://github.com/riseongamestudio/Paint/releases/download/v2.0.1/com.riseon.paint-2.0.1.tgz"
+ },
  "com.riseon.proposition@3.0.0": {
   "assetId": 891413637,
   "integrity": "sha512-FUsXWxCi89sj7ME2Iv70ww0O8CMSLWLCAR66mEib69NnUeS9ZN3QTC/ZMFSNH0GfAYeuLelFAk6sEIZXZHohNQ==",
