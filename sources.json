@@ -114,7 +114,11 @@
       "kind": "riseon",
       "packages": {
         "com.riseon.friends": "."
-      }
+      },
+      "repositoryId": 1484716909,
+      "repositoryAliases": [
+        "riseongamestudio/Friends"
+      ]
     },
     {
       "repository": "riseongamestudio/IAP",
