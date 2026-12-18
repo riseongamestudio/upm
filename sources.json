@@ -241,5 +241,24 @@
         "com.riseon.notification.cloud": "Cloud"
       }
     }
+  ],
+  "delistedPackages": [
+    "com.riseon.adimpression",
+    "com.riseon.audio.scene",
+    "com.riseon.bootstrapper",
+    "com.riseon.firebase.remoteconfig",
+    "com.riseon.notifications",
+    "com.riseon.notifications.cloud",
+    "com.riseon.outline2d",
+    "com.riseon.propositions",
+    "com.riseon.serializables",
+    "com.riseon.transitions",
+    "com.riseon.utils",
+    "com.riseon.utils.litmotion",
+    "com.riseon.utils.network",
+    "com.riseon.utils.pause",
+    "com.riseon.utils.renderers",
+    "com.riseon.utils.ui",
+    "com.riseon.wipe2d"
   ]
 }
