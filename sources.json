@@ -177,13 +177,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/Transitions",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.transitions": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Vibration",
       "kind": "riseon",
       "packages": {
