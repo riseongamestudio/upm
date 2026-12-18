@@ -284,16 +284,16 @@ def _gate(files, prefix, namespace, report):
             source = _text(files, source_path, report)
             code = re.sub(r"/\*.*?\*/|//[^\r\n]*", "", source, flags=re.S)
             code_lines = [x.strip() for x in code.splitlines() if x.strip()]
-            if (len(code_lines) != 3 or code_lines[0] != "#if !ODIN_INSPECTOR_4" or
+            if (len(code_lines) != 3 or code_lines[0] != "#if !ODIN_INSPECTOR_4_1" or
                     not code_lines[1].startswith("#error " + namespace + " needs Odin Inspector") or code_lines[2] != "#endif"):
-                report.add("E_REQUIREMENTS", source_path, "Expected only #if !ODIN_INSPECTOR_4 / #error <namespace> needs Odin Inspector / #endif")
+                report.add("E_REQUIREMENTS", source_path, "Expected only #if !ODIN_INSPECTOR_4_1 / #error <namespace> needs Odin Inspector / #endif")
             if any(p != source_path and p.startswith(folder) and p.endswith((".cs", ".asmref", ".dll")) for p in files):
                 report.add("E_REQUIREMENTS", folder, "Requirements may contain only OdinInspector.cs")
         else:
-            positive = any(x.strip() == "ODIN_INSPECTOR_4" for x in constraints)
-            negative = any(term.strip() == "!ODIN_INSPECTOR_4" for clause in constraints for term in clause.split("||"))
+            positive = any(x.strip() == "ODIN_INSPECTOR_4_1" for x in constraints)
+            negative = any(term.strip() == "!ODIN_INSPECTOR_4_1" for clause in constraints for term in clause.split("||"))
             if not positive or negative:
-                report.add("E_ODIN_GATE", path, "Require an AND-positive ODIN_INSPECTOR_4 clause; OR-only and negative gates are invalid",
+                report.add("E_ODIN_GATE", path, "Require an AND-positive ODIN_INSPECTOR_4_1 clause; OR-only and negative gates are invalid",
                            line=_line(files, path, "defineConstraints"))
         for key in ("includePlatforms", "excludePlatforms", "precompiledReferences"):
             values = asm.get(key, [])

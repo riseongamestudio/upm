@@ -28,9 +28,9 @@ class AssetImportTests(unittest.TestCase):
 
     def test_primary_dll_checks_leave_optional_integrations_to_unity(self):
         inventory = [{"requirements": [{"namespace": "RiseOn.Fixture"}], "assemblies": [
-            {"name": "RiseOn.Fixture", "defineConstraints": ["ODIN_INSPECTOR_4"]},
+            {"name": "RiseOn.Fixture", "defineConstraints": ["ODIN_INSPECTOR_4_1"]},
             {"name": "RiseOn.Fixture.Editor", "includePlatforms": ["Editor"]},
-            {"name": "RiseOn.Fixture.DOTween", "defineConstraints": ["ODIN_INSPECTOR_4", "DOTWEEN"]}]}]
+            {"name": "RiseOn.Fixture.DOTween", "defineConstraints": ["ODIN_INSPECTOR_4_1", "DOTWEEN"]}]}]
         self.assertEqual(primary_assemblies(inventory), ["RiseOn.Fixture", "RiseOn.Fixture.Editor"])
 
     def test_yaml_eof_matrix_and_csharp_scope(self):

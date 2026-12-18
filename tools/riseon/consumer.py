@@ -172,13 +172,13 @@ def _check(args):
             shutil.copytree(args.odin_source, project / "Assets/Plugins/Sirenix")
             settings = project / "ProjectSettings/ProjectSettings.asset"
             data, count = re.subn(rb"  scriptingDefineSymbols:(?: \{\})?\r?\n(?:    [^\r\n]*\r?\n)*",
-                                 b"  scriptingDefineSymbols:\n    Standalone: ODIN_INSPECTOR_4;ODIN_INSPECTOR_4;ODIN_INSPECTOR_4\n", settings.read_bytes())
+                                 b"  scriptingDefineSymbols:\n    Standalone: ODIN_INSPECTOR_4_1\n", settings.read_bytes())
             if count != 1:
                 raise ValueError("Expected one scriptingDefineSymbols block")
             settings.write_bytes(data)
     if existing and args.profile == "odin":
-        if not list((project / "Assets").rglob("Sirenix.OdinInspector.Attributes.dll")) or "ODIN_INSPECTOR_4" not in (project / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig"):
-            raise ValueError("Existing Odin project requires installed licensed Odin and ODIN_INSPECTOR_4")
+        if not list((project / "Assets").rglob("Sirenix.OdinInspector.Attributes.dll")) or "ODIN_INSPECTOR_4_1" not in (project / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig"):
+            raise ValueError("Existing Odin project requires installed licensed Odin and ODIN_INSPECTOR_4_1")
     if args.profile == "odin":
         for source in (HARNESS, ASSET_HARNESS):
             harness = project / "Assets/Editor" / source.name
@@ -211,7 +211,7 @@ def _check(args):
     if args.profile == "no-odin":
         compiled, details = no_odin_errors(text, expected, project)
         compiled = compiled and status == 1 and not list((project / "Assets").rglob("*Sirenix*.dll"))
-        compiled = compiled and "ODIN_INSPECTOR_4" not in (project / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig")
+        compiled = compiled and "ODIN_INSPECTOR_4_1" not in (project / "ProjectSettings/ProjectSettings.asset").read_text(encoding="utf-8-sig")
     else:
         required = primary_assemblies(inventory)
         missing = [name for name in required if not (project / "Library/ScriptAssemblies" / (name + ".dll")).is_file()]

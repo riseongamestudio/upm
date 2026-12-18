@@ -113,20 +113,20 @@ class ReleaseRegressions(unittest.TestCase):
 
     def test_r2_06_exact_odin_terms(self):
         path = 'Runtime/RiseOn.Fixture.asmdef'
-        cases = [(['ODIN_INSPECTOR_4', '!ODIN_INSPECTOR_4'], True),
-                 (['ODIN_INSPECTOR_4', '!XODIN_INSPECTOR_4'], True),
-                 (['ODIN_INSPECTOR_4', '!ODIN_INSPECTOR_4 || FEATURE'], True),
-                 (['ODIN_INSPECTOR_4', '! ODIN_INSPECTOR_4'], False),
-                 (['ODIN_INSPECTOR_4', '!ODIN_INSPECTOR_4 || FEATURE'], False),
-                 (['ODIN_INSPECTOR_4', '!ODIN_INSPECTOR_4'], False),
-                 (['ODIN_INSPECTOR_4 || FEATURE'], False), (['ODIN_INSPECTOR_4'], False), ([], False)]
+        cases = [(['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1'], True),
+                 (['ODIN_INSPECTOR_4_1', '!XODIN_INSPECTOR_4_1'], True),
+                 (['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1 || FEATURE'], True),
+                 (['ODIN_INSPECTOR_4_1', '! ODIN_INSPECTOR_4_1'], False),
+                 (['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1 || FEATURE'], False),
+                 (['ODIN_INSPECTOR_4_1', '!ODIN_INSPECTOR_4_1'], False),
+                 (['ODIN_INSPECTOR_4_1 || FEATURE'], False), (['ODIN_INSPECTOR_4_1'], False), ([], False)]
         with tempfile.TemporaryDirectory() as folder:
             for constraints, valid in cases:
                 files = good(); asm = json.loads(files[path]); asm['defineConstraints'] = constraints; files[path] = encoded(asm)
                 with self.subTest(constraints=constraints):
                     status, report, _ = release(files, Path(folder))
                     self.assertEqual(status, 0 if valid else 3)
-                    if not valid and '! ODIN_INSPECTOR_4' not in constraints:
+                    if not valid and '! ODIN_INSPECTOR_4_1' not in constraints:
                         self.assertIn('E_ODIN_GATE', {d['code'] for d in report['diagnostics']})
 
 
@@ -141,7 +141,7 @@ class SandboxPlatformRegressions(unittest.TestCase):
                  (['!UNITY_EDITOR', '!UNITY_ANDROID'], ['iOS']),
                  (['!FEATURE'], ['Editor', 'Android', 'iOS'])]
         for constraints, applies in cases:
-            inventory = [{'assemblies': [{'name': 'RiseOn.Fixture', 'defineConstraints': ['ODIN_INSPECTOR_4', *constraints]}]}]
+            inventory = [{'assemblies': [{'name': 'RiseOn.Fixture', 'defineConstraints': ['ODIN_INSPECTOR_4_1', *constraints]}]}]
             for target in ['Editor', 'Android', 'iOS']:
                 with self.subTest(constraints=constraints, target=target):
                     self.assertEqual(bool(sandbox.required_assemblies(inventory, target)), target in applies)
@@ -159,7 +159,7 @@ class SandboxPlatformRegressions(unittest.TestCase):
         inventory = [{'name': 'com.riseon.fixture', 'testAssemblies': [], 'assemblies': [{'name': 'RiseOn.Fixture'}]},
                      {'name': 'com.riseon.consent', 'assemblies': [
                          {'name': 'RiseOn.Consent'},
-                         {'name': 'RiseOn.Consent.Platforms.Editor', 'defineConstraints': ['UNITY_EDITOR', 'ODIN_INSPECTOR_4']},
+                         {'name': 'RiseOn.Consent.Platforms.Editor', 'defineConstraints': ['UNITY_EDITOR', 'ODIN_INSPECTOR_4_1']},
                          {'name': 'RiseOn.Consent.Platforms.Android', 'includePlatforms': ['Editor', 'Android']},
                          {'name': 'RiseOn.Consent.Platforms.IOS', 'includePlatforms': ['Editor', 'iOS']}]}]
         with tempfile.TemporaryDirectory() as folder:
