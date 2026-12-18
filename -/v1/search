@@ -506,6 +506,14 @@
   },
   {
    "package": {
+    "date": "2026-12-18T02:28:41+00:00",
+    "description": "Screen stack, HUD, overlays and widgets for Unity uGUI",
+    "name": "com.riseon.ui",
+    "version": "2.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-17T22:11:46+00:00",
     "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows",
     "name": "com.riseon.utils",
@@ -561,5 +569,5 @@
    }
   }
  ],
- "total": 70
+ "total": 71
 }
