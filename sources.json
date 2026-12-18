@@ -237,7 +237,9 @@
     }
   ],
   "delistedPackages": [
+    "com.riseon.adimpression",
     "com.riseon.bootstrapper",
+    "com.riseon.outline2d",
     "com.riseon.propositions",
     "com.riseon.serializables",
     "com.riseon.transitions",
@@ -245,7 +247,9 @@
     "com.riseon.utils.litmotion",
     "com.riseon.utils.network",
     "com.riseon.utils.pause",
-    "com.riseon.utils.ui"
+    "com.riseon.utils.renderers",
+    "com.riseon.utils.ui",
+    "com.riseon.wipe2d"
   ],
   "retiredPackages": {
     "com.riseon.adimpression": "com.riseon.ads",

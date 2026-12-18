@@ -55,7 +55,7 @@ class PlayGamesRegistryTests(unittest.TestCase):
 
     def test_mirror_is_removed_from_registry_sources(self):
         policy = json.loads((ROOT / 'sources.json').read_bytes())
-        self.assertNotIn('delistedPackages', policy)
+        self.assertNotIn(GPG, policy.get('delistedPackages', []))
         self.assertFalse(any(GPG in item['packages'] or
                              item['repository'] == 'riseongamestudio/GooglePlayGamesMirror'
                              for item in policy['sources']))

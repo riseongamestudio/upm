@@ -135,7 +135,21 @@ class RetirementTests(FixtureBase, unittest.TestCase):
 
     def test_real_policy_retires_declared_legacy_packages(self):
         _, owners, retired = index.load_sources()
-        self.assertEqual(retired, {})
+        self.assertEqual(retired, {
+            "com.riseon.adimpression": "com.riseon.ads",
+            "com.riseon.wipe2d": "com.riseon.paint",
+            "com.riseon.outline2d": "com.riseon.outline",
+            "com.riseon.utils": "com.riseon.core",
+            "com.riseon.utils.litmotion": "com.riseon.core.litmotion",
+            "com.riseon.utils.network": "com.riseon.core.network",
+            "com.riseon.utils.pause": "com.riseon.core.pause",
+            "com.riseon.utils.renderers": "com.riseon.core.renderer",
+            "com.riseon.utils.ui": "com.riseon.core.ui",
+            "com.riseon.bootstrapper": "com.riseon.bootstrap",
+            "com.riseon.propositions": "com.riseon.proposition",
+            "com.riseon.serializables": "com.riseon.serialization",
+            "com.riseon.transitions": "com.riseon.transition",
+        })
         self.assertEqual(owners["com.riseon.firebase.remoteconfig"]["repository"], "riseongamestudio/Firebase")
         self.assertEqual(owners["com.riseon.audio"]["repository"], "riseongamestudio/Audio")
         self.assertEqual(owners["com.riseon.paint"]["repository"], "riseongamestudio/Paint")
