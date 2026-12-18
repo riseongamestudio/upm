@@ -198,13 +198,6 @@
       }
     },
     {
-      "repository": "riseongamestudio/Serializables",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.serializables": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Transitions",
       "kind": "riseon",
       "packages": {
