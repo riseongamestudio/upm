@@ -83,13 +83,8 @@
       "repository": "riseongamestudio/Bootstrap",
       "kind": "riseon",
       "packages": {
-        "com.riseon.bootstrapper": ".",
         "com.riseon.bootstrap": "."
-      },
-      "repositoryId": 1483259041,
-      "repositoryAliases": [
-        "riseongamestudio/Bootstrapper"
-      ]
+      }
     },
     {
       "repository": "riseongamestudio/Consent",
@@ -117,21 +112,15 @@
       "repository": "riseongamestudio/Firebase",
       "kind": "riseon",
       "packages": {
-        "com.riseon.firebase": "Core",
-        "com.riseon.firebase.remoteconfig": "RemoteConfig"
+        "com.riseon.firebase": "Core"
       }
     },
     {
       "repository": "riseongamestudio/Friend",
       "kind": "riseon",
       "packages": {
-        "com.riseon.friends": ".",
-        "com.riseon.friend": "."
-      },
-      "repositoryId": 1484716909,
-      "repositoryAliases": [
-        "riseongamestudio/Friends"
-      ]
+        "com.riseon.friends": "."
+      }
     },
     {
       "repository": "riseongamestudio/IAP",
@@ -166,14 +155,8 @@
       "kind": "riseon",
       "packages": {
         "com.riseon.notifications": "Core",
-        "com.riseon.notifications.cloud": "Cloud",
-        "com.riseon.notification": "Core",
-        "com.riseon.notification.cloud": "Cloud"
-      },
-      "repositoryId": 1483357869,
-      "repositoryAliases": [
-        "riseongamestudio/Notifications"
-      ]
+        "com.riseon.notifications.cloud": "Cloud"
+      }
     },
     {
       "repository": "riseongamestudio/Outline",
@@ -186,13 +169,8 @@
       "repository": "riseongamestudio/Proposition",
       "kind": "riseon",
       "packages": {
-        "com.riseon.propositions": ".",
         "com.riseon.proposition": "."
-      },
-      "repositoryId": 1380862239,
-      "repositoryAliases": [
-        "riseongamestudio/Propositions"
-      ]
+      }
     },
     {
       "repository": "riseongamestudio/RemoteConfig",
@@ -212,36 +190,20 @@
       "repository": "riseongamestudio/Serialization",
       "kind": "riseon",
       "packages": {
-        "com.riseon.serializables": ".",
         "com.riseon.serialization": "."
-      },
-      "repositoryId": 1380879125,
-      "repositoryAliases": [
-        "riseongamestudio/Serializables"
-      ]
+      }
     },
     {
       "repository": "riseongamestudio/Transition",
       "kind": "riseon",
       "packages": {
-        "com.riseon.transitions": ".",
         "com.riseon.transition": "."
-      },
-      "repositoryId": 1444190346,
-      "repositoryAliases": [
-        "riseongamestudio/Transitions"
-      ]
+      }
     },
     {
       "repository": "riseongamestudio/Core",
       "kind": "riseon",
       "packages": {
-        "com.riseon.utils": "Core",
-        "com.riseon.utils.litmotion": "LitMotion",
-        "com.riseon.utils.network": "Network",
-        "com.riseon.utils.renderers": "Renderers",
-        "com.riseon.utils.ui": "UI",
-        "com.riseon.utils.pause": "Pause",
         "com.riseon.core": "Core",
         "com.riseon.core.litmotion": "LitMotion",
         "com.riseon.core.network": "Network",
@@ -249,11 +211,7 @@
         "com.riseon.core.platformkit": "PlatformKit",
         "com.riseon.core.renderer": "Renderer",
         "com.riseon.core.ui": "UI"
-      },
-      "repositoryId": 1380851246,
-      "repositoryAliases": [
-        "riseongamestudio/Utils"
-      ]
+      }
     },
     {
       "repository": "riseongamestudio/Vibration",
@@ -266,8 +224,7 @@
       "repository": "riseongamestudio/Audio",
       "kind": "riseon",
       "packages": {
-        "com.riseon.audio": "Core",
-        "com.riseon.audio.scene": "Scene"
+        "com.riseon.audio": "Core"
       }
     },
     {
@@ -291,16 +248,5 @@
         "com.riseon.texteffect": "."
       }
     }
-  ],
-  "retiredPackages": {
-    "com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig",
-    "com.riseon.audio.scene": "com.riseon.audio",
-    "com.riseon.wipe2d": "com.riseon.paint",
-    "com.riseon.outline2d": "com.riseon.outline"
-  },
-  "delistedPackages": [
-    "com.google.play.games",
-    "com.riseon.wipe2d",
-    "com.riseon.outline2d"
   ]
 }
