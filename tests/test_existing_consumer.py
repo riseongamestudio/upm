@@ -1,4 +1,4 @@
-﻿"""Explicit existing consumers keep local dependencies visible in evidence."""
+"""Explicit existing consumers keep local dependencies visible in evidence."""
 import json
 from pathlib import Path
 import tempfile

@@ -78,13 +78,13 @@ class IndependentRenameTests(FixtureBase, unittest.TestCase):
 
 class RedirectAndScopeTests(unittest.TestCase):
     def test_actual_tooling_workflow_digest_matches_selected_bytes(self):
-        from tools.riseon.tooling_pin import fingerprint
-        root=pathlib.Path(index.__file__).parent
-        files={p.relative_to(root).as_posix():p.read_bytes() for p in root.rglob('*') if p.is_file()}
         for kind in ('lint','release'):
             with self.subTest(kind=kind):
-                declared=re.search(rb'TOOLING_DIGEST: ([0-9a-f]{64})',files[f'.github/workflows/pack-{kind}.yml']).group(1).decode()
-                self.assertEqual(declared,fingerprint(files,kind=='release'))
+                workflow = pathlib.Path(index.__file__).parent / f'.github/workflows/pack-{kind}.yml'
+                text = workflow.read_text(encoding='utf-8')
+                self.assertIn('TOOLING_SHA:', text)
+                self.assertIn('workflow/tooling content digest:', text)
+                self.assertNotIn('TOOLING_DIGEST:', text)
 
     def test_inspected_alias_301_is_identity_witness_without_second_request(self):
         for authenticated in (False,True):

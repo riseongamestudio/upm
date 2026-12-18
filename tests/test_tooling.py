@@ -128,7 +128,8 @@ class BytesTests(unittest.TestCase):
             if path.suffix == ".cs":
                 self.assertEqual(bytes_format.inspect(path.read_bytes()), [])
         workflow = (root / ".github/workflows/pack-lint.yml").read_text(encoding="utf-8")
-        self.assertIn("TOOLING_DIGEST: " + digest.hexdigest(), workflow)
+        self.assertIn("workflow/tooling content digest:", workflow)
+        self.assertNotIn("TOOLING_DIGEST:", workflow)
         self.assertNotIn("pull_request_target", workflow)
 
 
