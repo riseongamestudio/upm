@@ -241,5 +241,17 @@
         "com.riseon.texteffect": "."
       }
     }
+  ],
+  "delistedPackages": [
+    "com.riseon.bootstrapper",
+    "com.riseon.propositions",
+    "com.riseon.serializables",
+    "com.riseon.transitions",
+    "com.riseon.utils",
+    "com.riseon.utils.litmotion",
+    "com.riseon.utils.network",
+    "com.riseon.utils.pause",
+    "com.riseon.utils.renderers",
+    "com.riseon.utils.ui"
   ]
 }
