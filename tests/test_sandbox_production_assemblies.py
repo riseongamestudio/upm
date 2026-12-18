@@ -7,16 +7,16 @@ from tools.riseon import sandbox
 class ProductionAssemblyTests(unittest.TestCase):
     def test_test_assemblies_are_not_required_without_a_test_run(self):
         inventory = [{"assemblies": [
-            {"name": "RiseOn.Fixture", "defineConstraints": ["ODIN_INSPECTOR"]},
+            {"name": "RiseOn.Fixture", "defineConstraints": ["ODIN_INSPECTOR_4"]},
             {"name": "RiseOn.Fixture.Editor", "includePlatforms": ["Editor"],
-             "defineConstraints": ["ODIN_INSPECTOR"]},
+             "defineConstraints": ["ODIN_INSPECTOR_4"]},
             {"name": "RiseOn.Fixture.PlayModeTests", "autoReferenced": False,
-             "optionalUnityReferences": ["TestAssemblies"], "defineConstraints": ["ODIN_INSPECTOR"]},
+             "optionalUnityReferences": ["TestAssemblies"], "defineConstraints": ["ODIN_INSPECTOR_4"]},
             {"name": "RiseOn.Fixture.Editor.Tests", "includePlatforms": ["Editor"],
              "optionalUnityReferences": ["TestAssemblies"],
-             "defineConstraints": ["ODIN_INSPECTOR", "UNITY_INCLUDE_TESTS"]},
+             "defineConstraints": ["ODIN_INSPECTOR_4", "UNITY_INCLUDE_TESTS"]},
             {"name": "RiseOn.Fixture.OptionalProduction", "autoReferenced": False,
-             "defineConstraints": ["ODIN_INSPECTOR", "FEATURE"]},
+             "defineConstraints": ["ODIN_INSPECTOR_4", "FEATURE"]},
         ]}]
         for target in ("Editor", "Android", "iOS"):
             with self.subTest(target=target):

@@ -21,7 +21,7 @@ class ExistingConsumerTests(unittest.TestCase):
                         "Packages/packages-lock.json": json.dumps({"dependencies": {"com.riseon.fixture": {
                             "source": "local", "version": "file:" + local.as_posix(), "dependencies": {}}}}).encode(),
                         "ProjectSettings/ProjectVersion.txt": b"m_EditorVersion: 6000.7.0f1\n",
-                        "ProjectSettings/ProjectSettings.asset": b"  scriptingDefineSymbols:\n    Standalone: ODIN_INSPECTOR\n",
+                        "ProjectSettings/ProjectSettings.asset": b"  scriptingDefineSymbols:\n    Standalone: ODIN_INSPECTOR_4\n",
                         "Assets/Plugins/Sirenix/Sirenix.OdinInspector.Attributes.dll": b"licensed fixture double",
                         "Library/ScriptAssemblies/RiseOn.Fixture.dll": b"compiled fixture double"})
         return create_parser().parse_args(["consumer-check", "--project", str(project), "--manifest", str(project / "Packages/manifest.json"),
