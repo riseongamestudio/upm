@@ -19,7 +19,7 @@
     "com.riseon.utils.network": {"prefix": "RUN", "first": 1001, "last": 1999},
     "com.riseon.utils": {"prefix": "RUC", "first": 1001, "last": 1999},
     "com.riseon.utils.litmotion": {"prefix": "RUL", "first": 1001, "last": 1999},
-    "com.riseon.utils.ui": {"prefix": "RUU", "first": 1001, "last": 1999}`r`n  },
+    "com.riseon.utils.ui": {"prefix": "RUU", "first": 1001, "last": 1999}`n  },
   "reservedLegacy": {
     "com.riseon.bootstrapper": ["BOOT001"],
     "com.riseon.debug": ["DBG001"],
