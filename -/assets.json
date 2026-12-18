@@ -12735,6 +12735,14 @@
   "size": 14900,
   "url": "https://github.com/riseongamestudio/Vibration/releases/download/v4.0.0/com.riseon.vibration-4.0.0.tgz"
  },
+ "com.riseon.vibration@4.0.1": {
+  "assetId": 902905126,
+  "integrity": "sha512-v8XieLIWyq3G+fZ7xO1oCeGVS2+5tCKIj92qBz+UJqgaK58m+svI8K26ng3WFxv3jN16Tb/Cq8YuCrwzrzNSzQ==",
+  "sha256": "001f01e385707ac470641b5188c9067f1f0e07beca610ee43fadf912cd5c3241",
+  "shasum": "7fbc1143a7613a73271c269239d81262df75caa5",
+  "size": 13850,
+  "url": "https://github.com/riseongamestudio/Vibration/releases/download/v4.0.1/com.riseon.vibration-4.0.1.tgz"
+ },
  "com.riseon.wipe2d@1.0.0": {
   "assetId": 799528313,
   "integrity": "sha512-YkVp6C/wEuA/TQZAiXkJCNqaoeEw9HgaSiw9oxVUtOymK1aH5/3qdJkLyMDLwe2rKEonDkpEFfyFN8t2XV56Eg==",
