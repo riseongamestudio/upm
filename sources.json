@@ -46,7 +46,13 @@
         "com.riseon.core.pause": "Pause",
         "com.riseon.core.platformkit": "PlatformKit",
         "com.riseon.core.renderer": "Renderer",
-        "com.riseon.core.ui": "UI"
+        "com.riseon.core.ui": "UI",
+        "com.riseon.utils": "Core",
+        "com.riseon.utils.litmotion": "LitMotion",
+        "com.riseon.utils.network": "Network",
+        "com.riseon.utils.renderers": "Renderers",
+        "com.riseon.utils.ui": "UI",
+        "com.riseon.utils.pause": "Pause"
       }
     },
     {
@@ -218,18 +224,6 @@
       "kind": "riseon",
       "packages": {
         "com.riseon.transitions": "."
-      }
-    },
-    {
-      "repository": "riseongamestudio/Utils",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.utils": "Core",
-        "com.riseon.utils.litmotion": "LitMotion",
-        "com.riseon.utils.network": "Network",
-        "com.riseon.utils.renderers": "Renderers",
-        "com.riseon.utils.ui": "UI",
-        "com.riseon.utils.pause": "Pause"
       }
     },
     {
