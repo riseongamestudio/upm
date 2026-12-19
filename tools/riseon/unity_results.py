@@ -59,3 +59,6 @@ def test_coverage(operations, rows, packages):
         if package["assemblies"] and not executed.intersection(package.get("candidateAssemblies", package["assemblies"])):
             raise ValueError("Package with test asmdefs yielded zero tests: " + package["name"])
     return executed
+
+# Helper API, not a pytest test function; callers invoke it directly.
+test_coverage.__test__ = False

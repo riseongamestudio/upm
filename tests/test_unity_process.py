@@ -139,7 +139,12 @@ class UnityLifetimeTests(unittest.TestCase):
 
     def tearDown(self):
         result = self._outcome.result
-        if any(test is self or getattr(test, 'test_case', None) is self for test, _ in result.failures + result.errors):
+        # pytest exposes the unittest outcome as a TestCaseFunction, while the
+        # stdlib runner exposes a result with failures/errors collections.
+        # Evidence dumping must work in both runners without masking the test.
+        failures = getattr(result, 'failures', ())
+        errors = getattr(result, 'errors', ())
+        if any(test is self or getattr(test, 'test_case', None) is self for test, _ in [*failures, *errors]):
             for path in self.case.rglob('process.json'):
                 print('FAILED_FIXTURE_EVIDENCE', path, path.read_text(encoding='utf-8'), file=sys.stderr)
             for path in self.case.rglob('run-*.jsonl'):
