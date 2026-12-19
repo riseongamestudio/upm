@@ -246,7 +246,7 @@
     "com.riseon.adimpression",
     "com.riseon.audio.scene",
     "com.riseon.bootstrapper",
-    "com.riseon.firebase.remoteconfig",
+    "com.riseon.remoteconfig",
     "com.riseon.notifications",
     "com.riseon.notifications.cloud",
     "com.riseon.outline2d",
