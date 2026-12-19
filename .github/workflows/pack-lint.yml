@@ -8,7 +8,7 @@ on:
         required: true
 permissions:
   contents: read
-# workflow/tooling content digest: 4f09324528427b12376a3b3608f922711ddde122844f669d27f75b68d14a782d
+# $107a73692ccd013a1f0f1fae91a5f0955dd1c3d4bc52756ece6823d3a980ddcd0
 env:
   GIT_TERMINAL_PROMPT: '0'
   GCM_INTERACTIVE: Never
@@ -38,7 +38,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_CONTENT_SHA: 4f09324528427b12376a3b3608f922711ddde122844f669d27f75b68d14a782d
+          $107a73692ccd013a1f0f1fae91a5f0955dd1c3d4bc52756ece6823d3a980ddcd0
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -66,3 +66,4 @@ jobs:
         with:
           name: package-lint-reports
           path: ${{ runner.temp }}/lint.json
+
