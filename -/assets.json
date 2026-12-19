@@ -8999,6 +8999,14 @@
   "size": 38364,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/3.0.29/com.riseon.ads.admob-3.0.29.tgz"
  },
+ "com.riseon.ads.admob@3.0.33": {
+  "assetId": 904571985,
+  "integrity": "sha512-UsVT4FcZKWHXl018fPA4q52sJbqaUmuKhCK0gaJY9mkYqq9DboVj8DHv293MaiNU6LWkCr6Ybt7pQx+z51FGAw==",
+  "sha256": "f6f3858792d590b58c50e67119b0ae243b4630e84d6f6817dab4760b72a29602",
+  "shasum": "fb02d632f8f338db5b8c9e88ad4ba8bc0a82f556",
+  "size": 35756,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob/3.0.33/com.riseon.ads.admob-3.0.33.tgz"
+ },
  "com.riseon.ads.admob@3.0.7": {
   "assetId": 897523327,
   "integrity": "sha512-csQt36ipd++myzJc9/0+e8i1hfAZB3qj6f24Rcwiosigx2iYrJlM28NxMK4SUG4UJLCJgYX2aSxcIVWflUTCZw==",
