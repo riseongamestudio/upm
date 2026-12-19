@@ -283,10 +283,10 @@
   "version": "3.1.0"
  },
  "com.riseon.localization": {
-  "date": "2026-12-18T19:12:26+00:00",
+  "date": "2026-12-19T05:52:45+00:00",
   "description": "Typed local text and assets backed by Unity Localization",
   "name": "com.riseon.localization",
-  "version": "4.0.1"
+  "version": "4.0.2"
  },
  "com.riseon.nativeadmob": {
   "date": "2026-12-16T14:34:35+00:00",
