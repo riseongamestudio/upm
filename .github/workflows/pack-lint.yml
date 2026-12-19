@@ -8,6 +8,7 @@ on:
         required: true
 permissions:
   contents: read
+# workflow/tooling content digest: 4f09324528427b12376a3b3608f922711ddde122844f669d27f75b68d14a782d
 env:
   GIT_TERMINAL_PROMPT: '0'
   GCM_INTERACTIVE: Never
@@ -37,7 +38,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: 6cfb890d17bd4de8b2727c55b83e5b7647f3da0de441ec17c71e24ebb371883b
+          TOOLING_CONTENT_SHA: 4f09324528427b12376a3b3608f922711ddde122844f669d27f75b68d14a782d
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -53,7 +54,8 @@ jobs:
           digest = hashlib.sha256()
           for path in files:
               digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes() + b'\0')
-          assert digest.hexdigest() == os.environ['TOOLING_DIGEST'], 'workflow/tooling content revision mismatch'
+          print('workflow/tooling content digest:', digest.hexdigest())
+          assert digest.hexdigest() == os.environ['TOOLING_CONTENT_SHA'], 'workflow/tooling content revision mismatch'
           PY
       - name: Install pinned tooling dependencies
         run: python -m pip install -r .upm/tools/riseon/requirements.txt

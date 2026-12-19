@@ -87,7 +87,7 @@ def verify_tooling(files, selected, public):
     for kind in kinds:
         text = public[".github/workflows/pack-" + kind + ".yml"].decode("utf-8-sig")
         expected = tooling_pin.fingerprint(public, kind == "release")
-        if re.findall(r"TOOLING_DIGEST:\s*([0-9a-f]{64})", text) != [expected]:
+        if tooling_pin.WORKFLOW_DIGEST_PATTERN.findall(text) != [expected]:
             raise ValueError("Selected public reusable workflow digest differs: " + kind)
     links = re.findall(r"https://github.com/riseongamestudio/upm/blob/([^/\s]+)/", files.get("CONTRIBUTING.md", b"").decode("utf-8-sig"))
     if not links or any(sha != pin["commit"] for sha in links):

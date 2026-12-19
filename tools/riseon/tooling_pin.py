@@ -15,6 +15,8 @@ from .validate import read_ref
 MAX_ARCHIVE = 32 * 1024 * 1024
 MAX_CONTENT = 16 * 1024 * 1024
 
+WORKFLOW_DIGEST_PATTERN = re.compile(r"(?:TOOLING_DIGEST|workflow/tooling content digest):\s*([0-9a-f]{64})")
+
 
 def public_files(pin):
     url = "https://codeload.github.com/riseongamestudio/upm/tar.gz/" + pin["commit"]
@@ -115,7 +117,7 @@ def verify(root):
         path = ".github/workflows/" + name
         text = files.get(path, b"").decode("utf-8")
         expected = fingerprint(files, name == "pack-release.yml")
-        if re.findall(r"TOOLING_DIGEST:\s*([0-9a-f]{64})", text) != [expected]:
+        if WORKFLOW_DIGEST_PATTERN.findall(text) != [expected]:
             raise ReleaseError("E_TOOLING_DIGEST", "Public reusable workflow fingerprint differs: " + name, 3)
     return {"ok": True, "state": "PUBLIC_TOOLING_VERIFIED", "commit": pin["commit"],
             "sha256": digest, "callers": sorted(set(callers))}
@@ -129,7 +131,7 @@ def update(args):
     digest = fingerprint(files, True)
     for kind in ("lint", "release"):
         workflow = files.get(f".github/workflows/pack-{kind}.yml", b"").decode("utf-8-sig")
-        if re.findall(r"TOOLING_DIGEST:\s*([0-9a-f]{64})", workflow) != [fingerprint(files, kind == "release")]:
+        if WORKFLOW_DIGEST_PATTERN.findall(workflow) != [fingerprint(files, kind == "release")]:
             raise ValueError("Pinned reusable workflow fingerprint differs: " + kind)
     root = args.root.resolve()
     pin_path = root / "riseon-tooling.json"
