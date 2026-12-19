@@ -33,7 +33,7 @@
       "repository": "riseongamestudio/Core",
       "kind": "riseon",
       "packages": {
-        "com.riseon.core": ".",
+        "com.riseon.core": "Core",
         "com.riseon.core.litmotion": "LitMotion",
         "com.riseon.core.network": "Network",
         "com.riseon.core.pause": "Pause",
@@ -117,7 +117,7 @@
       "repository": "riseongamestudio/Friend",
       "kind": "riseon",
       "packages": {
-        "com.riseon.friends": "."
+        "com.riseon.friend": "."
       }
     },
     {

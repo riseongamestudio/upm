@@ -61,7 +61,7 @@
       "first": 1001,
       "last": 1999
     },
-    "com.riseon.firebase.remoteconfig": {
+    "com.riseon.remoteconfig": {
       "prefix": "RRC",
       "first": 1001,
       "last": 1999
