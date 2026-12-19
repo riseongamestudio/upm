@@ -239,6 +239,7 @@
     "com.riseon.audio.scene",
     "com.riseon.bootstrapper",
     "com.riseon.firebase.remoteconfig",
+    "com.riseon.friends",
     "com.riseon.notification",
     "com.riseon.notification.cloud",
     "com.riseon.notifications",
