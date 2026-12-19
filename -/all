@@ -288,6 +288,12 @@
   "name": "com.riseon.nativeadmob",
   "version": "2.1.7"
  },
+ "com.riseon.notification": {
+  "date": "2026-12-19T11:17:35+00:00",
+  "description": "Persistent local notification reminders for Unity",
+  "name": "com.riseon.notification",
+  "version": "5.0.0"
+ },
  "com.riseon.outline": {
   "date": "2026-12-18T19:32:30+00:00",
   "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",

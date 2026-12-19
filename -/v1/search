@@ -386,6 +386,14 @@
   },
   {
    "package": {
+    "date": "2026-12-19T11:17:35+00:00",
+    "description": "Persistent local notification reminders for Unity",
+    "name": "com.riseon.notification",
+    "version": "5.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-18T19:32:30+00:00",
     "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
     "name": "com.riseon.outline",
@@ -465,5 +473,5 @@
    }
   }
  ],
- "total": 58
+ "total": 59
 }
