@@ -121,10 +121,10 @@
   "version": "3.1.1"
  },
  "com.riseon.ads": {
-  "date": "2026-12-18T22:15:23+00:00",
+  "date": "2026-12-19T05:27:27+00:00",
   "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains.",
   "name": "com.riseon.ads",
-  "version": "10.0.13"
+  "version": "10.0.15"
  },
  "com.riseon.ads.admob": {
   "date": "2026-12-19T02:02:55+00:00",
@@ -337,10 +337,10 @@
   "version": "2.0.2"
  },
  "com.riseon.ui": {
-  "date": "2026-12-19T05:07:02+00:00",
+  "date": "2026-12-19T05:27:28+00:00",
   "description": "Screen stack, HUD, overlays and widgets for Unity uGUI",
   "name": "com.riseon.ui",
-  "version": "2.0.17"
+  "version": "2.0.18"
  },
  "com.riseon.vibration": {
   "date": "2026-12-18T20:37:29+00:00",
