@@ -2201,5 +2201,18 @@
   "repository": "riseongamestudio/Core",
   "retryable": false,
   "version": "6.1.4"
+ },
+ "904466686": {
+  "asset": "com.riseon.core.ui-3.0.3.tgz",
+  "assetId": 904466686,
+  "attempts": 1,
+  "firstSeen": "2026-12-19T05:00:16+00:00",
+  "lastChecked": "2026-12-19T05:00:16+00:00",
+  "message": "E_ARCHIVE: Archive/manifest validation failed: JSONDecodeError: Expecting property name enclosed in double quotes: line 15 column 3 (char 504)",
+  "name": "com.riseon.core.ui",
+  "reason": "E_ARCHIVE",
+  "repository": "riseongamestudio/Core",
+  "retryable": false,
+  "version": "3.0.3"
  }
 }

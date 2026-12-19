@@ -10311,6 +10311,14 @@
   "size": 29394,
   "url": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.ui/3.0.1/com.riseon.core.ui-3.0.1.tgz"
  },
+ "com.riseon.core.ui@3.0.2": {
+  "assetId": 904456846,
+  "integrity": "sha512-76589Y3GaU/tNZ3GyEqwiU0BF+BtOsfTf46nyMAVYLT1CIM5AU4eyO6cXWEOKFZm9bqWzZ8UVnWn/TCYJVvCRg==",
+  "sha256": "7a41dc69e664cee128d18cdac45e630c1b94481efe6ac672ffd43710476b439b",
+  "shasum": "e052f3f3faf6f2a37a8216a147465540caad1502",
+  "size": 30978,
+  "url": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.ui/3.0.2/com.riseon.core.ui-3.0.2.tgz"
+ },
  "com.riseon.core@7.0.0": {
   "assetId": 890841245,
   "integrity": "sha512-SHI47Dt1wmpK7p+ZvlIlJ9zAeuG84LcWDAbW/wtx5zeqVmdf/Fb1mkKUfRgYhLkKCnICIiyD7/PXyshZQEFx/w==",
@@ -12278,6 +12286,46 @@
   "shasum": "13e8fd977b17ea25c9b5a182af11646e97fcaa63",
   "size": 122880,
   "url": "https://github.com/riseongamestudio/UI/releases/download/v2.0.10/com.riseon.ui-2.0.10.tgz"
+ },
+ "com.riseon.ui@2.0.11": {
+  "assetId": 904432006,
+  "integrity": "sha512-HTmzZjFqdF9ewvz+vrQjWOUekkjK06mUOLLX3EoDNBu1PiZl1bmxJXzYyS0rRJk3POqfGOkA3bTsS7l0o1ppMg==",
+  "sha256": "4831649fdd77a5fd9348429e1404a7d23b3db609be771e9c17c32d13e32914fe",
+  "shasum": "bce616be4bed1d4022a8126905dec9ab9aece17f",
+  "size": 122883,
+  "url": "https://github.com/riseongamestudio/UI/releases/download/v2.0.11/com.riseon.ui-2.0.11.tgz"
+ },
+ "com.riseon.ui@2.0.12": {
+  "assetId": 904450097,
+  "integrity": "sha512-wbQJcVv7yACAuFVJOT7EF0Im+np+u2BjyPGj3WkN0JPqPfpKvVyxw2p+tCgkgaew1cH+zzsRo5DcqAq2Vki3HA==",
+  "sha256": "ae04c8009bf6ff2ca1a38c3101ef83b958a6fbc7fd950a7ee5b72580472a7624",
+  "shasum": "9e22c603604eba73e983df0e43c7051fdb8457cc",
+  "size": 122843,
+  "url": "https://github.com/riseongamestudio/UI/releases/download/v2.0.12/com.riseon.ui-2.0.12.tgz"
+ },
+ "com.riseon.ui@2.0.13": {
+  "assetId": 904458117,
+  "integrity": "sha512-pbohB+7lzjYy7I/gIq23eHU2s4Lz5dKpuWYfnyWSXSYmRG2hPCnyMdh7FBQYz+lIiYuUp/A5N5H/9xIK0GfNGA==",
+  "sha256": "53d392188db997b411dc6952c65b703feff717881bf25575c33fe6d85072d329",
+  "shasum": "ed0a976457d7316ed0b9c10eee1fae52baaa43cd",
+  "size": 122862,
+  "url": "https://github.com/riseongamestudio/UI/releases/download/v2.0.13/com.riseon.ui-2.0.13.tgz"
+ },
+ "com.riseon.ui@2.0.14": {
+  "assetId": 904468659,
+  "integrity": "sha512-rYmMhNTR+zHOgt2kLEHOCBdG3gqQDFBMSXQQNvmDid7gV9FyaRqQYna0cyuxoE3U+mnNt30MZZIdhBd9oYt4Aw==",
+  "sha256": "768a1b70cdc15150d49e2f2630f761ca39b7e4238b6dc1e7dcb48fd39f5537c3",
+  "shasum": "f45e48fbae547c7523f8a23ab59a43811c603b0a",
+  "size": 122891,
+  "url": "https://github.com/riseongamestudio/UI/releases/download/v2.0.14/com.riseon.ui-2.0.14.tgz"
+ },
+ "com.riseon.ui@2.0.15": {
+  "assetId": 904477123,
+  "integrity": "sha512-RXUO6vsQrcYWAu2L05zQtYwRfru0IbA/MtMfnMKY/062hxoI6NeH4C4XFnei6rsV3pW8EYrLKDdPyfJbPxQMxw==",
+  "sha256": "c887cead720539ecbaf4a3f896be0f6d8baf113873f7919156638d2cd7c30d2a",
+  "shasum": "428aede012da707f416002e90942e1506d445e0b",
+  "size": 120185,
+  "url": "https://github.com/riseongamestudio/UI/releases/download/v2.0.15/com.riseon.ui-2.0.15.tgz"
  },
  "com.riseon.ui@2.0.9": {
   "assetId": 901910292,

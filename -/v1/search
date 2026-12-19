@@ -306,10 +306,10 @@
   },
   {
    "package": {
-    "date": "2026-12-18T20:47:47+00:00",
+    "date": "2026-12-19T05:00:14+00:00",
     "description": "UGUI utilities: safe-area content containers, layout helpers, raycast blockers and Image color utilities.",
     "name": "com.riseon.core.ui",
-    "version": "3.0.1"
+    "version": "3.0.2"
    }
   },
   {
@@ -450,10 +450,10 @@
   },
   {
    "package": {
-    "date": "2026-12-19T04:37:30+00:00",
+    "date": "2026-12-19T05:00:16+00:00",
     "description": "Screen stack, HUD, overlays and widgets for Unity uGUI",
     "name": "com.riseon.ui",
-    "version": "2.0.10"
+    "version": "2.0.15"
    }
   },
   {
