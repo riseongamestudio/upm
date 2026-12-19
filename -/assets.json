@@ -8607,6 +8607,14 @@
   "size": 44621,
   "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/3.1.1/com.riseon.achievement.cloud-3.1.1.tgz"
  },
+ "com.riseon.achievement.cloud@4.0.3": {
+  "assetId": 905045421,
+  "integrity": "sha512-1RTX300Qbg0iI3TR4p0medy9zgKhLhZCiOGbbUel0SCqnHnHtqOywrnkszXFAPEujc5zMBR3M2T7eiUmNrz8lA==",
+  "sha256": "6b1533f058176208f1a8b0a3870d2705f5c8c4a4e5696a4a270f0011558ac0a3",
+  "shasum": "b23bf51ed0c4124bea53cf84178a94252ea92539",
+  "size": 44982,
+  "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/4.0.3/com.riseon.achievement.cloud-4.0.3.tgz"
+ },
  "com.riseon.achievement@1.0.0": {
   "assetId": 835131869,
   "integrity": "sha512-HGek+Vlj68m3Xb8exVPRe1ILaVMQ7kv04TX7Rx6uQXXMd3qQFlScxZvJ15E19FZz1dEq8OAPFpWFe80tMocqEg==",
@@ -11063,6 +11071,30 @@
   "size": 43302,
   "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/8.0.9/com.riseon.firebase-8.0.9.tgz"
  },
+ "com.riseon.friend@4.0.3": {
+  "assetId": 905039554,
+  "integrity": "sha512-UmxODM9Lpgcqv797Br1nvmA6MC4rE46A3r6eGU5b+E9MBEP18Og5E9qXpUgeoadviBBEtEKA5wBX4pePBI06hQ==",
+  "sha256": "f8e264e8d6536381a542a19f6d619e46ac8bbc7e256ed90184ca810a1104edd8",
+  "shasum": "8e2c78e6f537373c306c362113b7b820300b0800",
+  "size": 65572,
+  "url": "https://github.com/riseongamestudio/Friend/releases/download/v4.0.3/com.riseon.friend-4.0.3.tgz"
+ },
+ "com.riseon.friend@4.0.5": {
+  "assetId": 905053212,
+  "integrity": "sha512-Lo5CZSouIkgKJxwfpGffATGV9O2+YYDb5iSt7aS3m57uBhrjQgpc9y51zqLQpIHh3invYBXbhlKmyaIaWWe0bw==",
+  "sha256": "5c3bfe33a6562e91b976f8e58553f4e258e9b8fd5394d5c1d5a58d18e63d141e",
+  "shasum": "8952bd89dae66c18e880806f7c3c72ea5110bb80",
+  "size": 54708,
+  "url": "https://github.com/riseongamestudio/Friend/releases/download/v4.0.5/com.riseon.friend-4.0.5.tgz"
+ },
+ "com.riseon.friend@4.0.6": {
+  "assetId": 905108787,
+  "integrity": "sha512-q3YSuiQplttfdKUobk+AlM3iStM2X8mLN9CnFaR7cYBmPkxM8gbvhgv2JOiP27qy54pb4RKIPsiv4IQVayej6w==",
+  "sha256": "f967817e40783c7c802fd8ca75e98ee0b75d0a82b4ee3e8f394b392694ec4197",
+  "shasum": "0f09da93e9105f51ae095e9aa5638b0034246e2a",
+  "size": 54750,
+  "url": "https://github.com/riseongamestudio/Friend/releases/download/v4.0.6/com.riseon.friend-4.0.6.tgz"
+ },
  "com.riseon.friends@1.0.0": {
   "assetId": 836845340,
   "integrity": "sha512-Eit6H8rTx/zSwg/OLGZLaXHYwEdoqA0IirWkZmlnoHUtEMqbB4vL0ESEapZZjeeBlFUKNMo0vexNKIYlZ8DENA==",
@@ -11334,6 +11366,22 @@
   "shasum": "1fa38a3fefe6a87c0454339d08142efb40d8b2d1",
   "size": 76114,
   "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v4.0.3/com.riseon.leaderboard-4.0.3.tgz"
+ },
+ "com.riseon.leaderboard@4.0.5": {
+  "assetId": 905051871,
+  "integrity": "sha512-cNwstLNgdrnGuWHgfcKXN4R2SDGaIXBQOMr9Jib6+WSExXAlBIlrqHFnfupi4X8z50NaqTAmaFiOlrsp9x3d4A==",
+  "sha256": "5fa33ff73d24eca255a7f8368283f2feb61fb4594bd78afa92b08f9e1f8adbd0",
+  "shasum": "4c84b3dc6b70fd946e9dd04c2a61fa93dc0c5605",
+  "size": 72726,
+  "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v4.0.5/com.riseon.leaderboard-4.0.5.tgz"
+ },
+ "com.riseon.leaderboard@4.0.6": {
+  "assetId": 905109623,
+  "integrity": "sha512-4L4RC+SLYWqoxKiNP7Ja+Fc8Nf28TjKZ4CIOcoT+xpQkBE/Z3UbMyYlAXJHO0a0NNQhS8LP18tOW2CoA5hOryw==",
+  "sha256": "ff267e6f7c9efb8ad2106339f8996ecbec04d1271fa4a5f453687056e50528bd",
+  "shasum": "7f88143d437f0b9646b61325d8005297c4a8b6cb",
+  "size": 72731,
+  "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v4.0.6/com.riseon.leaderboard-4.0.6.tgz"
  },
  "com.riseon.localization@1.0.0": {
   "assetId": 832889769,

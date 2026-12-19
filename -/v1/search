@@ -154,10 +154,10 @@
   },
   {
    "package": {
-    "date": "2026-12-12T08:12:34+00:00",
+    "date": "2026-12-19T09:45:44+00:00",
     "description": "Committed local achievements synchronized to Play Games and Game Center.",
     "name": "com.riseon.achievement.cloud",
-    "version": "3.1.1"
+    "version": "4.0.3"
    }
   },
   {
@@ -346,10 +346,10 @@
   },
   {
    "package": {
-    "date": "2026-12-18T17:18:42+00:00",
+    "date": "2026-12-19T09:45:45+00:00",
     "description": "Platform friends, explicit consent, and native friend request UI",
-    "name": "com.riseon.friends",
-    "version": "3.0.7"
+    "name": "com.riseon.friend",
+    "version": "4.0.6"
    }
   },
   {
@@ -362,10 +362,10 @@
   },
   {
    "package": {
-    "date": "2026-12-19T07:56:58+00:00",
+    "date": "2026-12-19T09:45:45+00:00",
     "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
     "name": "com.riseon.leaderboard",
-    "version": "4.0.3"
+    "version": "4.0.6"
    }
   },
   {

@@ -1,0 +1,193 @@
+{
+ "dist-tags": {
+  "latest": "4.0.6"
+ },
+ "name": "com.riseon.friend",
+ "time": {
+  "4.0.3": "2026-12-19T09:45:44+00:00",
+  "4.0.5": "2026-12-19T09:45:44+00:00",
+  "4.0.6": "2026-12-19T09:45:45+00:00",
+  "modified": "2026-12-19T09:45:45+00:00"
+ },
+ "versions": {
+  "4.0.3": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.google.play.games": "2.3.0",
+    "com.riseon.auth": "5.0.5",
+    "com.riseon.bootstrap": "6.0.11",
+    "com.riseon.core": "8.0.19",
+    "com.riseon.debug": "5.0.8",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0"
+   },
+   "description": "Platform friends, explicit consent, and native friend request UI",
+   "displayName": "RiseOn Friend",
+   "dist": {
+    "integrity": "sha512-UmxODM9Lpgcqv797Br1nvmA6MC4rE46A3r6eGU5b+E9MBEP18Og5E9qXpUgeoadviBBEtEKA5wBX4pePBI06hQ==",
+    "shasum": "8e2c78e6f537373c306c362113b7b820300b0800",
+    "tarball": "https://github.com/riseongamestudio/Friend/releases/download/v4.0.3/com.riseon.friend-4.0.3.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Friend/blob/v4.0.3/README.md",
+   "keywords": [
+    "friends",
+    "social",
+    "play-games",
+    "game-center"
+   ],
+   "languageExceptions": [
+    "# Lịch sử thay đổi",
+    "Người tích hợp và người bảo trì đọc thay đổi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/).",
+    "- Dev dùng Auth 3.0.1 để dock giả lập chung phủ theme mọi control con; CI kiểm contract tên thao tác trên từng commit và tag.",
+    "### Thay đổi",
+    "- Dev cấu hình lịch boot theo profile của Bootstrapper 4.0.0; pack khai mặc định qua `CreateDefaults()` và giữ cấu hình nghiệp vụ riêng.",
+    "- Consumer nhận lỗi rõ khi chờ trước kích hoạt hoặc khi profile tắt step; dependency RiseOn khớp các version đã kiểm trong sandbox local.",
+    "- Dev tích hợp cài `com.riseon.core` tối thiểu 5.1.3 theo bản registry đã served.",
+    "- Dev tích hợp dùng các bản cùng đợt: `com.riseon.auth` 2.0.1.",
+    "- Dev tích hợp cài `com.riseon.bootstrap` 3.0.1 theo bảng dependency trong README.",
+    "Người nâng từ 1.0.0 đổi tên public result theo hướng dẫn bên dưới (major 2.0.0).",
+    "- Dev thấy **Apply access reason** trong nhóm Undo sau khi ghi reason; người kiểm xác nhận Undo/Redo phục hồi đúng giá trị.",
+    "- Người bảo trì dùng FriendsActions làm nguồn tên thao tác cho nút, dialog, Undo và chỉ dẫn; người kiểm chạy contract checks để bắt tên rời rạc trên source và tài liệu toàn pack.",
+    "- Dev mở trang với reason trống thấy gợi ý trung tính và **Apply access reason** bị khóa; lỗi đỏ chỉ hiện sau khi sửa field hoặc thử **Apply access reason**. Dev bấm **Apply access reason** thành công lấy lại reason từ asset khi quay lại, không giữ draft cũ.",
+    "- Dev sửa reason rỗng/khoảng trắng thấy lỗi đỏ cạnh field; **Apply access reason** bị vô hiệu. Dev giữ draft không hợp lệ khi rời trang bằng Keep draft; lỗi ghi asset vẫn hiện và draft được giữ khi quay lại.",
+    "- Dev xuất iOS với DTD plist hợp lệ cho Xcode; Friends giữ nguyên các key ngoài lý do truy cập bạn bè.",
+    "- Game đổi `Result of T` thành `FriendsResult of T`.",
+    "- Game dùng `Succeeded`, `Value`, `Error` cho kết quả và `VendorDomain`/`VendorCode` cho metadata lỗi native; game có thể using cả ba namespace social mà không cần alias.",
+    "- Dev chọn tab trong dock mô phỏng chung, cuộn vùng điều khiển khi hẹp và bấm Bring controls forward để nâng dock; dev vẫn cấu hình Overlay order của pack.",
+    "- Dev chạy startup qua BootStep; API trước startup trả lỗi rõ. Game trên desktop/WebGL nhận Unsupported, Boot báo NotApplicable và không gọi SDK native.",
+    "- Dev cài Bootstrapper 3.0.0, Debug 3.0.0 và Utils 5.1.1.",
+    "- Dev cài Auth 2.0.0 từ registry RiseOn.",
+    "- Game đổi FriendsError.Domain/NativeCode thành VendorDomain/VendorCode. Dev chọn **Apply access reason** hoặc **Discard unapplied reason** cho reason draft khi rời trang; thao tác thay reason trong export có nút riêng.",
+    "- Dev chuyển `Assets/Resources/RiseOnFriendsSettings.asset` sang `Assets/RiseOn/Friends/Resources/RiseOnFriendsSettings.asset` bằng Project window và giữ `.meta`; tool không tự chuyển asset.",
+    "- Game dùng FriendsSdk để đọc danh sách, xin quyền đọc và mở UI kết bạn nền tảng qua session Auth 1.0.0.",
+    "- Game theo dõi sticky state/invalidation có version, cursor dùng một lần, Busy/cancel waiter và dữ liệu quá hạn 30 ngày lịch.",
+    "- Người cấu hình Preview/Apply lý do iOS; Friends tự xuất NSGKFriendListUsageDescription và chặn build khi thiếu/xung đột.",
+    "- Người kiểm dùng simulation UIDocument, DebugElement, Unity tests và analyzer semantic ROFR001.",
+    "- Người bảo trì kiểm completion ảnh public qua ma trận 90 tổ hợp invalidation/thời điểm/kết quả, cùng ảnh hợp lệ, target identity, hủy waiter và callback từ worker thread.",
+    "- Game nhận `IReadOnlyList of FriendPlayer` trong `FriendPage.Players`; `FriendPlayer.Identity` cung cấp `AuthPlayer` cho target dịch vụ. Bản phát hành đầu tiên công khai API FriendPlayer.",
+    "- Game không nhận ảnh Success sau khi lease Friends kết thúc trong lần await Auth cuối; Friends kiểm hiệu lực tại completion của `FriendPlayer.LoadPhotoAsync` trên Auth 1.0.0, giữ nguyên lỗi native.",
+    "- Người bảo trì kiểm DLL analyzer bằng build xác định, không phụ thuộc đường dẫn clone hoặc Git revision.",
+    "- Người tích hợp chọn adapter Android theo runtime platform; mã managed Android cũng được kiểm compile ở iOS.",
+    "- Người bảo trì dùng static local helper với context rõ ràng cho Debug và ảnh iOS; field fixture mô phỏng giữ tên với SerializeField và quyền internal.",
+    "- Người nâng cấp đổi khai báo phần tử `AuthPlayer` lấy từ trang sang `FriendPlayer`, giữ `player.LoadPhotoAsync(token)` và truyền `player.Identity` khi API khác cần `AuthPlayer`. `Identity.LoadPhotoAsync` trả `InvalidPlayer` có hướng dẫn; không có alias/shim/implicit conversion. Bản phát hành đầu tiên dùng API FriendPlayer; không có bản AuthPlayer cũ trên registry.",
+    "- Người tích hợp mới thêm AuthSdk.Boot rồi FriendsSdk.Boot, đăng ký invalidation và xóa mọi bản sao/ảnh/derived data khi version invalidation đổi. Người tích hợp cài Apple SDK xác thực trên macOS theo Auth và chuẩn bị lý do iOS trước build.",
+    "# Công cụ Friend",
+    "Người cấu hình nhập draft trên trang Friend, bấm **Preview reason changes** rồi **Apply access reason** vào Assets/RiseOn/Friend/Resources/RiseOnFriendsSettings.asset. Dev dùng Undo cho reason đã ghi bằng **Apply access reason** và simulation; DeferredSave ghi asset khi hết thao tác. Build iOS chỉ thêm key còn thiếu/đúng giá trị; xung đột giữ nguyên file và báo lỗi. Người cấu hình chọn nguồn của export bằng các nút có đường dẫn/tác động hiển thị. Game tự quản lý nội dung dịch InfoPlist.strings.",
+    "Người kiểm chọn platform khớp Auth simulation. Scenario chỉ chạy trong Editor; fixture nằm Library, overlay không vào build, không tạo EventSystem. Game tự vẽ danh sách và không có prefab tùy biến cho native search/profile/Messages. Người kiểm ảnh trang 300–360 px dùng desktop Windows ẩn; không mở cửa sổ trên desktop người dùng.",
+    "Dev mở trang lần đầu với reason trống thấy gợi ý trung tính và nút **Apply access reason** bị khóa. Dev sửa field hoặc thử **Apply access reason** với reason rỗng/khoảng trắng thấy lỗi đỏ; **Apply access reason** thất bại giữ draft và lỗi. Dev **Apply access reason** thành công sẽ lấy lại reason từ asset khi mở trang lần sau.",
+    "Người bảo trì dùng .NET SDK 9.0.321 và Roslyn 4.3.1; source có lock file. Người kiểm chạy `dotnet run --project Generator~/Tests/AnalyzerChecks.csproj -c Release`. Người bảo trì chạy `powershell -File tools/build-analyzer.ps1`, commit DLL tại Analyzer cùng meta RoslynAnalyzer; người kiểm thêm `-Check` để build lại và so hash DLL với source. Build nhúng debug information với đường dẫn source chuẩn hóa và tắt SourceLink/truy vấn Git để không nhúng đường dẫn repo hoặc revision vào DLL; người kiểm có thể chạy cùng lệnh trên các clone sạch ở đường dẫn khác nhau.",
+    "Analyzer kiểm symbol vendor Google/Apple, Unity Social và invocation JNI có tên constant đã bọc. Người dùng chỉ nhận warning khi assembly tham chiếu RiseOn.Friend. Assembly Friend/adapters và vendor được miễn theo identity; namespace game không được miễn. JNI method name động/native call ngoài C# nằm ngoài phạm vi semantic analyzer; runtime session guard vẫn được dùng. Generator Bootstrap/Debug của dependency đọc BootStep/DebugElement trực tiếp; Friend không tạo catalog player/key/CodeRename.",
+    "Người bảo trì Android dùng PGS 22.1.0 của Google Play Games 2.3.0. Bridge copy DTO/URL trước khi release PlayerBuffer trong finally, loại phần prefix đã giao của buffer cumulative và giữ overflow managed. Bridge chỉ đọc metadata next_page_token để biết còn trang; game không nhận token đó. Consent probe một entry theo plugin Google chỉ kiểm quyền và bỏ buffer; count của load luôn do game truyền. Resolution được lấy mới và dùng một lần; RESULT_OK kiểm lại API, cancel giữ Denied. Android resume kiểm quyền bằng count do game đã dùng và invalidate query vì PGS có continuation nội bộ duy nhất.",
+    "Người bảo trì iOS dùng GameKit framework hệ thống qua Objective-C++; Auth vẫn sở hữu xác thực bằng vendor Apple. Adapter đọc authorization status trước mỗi load, chỉ loadFriends khi authorized hoặc explicit Request. iOS trả toàn bộ mảng; Friend chia trang managed. Photo dùng loadFriendsWithIdentifiers rồi loadPhoto, giữ GKPlayer trong native callback tới hết await. Không giữ native array/buffer sau callback; managed PNG trả theo AuthPhoto. Friend giữ loader trong FriendPlayer và kiểm lease sau toàn bộ await Auth trước completion public; Identity chỉ dùng làm target dịch vụ. Adapter iOS báo Presented theo BOOL trả về của presentFriendRequestCreator; không dựng Closed khi thiếu callback native.",
+    "Người bảo trì giữ domain/code gốc khi phân loại lỗi. Game không dùng UI outcome làm friendship acknowledgment và không tự động mở lại consent sau deny.",
+    "# State và dữ liệu",
+    "Game dùng FriendsState.Access riêng với SignedIn của Auth. Game theo dõi InvalidationVersion, xóa mọi dữ liệu bạn/ảnh/dẫn xuất mỗi khi đổi và dispose subscription của view. Pack replay snapshot trên main thread; observer reentrant được giao theo thứ tự version. Game không giữ cursor sau reload, request consent, Android resume hoặc đổi tài khoản.",
+    "Người bảo trì giữ native operation sau khi caller hủy waiter. Gate Busy chỉ nhả khi native hoàn tất; callback thuộc session cũ không publish state/data mới. Game giữ `FriendPlayer` theo query và bỏ bản sao khi invalidated. Friend xóa loader khi lease kết thúc; `FriendPlayer.LoadPhotoAsync` kiểm lease trên main thread trước request và sau await Auth cuối cùng, không await sau lần kiểm cuối. Một điều kiện hiệu lực dùng cho mọi nguồn invalidation, generation và hạn 30 ngày; lỗi native/canceled đã có không bị thay bằng lỗi lease.",
+    "Người bảo trì dùng Auth 2.0.1 cho session, native photo loader, cancellation và FriendsResult; Friend sở hữu completion public của ảnh bạn. Game lấy `FriendPlayer.Identity` khi API khác cần target AuthPlayer; identity không mang loader ảnh bạn và từ chối tải ảnh trực tiếp. Người nâng cấp đổi kiểu phần tử trang, giữ lời gọi `player.LoadPhotoAsync`, thêm `.Identity` ở nơi truyền target.",
+    "| Điểm · writer → reader | Lỗi | Hành vi cho người dùng |",
+    "| F01 · vendor/build → adapter | SDK/linkage/OS | Boot báo cấu hình hoặc operation trả Configuration/Unsupported; không fallback giả |",
+    "| F02 · Auth/native → operation | Account đổi/callback muộn | Game nhận invalidation; kết quả cũ StaleSession, không publish lại dữ liệu |",
+    "| F03 · consent → cache/game | Deny/restrict/revoke | Pack xóa resource của mình, game xóa mọi bản sao; chỉ explicit Request mở prompt |",
+    "| F04 · native page → DTO/cursor | Busy/count/cursor/overflow | Game nhận lỗi riêng; bridge copy rồi release, pack giữ overflow theo query |",
+    "| F05 · dev reason/plist → build | Thiếu/lệch/không ghi được | Người cấu hình thấy issue+nút; build chặn, draft còn để sửa |",
+    "| F06 · cache/refresh → game | Quá hạn/refresh lỗi/bạn thu hồi | Game bỏ cache khi invalidated; forced refresh stale không thành công |",
+    "| F07 · native UI → caller | Busy/cancel/Messages lỗi | Caller nhận outcome/lỗi gốc; Presented/Closed không là xác nhận kết bạn |",
+    "| F08 · lifecycle/bypass → dev | Listener leak/bypass | Pack teardown; view dispose subscription; ROFR001 cảnh báo trong phạm vi semantic |"
+   ],
+   "name": "com.riseon.friend",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Friend.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.0.3"
+  },
+  "4.0.5": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.google.play.games": "2.3.0",
+    "com.riseon.auth": "5.0.5",
+    "com.riseon.bootstrap": "6.0.11",
+    "com.riseon.core": "8.0.19",
+    "com.riseon.debug": "5.0.8",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0"
+   },
+   "description": "Platform friends, explicit consent, and native friend request UI",
+   "displayName": "RiseOn Friend",
+   "dist": {
+    "integrity": "sha512-Lo5CZSouIkgKJxwfpGffATGV9O2+YYDb5iSt7aS3m57uBhrjQgpc9y51zqLQpIHh3invYBXbhlKmyaIaWWe0bw==",
+    "shasum": "8952bd89dae66c18e880806f7c3c72ea5110bb80",
+    "tarball": "https://github.com/riseongamestudio/Friend/releases/download/v4.0.5/com.riseon.friend-4.0.5.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Friend/blob/v4.0.5/README.md",
+   "keywords": [
+    "friends",
+    "social",
+    "play-games",
+    "game-center"
+   ],
+   "name": "com.riseon.friend",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Friend.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.0.5"
+  },
+  "4.0.6": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.google.play.games": "2.3.0",
+    "com.riseon.auth": "5.0.5",
+    "com.riseon.bootstrap": "6.0.11",
+    "com.riseon.core": "8.0.19",
+    "com.riseon.debug": "5.0.8",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0"
+   },
+   "description": "Platform friends, explicit consent, and native friend request UI",
+   "displayName": "RiseOn Friend",
+   "dist": {
+    "integrity": "sha512-q3YSuiQplttfdKUobk+AlM3iStM2X8mLN9CnFaR7cYBmPkxM8gbvhgv2JOiP27qy54pb4RKIPsiv4IQVayej6w==",
+    "shasum": "0f09da93e9105f51ae095e9aa5638b0034246e2a",
+    "tarball": "https://github.com/riseongamestudio/Friend/releases/download/v4.0.6/com.riseon.friend-4.0.6.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Friend/blob/v4.0.6/README.md",
+   "keywords": [
+    "friends",
+    "social",
+    "play-games",
+    "game-center"
+   ],
+   "name": "com.riseon.friend",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Friend.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.0.6"
+  }
+ }
+}
