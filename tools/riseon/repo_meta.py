@@ -14,7 +14,7 @@ import urllib.request
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 OWNER = "riseongamestudio"
-EXCLUDED = {"FishSort-Tools", "Planka", "Cockdex", "riseon-store-cli"}
+EXCLUDED = {"FishSort-Tools", "Planka", "Cockdex", "riseon-store-cli", "RemoteKit", "PeerLink"}
 _OPENUPM_INDEX = None
 _RESERVED_TOPICS = frozenset({"unity", "upm", "openupm", "package", "mirror"})
 _ABSENT = object()
@@ -106,8 +106,6 @@ def _local_manifest(repo, local_root=None, ref=None):
     packages = pack.get("packages")
     if not isinstance(packages, list) or not packages or any(not isinstance(entry, dict) for entry in packages):
         raise ValueError(f"{repo}: riseon-pack.json packages must be a non-empty array of objects")
-    if len(packages) > 1 and not str(pack.get("description", "")).strip():
-        raise ValueError(f"{repo}: monorepo riseon-pack.json requires an English description")
     entries = []
     for entry in packages:
         path = entry.get("path", ".")
@@ -157,11 +155,17 @@ def _repo_meta(value, repo):
         topic for topic in topics if topic != "mirror")), "homepage": homepage}
 
 
-def _description(pack, entries, repo):
+def _description(pack, entries, repo, fallback=None):
     # The number of actual packages determines ownership, not the presence of
     # a similarly named field in another manifest.
     source = entries[0] if len(entries) == 1 else pack
     result = source.get("description")
+    # Older monorepos predate the top-level riseon-pack description field.
+    # Their GitHub About description is already the maintained repository
+    # summary and is supplied only by the metadata sync caller. Package
+    # validation remains strict because it does not pass this fallback.
+    if len(entries) > 1 and (not isinstance(result, str) or not result.strip()):
+        result = fallback
     if not isinstance(result, str) or not result.strip():
         raise ValueError(f"{repo}: {'package.json' if len(entries) == 1 else 'riseon-pack.json'} requires an English description")
     if len(result) > 160:
@@ -188,7 +192,8 @@ def _template_topics(topics, is_template):
             and (not is_template or topic not in {"package", "project"})]
 
 
-def expected(repo, local_root=None, openupm_registered=None, ref=None, *, is_template=False):
+def expected(repo, local_root=None, openupm_registered=None, ref=None, *, is_template=False,
+             description_fallback=None):
     # Missing/null GitHub status is unknown, not evidence of a real repository.
     if not isinstance(is_template, bool):
         raise ValueError(f"{repo}: GitHub isTemplate must be a boolean")
@@ -205,7 +210,7 @@ def expected(repo, local_root=None, openupm_registered=None, ref=None, *, is_tem
     homepage = ""
     if registered:
         homepage = "https://openupm.com/packages/" + registered[0] + "/"
-    description = _description(pack, entries, repo)
+    description = _description(pack, entries, repo, fallback=description_fallback)
     return {"description": description,
             "topics": _template_topics(list(dict.fromkeys(topics)), is_template), "homepage": homepage}
 
@@ -247,7 +252,8 @@ def execute(args):
                     raise ValueError("--local requires --root and exactly one --repo")
                 local = args.root
             ref = ((item.get("defaultBranchRef") or {}).get("name") or "main")
-            meta = expected(item["name"], local, None, ref=ref, is_template=item.get("isTemplate"))
+            meta = expected(item["name"], local, None, ref=ref, is_template=item.get("isTemplate"),
+                            description_fallback=item.get("description"))
             actual = _current(item)
             drift = actual != {**meta, "topics": sorted(meta["topics"])}
             if args.mode == "apply" and drift:

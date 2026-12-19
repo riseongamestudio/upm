@@ -267,6 +267,28 @@ class RepoMetaTests(unittest.TestCase):
                 repo_meta.expected("Example", openupm_registered=False, ref="main")
         read.assert_called_once_with("Example", "riseon-pack.json", ref="main")
 
+    def test_monorepo_metadata_sync_may_use_github_about_fallback(self):
+        pack = {"schemaVersion": 1, "repository": "riseongamestudio/Example",
+                "packages": [{"name": "com.riseon.a", "path": "A"},
+                             {"name": "com.riseon.b", "path": "B"}]}
+        files = {"riseon-pack.json": pack,
+                 "A/package.json": {"name": "com.riseon.a", "description": "A.",
+                                    "keywords": ["a"]},
+                 "B/package.json": {"name": "com.riseon.b", "description": "B.",
+                                    "keywords": ["b"]}}
+
+        def read(_repo, path, ref=None):
+            if path not in files:
+                raise FileNotFoundError(path)
+            return files[path]
+
+        with patch.object(repo_meta, "_gh_json", side_effect=read):
+            with self.assertRaisesRegex(ValueError, "riseon-pack.json requires"):
+                repo_meta.expected("Example", openupm_registered=False, ref="main")
+            actual = repo_meta.expected("Example", openupm_registered=False, ref="main",
+                                        description_fallback="Example packages from GitHub About.")
+        self.assertEqual(actual["description"], "Example packages from GitHub About.")
+
     def test_special_repository_requires_repo_owned_metadata(self):
         with patch.object(repo_meta, "_gh_json", side_effect=FileNotFoundError("missing")):
             with self.assertRaises(FileNotFoundError):
