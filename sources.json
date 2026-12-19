@@ -117,7 +117,7 @@
       "repository": "riseongamestudio/Friend",
       "kind": "riseon",
       "packages": {
-        "com.riseon.friends": "."
+        "com.riseon.friend": "."
       }
     },
     {
