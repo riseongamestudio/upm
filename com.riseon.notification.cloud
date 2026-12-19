@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "3.0.0"
+  "latest": "3.0.7"
  },
  "name": "com.riseon.notification.cloud",
  "time": {
   "3.0.0": "2026-12-19T11:21:24+00:00",
-  "modified": "2026-12-19T11:21:24+00:00"
+  "3.0.7": "2026-12-19T12:05:12+00:00",
+  "modified": "2026-12-19T12:05:12+00:00"
  },
  "versions": {
   "3.0.0": {
@@ -45,6 +46,44 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "3.0.0"
+  },
+  "3.0.7": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.firebase.app": "13.17.0",
+    "com.google.firebase.messaging": "13.17.0",
+    "com.riseon.bootstrap": "6.0.2",
+    "com.riseon.debug": "5.0.7",
+    "com.riseon.firebase": "8.0.5",
+    "com.riseon.notification": "5.0.6",
+    "com.unity.mobile.notifications": "2.5.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.1"
+   },
+   "description": "Firebase Cloud Messaging for RiseOn games",
+   "displayName": "RiseOn Notification Cloud",
+   "dist": {
+    "integrity": "sha512-h92a8BFqHxAyPf5kbivLHQzRHOGLY4A8ZNUFeRTcTTkr/nxTuWxQi/MLW5CwDToU3kVqjl8IQqtMrbap0dd+vg==",
+    "shasum": "0ccce3778cdd1352ce68a1a4b5e87482b56972a7",
+    "tarball": "https://github.com/riseongamestudio/Notification/releases/download/com.riseon.notification.cloud/3.0.7/com.riseon.notification.cloud-3.0.7.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Notification/blob/com.riseon.notification.cloud/3.0.7/Cloud/README.md",
+   "keywords": [
+    "notifications",
+    "push",
+    "firebase"
+   ],
+   "name": "com.riseon.notification.cloud",
+   "repository": {
+    "directory": "Cloud",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Notification.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "3.0.7"
   }
  }
 }

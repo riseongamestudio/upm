@@ -11567,6 +11567,14 @@
   "size": 52701,
   "url": "https://github.com/riseongamestudio/Notification/releases/download/com.riseon.notification.cloud/3.0.0/com.riseon.notification.cloud-3.0.0.tgz"
  },
+ "com.riseon.notification.cloud@3.0.7": {
+  "assetId": 905804937,
+  "integrity": "sha512-h92a8BFqHxAyPf5kbivLHQzRHOGLY4A8ZNUFeRTcTTkr/nxTuWxQi/MLW5CwDToU3kVqjl8IQqtMrbap0dd+vg==",
+  "sha256": "d56b0a74f89fc9dcde0a274f93109c8edb5f62a9ce0940c828d8735913c8595c",
+  "shasum": "0ccce3778cdd1352ce68a1a4b5e87482b56972a7",
+  "size": 53655,
+  "url": "https://github.com/riseongamestudio/Notification/releases/download/com.riseon.notification.cloud/3.0.7/com.riseon.notification.cloud-3.0.7.tgz"
+ },
  "com.riseon.notification@5.0.0": {
   "assetId": 905544090,
   "integrity": "sha512-7nUN6q4F2DQ1D1j4aCc80Qw2q5Eph1sovZzx/xOZIknolOz/r8I8gtbkJlPfpJATnqvqiBKgKjWtyV6+IjraVg==",
