@@ -11151,6 +11151,14 @@
   "size": 81391,
   "url": "https://github.com/riseongamestudio/IAP/releases/download/v8.0.0/com.riseon.iap-8.0.0.tgz"
  },
+ "com.riseon.iap@8.0.18": {
+  "assetId": 904344576,
+  "integrity": "sha512-nfPHWjGI/npl60ZNTYpIh87DDr4jZl/WXeTsslYbCk7dzLJNMQSeTqGBwodVsi+uqnMYjWFOAaE2kl0eKDS3Eg==",
+  "sha256": "f16287bb6ade58652011ffc0d8cb4467c708d1ebf81416a0543965256153a86f",
+  "shasum": "22ed0d8cdc5f91fe84909d4c60d53daac9fd2515",
+  "size": 78640,
+  "url": "https://github.com/riseongamestudio/IAP/releases/download/v8.0.18/com.riseon.iap-8.0.18.tgz"
+ },
  "com.riseon.leaderboard@1.0.0": {
   "assetId": 836135038,
   "integrity": "sha512-OGGdvFYJCle2LXD3XuUG4iZWSsVjgLP8fV1zjtEcY6ZrpPM/kftrRzCMR8zX8BHY3qjtI9gnATh9QqoCCWv/6g==",
