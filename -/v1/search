@@ -426,10 +426,10 @@
   },
   {
    "package": {
-    "date": "2026-12-17T16:49:46+00:00",
+    "date": "2026-12-19T02:52:52+00:00",
     "description": "Odin drawers for serializable Unity object references, managed references, type identities, timestamps, and nullable inherited overrides.",
     "name": "com.riseon.serialization",
-    "version": "5.0.0"
+    "version": "5.0.13"
    }
   },
   {
