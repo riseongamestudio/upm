@@ -232,6 +232,14 @@
         "com.apple.unityplugin.core": ".",
         "com.apple.unityplugin.gamekit": "."
       }
+    },
+    {
+      "repository": "riseongamestudio/Notification",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.notification": "Core",
+        "com.riseon.notification.cloud": "Cloud"
+      }
     }
   ],
   "delistedPackages": [
@@ -240,8 +248,6 @@
     "com.riseon.bootstrapper",
     "com.riseon.firebase.remoteconfig",
     "com.riseon.friends",
-    "com.riseon.notification",
-    "com.riseon.notification.cloud",
     "com.riseon.notifications",
     "com.riseon.notifications.cloud",
     "com.riseon.outline2d",
