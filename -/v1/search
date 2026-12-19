@@ -346,14 +346,6 @@
   },
   {
    "package": {
-    "date": "2026-12-19T02:25:06+00:00",
-    "description": "Typed Remote Config values through FirebaseRemoteConfigSdk.Boot, live updates and explicit key generation",
-    "name": "com.riseon.firebase.remoteconfig",
-    "version": "4.0.12"
-   }
-  },
-  {
-   "package": {
     "date": "2026-12-18T17:18:42+00:00",
     "description": "Platform friends, explicit consent, and native friend request UI",
     "name": "com.riseon.friends",
@@ -414,6 +406,14 @@
     "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources.",
     "name": "com.riseon.proposition",
     "version": "4.0.5"
+   }
+  },
+  {
+   "package": {
+    "date": "2026-12-19T07:08:23+00:00",
+    "description": "Typed Remote Config values through RemoteConfigInit.Boot, live updates and explicit key generation",
+    "name": "com.riseon.remoteconfig",
+    "version": "4.0.14"
    }
   },
   {
