@@ -178,26 +178,26 @@
   },
   {
    "package": {
-    "date": "2026-12-19T05:17:57+00:00",
+    "date": "2026-12-19T05:41:42+00:00",
     "description": "AdMob native ads for Unity in full-screen, half-screen (collapsible) and in-feed layouts.",
     "name": "com.riseon.ads.admob.native",
-    "version": "6.0.27"
+    "version": "6.0.28"
    }
   },
   {
    "package": {
-    "date": "2026-12-19T05:21:06+00:00",
+    "date": "2026-12-19T05:41:43+00:00",
     "description": "Unity LevelPlay provider for com.riseon.ads: banner, MRec, interstitial and rewarded.",
     "name": "com.riseon.ads.levelplay",
-    "version": "3.0.28"
+    "version": "3.0.29"
    }
   },
   {
    "package": {
-    "date": "2026-12-19T05:17:57+00:00",
+    "date": "2026-12-19T05:41:43+00:00",
     "description": "AppLovin MAX provider for com.riseon.ads: banner, MRec, interstitial, rewarded and app open.",
     "name": "com.riseon.ads.max",
-    "version": "3.0.28"
+    "version": "3.0.29"
    }
   },
   {
