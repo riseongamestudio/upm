@@ -12127,6 +12127,14 @@
   "size": 25712,
   "url": "https://github.com/riseongamestudio/TextEffect/releases/download/v1.0.11/com.riseon.texteffect-1.0.11.tgz"
  },
+ "com.riseon.texteffect@1.0.14": {
+  "assetId": 904174676,
+  "integrity": "sha512-fBiFw7dAskL68y4Hv3n9DUrl7DyrClcH58wPXFrP8XerhEU4PSOcKAt30emG0xiaCGOWtOl/rdVh8CnroV06IQ==",
+  "sha256": "d759cc337a4eb4694d6cae5d9bfba695d32b3c0b9f157fb993dc629f4c5411db",
+  "shasum": "08e76614bf7b2214e2fa0ccfb2ed19b6b9e0d7fb",
+  "size": 25620,
+  "url": "https://github.com/riseongamestudio/TextEffect/releases/download/v1.0.14/com.riseon.texteffect-1.0.14.tgz"
+ },
  "com.riseon.texteffect@1.0.9": {
   "assetId": 901858404,
   "integrity": "sha512-57Hc72OaF08zR2aD94EZFt9jgoMryQqh1o4lLISfFg8667Or82Wlb26EuVmh80lBLIC5HcGEtP6+7BT7roHkug==",
