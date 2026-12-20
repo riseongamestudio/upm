@@ -426,10 +426,10 @@
   },
   {
    "package": {
-    "date": "2026-12-19T07:08:23+00:00",
-    "description": "Typed Remote Config values through RemoteConfigInit.Boot, live updates and explicit key generation",
+    "date": "2026-12-20T04:04:42+00:00",
+    "description": "Typed Remote Config values through RemoteConfigSdk.Boot, live updates and explicit key generation",
     "name": "com.riseon.remoteconfig",
-    "version": "4.0.14"
+    "version": "4.0.15"
    }
   },
   {
