@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "5.0.15"
+  "latest": "5.0.16"
  },
  "name": "com.riseon.debug",
  "time": {
@@ -19,11 +19,12 @@
   "5.0.0": "2026-12-17T16:49:46+00:00",
   "5.0.1": "2026-12-17T16:49:46+00:00",
   "5.0.15": "2026-12-20T02:40:54+00:00",
+  "5.0.16": "2026-12-20T03:51:56+00:00",
   "5.0.5": "2026-12-17T17:41:55+00:00",
   "5.0.6": "2026-12-17T20:25:05+00:00",
   "5.0.7": "2026-12-17T21:28:22+00:00",
   "5.0.8": "2026-12-18T18:58:09+00:00",
-  "modified": "2026-12-20T02:40:54+00:00"
+  "modified": "2026-12-20T03:51:56+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -544,6 +545,44 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "5.0.15"
+  },
+  "5.0.16": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.core": "8.0.19",
+    "com.riseon.proposition": "4.0.4",
+    "com.riseon.serialization": "5.0.13",
+    "com.unity.inputsystem": "1.19.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.nuget.mono-cecil": "1.11.6"
+   },
+   "description": "Build types, compile-time flags, and typed developer tools for Unity",
+   "displayName": "RiseOn Debug",
+   "dist": {
+    "integrity": "sha512-LmCM2+8u0CrCNQoec0qn1hCGs39U9AC/POZnY0fZh7nwTo8HZHxCPtd+fJmaeb/is7A26x4aZQRWB4LyrNryqw==",
+    "shasum": "1cb4b28fc8555c28724af85518308a4213c9931d",
+    "tarball": "https://github.com/riseongamestudio/Debug/releases/download/v5.0.16/com.riseon.debug-5.0.16.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Debug/blob/v5.0.16/README.md",
+   "keywords": [
+    "debugging",
+    "build-types",
+    "developer-tools",
+    "scripting"
+   ],
+   "name": "com.riseon.debug",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Debug.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "5.0.16"
   },
   "5.0.5": {
    "author": {

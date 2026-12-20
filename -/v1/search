@@ -330,10 +330,10 @@
   },
   {
    "package": {
-    "date": "2026-12-20T02:40:54+00:00",
+    "date": "2026-12-20T03:51:56+00:00",
     "description": "Build types, compile-time flags, and typed developer tools for Unity",
     "name": "com.riseon.debug",
-    "version": "5.0.15"
+    "version": "5.0.16"
    }
   },
   {
