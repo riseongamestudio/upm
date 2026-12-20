@@ -8631,6 +8631,14 @@
   "size": 45338,
   "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/4.0.5/com.riseon.achievement.cloud-4.0.5.tgz"
  },
+ "com.riseon.achievement.cloud@4.0.6": {
+  "assetId": 909216219,
+  "integrity": "sha512-+06PKnUDx8cbc0IlLCEduj78e+05xib3mPhl44u8Vtoyo/RkPFY8s/xAKVdzYzfeYtrc84i6jRSCatpMqF9BXQ==",
+  "sha256": "3f40f2f47359e15fa4f6baa6d3f0ed93b8cc1cd66e31a5d13d8a6e3bcab76455",
+  "shasum": "25a480c15262070c022bf58a5bcfae7aee5819a3",
+  "size": 55048,
+  "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/4.0.6/com.riseon.achievement.cloud-4.0.6.tgz"
+ },
  "com.riseon.achievement@1.0.0": {
   "assetId": 835131869,
   "integrity": "sha512-HGek+Vlj68m3Xb8exVPRe1ILaVMQ7kv04TX7Rx6uQXXMd3qQFlScxZvJ15E19FZz1dEq8OAPFpWFe80tMocqEg==",
