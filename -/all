@@ -133,10 +133,10 @@
   "version": "3.0.33"
  },
  "com.riseon.ads.admob.native": {
-  "date": "2026-12-20T06:18:22+00:00",
+  "date": "2026-12-20T07:27:48+00:00",
   "description": "AdMob native ads for Unity in full-screen, half-screen (collapsible) and in-feed layouts.",
   "name": "com.riseon.ads.admob.native",
-  "version": "6.0.29"
+  "version": "6.0.30"
  },
  "com.riseon.ads.levelplay": {
   "date": "2026-12-19T05:41:43+00:00",
