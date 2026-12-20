@@ -259,10 +259,10 @@
   "version": "8.0.10"
  },
  "com.riseon.friend": {
-  "date": "2026-12-19T09:45:45+00:00",
+  "date": "2026-12-20T05:32:11+00:00",
   "description": "Platform friends, explicit consent, and native friend request UI",
   "name": "com.riseon.friend",
-  "version": "4.0.6"
+  "version": "4.0.7"
  },
  "com.riseon.iap": {
   "date": "2026-12-20T04:50:22+00:00",
@@ -271,10 +271,10 @@
   "version": "8.0.20"
  },
  "com.riseon.leaderboard": {
-  "date": "2026-12-19T09:45:45+00:00",
+  "date": "2026-12-20T05:32:11+00:00",
   "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
   "name": "com.riseon.leaderboard",
-  "version": "4.0.6"
+  "version": "4.0.7"
  },
  "com.riseon.localization": {
   "date": "2026-12-20T04:13:50+00:00",
