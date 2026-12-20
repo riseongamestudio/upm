@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "4.0.4"
+  "latest": "4.0.5"
  },
  "name": "com.riseon.achievement.cloud",
  "time": {
@@ -14,7 +14,8 @@
   "3.1.1": "2026-12-12T08:12:34+00:00",
   "4.0.3": "2026-12-19T09:45:44+00:00",
   "4.0.4": "2026-12-20T01:40:05+00:00",
-  "modified": "2026-12-20T01:40:05+00:00"
+  "4.0.5": "2026-12-20T02:22:06+00:00",
+  "modified": "2026-12-20T02:22:06+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -345,6 +346,43 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "4.0.4"
+  },
+  "4.0.5": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.google.play.games": "2.3.0",
+    "com.riseon.achievement": "3.0.4",
+    "com.riseon.auth": "5.0.5",
+    "com.riseon.bootstrap": "6.0.11",
+    "com.riseon.core": "8.0.19",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Committed local achievements synchronized to Play Games and Game Center.",
+   "displayName": "RiseOn Achievement.Cloud",
+   "dist": {
+    "integrity": "sha512-+vZDozFaypt10WDtHR2CWb+/QcB41V6iobXJLee7+5M+Bwv1Yr6BMiU7pMkxbfPLx8+WEXWC721ECqJJnYn2gQ==",
+    "shasum": "9dece436dd793a460e22516503ba393524890b9f",
+    "tarball": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/4.0.5/com.riseon.achievement.cloud-4.0.5.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Achievement/blob/com.riseon.achievement.cloud/4.0.5/Cloud/README.md",
+   "keywords": [
+    "achievement",
+    "cloud",
+    "riseon",
+    "unity"
+   ],
+   "name": "com.riseon.achievement.cloud",
+   "repository": {
+    "directory": "Cloud",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Achievement.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.0.5"
   }
  }
 }
