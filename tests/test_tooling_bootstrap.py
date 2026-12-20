@@ -162,6 +162,39 @@ class ToolingBootstrapTests(unittest.TestCase):
                 self.assertEqual(snapshot(root), before)
                 self.assertFalse((root / ".riseon-cache").exists())
 
+    def test_extracted_bundle_contains_rename_verify_dependency(self):
+        self.assertIn("tools/rename/artifacts.py", self.files)
+        with tempfile.TemporaryDirectory() as folder:
+            bundle = Path(folder) / "bundle"
+            with patch.object(launcher.urllib.request, "urlopen", return_value=io.BytesIO(archive_bytes(self.files))):
+                launcher.download(bundle, self.pin)
+            launcher.verify(bundle, self.pin)
+            # Exercise every documented script entry point in source and in the
+            # distributed tree; imported build() calls hide script shadowing.
+            for source in (ROOT, bundle):
+                for script in ('rename.py', 'build_generators.py'):
+                    with self.subTest(source=str(source), script=script):
+                        result = subprocess.run(
+                            [sys.executable, '-B', str(source / 'tools/rename' / script), '--help'],
+                            cwd=source, capture_output=True, text=True, timeout=60)
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn('usage:', result.stdout)
+            repo = Path(folder) / "repo"
+            write(repo, {"README.txt": b"fixture\n"})
+            run_git("init", "-q", str(repo), check=True, capture_output=True)
+            run_git("-C", str(repo), "add", ".", check=True, capture_output=True)
+            run_git("-C", str(repo), "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+                    "commit", "-qm", "fixture", check=True, capture_output=True)
+            versions = Path(folder) / "versions.json"
+            versions.write_text("{}\n", encoding="utf-8")
+            report = Path(folder) / "verify.json"
+            result = subprocess.run(
+                [sys.executable, "-B", str(bundle / "tools/rename/rename.py"), "verify",
+                 "--root", str(repo), "--repo", "fixture", "--versions", str(versions),
+                 "--report", str(report)], capture_output=True, text=True, timeout=60)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(json.loads(report.read_text(encoding="utf-8"))["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

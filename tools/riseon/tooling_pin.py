@@ -15,6 +15,8 @@ from .validate import read_ref
 MAX_ARCHIVE = 32 * 1024 * 1024
 MAX_CONTENT = 16 * 1024 * 1024
 
+WORKFLOW_DIGEST_PATTERN = re.compile(r"(?:TOOLING_DIGEST|workflow/tooling content digest):\s*([0-9a-f]{64})")
+
 
 def public_files(pin):
     url = "https://codeload.github.com/riseongamestudio/upm/tar.gz/" + pin["commit"]
@@ -37,6 +39,7 @@ def public_files(pin):
                 relative = "/".join(parts[1:])
                 selected = (re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", relative) or
                             relative.startswith("tools/analyzers/") or relative == "tools/riseon.py" or
+                            relative in ("tools/rename/artifacts.py", "tools/rename/build_generators.py", "tools/rename/mapping.json", "tools/rename/rename.py") or
                             relative in ("tools/unity.py", "tools/hiddendesk/UnityLifetime.cs", "tools/hiddendesk/hiddendesk.cs", "tools/hiddendesk/hiddendesk.ps1") or
                             (relative.startswith("sandbox/") and relative.endswith(".cs")) or
                             relative in ("sandbox/sandbox.json", "tools/riseon/requirements.txt", "pack_release.py",
@@ -65,6 +68,7 @@ def fingerprint(files, publisher):
     paths = sorted(p for p in files if re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", p))
     paths += sorted(p for p in files if p.startswith("sandbox/") and p.endswith(".cs"))
     paths += sorted(p for p in files if p.startswith("tools/analyzers/"))
+    paths += sorted(p for p in files if p in ("tools/rename/artifacts.py", "tools/rename/build_generators.py", "tools/rename/mapping.json", "tools/rename/rename.py"))
     if "tools/riseon/unity_process.py" in files:
         paths += ["tools/hiddendesk/" + name for name in ("UnityLifetime.cs", "hiddendesk.cs", "hiddendesk.ps1")]
         paths += ["tools/unity.py"]
@@ -113,7 +117,7 @@ def verify(root):
         path = ".github/workflows/" + name
         text = files.get(path, b"").decode("utf-8")
         expected = fingerprint(files, name == "pack-release.yml")
-        if re.findall(r"TOOLING_DIGEST:\s*([0-9a-f]{64})", text) != [expected]:
+        if WORKFLOW_DIGEST_PATTERN.findall(text) != [expected]:
             raise ReleaseError("E_TOOLING_DIGEST", "Public reusable workflow fingerprint differs: " + name, 3)
     return {"ok": True, "state": "PUBLIC_TOOLING_VERIFIED", "commit": pin["commit"],
             "sha256": digest, "callers": sorted(set(callers))}
@@ -127,7 +131,7 @@ def update(args):
     digest = fingerprint(files, True)
     for kind in ("lint", "release"):
         workflow = files.get(f".github/workflows/pack-{kind}.yml", b"").decode("utf-8-sig")
-        if re.findall(r"TOOLING_DIGEST:\s*([0-9a-f]{64})", workflow) != [fingerprint(files, kind == "release")]:
+        if WORKFLOW_DIGEST_PATTERN.findall(workflow) != [fingerprint(files, kind == "release")]:
             raise ValueError("Pinned reusable workflow fingerprint differs: " + kind)
     root = args.root.resolve()
     pin_path = root / "riseon-tooling.json"
@@ -159,8 +163,15 @@ def update(args):
     contributing = root / "CONTRIBUTING.md"
     if contributing.exists():
         data = contributing.read_bytes()
-        text = data.decode("utf-8-sig").replace("https://github.com/riseongamestudio/upm/blob/" + old_pin["commit"] + "/",
-                                               "https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/")
+        # A previous partial update can leave rule links older than old_pin.
+        # Contribution rules describe the current contract, so update every
+        # immutable UPM documentation link rather than only the last pin.
+        text = re.sub(r"https://github\.com/riseongamestudio/upm/blob/(?:[0-9a-f]{40}|main)/",
+                      "https://github.com/riseongamestudio/upm/blob/" + args.tooling_sha + "/",
+                      data.decode("utf-8-sig"))
+        # Only rewrite the explicit old-pin literal; preserve unrelated revisions.
+        text = text.replace("pinned to `" + old_pin["commit"] + "`",
+                            "pinned to `" + args.tooling_sha + "`")
         output["CONTRIBUTING.md"] = replace_text(data, text)
     previous, changes = {}, {}
     for relative, content in output.items():

@@ -51,7 +51,7 @@ Tác giả khai mỗi diagnostic bằng `id`, `message`, `severity: "Warning"`, 
 
 Tác giả chọn ID trong [registry tooling](../tools/analyzers/diagnostic-ids.json): mỗi pack sở hữu prefix riêng, dải **1001–1999**. BOOT001, DBG001, IAP001 và RTR001–004 giữ chỗ riêng; chúng không thuộc dải rule mới. Notifications chưa có allocation. Người bảo trì duyệt thay đổi registry cùng tooling; tác giả không tự dùng prefix của pack khác.
 
-Tác giả Remote Config dùng `com.riseon.remoteconfig` với prefix `RRC`; registry liệt kê `com.riseon.firebase.remoteconfig` trong `retiredPackages` để reviewer nhận diện package ID không được cấp rule mới.
+Tác giả Remote Config dùng `com.riseon.remoteconfig` với prefix `RRC`.
 
 Tác giả ghi SDK version, assembly/type/member/overload thực tế đã đối chiếu vào `sdk` của inventory và có fixture metadata tương ứng trong test pack. Hash inventory chỉ phát hiện input thay đổi; test metadata mới xác nhận symbol tồn tại trong SDK version đó. Tác giả không dùng stub cùng namespace để khẳng định đã đối chiếu SDK thật.
 
@@ -75,7 +75,7 @@ Tác giả dùng helper internal `AnalyzerUtils` để duyệt reference graph, 
 
 Tác giả kiểm có/không reference façade, reference gián tiếp, từng adapter miễn và assembly tên gần giống; SDK thiếu/type giả từ assembly khác; alias/global/static, overload/generic/inheritance, method group, ctor, property/event, generated code và pragma/ruleset. Tác giả kiểm precedence khi rule giữa các pack chồng nhau. Harness chung báo lỗi compiler, AD0001, ID sai và diagnostic thiếu source location. Rule directives/native bridge cần fixture riêng của pack.
 
-Người tích hợp game kiểm asmdef tham chiếu provider khi dùng SDK provider trực tiếp. Game chỉ reference façade Core không tự nhận analyzer nằm dưới asmdef provider. Người kiểm Unity dùng sandbox 6000.3 để xác nhận importer, Console location, Editor/Android/iOS và warnings-as-errors; gate .NET không xác nhận Unity load hoặc player build. Dev game suppress cục bộ có lý do khi cố ý gọi API nền; warning mới có thể làm strict build lỗi.
+Người tích hợp game kiểm asmdef tham chiếu provider khi dùng SDK provider trực tiếp. Game chỉ reference façade Core không tự nhận analyzer nằm dưới asmdef provider. Người kiểm Unity dùng sandbox 6000.7 để xác nhận importer, Console location, Editor/Android/iOS và warnings-as-errors; gate .NET không xác nhận Unity load hoặc player build. Dev game suppress cục bộ có lý do khi cố ý gọi API nền; warning mới có thể làm strict build lỗi.
 
 ## Pin và phát hành tooling
 

@@ -106,14 +106,48 @@ class RetirementTests(FixtureBase, unittest.TestCase):
             self.build(FakeHttp(), source=seed)
         self.assertEqual(before, index.snapshot_files(seed))
 
-    def test_real_policy_retires_declared_legacy_packages(self):
+    def test_2d_retirement_preserves_exact_installs_and_source_records(self):
+        for legacy, replacement in [("com.riseon.wipe2d", "com.riseon.paint"),
+                                    ("com.riseon.outline2d", "com.riseon.outline")]:
+            with self.subTest(legacy=legacy):
+                self.configure()
+                value = json.loads(self.sources.read_bytes())
+                value["sources"][0]["packages"].update({legacy: ".", replacement: "."})
+                value.pop("retiredPackages", None)
+                index.write_json(self.sources, value)
+                http = FakeHttp([asset(name=legacy), asset(identity=2, name=replacement)])
+                _, seed = self.build(http)
+                before = index.snapshot_files(seed)
+                value["retiredPackages"] = {legacy: replacement}
+                index.write_json(self.sources, value)
+                _, owners, retired = index.load_sources(self.sources)
+                self.assertIn(legacy, owners)
+                self.assertIn(replacement, owners)
+                self.assertEqual(retired, {legacy: replacement})
+                _, stage = self.build(http, source=seed)
+                after = index.snapshot_files(stage)
+                self.assertEqual(before[legacy], after[legacy])
+                self.assertEqual(before[replacement], after[replacement])
+                self.assertEqual(before["-/assets.json"], after["-/assets.json"])
+                self.assertIn("1.0.0", json.loads(after[legacy])["versions"])
+                self.assertNotIn(legacy, json.loads(after["-/all"]))
+                self.assertIn(replacement, json.loads(after["-/all"]))
+
+    def test_real_policy_has_only_canonical_package_owners(self):
         _, owners, retired = index.load_sources()
-        self.assertEqual(retired, {"com.riseon.firebase.remoteconfig": "com.riseon.remoteconfig",
-                                  "com.riseon.audio.scene": "com.riseon.audio"})
-        self.assertEqual(owners["com.riseon.firebase.remoteconfig"]["repository"], "riseongamestudio/Firebase")
+        self.assertEqual(retired, {})
+        for legacy in (
+                "com.riseon.adimpression", "com.riseon.wipe2d", "com.riseon.outline2d",
+                "com.riseon.utils", "com.riseon.utils.litmotion", "com.riseon.utils.network",
+                "com.riseon.utils.pause", "com.riseon.utils.renderers", "com.riseon.utils.ui",
+                "com.riseon.bootstrapper", "com.riseon.propositions", "com.riseon.serializables",
+                "com.riseon.transitions", "com.riseon.notifications", "com.riseon.notifications.cloud",
+                "com.riseon.firebase.remoteconfig", "com.riseon.audio.scene"):
+            self.assertNotIn(legacy, owners)
         self.assertEqual(owners["com.riseon.remoteconfig"]["repository"], "riseongamestudio/RemoteConfig")
-        self.assertEqual(owners["com.riseon.audio.scene"]["repository"], "riseongamestudio/Audio")
         self.assertEqual(owners["com.riseon.audio"]["repository"], "riseongamestudio/Audio")
+        self.assertEqual(owners["com.riseon.paint"]["repository"], "riseongamestudio/Paint")
+        self.assertEqual(owners["com.riseon.outline"]["repository"], "riseongamestudio/Outline")
 
 
 class LegacyDoctorTests(FixtureBase, unittest.TestCase):
@@ -149,3 +183,4 @@ class LegacyDoctorTests(FixtureBase, unittest.TestCase):
                 with self.assertRaisesRegex(index.IndexFailure, "E_RETIRED_CONFLICT.*remove.*migrate"):
                     doctor.diagnose(NAME, "1.0.0", sources=self.sources, client_manifest=manifest, http=http)
                 self.assertEqual(http.calls, [])
+

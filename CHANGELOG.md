@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Repository topic synchronization no longer publishes `mirror`. Real mirror producers use `package`; package-only metadata is accepted, while GitHub templates remain free of package/project categories.
+
+- Google Play Games active integrations now use OpenUPM exclusively. Its former mirror is removed as a source, and its current packument and discovery entries are delisted without contacting that repository. The asset ledger and prior registry revisions remain audit history.
+
+- Package authors now target Unity 6000.7.0f1 or newer. Init declares that floor, source validation enforces it, and sandbox/consumer tooling uses the 6000.7.0f1 built-in inventory and Test Framework 1.9.0. Historical index metadata and downloads remain immutable. Raising an existing package's Unity minimum requires a breaking major release.
+
+- Hotfix publishers verify CI on the actual release branch and tag at the exact SHA. Detached status checks require an explicit release branch. Git subprocesses preserve empty indexed configuration values after Windows environment restoration.
+
 - Người bảo trì registry ngừng phát hành riêng `com.riseon.audio.scene`; người tích hợp dùng module Scene tùy chọn trong `com.riseon.audio` 3.0.0. Version và artifact đã served của ID cũ vẫn bất biến.
 
 - Người phát hành pack có runner Unity tự quản tiếp tục kiểm workflow trên đúng Windows/macOS/Linux; nhận checkout hỗ trợ public pin SHA đầy đủ và cấp định danh riêng cho output của cổng local.
@@ -64,8 +72,7 @@
 
 - Người vận hành Index dùng build/upload và deploy Pages riêng theo action GitHub chính thức. Re-run failed jobs dùng artifact cũ trong 7 ngày, kiểm bytes registry public trước ghi receipt và giữ lỗi thật đỏ; không cần sửa công cụ deploy trong bước phát hành pack.
 - Tác giả tooling chạy fixtures đủ ba OS với cache NuGet chung theo lock, giảm dựng parser lặp trong fixture và giữ archive nhỏ trong RAM; timeout vẫn 10 phút, log in các test chậm nhất.
-- Registry maintainer khai lifecycle retirement riêng ownership trong `sources.json`. Discovery active loại `com.riseon.firebase.remoteconfig`, giữ packument/version/dist/ledger lịch sử và hướng dev sang `com.riseon.remoteconfig`; doctor báo replacement cho exact legacy. Maintainer nâng tooling dùng hợp đồng `load_sources` trả thêm mapping retirement, kiểm replacement đã served và chạy lại Index trên staging trước triển khai.
-- Dev nâng RemoteConfig gỡ ID retired, thêm `com.riseon.remoteconfig` từ 1.0.1, đổi using sang `RiseOn.RemoteConfig`; dev dùng Ads Core từ 6.0.0 cho integration mới. Dev giữ key ID/asset, không cài hai ID cùng GUID. Người phát hành xác minh các candidate đã served trước rollout consumer.
+- Registry now publishes the canonical `com.riseon.firebase.remoteconfig` package and delists the former `com.riseon.remoteconfig` ID. Consumers use the canonical package and `RiseOn.Firebase.RemoteConfig` namespace.
 - Tác giả/reviewer dùng chuẩn code revision 2: mobile pack tùy chọn cho desktop/WebGL qua và log lỗi unsupported một lần khi init; cấu hình sai trên target hỗ trợ vẫn chặn. Chuẩn phân biệt milestone Firebase với readiness và AppsFlyer opt-out với lỗi SDK. Người rollout pin công bố revision tooling đã review trước khi cập nhật caller/input/fingerprint đồng bộ.
 
 - Tác giả pack build DLL analyzer không kèm PDB nên parity không phụ thuộc runtime patch chạy compiler. Người tích hợp helper pin mới cập nhật fingerprint và build lại DLL qua staging; reviewer kiểm cùng golden hash trên Windows, Linux và macOS.

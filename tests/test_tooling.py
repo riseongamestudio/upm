@@ -29,7 +29,7 @@ def good(folder=".", name="com.riseon.fixture", namespace="RiseOn.Fixture"):
     prefix = "" if folder == "." else folder + "/"
     tag = "v1.0.0" if folder == "." else name + "/1.0.0"
     base = "https://github.com/riseongamestudio/Fixture"
-    manifest = {"name": name, "version": "1.0.0", "displayName": "Fixture", "description": "Offline fixture", "keywords": ["fixture"], "unity": "6000.3",
+    manifest = {"name": name, "version": "1.0.0", "displayName": "Fixture", "description": "Offline fixture", "keywords": ["fixture"], "unity": "6000.7", "unityRelease": "0f1",
         "documentationUrl": base + "/blob/" + tag + "/" + urllib.parse.quote(prefix) + "README.md",
         "repository": {"type": "git", "url": base + ".git"}, "dependencies": {}}
     if folder != ".":
@@ -120,13 +120,16 @@ class BytesTests(unittest.TestCase):
             return path.relative_to(root).as_posix()
         paths = sorted((root / "tools/riseon").glob("*.py"), key=canonical) + sorted((root / "sandbox").rglob("*.cs"), key=canonical) + [root / "sandbox/sandbox.json", root / "tools/riseon/requirements.txt"]
         paths = paths[:-2] + sorted((p for p in (root / "tools/analyzers").rglob("*") if p.is_file()), key=lambda p: p.as_posix()) + [root / "tools/hiddendesk" / name for name in ("UnityLifetime.cs", "hiddendesk.cs", "hiddendesk.ps1")] + [root / "tools/unity.py", root / "tools/riseon.py"] + paths[-2:]
+        index = next(i for i, path in enumerate(paths) if path.name == "UnityLifetime.cs")
+        paths[index:index] = [root / "tools/rename" / name for name in ("artifacts.py", "build_generators.py", "mapping.json", "rename.py")]
         digest = hashlib.sha256()
         for path in paths:
             digest.update(path.relative_to(root).as_posix().encode() + b"\0" + path.read_bytes() + b"\0")
             if path.suffix == ".cs":
                 self.assertEqual(bytes_format.inspect(path.read_bytes()), [])
         workflow = (root / ".github/workflows/pack-lint.yml").read_text(encoding="utf-8")
-        self.assertIn("TOOLING_DIGEST: " + digest.hexdigest(), workflow)
+        self.assertIn("workflow/tooling content digest:", workflow)
+        self.assertNotIn("TOOLING_DIGEST:", workflow)
         self.assertNotIn("pull_request_target", workflow)
 
 

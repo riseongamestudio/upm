@@ -20,6 +20,7 @@ REGISTRIES = {
     "com.riseon": "https://upm.riseongamestudio.com",
     "com.google.firebase": "https://upm.riseongamestudio.com",
     "appsflyer-unity-plugin": "https://upm.riseongamestudio.com",
+    "com.apple.unityplugin": "https://upm.riseongamestudio.com",
     "com.google": "https://package.openupm.com",
     "com.cysharp": "https://package.openupm.com",
     "com.annulusgames": "https://package.openupm.com",
@@ -28,8 +29,10 @@ REGISTRIES = {
 }
 
 
-# BuiltInPackages manifests verified in Unity 6000.3.19f1.
-UNITY_VERSION = "6000.3.19f1"
+# BuiltInPackages manifests verified in Unity 6000.7.0f1.
+UNITY_VERSION = "6000.7.0f1"
+UNITY_MINIMUM = "6000.7"
+UNITY_RELEASE = "0f1"
 UNITY_MODULES = frozenset({
     'com.unity.modules.accessibility',
     'com.unity.modules.adaptiveperformance',
@@ -46,15 +49,23 @@ UNITY_MODULES = frozenset({
     'com.unity.modules.imageconversion',
     'com.unity.modules.imgui',
     'com.unity.modules.jsonserialize',
+    'com.unity.modules.localizationruntime',
+    'com.unity.modules.metalfx',
     'com.unity.modules.nvidia',
     'com.unity.modules.particlesystem',
     'com.unity.modules.physics',
     'com.unity.modules.physics2d',
+    'com.unity.modules.physicscore2d',
     'com.unity.modules.screencapture',
+    'com.unity.modules.smartstrings',
+    'com.unity.modules.spriteatlas',
+    'com.unity.modules.spritemask',
     'com.unity.modules.subsystems',
     'com.unity.modules.terrain',
     'com.unity.modules.terrainphysics',
+    'com.unity.modules.tetgen',
     'com.unity.modules.tilemap',
+    'com.unity.modules.timelinefoundation',
     'com.unity.modules.ui',
     'com.unity.modules.uielements',
     'com.unity.modules.uielementsnative',
@@ -68,12 +79,11 @@ UNITY_MODULES = frozenset({
     'com.unity.modules.vectorgraphics',
     'com.unity.modules.vehicles',
     'com.unity.modules.video',
-    'com.unity.modules.vr',
     'com.unity.modules.wind',
     'com.unity.modules.xr',
 })
 
-# Fixed-version packages shipped in Unity 6000.3.19f1 BuiltInPackages.
+# Fixed-version packages shipped in Unity 6000.7.0f1 BuiltInPackages.
 # Feature sets with "default" dependencies are not exact package contracts.
 UNITY_BUILTIN_PACKAGES = {
     "com.unity.2d.sprite": {
@@ -84,10 +94,18 @@ UNITY_BUILTIN_PACKAGES = {
         "version": "1.0.0",
         "dependencies": {
             "com.unity.modules.tilemap": "1.0.0",
-            "com.unity.modules.uielements": "1.0.0"
+            "com.unity.modules.uielements": "1.0.0",
+            "com.unity.burst": "1.8.30",
+            "com.unity.collections": "2.6.8"
         }
     },
     "com.unity.adaptiveperformance": {
+        "version": "6.0.0",
+        "dependencies": {
+            "com.unity.modules.adaptiveperformance": "1.0.0"
+        }
+    },
+    "com.unity.adaptiveperformance.apple": {
         "version": "6.0.0",
         "dependencies": {
             "com.unity.modules.adaptiveperformance": "1.0.0"
@@ -100,73 +118,175 @@ UNITY_BUILTIN_PACKAGES = {
             "com.unity.modules.androidjni": "1.0.0"
         }
     },
-    "com.unity.ext.nunit": {
-        "version": "2.0.5",
+    "com.unity.animation.rigging": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.burst": "1.4.1",
+            "com.unity.test-framework": "1.1.24",
+            "com.unity.modules.animation": "1.0.0"
+        }
+    },
+    "com.unity.burst": {
+        "version": "2.0.0",
         "dependencies": {}
     },
-    "com.unity.multiplayer.center": {
-        "version": "1.0.1",
+    "com.unity.charactercontroller": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.entities": "6.7.0",
+            "com.unity.physics": "6.7.0",
+            "com.unity.modules.uielements": "1.0.0",
+            "com.unity.modules.physics": "1.0.0"
+        }
+    },
+    "com.unity.cinemachine": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.splines": "2.8.4",
+            "com.unity.modules.imgui": "1.0.0"
+        }
+    },
+    "com.unity.collections": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.burst": "1.8.25",
+            "com.unity.nuget.mono-cecil": "1.11.6",
+            "com.unity.test-framework": "1.4.6",
+            "com.unity.test-framework.performance": "3.2.0"
+        }
+    },
+    "com.unity.dedicated-server": {
+        "version": "3.0.0",
+        "dependencies": {}
+    },
+    "com.unity.editorcoroutines": {
+        "version": "6.6.0",
+        "dependencies": {}
+    },
+    "com.unity.entities": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.nuget.mono-cecil": "1.11.6",
+            "com.unity.profiling.core": "1.0.3",
+            "com.unity.scriptablebuildpipeline": "1.23.1",
+            "com.unity.test-framework.performance": "3.2.0",
+            "com.unity.modules.assetbundle": "1.0.0",
+            "com.unity.modules.audio": "1.0.0",
+            "com.unity.modules.physics": "1.0.0",
+            "com.unity.modules.uielements": "1.0.0",
+            "com.unity.modules.unityanalytics": "1.0.0",
+            "com.unity.modules.unitywebrequest": "1.0.0",
+            "com.unity.modules.hierarchy": "1.0.0"
+        }
+    },
+    "com.unity.entities.graphics": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.entities": "6.7.0",
+            "com.unity.modules.particlesystem": "1.0.0",
+            "com.unity.render-pipelines.core": "14.0.10"
+        }
+    },
+    "com.unity.ext.nunit": {
+        "version": "2.1.1",
+        "dependencies": {}
+    },
+    "com.unity.graph-authoring": {
+        "version": "1.0.0",
+        "dependencies": {}
+    },
+    "com.unity.graphtoolkit": {
+        "version": "0.5.0-exp.1",
+        "dependencies": {}
+    },
+    "com.unity.inputsystem": {
+        "version": "6.7.0",
         "dependencies": {
             "com.unity.modules.uielements": "1.0.0"
         }
+    },
+    "com.unity.localization": {
+        "version": "2.0.0",
+        "dependencies": {
+            "com.unity.addressables": "4.0.1",
+            "com.unity.nuget.newtonsoft-json": "3.2.2"
+        }
+    },
+    "com.unity.mathematics": {
+        "version": "1.4.0",
+        "dependencies": {}
+    },
+    "com.unity.multiplayer.center": {
+        "version": "3.0.0",
+        "dependencies": {}
+    },
+    "com.unity.multiplayer.playmode": {
+        "version": "3.0.0",
+        "dependencies": {}
     },
     "com.unity.package-manager-ui": {
         "version": "2.2.0",
         "dependencies": {}
     },
-    "com.unity.path-tracing": {
-        "version": "1.0.0",
+    "com.unity.physics": {
+        "version": "6.7.0",
         "dependencies": {
-            "com.unity.collections": "1.2.4",
-            "com.unity.render-pipelines.core": "12.1.6",
-            "com.unity.mathematics": "1.2.6",
-            "com.unity.burst": "1.7.4",
-            "com.unity.rendering.denoising": "1.0.4",
-            "com.unity.modules.imageconversion": "1.0.0"
-        }
-    },
-    "com.unity.render-pipelines.core": {
-        "version": "17.3.0",
-        "dependencies": {
-            "com.unity.burst": "1.8.14",
-            "com.unity.mathematics": "1.3.2",
-            "com.unity.ugui": "2.0.0",
-            "com.unity.collections": "2.4.3",
-            "com.unity.modules.physics": "1.0.0",
-            "com.unity.modules.terrain": "1.0.0",
+            "com.unity.entities": "6.7.0",
+            "com.unity.test-framework": "1.6.0",
+            "com.unity.modules.imgui": "1.0.0",
             "com.unity.modules.jsonserialize": "1.0.0"
         }
     },
+    "com.unity.profiling.core": {
+        "version": "1.0.3",
+        "dependencies": {}
+    },
+    "com.unity.project-auditor": {
+        "version": "2.0.0",
+        "dependencies": {}
+    },
+    "com.unity.render-pipelines.core": {
+        "version": "17.7.0",
+        "dependencies": {
+            "com.unity.burst": "1.8.14",
+            "com.unity.collections": "2.4.3",
+            "com.unity.modules.imgui": "1.0.0",
+            "com.unity.modules.jsonserialize": "1.0.0",
+            "com.unity.profiling.core": "1.0.3"
+        }
+    },
     "com.unity.render-pipelines.high-definition": {
-        "version": "17.3.0",
+        "version": "17.7.0",
         "dependencies": {
             "com.unity.modules.video": "1.0.0",
             "com.unity.modules.animation": "1.0.0",
             "com.unity.modules.imageconversion": "1.0.0",
-            "com.unity.render-pipelines.core": "17.3.0",
-            "com.unity.shadergraph": "17.3.0",
-            "com.unity.visualeffectgraph": "17.3.0",
-            "com.unity.render-pipelines.high-definition-config": "17.3.0"
+            "com.unity.modules.physics": "1.0.0",
+            "com.unity.modules.terrain": "1.0.0",
+            "com.unity.render-pipelines.core": "17.7.0",
+            "com.unity.shadergraph": "17.7.0",
+            "com.unity.visualeffectgraph": "17.7.0",
+            "com.unity.render-pipelines.high-definition-config": "17.7.0"
         }
     },
     "com.unity.render-pipelines.high-definition-config": {
-        "version": "17.3.0",
+        "version": "17.7.0",
         "dependencies": {
-            "com.unity.render-pipelines.core": "17.3.0"
+            "com.unity.render-pipelines.core": "17.7.0"
         }
     },
     "com.unity.render-pipelines.universal": {
-        "version": "17.3.0",
+        "version": "17.7.0",
         "dependencies": {
-            "com.unity.render-pipelines.core": "17.3.0",
-            "com.unity.shadergraph": "17.3.0",
-            "com.unity.render-pipelines.universal-config": "17.0.3"
+            "com.unity.render-pipelines.core": "17.7.0",
+            "com.unity.shadergraph": "17.7.0",
+            "com.unity.render-pipelines.universal-config": "17.7.0"
         }
     },
     "com.unity.render-pipelines.universal-config": {
-        "version": "17.0.3",
+        "version": "17.7.0",
         "dependencies": {
-            "com.unity.render-pipelines.core": "17.0.3"
+            "com.unity.render-pipelines.core": "17.7.0"
         }
     },
     "com.unity.rendering.denoising": {
@@ -179,22 +299,40 @@ UNITY_BUILTIN_PACKAGES = {
             "com.unity.ai.inference": "2.2.1"
         }
     },
+    "com.unity.serialization": {
+        "version": "6.5.0",
+        "dependencies": {
+            "com.unity.collections": "2.1.2",
+            "com.unity.burst": "1.7.2"
+        }
+    },
     "com.unity.shaderanalysis": {
         "version": "1.0.0",
         "dependencies": {}
     },
     "com.unity.shadergraph": {
-        "version": "17.3.0",
+        "version": "17.7.0",
         "dependencies": {
-            "com.unity.render-pipelines.core": "17.3.0",
-            "com.unity.searcher": "4.9.3"
+            "com.unity.render-pipelines.core": "17.7.0",
+            "com.unity.searcher": "4.9.5",
+            "com.unity.graph-authoring": "1.0.0"
         }
     },
+    "com.unity.steam.platform": {
+        "version": "1.0.1",
+        "dependencies": {}
+    },
     "com.unity.test-framework": {
-        "version": "1.6.0",
+        "version": "1.9.0",
         "dependencies": {
-            "com.unity.ext.nunit": "2.0.3",
-            "com.unity.modules.imgui": "1.0.0",
+            "com.unity.ext.nunit": "2.1.0",
+            "com.unity.modules.jsonserialize": "1.0.0"
+        }
+    },
+    "com.unity.test-framework.performance": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.test-framework": "1.1.33",
             "com.unity.modules.jsonserialize": "1.0.0"
         }
     },
@@ -204,8 +342,25 @@ UNITY_BUILTIN_PACKAGES = {
             "com.unity.ugui": "2.0.0"
         }
     },
+    "com.unity.timeline": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.modules.director": "1.0.0",
+            "com.unity.modules.animation": "1.0.0",
+            "com.unity.modules.audio": "1.0.0",
+            "com.unity.modules.particlesystem": "1.0.0"
+        }
+    },
+    "com.unity.transport": {
+        "version": "6.7.0",
+        "dependencies": {
+            "com.unity.collections": "6.5.0",
+            "com.unity.burst": "1.8.24",
+            "com.unity.mathematics": "1.4.0"
+        }
+    },
     "com.unity.ugui": {
-        "version": "2.0.0",
+        "version": "2.7.0",
         "dependencies": {
             "com.unity.modules.ui": "1.0.0",
             "com.unity.modules.imgui": "1.0.0"
@@ -220,7 +375,7 @@ UNITY_BUILTIN_PACKAGES = {
         "dependencies": {}
     },
     "com.unity.ui.test-framework": {
-        "version": "6.3.0",
+        "version": "6.7.0",
         "dependencies": {
             "com.unity.ext.nunit": "2.0.3",
             "com.unity.modules.imgui": "1.0.0",
@@ -228,10 +383,31 @@ UNITY_BUILTIN_PACKAGES = {
         }
     },
     "com.unity.visualeffectgraph": {
-        "version": "17.3.0",
+        "version": "17.7.0",
         "dependencies": {
-            "com.unity.shadergraph": "17.3.0",
-            "com.unity.render-pipelines.core": "17.3.0"
+            "com.unity.shadergraph": "17.7.0",
+            "com.unity.render-pipelines.core": "17.7.0"
+        }
+    },
+    "com.unity.xr.core-utils": {
+        "version": "6.0.0",
+        "dependencies": {
+            "com.unity.modules.xr": "1.0.0"
+        }
+    },
+    "com.unity.xr.legacyinputhelpers": {
+        "version": "6.0.0",
+        "dependencies": {
+            "com.unity.modules.xr": "1.0.0"
+        }
+    },
+    "com.unity.xr.management": {
+        "version": "6.0.0",
+        "dependencies": {
+            "com.unity.modules.subsystems": "1.0.0",
+            "com.unity.modules.xr": "1.0.0",
+            "com.unity.xr.core-utils": "2.2.1",
+            "com.unity.xr.legacyinputhelpers": "2.1.11"
         }
     },
     "nuget.mono-cecil": {
@@ -241,6 +417,26 @@ UNITY_BUILTIN_PACKAGES = {
         }
     }
 }
+
+
+def unity_minimum_supported(unity, release=None):
+    """Validate a new package's Unity minimum against the authoring floor."""
+    number = r"(?:0|[1-9][0-9]{0,8})"
+    if not isinstance(unity, str) or not re.fullmatch(number + r"\." + number, unity):
+        return False
+    series = tuple(map(int, unity.split(".")))
+    floor = tuple(map(int, UNITY_MINIMUM.split(".")))
+    if release is None:
+        # The baseline needs an explicit final release, excluding its previews.
+        return series > floor
+    if not isinstance(release, str):
+        return False
+    match = re.fullmatch("(" + number + r")([abfp])(" + number + ")", release)
+    if not match:
+        return False
+    patch, phase, build = match.groups()
+    return (*series, int(patch), "abfp".index(phase), int(build)) >= (*floor, 0, 2, 1)
+
 
 def json_object(data):
     def unique(pairs):

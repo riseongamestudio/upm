@@ -10,7 +10,7 @@ class BuiltinDependencyTests(unittest.TestCase):
         def fetch(url):
             self.fail('Builtin unexpectedly fetched: '+url)
         report=Report('fixture')
-        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.ugui':'2.0.0'},report,'package.json')
+        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.ugui':'2.7.0'},report,'package.json')
         self.assertEqual(report.exit_code,0)
         self.assertEqual(config.UNITY_BUILTIN_PACKAGES['com.unity.ugui']['dependencies'],{
             'com.unity.modules.ui':'1.0.0','com.unity.modules.imgui':'1.0.0'})
@@ -19,14 +19,13 @@ class BuiltinDependencyTests(unittest.TestCase):
         calls=[]
         def fetch(url):
             name=url.rsplit('/',1)[-1]; calls.append(name)
-            versions={'com.unity.burst':'1.8.14','com.unity.mathematics':'1.3.2',
-                      'com.unity.collections':'2.4.3','com.unity.searcher':'4.9.3'}
+            versions={'com.unity.nuget.mono-cecil':'1.11.6','com.unity.searcher':'4.9.5'}
             version=versions[name]
             return {'name':name,'versions':{version:{'name':name,'version':version,'dependencies':{}}}}
         report=Report('fixture')
-        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.render-pipelines.universal':'17.3.0'},report,'package.json')
+        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.render-pipelines.universal':'17.7.0'},report,'package.json')
         self.assertEqual(report.diagnostics,[])
-        self.assertEqual(set(calls),{'com.unity.burst','com.unity.mathematics','com.unity.collections','com.unity.searcher'})
+        self.assertEqual(set(calls),{'com.unity.nuget.mono-cecil','com.unity.searcher'})
 
     def test_nonbuiltin_version_is_not_exempted(self):
         for version in ('1.0.0','9.0.0'):
@@ -44,7 +43,7 @@ class BuiltinDependencyTests(unittest.TestCase):
             name=url.rsplit('/',1)[-1]
             return {'name':name,'versions':{}}
         report=Report('fixture')
-        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.render-pipelines.universal':'17.3.0'},report,'package.json')
+        Registry(fetch=fetch, sleep=lambda _: None).check({'com.unity.render-pipelines.universal':'17.7.0'},report,'package.json')
         self.assertTrue(report.diagnostics)
         self.assertTrue(all(d.code=='E_DEP_MISSING' for d in report.diagnostics))
 

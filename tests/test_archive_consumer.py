@@ -39,7 +39,7 @@ class ArchiveConsumerTests(unittest.TestCase):
         def run(exe, arguments, log, timeout):
             if "-createProject" in arguments:
                 write(args.project, {"Packages/manifest.json": b"{}",
-                                    "ProjectSettings/ProjectVersion.txt": b"m_EditorVersion: 6000.3.19f1\n",
+                                    "ProjectSettings/ProjectVersion.txt": b"m_EditorVersion: 6000.7.0f1\n",
                                     "ProjectSettings/ProjectSettings.asset": b"  scriptingDefineSymbols: {}\n"})
                 log.write_bytes(b"Created project\n")
                 return 0

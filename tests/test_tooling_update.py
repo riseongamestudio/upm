@@ -23,6 +23,8 @@ class ToolingUpdateTests(unittest.TestCase):
         write(root, {"riseon-tooling.json": json.dumps(dict(fixture.manifest, commit=old)).encode(),
                      "tools/riseon.py": b"old launcher", ".gitattributes": b"*.cs -text\r\n",
                      "CONTRIBUTING.md": ("Link https://github.com/riseongamestudio/upm/blob/" + old + "/CONTRIBUTING.md\r\n").encode()})
+        with (root / "CONTRIBUTING.md").open("ab") as stream:
+            stream.write(("Older https://github.com/riseongamestudio/upm/blob/" + "c" * 40 + "/docs/sandbox.md\r\n").encode())
         for kind in ("lint", "release"):
             write(root, {f".github/workflows/{kind}.yml": (f"# Keep this comment\r\nuses: riseongamestudio/upm/.github/workflows/pack-{kind}.yml@{old}\r\nwith:\r\n  tooling-sha: {old}\r\n# Keep custom jobs\r\n").encode()})
         args = create_parser().parse_args(["update-tooling", "--root", str(root), "--tooling-root", str(root / "upm"), "--tooling-sha", fixture.sha, "--dry-run"])
@@ -46,6 +48,36 @@ class ToolingUpdateTests(unittest.TestCase):
             self.assertIn(b"# Keep custom jobs\r\n", (root / ".github/workflows/lint.yml").read_bytes())
             self.assertIn(b"/tools/riseon.py -text\r\n", (root / ".gitattributes").read_bytes())
             self.assertIn(args.tooling_sha.encode(), (root / "CONTRIBUTING.md").read_bytes())
+            self.assertNotIn(("c" * 40).encode(), (root / "CONTRIBUTING.md").read_bytes())
+
+    def test_documented_old_pin_literal_preserves_unrelated_revisions_and_format(self):
+        for bom in (b"", b"\xef\xbb\xbf"):
+            for eol in ("\n", "\r\n"):
+                for final in (False, True):
+                    with self.subTest(bom=bool(bom), eol=repr(eol), final=final), tempfile.TemporaryDirectory() as temp:
+                        root = Path(temp)
+                        args, files = self.fixture(root)
+                        old, other = "b" * 40, "d" * 40
+                        text = eol.join([
+                            "The launcher, lint workflow and release workflow are pinned to `" + old + "`.",
+                            "Historical pin `" + old + "` and raw " + old + " remain documented.",
+                            "Unrelated revision pinned to `" + other + "` and `" + other + "`.",
+                            "Longer literal pinned to `" + old + "0`.",
+                            "https://github.com/riseongamestudio/upm/blob/" + "c" * 40 + "/docs/sandbox.md",
+                        ]) + (eol if final else "")
+                        before = bom + text.encode()
+                        (root / "CONTRIBUTING.md").write_bytes(before)
+                        expected = bom + text.replace("pinned to `" + old + "`", "pinned to `" + args.tooling_sha + "`").replace("/" + "c" * 40 + "/", "/" + args.tooling_sha + "/").encode()
+                        with patch.object(tooling_pin, "read_ref", return_value=files), contextlib.redirect_stdout(io.StringIO()):
+                            tooling_pin.update(args)
+                            self.assertEqual((root / "CONTRIBUTING.md").read_bytes(), before)
+                            args.apply = True
+                            tooling_pin.update(args)
+                            self.assertEqual((root / "CONTRIBUTING.md").read_bytes(), expected)
+                            output = io.StringIO()
+                            with contextlib.redirect_stdout(output):
+                                tooling_pin.update(args)
+                            self.assertEqual(json.loads(output.getvalue())["changedPaths"], [])
 
     def test_bad_bundle_stops_before_writes(self):
         with tempfile.TemporaryDirectory() as temp:

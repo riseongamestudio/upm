@@ -27,6 +27,8 @@ def firebase_asset(module, version, identity, data=None):
 
 
 class HandoffHttp(FakeHttp):
+    def __init__(self, assets=(), release_flags=None):
+        super().__init__(assets, release_flags)
     def get(self, url, **kwargs):
         if url.startswith("https://api.github.com/repos/") and "/releases?" in url:
             self.calls.append(url)
@@ -69,6 +71,13 @@ class FirebaseHandoffTests(unittest.TestCase):
         self.assertEqual(report["state"], "COMPLETE")
         self.assertEqual(report["exitCode"], 0)
         self.assertFalse(report["issues"])
+        # Current sources have no rename aliases or identity probes.  GitHub
+        # API traffic is limited to release enumeration and the exact assets.
+        self.assertFalse(any("/repositories/" in call for call in http.calls))
+        identity_calls = [call for call in http.calls
+                          if call.startswith("https://api.github.com/repos/riseongamestudio/")
+                          and "/releases?" not in call and "/tags?" not in call]
+        self.assertEqual(identity_calls, [])
         expected = {"com.riseon.consent@1.0.0"} | {"com.google.firebase." + module + "@" + version for module, version in HISTORICAL}
         self.assertEqual(set(report["added"]), expected)
         for item, data in values:
@@ -110,3 +119,8 @@ class FirebaseHandoffTests(unittest.TestCase):
         item, data = values[0]
         misplaced = dict(item, browser_download_url=item["browser_download_url"].replace(REPOSITORY, "riseongamestudio/AppsFlyerMirror"))
         self.assert_hard_stop(HandoffHttp([(misplaced, data)] + values[1:]), "E_OWNERSHIP")
+
+    def test_real_policy_has_no_repository_rename_metadata(self):
+        sources, _, _ = index.load_sources()
+        self.assertTrue(all("repositoryId" not in source and "repositoryAliases" not in source
+                            for source in sources))

@@ -53,7 +53,7 @@ class ReusableCheckoutTests(unittest.TestCase):
         checks = [s for s in self.steps if 'cli.py lint ' in s.get('run', '')]
         self.assertEqual(len(checks), 1)
         self.assertIn('--ref HEAD', checks[0]['run'])
-        verify = next(s for s in self.steps if 'TOOLING_DIGEST' in s.get('env', {}))
+        verify = next(s for s in self.steps if s.get('name') == 'Verify pinned workflow and tooling')
         script = verify['run'].split("python - <<'PY'\n", 1)[1].rsplit('\nPY', 1)[0]
         for folder in ('.', 'Core'):
             with self.subTest(folder=folder), tempfile.TemporaryDirectory(prefix='riseon-ci-consumer-') as temp:

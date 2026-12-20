@@ -16,6 +16,9 @@ VIETNAMESE_MARKS = re.compile(
     r"\u0102\u0103\u0110\u0111\u0128\u0129\u0168\u0169\u01A0\u01A1\u01AF\u01B0\u1EA0-\u1EF9]")
 MARKDOWN = MarkdownIt("commonmark").enable("table").enable("strikethrough")
 CSHARP = Language(csharp_language())
+VIETNAMESE_PROSE = re.compile(
+    r"\b(?:khong|duoc|nguoi|truoc|hoac|xem|trong)\b|\bcau\s+hinh\b|\bthay\s+[d\u0111]oi\b|\u0111|"
+    r"\bcho\s+(?:drawer|renderer|UGUI|Odin|collapsible|field)\b|\btheo\s+delta\b|\bGroup\s+di\s+moves\b", re.I)
 
 
 def markdown_lines(text, pattern=QUESTION):
@@ -65,3 +68,8 @@ def csharp_lines(data):
             for row, line in enumerate(comment.split("\n"), node.start_point.row):
                 lines[row].append(re.sub(r"^\s*\*? ?", "", line, count=1))
     yield from markdown_lines("\n".join(" ".join(parts) for parts in lines))
+
+
+def vietnamese_lines(text):
+    """Reject unambiguous Vietnamese words after accent stripping."""
+    yield from markdown_lines(text, VIETNAMESE_PROSE)

@@ -5,36 +5,34 @@ RiseOn's static Unity Package Manager registry. This repository builds the index
 | Source | Packages | Release |
 |---|---|---|
 | RiseOn pack repositories | `com.riseon.*` | One Release per tag, containing `<package>-<version>.tgz` |
-| [GooglePlayGamesMirror](https://github.com/riseongamestudio/GooglePlayGamesMirror) | `com.google.play.games` | One Release per approved version |
 | [Achievement](https://github.com/riseongamestudio/Achievement/tree/main/Core) | `com.riseon.achievement` | `com.riseon.achievement/<version>` |
 | [Achievement.Cloud](https://github.com/riseongamestudio/Achievement/tree/main/Cloud) | `com.riseon.achievement.cloud` | `com.riseon.achievement.cloud/<version>` |
 | [Auth](https://github.com/riseongamestudio/Auth) | `com.riseon.auth` | `v<version>` |
 | [Audio](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio` | `com.riseon.audio/<version>` |
-| [Audio Scene](https://github.com/riseongamestudio/Audio/tree/main/Core) | `com.riseon.audio.scene` (retired; use `com.riseon.audio`) | Immutable historical tags |
-| [Bootstrapper](https://github.com/riseongamestudio/Bootstrapper) | `com.riseon.bootstrapper` | `v<version>` |
+| [Bootstrap](https://github.com/riseongamestudio/Bootstrap) | `com.riseon.bootstrap` | `v<version>` |
 | [Scene](https://github.com/riseongamestudio/Scene) | `com.riseon.scene` | `v<version>` |
 | [Friends](https://github.com/riseongamestudio/Friends) | `com.riseon.friends` | `v<version>` |
 | [Leaderboard](https://github.com/riseongamestudio/Leaderboard) | `com.riseon.leaderboard` | `v<version>` |
 | [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |
-| [RemoteConfig](https://github.com/riseongamestudio/RemoteConfig) | `com.riseon.remoteconfig` | `v<version>` |
+| [RemoteConfig](https://github.com/riseongamestudio/RemoteConfig) | `com.riseon.firebase.remoteconfig` | `v<version>` |
 | [Outline](https://github.com/riseongamestudio/Outline) | `com.riseon.outline` | `v<version>` |
-| [Notifications](https://github.com/riseongamestudio/Notifications) | `com.riseon.notifications` | `v<version>` |
+| [Notification](https://github.com/riseongamestudio/Notification) | `com.riseon.notification`, `com.riseon.notification.cloud` | `v<version>` or package tag |
 | [Data](https://github.com/riseongamestudio/Data/tree/main/Core) | `com.riseon.data` | `com.riseon.data/<version>` |
 | [Data.Cloud](https://github.com/riseongamestudio/Data/tree/main/Cloud) | `com.riseon.data.cloud` | `com.riseon.data.cloud/<version>` |
 | [Debug](https://github.com/riseongamestudio/Debug) | `com.riseon.debug` | `v<version>` |
-| [Utils Pause](https://github.com/riseongamestudio/Utils/tree/main/Pause) | `com.riseon.utils.pause` | `com.riseon.utils.pause/<version>` |
 | [FirebaseMirror](https://github.com/riseongamestudio/FirebaseMirror) | 15 candidate `com.google.firebase.*` modules, including Dynamic Links and historical Instance ID; only downloadable Google versions are mirrored | One Release per Firebase version |
 | [AppsFlyerMirror](https://github.com/riseongamestudio/AppsFlyerMirror) | `appsflyer-unity-plugin` | One Release per version |
+| [AppleMirror](https://github.com/riseongamestudio/AppleMirror) | `com.apple.unityplugin.core` 3.3.0; `com.apple.unityplugin.gamekit` 4.1.0 | Separate version tags; see [Apple mirror contract](docs/apple-mirror.md) |
 
-Operators run Actions > Index > Run workflow or wait for the five-minute schedule; GitHub may delay scheduled runs. Release and mirror workflows request Index after publishing only when the repository has `UPM_INDEX_TOKEN`; without the secret the publisher records `INDEX_NOT_REQUESTED`. A Release created outside those workflows requires a manual Index run or the schedule. The registry maintainer approves owners and packages in [sources.json](sources.json); Index accepts only approved sources.
+Operators run Actions > Index > Run workflow or wait for the five-minute schedule; GitHub may delay scheduled runs. Release and mirror workflows request Index after publishing only when the repository has `UPM_INDEX_TOKEN`; without the secret the publisher records `INDEX_NOT_REQUESTED`. A Release created outside those workflows requires a manual Index run or the schedule. The registry maintainer approves owners and packages in [sources.json](sources.json); Index accepts only approved sources. Repository ownership is explicit in [sources.json](sources.json), and every active package ID has one canonical source.
+
+## Unity baseline
+
+New RiseOn packages require **Unity 6000.7.0f1 or newer**. Init writes `"unity": "6000.7"` and `"unityRelease": "0f1"`; source checks reject an older minimum. Sandbox and consumer runs use exactly 6000.7.0f1 and its installed built-in inventory. Historical registry versions and downloads keep their original metadata. See [the baseline contract](docs/unity-baseline.md) for inventory provenance and validation limits.
 
 ## Package lifecycle
 
-Consumers discover active packages through `-/all` or `-/v1/search`. `com.riseon.firebase.remoteconfig` is retired; current integrations use `com.riseon.remoteconfig` and must not install both IDs because their assets share GUIDs.
-
-To migrate a project, remove the retired ID, add `com.riseon.remoteconfig` from 1.0.1, change the using directive to `RiseOn.RemoteConfig`, and use Ads Core from 6.0.0 when advertising integration is required. Preserve numeric IDs and existing assets according to the pack CHANGELOG; do not change GUIDs while both IDs exist. Confirm target versions are served before directing a project to the real registry.
-
-The registry maintainer records `retiredPackages` in [sources.json](sources.json) as retired-ID to active-ID mappings and keeps both owners in `sources`. Index removes retired IDs from discovery while preserving their historical packument, latest, and served distributions. Keep the ledger, tags, and tgz immutable and verify the replacement packument before accepting retirement. Doctor checks exact retired versions and reports lifecycle and replacement information.
+Consumers discover the canonical package IDs through `-/all` or `-/v1/search`. Data user-save migration is handled by the Data package and is independent of package naming.
 
 ## Use in a project
 
@@ -45,7 +43,7 @@ Add both registries to `Packages/manifest.json`, then declare package versions l
   {
     "name": "RiseOn",
     "url": "https://upm.riseongamestudio.com",
-    "scopes": [ "com.riseon", "com.google.play.games", "com.google.firebase", "appsflyer-unity-plugin" ]
+    "scopes": [ "com.riseon", "com.google.firebase", "appsflyer-unity-plugin", "com.apple.unityplugin" ]
   },
   {
     "name": "OpenUPM",
@@ -56,12 +54,18 @@ Add both registries to `Packages/manifest.json`, then declare package versions l
 ```
 
 ```json
-"com.riseon.utils": "1.0.13",
+"com.riseon.core": "8.0.13",
 "com.google.firebase.analytics": "13.17.0",
 "appsflyer-unity-plugin": "7.0.41"
 ```
 
-OpenUPM supplies dependencies used by RiseOn and Firebase packs, including UniTask, LitMotion, Google Mobile Ads, and External Dependency Manager. Do not add `com.riseon` to OpenUPM: every `com.riseon.*` package comes from this registry. Unity selects the registry with the longest matching scope, so `com.google.firebase` still comes from RiseOn even when OpenUPM declares `com.google`.
+OpenUPM supplies dependencies used by RiseOn and Firebase packs, including Google Play Games 2.3.0, UniTask, LitMotion, Google Mobile Ads, and External Dependency Manager. Do not add `com.riseon` to OpenUPM: every `com.riseon.*` package comes from this registry. Unity selects the registry with the longest matching scope, so `com.google.firebase` still comes from RiseOn even when OpenUPM declares `com.google`.
+
+Google Play Games is supplied only by OpenUPM for active integrations. Remove any explicit `com.google.play.games` RiseOn scope (and any broader Google Play scope pointing to RiseOn), keep `com.google.firebase` on RiseOn and `com.google` on OpenUPM, then resolve `com.google.play.games` 2.3.0 again and verify its lock URL is `https://package.openupm.com`. Do not fall back to the old mirror if OpenUPM is unavailable.
+
+Google Play Games is provided through OpenUPM. The RiseOn registry contains no Google Play Games mirror.
+
+The `com.apple.unityplugin` scope routes optional Apple packages to RiseOn. Adding a scope does not install packages or add an Apple dependency to existing projects. Projects that need Apple GameKit explicitly select the reviewed version after verifying that it is served; see [Apple mirror setup and provenance](docs/apple-mirror.md).
 
 ## Upgrade a game dependency
 
@@ -97,7 +101,7 @@ For a monorepo, put each package in a directory directly under the root, keep on
 
 ## Add a mirror repository
 
-Create a mirror from [`riseongamestudio/MirrorTemplate`](https://github.com/riseongamestudio/MirrorTemplate), follow its README and workflow, implement the vendor version list, and add the repository to `SOURCES` in `index.py`. Add its package scope to this README and to every consumer manifest that uses the package.
+Create a mirror from [`riseongamestudio/MirrorTemplate`](https://github.com/riseongamestudio/MirrorTemplate), follow its README and workflow, implement the vendor version list, and submit its repository, `kind: mirror`, and package mappings in [sources.json](sources.json) for review. Add its package scope to this README, the tooling registry mapping, and consumer manifests that use the package. See the [mirror contract](docs/mirrors.md).
 
 ## Repository metadata
 
@@ -108,4 +112,4 @@ python <clone-upm>/tools/riseon/cli.py repo-meta --check --repo <RepoName>
 python <clone-upm>/tools/riseon/cli.py repo-meta --apply --repo <RepoName>
 ```
 
-Topics always include `unity` and `upm`; `openupm` and its homepage appear only after an OpenUPM lookup confirms registration. All reader-facing README, CHANGELOG, and CONTRIBUTING text is English. Every RiseOn package requires Odin Inspector; install the licensed SDK before opening Unity.
+Manifest topics always include `unity`, `upm`, and `package`; `openupm` and its homepage appear only after an OpenUPM lookup confirms registration. All reader-facing README, CHANGELOG, and CONTRIBUTING text is English. Every RiseOn package requires Odin Inspector; install the licensed SDK before opening Unity.

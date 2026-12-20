@@ -30,6 +30,26 @@
       }
     },
     {
+      "repository": "riseongamestudio/Core",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.core": "Core",
+        "com.riseon.core.litmotion": "LitMotion",
+        "com.riseon.core.network": "Network",
+        "com.riseon.core.pause": "Pause",
+        "com.riseon.core.platformkit": "PlatformKit",
+        "com.riseon.core.renderer": "Renderer",
+        "com.riseon.core.ui": "UI"
+      }
+    },
+    {
+      "repository": "riseongamestudio/Serialization",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.serialization": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Achievement",
       "kind": "riseon",
       "packages": {
@@ -94,10 +114,10 @@
       }
     },
     {
-      "repository": "riseongamestudio/Friends",
+      "repository": "riseongamestudio/Friend",
       "kind": "riseon",
       "packages": {
-        "com.riseon.friends": "."
+        "com.riseon.friend": "."
       }
     },
     {
@@ -129,18 +149,17 @@
       }
     },
     {
-      "repository": "riseongamestudio/Notification",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.notification": "Core",
-        "com.riseon.notification.cloud": "Cloud"
-      }
-    },
-    {
       "repository": "riseongamestudio/Outline",
       "kind": "riseon",
       "packages": {
         "com.riseon.outline": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Proposition",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.proposition": "."
       }
     },
     {
@@ -168,8 +187,7 @@
       "repository": "riseongamestudio/Audio",
       "kind": "riseon",
       "packages": {
-        "com.riseon.audio": "Core",
-        "com.riseon.audio.scene": "Scene"
+        "com.riseon.audio": "Core"
       }
     },
     {
@@ -180,16 +198,17 @@
       }
     },
     {
-      "repository": "riseongamestudio/Core",
+      "repository": "riseongamestudio/TextEffect",
       "kind": "riseon",
       "packages": {
-        "com.riseon.core": "Core",
-        "com.riseon.core.litmotion": "LitMotion",
-        "com.riseon.core.network": "Network",
-        "com.riseon.core.pause": "Pause",
-        "com.riseon.core.platformkit": "PlatformKit",
-        "com.riseon.core.renderer": "Renderer",
-        "com.riseon.core.ui": "UI"
+        "com.riseon.texteffect": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/UI",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.ui": "."
       }
     },
     {
@@ -200,25 +219,47 @@
       }
     },
     {
-      "repository": "riseongamestudio/Proposition",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.proposition": "."
-      }
-    },
-    {
-      "repository": "riseongamestudio/Serialization",
-      "kind": "riseon",
-      "packages": {
-        "com.riseon.serialization": "."
-      }
-    },
-    {
       "repository": "riseongamestudio/Transition",
       "kind": "riseon",
       "packages": {
         "com.riseon.transition": "."
       }
+    },
+    {
+      "repository": "riseongamestudio/AppleMirror",
+      "kind": "mirror",
+      "packages": {
+        "com.apple.unityplugin.core": ".",
+        "com.apple.unityplugin.gamekit": "."
+      }
+    },
+    {
+      "repository": "riseongamestudio/Notification",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.notification": "Core",
+        "com.riseon.notification.cloud": "Cloud"
+      }
     }
+  ],
+  "delistedPackages": [
+    "com.riseon.adimpression",
+    "com.riseon.audio.scene",
+    "com.riseon.bootstrapper",
+    "com.riseon.firebase.remoteconfig",
+    "com.riseon.friends",
+    "com.riseon.notifications",
+    "com.riseon.notifications.cloud",
+    "com.riseon.outline2d",
+    "com.riseon.propositions",
+    "com.riseon.serializables",
+    "com.riseon.transitions",
+    "com.riseon.utils",
+    "com.riseon.utils.litmotion",
+    "com.riseon.utils.network",
+    "com.riseon.utils.pause",
+    "com.riseon.utils.renderers",
+    "com.riseon.utils.ui",
+    "com.riseon.wipe2d"
   ]
 }

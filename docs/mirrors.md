@@ -24,4 +24,8 @@ Registry maintainer giữ packument đã phục vụ làm nguồn bất biến: 
 
 Người bảo trì dùng budget archive riêng: tgz 384 MiB, mỗi file 1 GiB, tổng tar giải nén 1.280 MiB. Các số có biên từ Firebase app 6.16.0 (tgz 270.762.969 byte, tar 959.139.840 byte, thư viện lớn nhất 891.556.344 byte); nguồn và trần GitHub nhỏ hơn 2 GiB nằm trong `tools/riseon/config.py`. Validator đọc hết gzip để kiểm CRC/trailer, nhận PAX/GNU long name và gzip nhiều member, vẫn chặn traversal/link/duplicate và archive bị cắt. Budget source/JSON giữ riêng.
 
-Registry maintainer giữ mapping owner cho package retired trong `sources` và khai ID thay thế bằng `retiredPackages` tại [sources.json](../sources.json). Người kiểm lấy tập active từ `-/all` hoặc `-/v1/search`; project legacy vẫn resolve packument/version/dist lịch sử qua owner đã duyệt. Maintainer không dùng retirement để xóa ledger hoặc sửa asset đã served.
+Registry maintainer approves the canonical package owner in `sources.json`. Consumers read active package IDs from `-/all` or `-/v1/search`. Data user-save migration remains a feature of the Data package, independent of package ownership.
+
+The former Google Play Games mirror has been removed. Active `com.google.play.games` consumers use OpenUPM only; keep Firebase on RiseOn through the longer `com.google.firebase` scope. Never fall back to a deleted mirror or repoint its historical tarballs to different bytes.
+
+At rollout the maintainer must also remove each delisted root packument from the saved registry branch once. The existing workflow copies staged files without deleting old destination files; this explicit one-time removal makes the saved snapshot and deployed artifact agree. Preserve `-/assets.json` and previous Git history. Subsequent Index runs require no access to the removed repository.

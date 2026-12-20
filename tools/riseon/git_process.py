@@ -8,9 +8,7 @@ def non_interactive_env(base=None, **values):
     environment = dict(os.environ)
     environment.update(base or {})
     environment.update(values)
-    for key in tuple(environment):
-        if key == "GIT_CONFIG_COUNT" or key.startswith("GIT_CONFIG_KEY_") or key.startswith("GIT_CONFIG_VALUE_"):
-            environment.pop(key, None)
+    # Keep indexed Git config, including empty values, in an explicit child environment.
     environment["GIT_TERMINAL_PROMPT"] = "0"
     environment["GCM_INTERACTIVE"] = "Never"
     environment["GIT_ASKPASS"] = ""

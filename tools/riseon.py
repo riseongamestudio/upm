@@ -25,6 +25,7 @@ def bundle_files(root):
     return (sorted((root / "tools/riseon").glob("*.py"), key=canonical) +
             sorted((root / "sandbox").rglob("*.cs"), key=canonical) +
             sorted((p for p in (root / "tools/analyzers").rglob("*") if p.is_file()), key=canonical) +
+            [root / "tools/rename" / name for name in ("artifacts.py", "build_generators.py", "mapping.json", "rename.py")] +
             [root / "tools/hiddendesk" / name for name in ("UnityLifetime.cs", "hiddendesk.cs", "hiddendesk.ps1")] +
             [root / "tools/unity.py"] +
             [root / "tools/riseon.py"] +
@@ -60,6 +61,7 @@ def download(cache, pin):
                 relative = "/".join(parts[1:])
                 selected = (re.fullmatch(r"tools/riseon/[A-Za-z_][A-Za-z_0-9]*\.py", relative) or
                             relative.startswith("tools/analyzers/") or relative == "tools/riseon.py" or
+                            relative in ("tools/rename/artifacts.py", "tools/rename/build_generators.py", "tools/rename/mapping.json", "tools/rename/rename.py") or
                             relative in ("tools/unity.py", "tools/hiddendesk/UnityLifetime.cs", "tools/hiddendesk/hiddendesk.cs", "tools/hiddendesk/hiddendesk.ps1") or
                             (relative.startswith("sandbox/") and relative.endswith(".cs")) or
                             relative in ("sandbox/sandbox.json", "tools/riseon/requirements.txt", "pack_release.py"))

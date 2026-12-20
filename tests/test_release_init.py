@@ -343,6 +343,17 @@ class PublisherTests(TemporaryFixture):
     def status(self):
         return release.release_status(self.root, REPO, NAME, "1.0.0")
 
+    def test_hotfix_status_uses_current_branch_and_detached_requires_explicit_branch(self):
+        run_git("switch", "-c", "hotfix/1.0.0", root=self.root, capture_output=True, check=True)
+        self.ci_runs["workflow_runs"][0]["head_branch"] = "hotfix/1.0.0"
+        with patch.object(release, "registry_version", return_value=None):
+            self.assertEqual(self.status()["ciState"], "CI_VERIFIED")
+            run_git("switch", "--detach", self.commit, root=self.root, capture_output=True, check=True)
+            with self.assertRaisesRegex(release.ReleaseError, "E_CI_BRANCH"):
+                self.status()
+            self.assertEqual(release.release_status(self.root, REPO, NAME, "1.0.0",
+                            branch="hotfix/1.0.0")["ciState"], "CI_VERIFIED")
+
     def test_status_missing_index_is_pending_and_served_checks_both_hashes(self):
         with patch.object(release, "registry_version", return_value=None):
             status = self.status()

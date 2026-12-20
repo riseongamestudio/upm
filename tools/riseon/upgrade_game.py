@@ -71,7 +71,8 @@ def editor_version(root):
     match = re.search(r"(?m)^m_EditorVersion: (\S+)", text)
     if not match:
         fail("E_UNITY_VERSION", "Project has no Editor version", 2)
-    unity_tuple(match[1])
+    if unity_tuple(match[1]) < unity_tuple(config.UNITY_VERSION):
+        fail("E_UNITY_VERSION", "Upgrade tooling requires Unity " + config.UNITY_VERSION + " or newer", 2)
     return match[1]
 
 

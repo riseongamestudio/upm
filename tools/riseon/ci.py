@@ -4,10 +4,10 @@ import urllib.parse
 from . import workflows
 
 
-def verify(repository, commit, tag, files, *, refs=None, changed=None, excluded=()):
+def verify(repository, commit, tag, files, *, branch="main", refs=None, changed=None, excluded=()):
     from .release import ReleaseError, api
     try:
-        selected_refs = refs if refs is not None else (("main", False), (tag, True))
+        selected_refs = refs if refs is not None else ((branch, False), (tag, True))
         expected = {(path, ref) for path, workflow in workflows.definitions(files).items()
                     for ref, is_tag in selected_refs
                     if path not in excluded and workflows.push_enabled(workflow, ref, tag=is_tag, changed=changed)}

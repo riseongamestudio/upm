@@ -98,8 +98,10 @@ namespace UnityEngine {
 }
 namespace UnityEditor.TestTools.TestRunner.Api {
     [Flags] public enum TestMode { EditMode = 1, PlayMode = 2 }
+    public enum RunState { Runnable, Explicit, Ignored, Skipped, NotRunnable }
     public interface ITestAdaptor {
         string Name { get; } bool IsTestAssembly { get; } TestMode TestMode { get; }
+        string FullName { get; } bool IsSuite { get; } RunState RunState { get; } string SkipReason { get; }
         int TestCaseCount { get; } bool HasChildren { get; } IEnumerable<ITestAdaptor> Children { get; }
     }
     public interface ITestResultAdaptor {
@@ -111,9 +113,13 @@ namespace UnityEditor.TestTools.TestRunner.Api {
         void TestFinished(ITestResultAdaptor result); void RunFinished(ITestResultAdaptor result);
     }
     public class Filter { public TestMode testMode; public string[] assemblyNames, testNames; }
-    public class ExecutionSettings { public Filter filter; public ExecutionSettings(Filter f) { filter = f; } }
+    public class ExecutionSettings { public Filter[] filters; public ExecutionSettings(params Filter[] f) { filters = f; } }
     public class Node : ITestAdaptor {
         public string Name { get; set; } public bool IsTestAssembly { get; set; } = true;
+        public string FullName => Name;
+        public bool IsSuite => Nodes != null;
+        public RunState RunState { get; set; } = RunState.Runnable;
+        public string SkipReason => "fixture reason";
         public TestMode TestMode { get; set; } = TestMode.EditMode;
         public int TestCaseCount { get; set; } = 1;
         public Node[] Nodes;
@@ -123,20 +129,24 @@ namespace UnityEditor.TestTools.TestRunner.Api {
     public class TestRunnerApi {
         public static ITestAdaptor Root;
         public static string[] Executed;
+        public static ExecutionSettings Settings;
         public void RegisterCallbacks(ICallbacks callback) { }
+        public void UnregisterCallbacks(ICallbacks callback) { }
         public void RetrieveTestList(TestMode mode, Action<ITestAdaptor> callback) { callback(Root); }
-        public void Execute(ExecutionSettings settings) { Executed = settings.filter.assemblyNames; }
+        public void Execute(ExecutionSettings settings) { Settings = settings; Executed = System.Linq.Enumerable.ToArray(System.Linq.Enumerable.SelectMany(settings.filters, f => f.assemblyNames)); }
         public static void SaveResultToFile(ITestResultAdaptor result, string path) { }
     }
 }
 namespace RiseOn.Sandbox {
     public static class RiseOnPackChecks {
-        public static string Error; public static bool Empty; public static string[] Active;
+        public static string Error; public static bool Empty; public static string[] Active; public static TestSuite[] Suites;
         public static void FailTests(string error) { Error = error; }
         public static void SkipTests(string[] compiled) { Empty = true; }
-        public class TestSuite { public string assembly; public int testCases; }
-        public static void BeginTests(string[] names, string[] compiled, TestSuite[] suites) { Active = names; }
-        public static string[] ActiveTestAssemblies() => Active;
+        public class TestSuite { public string assembly; public int testCases; public TestCase[] cases; }
+        public class TestCase { public string fullName, assembly, mode, runState, disposition, explicitSource, reason; public string[] ancestors; }
+        public static void BeginTests(string[] names, string[] compiled, TestSuite[] suites) { Active = names; Suites = suites; }
+        public static string[] ActiveRequiredTestAssemblies() => Active;
+        public static void ExcludeTests() { Empty = true; }
         public static string TestResultPath() => "result.xml";
         public static void FinishTests(int p, int f, int i, string m, string error) { Error = error; }
     }
@@ -153,8 +163,26 @@ internal static class Program {
             Check(null, new[]{"Odd.Name"}, false, true);
             Check(new Node { Name="Harness.Placeholder.dll" }, new[]{"Odd.Name"}, false, true);
             if (RiseOn.Sandbox.RiseOnPackChecks.Active != null) throw new Exception("Empty mode covered a package");
+            var tree = new Node { Name="Odd.Name.dll", TestCaseCount=3, Nodes=new[] {
+                new Node { Name="Normal", IsTestAssembly=false },
+                new Node { Name="Fault", IsTestAssembly=false, RunState=RunState.Explicit },
+                new Node { Name="Fixture", IsTestAssembly=false, RunState=RunState.Explicit, Nodes=new[] {
+                    new Node { Name="Fixture.Child", IsTestAssembly=false }
+                }}
+            }};
+            Check(tree, new[]{"Odd.Name"}, false, false);
+            AssertSelection();
+            RiseOn.Sandbox.RiseOnBatchTests.Run("editmode", new[]{"Odd.Name"}, new[]{"Normal", "Fault", "Fixture"}, null);
+            AssertSelection();
             Console.WriteLine("PACKAGE_TEST_DISCOVERY_PASS"); return 0;
         } catch (Exception error) { Console.Error.WriteLine(error); return 1; }
+    }
+    private static void AssertSelection() {
+        if (TestRunnerApi.Settings.filters.Length != 1 || string.Join(",", TestRunnerApi.Settings.filters[0].testNames) != "Normal")
+            throw new Exception("Shared selector opted in Explicit cases");
+        var cases = RiseOn.Sandbox.RiseOnPackChecks.Suites[0].cases;
+        if (cases.Length != 3 || cases[1].disposition != "excluded-explicit" || cases[2].explicitSource != "Fixture")
+            throw new Exception("Discovery lost Explicit exclusion metadata");
     }
     private static void Check(ITestAdaptor root, string[] required, bool fail, bool empty) {
         TestRunnerApi.Root=root; TestRunnerApi.Executed=null;

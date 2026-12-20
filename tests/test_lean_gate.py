@@ -64,8 +64,9 @@ class LeanGateTests(unittest.TestCase):
         self.assertEqual(environment["GIT_TERMINAL_PROMPT"], "0")
         self.assertEqual(environment["GCM_INTERACTIVE"], "Never")
         self.assertEqual(environment["GIT_ASKPASS"], "")
-        self.assertFalse(any(name == "GIT_CONFIG_COUNT" or name.startswith("GIT_CONFIG_KEY_") or
-                             name.startswith("GIT_CONFIG_VALUE_") for name in environment))
+        self.assertEqual(environment["GIT_CONFIG_COUNT"], "1")
+        self.assertEqual(environment["GIT_CONFIG_KEY_0"], "credential.helper")
+        self.assertEqual(environment["GIT_CONFIG_VALUE_0"], "")
 
     def test_github_api_upload_and_dispatch_preserve_tokens_but_cannot_prompt(self):
         for command in (["gh", "api", "repos/owner/repo"],

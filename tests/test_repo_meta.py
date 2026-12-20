@@ -34,7 +34,7 @@ class RepoMetaTests(unittest.TestCase):
             actual = repo_meta.expected("Example", self.root)
         lookup.assert_called_once_with("com.riseon.example")
         self.assertEqual(actual["description"], "The exact package description owned by the manifest.")
-        self.assertEqual(actual["topics"], ["unity", "upm", "openupm", "domain", "runtime"])
+        self.assertEqual(actual["topics"], ["unity", "upm", "openupm", "package", "domain", "runtime"])
         self.assertEqual(actual["homepage"], "https://openupm.com/packages/com.riseon.example/")
 
     def test_openupm_transport_error_is_not_treated_as_unregistered(self):
@@ -106,7 +106,7 @@ class RepoMetaTests(unittest.TestCase):
                         else:
                             actual = repo_meta.expected("Example", self.root if mode == "local" else None,
                                                         openupm_registered=False)
-                            self.assertEqual(actual["topics"], ["unity", "upm", "domain"])
+                            self.assertEqual(actual["topics"], ["unity", "upm", "package", "domain"])
                             if mode == "remote":
                                 self.assertEqual(remote.call_args.args[1], normalized)
 
@@ -145,7 +145,7 @@ class RepoMetaTests(unittest.TestCase):
             "keywords": ["openupm", "unity", "domain"],
         }), encoding="utf-8")
         actual = repo_meta.expected("Example", self.root, openupm_registered=False)
-        self.assertEqual(actual["topics"], ["unity", "upm", "domain"])
+        self.assertEqual(actual["topics"], ["unity", "upm", "package", "domain"])
         self.assertEqual(actual["homepage"], "")
 
     def test_registered_openupm_projection_is_authoritative(self):
@@ -155,7 +155,7 @@ class RepoMetaTests(unittest.TestCase):
             "keywords": ["openupm", "domain"],
         }), encoding="utf-8")
         actual = repo_meta.expected("Example", self.root, openupm_registered=True)
-        self.assertEqual(actual["topics"], ["unity", "upm", "openupm", "domain"])
+        self.assertEqual(actual["topics"], ["unity", "upm", "openupm", "package", "domain"])
         self.assertEqual(actual["homepage"], "https://openupm.com/packages/com.riseon.example/")
 
     def test_mixed_monorepo_links_only_to_a_confirmed_package_and_checks_every_lookup(self):
@@ -267,6 +267,28 @@ class RepoMetaTests(unittest.TestCase):
                 repo_meta.expected("Example", openupm_registered=False, ref="main")
         read.assert_called_once_with("Example", "riseon-pack.json", ref="main")
 
+    def test_monorepo_metadata_sync_may_use_github_about_fallback(self):
+        pack = {"schemaVersion": 1, "repository": "riseongamestudio/Example",
+                "packages": [{"name": "com.riseon.a", "path": "A"},
+                             {"name": "com.riseon.b", "path": "B"}]}
+        files = {"riseon-pack.json": pack,
+                 "A/package.json": {"name": "com.riseon.a", "description": "A.",
+                                    "keywords": ["a"]},
+                 "B/package.json": {"name": "com.riseon.b", "description": "B.",
+                                    "keywords": ["b"]}}
+
+        def read(_repo, path, ref=None):
+            if path not in files:
+                raise FileNotFoundError(path)
+            return files[path]
+
+        with patch.object(repo_meta, "_gh_json", side_effect=read):
+            with self.assertRaisesRegex(ValueError, "riseon-pack.json requires"):
+                repo_meta.expected("Example", openupm_registered=False, ref="main")
+            actual = repo_meta.expected("Example", openupm_registered=False, ref="main",
+                                        description_fallback="Example packages from GitHub About.")
+        self.assertEqual(actual["description"], "Example packages from GitHub About.")
+
     def test_special_repository_requires_repo_owned_metadata(self):
         with patch.object(repo_meta, "_gh_json", side_effect=FileNotFoundError("missing")):
             with self.assertRaises(FileNotFoundError):
@@ -290,7 +312,7 @@ class RepoMetaTests(unittest.TestCase):
         if not (template / ".git").exists():
             self.skipTest("PackageTemplate checkout is not available beside UPM")
         import subprocess
-        template_sha = subprocess.check_output(["git", "-C", str(template), "rev-parse", "HEAD"], text=True).strip()
+        template_sha = subprocess.check_output(["git", "-C", str(template), "rev-parse", "HEAD"], text=True, env=dict(os.environ, GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="Never", GIT_ASKPASS=""), timeout=30).strip()
         args = SimpleNamespace(
             root=self.root, repo="riseongamestudio/GeneratedPack", package="com.riseon.generated",
             namespace="RiseOn.Generated", path=".", version="1.0.0", description="Generated package for testing",

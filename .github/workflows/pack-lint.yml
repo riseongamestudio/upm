@@ -8,6 +8,7 @@ on:
         required: true
 permissions:
   contents: read
+# workflow/tooling content digest: e4088f3e5f1176ecaa21092e3e053de2939bbb40ef566ecbaa97aa51826abd4b
 env:
   GIT_TERMINAL_PROMPT: '0'
   GCM_INTERACTIVE: Never
@@ -37,7 +38,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_DIGEST: ac4d2212df90680662367f8a9db74452a413af138f2dd089a17fd2f8fca99ec6
+          TOOLING_CONTENT_SHA: e4088f3e5f1176ecaa21092e3e053de2939bbb40ef566ecbaa97aa51826abd4b
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
@@ -48,12 +49,17 @@ jobs:
           root = pathlib.Path('.upm')
           def canonical(path):
               return path.relative_to(root).as_posix()
-          files = sorted((root / 'tools/riseon').glob('*.py'), key=canonical) + sorted((root / 'sandbox').rglob('*.cs'), key=canonical) + [root / 'sandbox/sandbox.json', root / 'tools/riseon/requirements.txt']
-          files = files[:-2] + sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=lambda p: p.as_posix()) + [root / 'tools/hiddendesk' / name for name in ('UnityLifetime.cs', 'hiddendesk.cs', 'hiddendesk.ps1')] + [root / 'tools/unity.py', root / 'tools/riseon.py'] + files[-2:]
+          files = sorted((root / 'tools/riseon').glob('*.py'), key=canonical)
+          files += sorted((root / 'sandbox').rglob('*.cs'), key=canonical)
+          files += sorted((p for p in (root / 'tools/analyzers').rglob('*') if p.is_file()), key=canonical)
+          files += [root / 'tools/rename' / name for name in ('artifacts.py', 'build_generators.py', 'mapping.json', 'rename.py')]
+          files += [root / 'tools/hiddendesk' / name for name in ('UnityLifetime.cs', 'hiddendesk.cs', 'hiddendesk.ps1')]
+          files += [root / name for name in ('tools/unity.py', 'tools/riseon.py', 'sandbox/sandbox.json', 'tools/riseon/requirements.txt')]
           digest = hashlib.sha256()
           for path in files:
               digest.update(path.relative_to(root).as_posix().encode() + b'\0' + path.read_bytes() + b'\0')
-          assert digest.hexdigest() == os.environ['TOOLING_DIGEST'], 'workflow/tooling content revision mismatch'
+          print('workflow/tooling content digest:', digest.hexdigest())
+          assert digest.hexdigest() == os.environ['TOOLING_CONTENT_SHA'], 'workflow/tooling content revision mismatch'
           PY
       - name: Install pinned tooling dependencies
         run: python -m pip install -r .upm/tools/riseon/requirements.txt
