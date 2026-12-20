@@ -146,10 +146,10 @@
   },
   {
    "package": {
-    "date": "2026-12-20T02:17:42+00:00",
+    "date": "2026-12-20T05:21:22+00:00",
     "description": "Typed local achievements committed through RiseOn Data.",
     "name": "com.riseon.achievement",
-    "version": "3.0.4"
+    "version": "3.0.5"
    }
   },
   {
