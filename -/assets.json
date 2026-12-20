@@ -12095,6 +12095,14 @@
   "size": 126108,
   "url": "https://github.com/riseongamestudio/Outline/releases/download/v1.0.7/com.riseon.outline-1.0.7.tgz"
  },
+ "com.riseon.outline@1.0.8": {
+  "assetId": 909190824,
+  "integrity": "sha512-KchiqVZ/7UhHcoRvcJho7wtqWEsOCaiLAg6kpLszQL3rhTMVMAXDHhkrQfN7sxdohJKV57TDtJ4rcx11yL6mNA==",
+  "sha256": "935c7d97ae4da8b34a4ebfc2a17dd0b6307c84e37db26fc69eb3b6535f752b01",
+  "shasum": "ac0857ac37663f5864a32afed499003270da52b9",
+  "size": 129183,
+  "url": "https://github.com/riseongamestudio/Outline/releases/download/v1.0.8/com.riseon.outline-1.0.8.tgz"
+ },
  "com.riseon.paint@1.0.0": {
   "assetId": 866637154,
   "integrity": "sha512-9jTpgyn0Zj7HqkuGM8i/I02SIV/GC5FcLSs8kNNL8SFYNvn47vanTwUzTBUegvS5A6HWzZPQraW5DYcYXorSAA==",
@@ -12126,6 +12134,14 @@
   "shasum": "abbb6fe9e6ff1af4874ddb3f7ee28b28194997ef",
   "size": 77381,
   "url": "https://github.com/riseongamestudio/Paint/releases/download/v2.0.2/com.riseon.paint-2.0.2.tgz"
+ },
+ "com.riseon.paint@2.0.3": {
+  "assetId": 909191699,
+  "integrity": "sha512-bcTdgYrAaZePhL6uuCGw/toC+l0silk//XiEKSJYE9hVWUyH1FKu3+K0YMn4X+Xa9izEQeRDNiy9z7Tjoypurw==",
+  "sha256": "0cd115d2d61e089bac881ab6ae7a473b8f1080d98e693ec4e8355485e105c919",
+  "shasum": "8299e29090bbdd0782c1c4bf7d2568168a19e8e8",
+  "size": 80147,
+  "url": "https://github.com/riseongamestudio/Paint/releases/download/v2.0.3/com.riseon.paint-2.0.3.tgz"
  },
  "com.riseon.proposition@3.0.0": {
   "assetId": 891413637,

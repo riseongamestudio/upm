@@ -301,16 +301,16 @@
   "version": "3.0.9"
  },
  "com.riseon.outline": {
-  "date": "2026-12-18T19:32:30+00:00",
+  "date": "2026-12-20T05:26:36+00:00",
   "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
   "name": "com.riseon.outline",
-  "version": "1.0.7"
+  "version": "1.0.8"
  },
  "com.riseon.paint": {
-  "date": "2026-12-20T02:17:43+00:00",
+  "date": "2026-12-20T05:26:36+00:00",
   "description": "Runtime painting on sprites, UI images and static meshes, with a Wipe preset.",
   "name": "com.riseon.paint",
-  "version": "2.0.2"
+  "version": "2.0.3"
  },
  "com.riseon.proposition": {
   "date": "2026-12-18T20:30:44+00:00",
