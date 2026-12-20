@@ -289,10 +289,10 @@
   "version": "2.1.7"
  },
  "com.riseon.notification": {
-  "date": "2026-12-19T12:17:59+00:00",
+  "date": "2026-12-20T03:28:57+00:00",
   "description": "Persistent local notification reminders for Unity",
   "name": "com.riseon.notification",
-  "version": "5.0.8"
+  "version": "5.0.9"
  },
  "com.riseon.notification.cloud": {
   "date": "2026-12-19T12:20:07+00:00",
