@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "8.0.20"
+  "latest": "8.0.21"
  },
  "name": "com.riseon.core",
  "time": {
@@ -11,8 +11,9 @@
   "8.0.18": "2026-12-18T21:33:11+00:00",
   "8.0.19": "2026-12-18T21:35:59+00:00",
   "8.0.20": "2026-12-20T03:08:05+00:00",
+  "8.0.21": "2026-12-20T04:31:29+00:00",
   "8.0.6": "2026-12-18T17:18:39+00:00",
-  "modified": "2026-12-20T03:08:05+00:00"
+  "modified": "2026-12-20T04:31:29+00:00"
  },
  "versions": {
   "7.0.0": {
@@ -257,6 +258,41 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "8.0.20"
+  },
+  "8.0.21": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.physics2d": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.pipeline": "1.0.1"
+   },
+   "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows.",
+   "displayName": "RiseOn Core",
+   "dist": {
+    "integrity": "sha512-0d8nic8n581WoOqytHVw48VH29mP1W74PRZ0yYf5viM6qp1gxWgM7f/Vlc5zenHOJ6QHO23Igbpjm5hw6J6xlQ==",
+    "shasum": "6b58bbf35d424659cb7d7bff0f4485e130adfc64",
+    "tarball": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core/8.0.21/com.riseon.core-8.0.21.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Core/blob/com.riseon.core/8.0.21/Core/README.md",
+   "keywords": [
+    "utilities",
+    "editor-tools",
+    "code-generation"
+   ],
+   "name": "com.riseon.core",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Core.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "8.0.21"
   },
   "8.0.6": {
    "author": {
