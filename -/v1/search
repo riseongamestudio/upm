@@ -202,10 +202,10 @@
   },
   {
    "package": {
-    "date": "2026-12-19T04:16:24+00:00",
+    "date": "2026-12-20T04:50:21+00:00",
     "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each started through its BootStep after declared prerequisites and taking only the events the project settings send it",
     "name": "com.riseon.analytics",
-    "version": "6.0.1"
+    "version": "6.0.2"
    }
   },
   {
@@ -250,10 +250,10 @@
   },
   {
    "package": {
-    "date": "2026-12-19T04:09:54+00:00",
+    "date": "2026-12-20T04:50:22+00:00",
     "description": "Consent through ConsentSdk.Boot: UMP, privacy notice and iOS tracking decisions.",
     "name": "com.riseon.consent",
-    "version": "7.0.21"
+    "version": "7.0.22"
    }
   },
   {
@@ -338,10 +338,10 @@
   },
   {
    "package": {
-    "date": "2026-12-18T21:58:27+00:00",
+    "date": "2026-12-20T04:50:22+00:00",
     "description": "Firebase initialization through FirebaseSdk.Boot with explicit retry and Editor simulation",
     "name": "com.riseon.firebase",
-    "version": "8.0.9"
+    "version": "8.0.10"
    }
   },
   {
@@ -354,10 +354,10 @@
   },
   {
    "package": {
-    "date": "2026-12-20T03:08:05+00:00",
+    "date": "2026-12-20T04:50:22+00:00",
     "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants.",
     "name": "com.riseon.iap",
-    "version": "8.0.19"
+    "version": "8.0.20"
    }
   },
   {
@@ -426,10 +426,10 @@
   },
   {
    "package": {
-    "date": "2026-12-20T04:04:42+00:00",
+    "date": "2026-12-20T04:50:22+00:00",
     "description": "Typed Remote Config values through RemoteConfigSdk.Boot, live updates and explicit key generation",
     "name": "com.riseon.remoteconfig",
-    "version": "4.0.15"
+    "version": "4.0.16"
    }
   },
   {

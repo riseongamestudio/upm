@@ -9831,6 +9831,14 @@
   "size": 54685,
   "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/6.0.1/com.riseon.analytics-6.0.1.tgz"
  },
+ "com.riseon.analytics@6.0.2": {
+  "assetId": 909083512,
+  "integrity": "sha512-f5Op6XQohAF1kQvG3Oj0ucH0JumzOq8S92OfgpX0g7uncNXhLniAt3BwzVnx1uFb5lshCF9ChsWxQHW1c6OwVQ==",
+  "sha256": "7780e8ace433dbb49b7ed687c9cdd6384c9ead032b27c68a635896fa250751a6",
+  "shasum": "62ea58d91c377716626b1d25ead2380471ec72ab",
+  "size": 63342,
+  "url": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/6.0.2/com.riseon.analytics-6.0.2.tgz"
+ },
  "com.riseon.audio.scene@1.0.0": {
   "assetId": 834421211,
   "integrity": "sha512-S7QxwvpZERYPNzpL/BKkB7uu8/VGf4Zw8AOry9vDl7F9wv3/aXuRwKA+FPppK6rIUTp5sAnXnMJB4uGotmwHlQ==",
@@ -10326,6 +10334,14 @@
   "shasum": "2fdbd35d5332c84b599029bff3890cd551c0c876",
   "size": 55255,
   "url": "https://github.com/riseongamestudio/Consent/releases/download/v7.0.21/com.riseon.consent-7.0.21.tgz"
+ },
+ "com.riseon.consent@7.0.22": {
+  "assetId": 909083204,
+  "integrity": "sha512-vzN1+jVZfPmh3ebVgGA9bzO2ZcVw29EBjkqBik4W2SZz2iySLhab7BI19rsHTecvuh7nxD8Le3a2p08Je3B9oA==",
+  "sha256": "28aa080110b24697e45650d56b97fa408a71ad964589bfbff7f4e5778f48be15",
+  "shasum": "ed548825e1b3653b8ad4c9f5dc1738c1911f08b8",
+  "size": 59516,
+  "url": "https://github.com/riseongamestudio/Consent/releases/download/v7.0.22/com.riseon.consent-7.0.22.tgz"
  },
  "com.riseon.core.litmotion@3.0.0": {
   "assetId": 890974800,
@@ -11151,6 +11167,14 @@
   "size": 45526,
   "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/8.0.0/com.riseon.firebase-8.0.0.tgz"
  },
+ "com.riseon.firebase@8.0.10": {
+  "assetId": 909083691,
+  "integrity": "sha512-ABi6dvaNrO+00YkeD1FaNHHcuPFMrseldwHJVHwMB5MR1Qk9gjiXP54JucjcFgXAxmxy6oLbIZA3PBKDXeMzXQ==",
+  "sha256": "fa470cf725d1fe5c871b8c9d2df948e379b732d7804256c8a4084e57d8d2083d",
+  "shasum": "9dcdcfb1e14616723a998f311b7e1f5a909e3b05",
+  "size": 47286,
+  "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/8.0.10/com.riseon.firebase-8.0.10.tgz"
+ },
  "com.riseon.firebase@8.0.4": {
   "assetId": 898194483,
   "integrity": "sha512-bMLdeWr5Eg7tCz+ak8fIveZB+JbEpAHQBvhnJHDznej9Y+ywwpgYYbmSkvVdh+hRr5hPh3OsIBaV5wOEWzHpsw==",
@@ -11414,6 +11438,14 @@
   "shasum": "f571736d391f05a71b961f6817c6df7aa9b29e18",
   "size": 78730,
   "url": "https://github.com/riseongamestudio/IAP/releases/download/v8.0.19/com.riseon.iap-8.0.19.tgz"
+ },
+ "com.riseon.iap@8.0.20": {
+  "assetId": 909082593,
+  "integrity": "sha512-ukYYFKc16GCs0NI2G6hmvylgr5TbTadFFbMycEk4K320ojRK0z7IOHOzKtj1PZHDm2pw2a6TRn3S0dhkYqCkHw==",
+  "sha256": "5bb289a6ef7c303cfd8a2ccec2c5b1499fc1631b4db57e085c98d2312796c513",
+  "shasum": "2ccae81a1509b5281a1471e3e4161d540f79c641",
+  "size": 84282,
+  "url": "https://github.com/riseongamestudio/IAP/releases/download/v8.0.20/com.riseon.iap-8.0.20.tgz"
  },
  "com.riseon.leaderboard@1.0.0": {
   "assetId": 836135038,
@@ -12294,6 +12326,14 @@
   "shasum": "335a464df8cab0e7a05ddfba277f836e98616d33",
   "size": 52908,
   "url": "https://github.com/riseongamestudio/RemoteConfig/releases/download/v4.0.15/com.riseon.remoteconfig-4.0.15.tgz"
+ },
+ "com.riseon.remoteconfig@4.0.16": {
+  "assetId": 909085468,
+  "integrity": "sha512-LuTwHLzgaNsVSgQTH2v1MYO6P0MGWBdBfrhFVr/KeTp+ga2mVExcijLR/WP0sWd+xI7B84Q6DMCqLvrgWTLzEA==",
+  "sha256": "bdb3236de422b646d39b18e027aa013b06f1ec55a854539ce06116e2e046ac6c",
+  "shasum": "0e296600dec9a914955e5bf9fd426401971993eb",
+  "size": 53356,
+  "url": "https://github.com/riseongamestudio/RemoteConfig/releases/download/v4.0.16/com.riseon.remoteconfig-4.0.16.tgz"
  },
  "com.riseon.scene@1.0.0": {
   "assetId": 831352642,
