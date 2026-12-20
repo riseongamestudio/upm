@@ -8687,6 +8687,14 @@
   "size": 30396,
   "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement/3.0.3/com.riseon.achievement-3.0.3.tgz"
  },
+ "com.riseon.achievement@3.0.4": {
+  "assetId": 908660164,
+  "integrity": "sha512-TuU+r1zGFsPzqKG48CT6qQpZWmDIfFTOXdOrOED9VJRGFms+mmltuItAXI3DiFpcDPDxn6oVi6x+I5G+U6n15w==",
+  "sha256": "7648648ccf905b038a760b7b22221a202ebdeaa391a663389e3957ad9229a7d5",
+  "shasum": "c36e0723eb869a7f8789f796d3058edcfe159b1c",
+  "size": 30507,
+  "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement/3.0.4/com.riseon.achievement-3.0.4.tgz"
+ },
  "com.riseon.adimpression@1.0.0": {
   "assetId": 799493532,
   "integrity": "sha512-pwt1aMic/uLjoRWsXXkKhS9JbsqtSj0j3jFzhGcTV/IM+RDvruoydT+3Kj2y4R2MUojhKbvrU73yR/mviUkDaQ==",
@@ -11943,6 +11951,14 @@
   "size": 78655,
   "url": "https://github.com/riseongamestudio/Paint/releases/download/v2.0.1/com.riseon.paint-2.0.1.tgz"
  },
+ "com.riseon.paint@2.0.2": {
+  "assetId": 908659740,
+  "integrity": "sha512-kO3oznU57iiSwOLBYKLA0IZPYTV4TSBWFsPGNB+SZ5z7WVDxwVFmt3dtOoOqcvxTemMcbIhIEOZLHsKCe0ibkw==",
+  "sha256": "ffac983e1c4e0c86db4d78e7f1f8cf6717a800d41ea77d932a194b0544b6f339",
+  "shasum": "abbb6fe9e6ff1af4874ddb3f7ee28b28194997ef",
+  "size": 77381,
+  "url": "https://github.com/riseongamestudio/Paint/releases/download/v2.0.2/com.riseon.paint-2.0.2.tgz"
+ },
  "com.riseon.proposition@3.0.0": {
   "assetId": 891413637,
   "integrity": "sha512-FUsXWxCi89sj7ME2Iv70ww0O8CMSLWLCAR66mEib69NnUeS9ZN3QTC/ZMFSNH0GfAYeuLelFAk6sEIZXZHohNQ==",
@@ -12454,6 +12470,14 @@
   "shasum": "cc2e1079fee4b5ad50fcf2db9216deff3fd2d5b4",
   "size": 320106,
   "url": "https://github.com/riseongamestudio/Transition/releases/download/v2.0.2/com.riseon.transition-2.0.2.tgz"
+ },
+ "com.riseon.transition@2.0.3": {
+  "assetId": 908660621,
+  "integrity": "sha512-4OHNumoLS9fq+C5/zV+vqpOTcJGFTw74CfXWiEVtqvitpVCuSKo64mbaqbFoAbYBRZxZvn4/2Z8nUZ78ZDnaGQ==",
+  "sha256": "c59f13c019bdcb13fd391ce66b526f82a3c27b376be462afa4399fc239d7e985",
+  "shasum": "2cdbcb98cd74bc571cc2e9040fa45b669e10883f",
+  "size": 320087,
+  "url": "https://github.com/riseongamestudio/Transition/releases/download/v2.0.3/com.riseon.transition-2.0.3.tgz"
  },
  "com.riseon.transitions@0.1.0": {
   "assetId": 799512800,

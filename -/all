@@ -109,10 +109,10 @@
   "version": "14.3.0"
  },
  "com.riseon.achievement": {
-  "date": "2026-12-19T08:00:43+00:00",
+  "date": "2026-12-20T02:17:42+00:00",
   "description": "Typed local achievements committed through RiseOn Data.",
   "name": "com.riseon.achievement",
-  "version": "3.0.3"
+  "version": "3.0.4"
  },
  "com.riseon.achievement.cloud": {
   "date": "2026-12-20T01:40:05+00:00",
@@ -307,10 +307,10 @@
   "version": "1.0.7"
  },
  "com.riseon.paint": {
-  "date": "2026-12-18T20:34:11+00:00",
+  "date": "2026-12-20T02:17:43+00:00",
   "description": "Runtime painting on sprites, UI images and static meshes, with a Wipe preset.",
   "name": "com.riseon.paint",
-  "version": "2.0.1"
+  "version": "2.0.2"
  },
  "com.riseon.proposition": {
   "date": "2026-12-18T20:30:44+00:00",
@@ -343,10 +343,10 @@
   "version": "1.0.14"
  },
  "com.riseon.transition": {
-  "date": "2026-12-18T19:19:30+00:00",
+  "date": "2026-12-20T02:17:43+00:00",
   "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
   "name": "com.riseon.transition",
-  "version": "2.0.2"
+  "version": "2.0.3"
  },
  "com.riseon.ui": {
   "date": "2026-12-19T05:27:28+00:00",
