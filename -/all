@@ -193,10 +193,10 @@
   "version": "7.0.21"
  },
  "com.riseon.core": {
-  "date": "2026-12-18T21:35:59+00:00",
+  "date": "2026-12-20T03:08:05+00:00",
   "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows.",
   "name": "com.riseon.core",
-  "version": "8.0.19"
+  "version": "8.0.20"
  },
  "com.riseon.core.litmotion": {
   "date": "2026-12-18T21:26:24+00:00",
@@ -265,10 +265,10 @@
   "version": "4.0.6"
  },
  "com.riseon.iap": {
-  "date": "2026-12-19T04:13:02+00:00",
+  "date": "2026-12-20T03:08:05+00:00",
   "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants.",
   "name": "com.riseon.iap",
-  "version": "8.0.18"
+  "version": "8.0.19"
  },
  "com.riseon.leaderboard": {
   "date": "2026-12-19T09:45:45+00:00",

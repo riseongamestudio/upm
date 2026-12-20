@@ -10495,6 +10495,14 @@
   "size": 380780,
   "url": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core/8.0.19/com.riseon.core-8.0.19.tgz"
  },
+ "com.riseon.core@8.0.20": {
+  "assetId": 908797849,
+  "integrity": "sha512-H9a58sAoOv8EF0C/T4BMbgbIpOa9iqOPvj/WnCChbcBI6RoXH0P9z9qBt/gMTYxC6li/O+wL89HsTa6u8yjJFw==",
+  "sha256": "c03038c76bb16b524073eb119f27b400c4c9f7de3aca1d02dbe40a9ce0f476f0",
+  "shasum": "8015c952883aa338484e1e84679d6a0fd62608f2",
+  "size": 377682,
+  "url": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core/8.0.20/com.riseon.core-8.0.20.tgz"
+ },
  "com.riseon.core@8.0.6": {
   "assetId": 900100447,
   "integrity": "sha512-OE1WDnToR0C/qMRZmKPQP7++dTQTWkbLiqIPgi6xS5wcFE2b61PHKzfA/5wVt4skPJMLxgDHT4LXZHkwv13rVA==",
@@ -11350,6 +11358,14 @@
   "shasum": "22ed0d8cdc5f91fe84909d4c60d53daac9fd2515",
   "size": 78640,
   "url": "https://github.com/riseongamestudio/IAP/releases/download/v8.0.18/com.riseon.iap-8.0.18.tgz"
+ },
+ "com.riseon.iap@8.0.19": {
+  "assetId": 908797962,
+  "integrity": "sha512-qxfN0nJjuMpf71rs2MALa9KuglMndFsKRtXeUZV3McKg+52FNr7YgxiZIm3AwrbUy5403uUQ2zNLtJ0E2XFaRQ==",
+  "sha256": "c81c4d8173472a6c892079782f5b881fe7698ee35e1573e4e25d1646fa025437",
+  "shasum": "f571736d391f05a71b961f6817c6df7aa9b29e18",
+  "size": 78730,
+  "url": "https://github.com/riseongamestudio/IAP/releases/download/v8.0.19/com.riseon.iap-8.0.19.tgz"
  },
  "com.riseon.leaderboard@1.0.0": {
   "assetId": 836135038,
