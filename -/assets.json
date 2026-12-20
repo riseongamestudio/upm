@@ -8943,6 +8943,14 @@
   "size": 205359,
   "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob.native/6.0.28/com.riseon.ads.admob.native-6.0.28.tgz"
  },
+ "com.riseon.ads.admob.native@6.0.29": {
+  "assetId": 909335013,
+  "integrity": "sha512-IcQ1FG7YBqeDJlyYtJs5adxwY2nkTBzL1KC0iRbk7f+dQEo1oRHdhAtpzREpkaQ1BmDLXW6hvHHshDdfP4RY0w==",
+  "sha256": "88892737ab397db0c37be53aca641582dbf4e1999a097f7e83fb88e420121e60",
+  "shasum": "fad7dbf359eaf238ee05828d4063a9db709c65bc",
+  "size": 221017,
+  "url": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob.native/6.0.29/com.riseon.ads.admob.native-6.0.29.tgz"
+ },
  "com.riseon.ads.admob.native@6.0.4": {
   "assetId": 897465484,
   "integrity": "sha512-8nasLi1vObJEvX37VB8H0amiINjQgzQG1t7l5rG1ZmW5P4sDRXhghHcgsJ1OGd+/0MwNrdnsOU9PBnYzsCI/jA==",
