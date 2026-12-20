@@ -1,13 +1,14 @@
 {
  "dist-tags": {
-  "latest": "3.0.2"
+  "latest": "3.0.3"
  },
  "name": "com.riseon.core.platformkit",
  "time": {
   "2.0.0": "2026-12-16T15:13:36+00:00",
   "3.0.1": "2026-12-18T21:12:16+00:00",
   "3.0.2": "2026-12-18T21:14:34+00:00",
-  "modified": "2026-12-18T21:14:34+00:00"
+  "3.0.3": "2026-12-20T06:37:35+00:00",
+  "modified": "2026-12-20T06:37:35+00:00"
  },
  "versions": {
   "2.0.0": {
@@ -104,6 +105,38 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "3.0.2"
+  },
+  "3.0.3": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "8.0.21",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+   },
+   "description": "Platform-faithful UI stand-ins and system feedback for RiseOn packs.",
+   "displayName": "RiseOn Core PlatformKit",
+   "dist": {
+    "integrity": "sha512-2hhOecLP0D3RZde2s5/pYgjKGUayuei/O9fCHUTW4mezYfGcLrkha/BvVQZjrMNA+Y9XCGpXfswg7kGkwN4a4w==",
+    "shasum": "3d43bfdd7d45293708c9efb06a5af44a0b7c4cab",
+    "tarball": "https://github.com/riseongamestudio/Core/releases/download/com.riseon.core.platformkit/3.0.3/com.riseon.core.platformkit-3.0.3.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Core/blob/com.riseon.core.platformkit/3.0.3/PlatformKit/README.md",
+   "keywords": [
+    "platform-ui",
+    "ui-toolkit",
+    "haptics"
+   ],
+   "name": "com.riseon.core.platformkit",
+   "repository": {
+    "directory": "PlatformKit",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Core.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "3.0.3"
   }
  }
 }
