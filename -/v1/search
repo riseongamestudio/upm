@@ -434,10 +434,10 @@
   },
   {
    "package": {
-    "date": "2026-12-21T04:48:50+00:00",
+    "date": "2026-12-21T05:01:31+00:00",
     "description": "Typed scene loading and coordinated transitions for Unity",
     "name": "com.riseon.scene",
-    "version": "4.0.7"
+    "version": "4.0.8"
    }
   },
   {
