@@ -340,8 +340,12 @@ def check(args):
         text = log.read_bytes().decode("utf-8", errors="strict")
         ok, errors = no_odin_errors(text, expected, project)
         failures = asset_import.errors(text)
-        termination = "Exiting without the bug reporter. Application will terminate with return code 1"
-        ok = ok and status == 1 and termination in text and bool(expected) and not failures
+        # Unity 6000.7 says "exit"; earlier Editors say "terminate". Keep
+        # this an exact terminal diagnostic, independent of the owned process status.
+        termination = re.search(
+            r"^(?:\[ExitDontLaunchBugReporter\] )?Exiting without the bug reporter\. "
+            r"Application will (?:terminate|exit) with return code 1\r?$", text, re.MULTILINE)
+        ok = ok and status == 1 and bool(termination) and bool(expected) and not failures
         results.append({"target": "no-odin", "ok": ok, "unityExitCode": status, "compilerErrors": errors,
                         "assetImportErrors": failures, "inventory": inventory, "log": str(log)})
     else:
