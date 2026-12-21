@@ -11,7 +11,7 @@ on:
         required: false
 permissions:
   contents: write
-# workflow/tooling content digest: fb947f17bbb1bb9d1ff21fb3a861f19f12c913896b3ecd5cc418ef5e65dbc03a
+# workflow/tooling content digest: 0147f44bd056f28af39f004bf9cd7a728e3f323effdec494b0ed36ee3128b840
 concurrency:
   group: pack-release-${{ github.repository }}-${{ github.ref }}
   cancel-in-progress: false
@@ -45,7 +45,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_CONTENT_SHA: fb947f17bbb1bb9d1ff21fb3a861f19f12c913896b3ecd5cc418ef5e65dbc03a
+          TOOLING_CONTENT_SHA: 0147f44bd056f28af39f004bf9cd7a728e3f323effdec494b0ed36ee3128b840
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
