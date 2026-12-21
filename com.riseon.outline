@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "1.0.14"
+  "latest": "1.0.15"
  },
  "name": "com.riseon.outline",
  "time": {
@@ -11,6 +11,7 @@
   "1.0.12": "2026-12-21T18:09:29+00:00",
   "1.0.13": "2026-12-21T19:02:21+00:00",
   "1.0.14": "2026-12-21T20:09:32+00:00",
+  "1.0.15": "2026-12-21T22:17:05+00:00",
   "1.0.2": "2026-12-13T03:43:49+00:00",
   "1.0.3": "2026-12-13T12:12:45+00:00",
   "1.0.4": "2026-12-17T20:15:45+00:00",
@@ -18,7 +19,7 @@
   "1.0.7": "2026-12-18T19:32:30+00:00",
   "1.0.8": "2026-12-20T05:26:36+00:00",
   "1.0.9": "2026-12-21T07:23:53+00:00",
-  "modified": "2026-12-21T20:09:32+00:00"
+  "modified": "2026-12-21T22:17:05+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -257,6 +258,41 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "1.0.14"
+  },
+  "1.0.15": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "8.0.21",
+    "com.unity.burst": "1.8.29",
+    "com.unity.mathematics": "1.3.3",
+    "com.unity.modules.ui": "1.0.0",
+    "com.unity.render-pipelines.universal": "17.7.0",
+    "com.unity.ugui": "2.7.0"
+   },
+   "description": "Merged sticker and UI outlines with exact or GPU distance fields, and depth-aware group outlines for Universal Render Pipeline.",
+   "displayName": "RiseOn Outline",
+   "dist": {
+    "integrity": "sha512-mm6PJyQI2TOcpMtdX4TfiJuiPNsGULukSDyXZ/PqWuDmbymhnCOTclCscV0biJ3BFH2pQO6D2D2elSYuYV6rsw==",
+    "shasum": "69b15a4a311a6b55a083db78476fda85d2865d25",
+    "tarball": "https://github.com/riseongamestudio/Outline/releases/download/v1.0.15/com.riseon.outline-1.0.15.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Outline/blob/v1.0.15/README.md",
+   "keywords": [
+    "outline",
+    "urp",
+    "renderers",
+    "distance-fields"
+   ],
+   "name": "com.riseon.outline",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Outline.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.0.15"
   },
   "1.0.2": {
    "author": {
