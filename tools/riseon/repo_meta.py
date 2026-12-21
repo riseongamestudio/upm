@@ -188,8 +188,9 @@ def _openupm(name):
 
 
 def _template_topics(topics, is_template):
-    return [topic for topic in topics if topic != "mirror"
-            and (not is_template or topic not in {"package", "project"})]
+    # Template manifests describe the repositories generated from them.
+    # They must not repopulate the template's own GitHub topics.
+    return [] if is_template else [topic for topic in topics if topic != "mirror"]
 
 
 def expected(repo, local_root=None, openupm_registered=None, ref=None, *, is_template=False,

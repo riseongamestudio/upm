@@ -109,7 +109,7 @@ class TemplateTopicTests(unittest.TestCase):
                             self.assertFalse(self.writes())
                             code, report = self.run_cli("--apply", local=local)
                             self.assertEqual(code, 0)
-                            self.assertEqual(report["rows"][0]["topics"], sorted(topics))
+                            self.assertEqual(report["rows"][0]["topics"], [])
                             self.assertEqual(report["rows"][0]["homepage"], homepage)
                             self.assertEqual(report["rows"][0]["description"], "Owned metadata.")
                             self.assertEqual(len(self.writes()), 2)
@@ -122,13 +122,22 @@ class TemplateTopicTests(unittest.TestCase):
                         finally:
                             self.root = original
 
-    def test_template_retains_confirmed_openupm_and_other_manifest_topics(self):
+    def test_template_keeps_verified_homepage_without_emitting_topics(self):
         self.files = {"package.json": {"name": "com.example.fixture", "description": "Owned metadata.",
                                        "keywords": ["template", "domain", "project"]}}
         code, report = self.run_cli("--apply", registered=True)
         self.assertEqual(code, 0)
-        self.assertEqual(report["rows"][0]["topics"], ["domain", "openupm", "template", "unity", "upm"])
+        self.assertEqual(report["rows"][0]["topics"], [])
         self.assertEqual(report["rows"][0]["homepage"], "https://openupm.com/packages/com.example.fixture/")
+
+    def test_untagged_template_stays_untagged_without_writes(self):
+        self.files = {"repo-meta.json": {"description": "Owned metadata.",
+                                         "topics": ["template", "unity", "upm"]}}
+        for mode in ("--check", "--apply"):
+            code, report = self.run_cli(mode)
+            self.assertEqual(code, 0)
+            self.assertEqual(report["rows"][0]["topics"], [])
+            self.assertFalse(self.writes())
 
     def test_missing_null_and_non_boolean_status_fail_without_content_reads_or_writes(self):
         for local in (False, True):

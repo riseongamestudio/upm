@@ -30,9 +30,9 @@ class PolicyTests(unittest.TestCase):
     def test_apple_package_only_is_valid_and_stays_package_only(self):
         self.assertEqual(self.explicit(["package"]), ["package"])
 
-    def test_templates_never_emit_package_project_or_mirror(self):
+    def test_templates_do_not_publish_topics(self):
         self.assertEqual(self.explicit(["unity", "upm", "package", "project", "mirror", "template"], template=True),
-                         ["unity", "upm", "template"])
+                         [])
 
     def test_generic_registry_keeps_its_topics(self):
         self.assertEqual(self.explicit(["unity", "upm", "registry"]), ["unity", "upm", "registry"])
