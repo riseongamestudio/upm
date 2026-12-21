@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "4.0.6"
+  "latest": "4.0.7"
  },
  "name": "com.riseon.scene",
  "time": {
@@ -16,7 +16,8 @@
   "4.0.4": "2026-12-18T19:39:06+00:00",
   "4.0.5": "2026-12-20T03:17:00+00:00",
   "4.0.6": "2026-12-21T04:41:37+00:00",
-  "modified": "2026-12-21T04:41:37+00:00"
+  "4.0.7": "2026-12-21T04:48:50+00:00",
+  "modified": "2026-12-21T04:48:50+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -500,6 +501,49 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "4.0.6"
+  },
+  "4.0.7": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.riseon.bootstrap": "6.0.2",
+    "com.riseon.core": "8.0.0",
+    "com.riseon.transition": "2.0.2",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.ugui": "2.7.0"
+   },
+   "description": "Typed scene loading and coordinated transitions for Unity",
+   "displayName": "RiseOn Scene",
+   "dist": {
+    "integrity": "sha512-hZPKCHgzM1AZHqkASPbNYVDZFO4C/tq08mHHGT3BJ+J0lvZrgJtdZBByakgYQrk/VBdzEmnjAoAgUIN+4/lWog==",
+    "shasum": "03fed9fdd50906589a18cbe1d8969d7e04f1ebc5",
+    "tarball": "https://github.com/riseongamestudio/Scene/releases/download/v4.0.7/com.riseon.scene-4.0.7.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Scene/blob/v4.0.7/README.md",
+   "keywords": [
+    "scene-management",
+    "transitions",
+    "loading",
+    "unity"
+   ],
+   "name": "com.riseon.scene",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Scene.git"
+   },
+   "samples": [
+    {
+     "description": "A custom Cover and a typed Continuous proxy handoff.",
+     "displayName": "Custom Effects",
+     "path": "Samples~/CustomEffects"
+    }
+   ],
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.0.7"
   }
  }
 }
