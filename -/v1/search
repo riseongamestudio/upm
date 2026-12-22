@@ -290,18 +290,18 @@
   },
   {
    "package": {
-    "date": "2026-12-20T06:37:35+00:00",
+    "date": "2026-12-22T23:10:50+00:00",
     "description": "Platform-faithful UI stand-ins and system feedback for RiseOn packs.",
     "name": "com.riseon.core.platformkit",
-    "version": "3.0.3"
+    "version": "4.0.0"
    }
   },
   {
    "package": {
-    "date": "2026-12-18T21:14:34+00:00",
+    "date": "2026-12-22T23:10:50+00:00",
     "description": "Renderer utilities: RendererAnchorer, RendererExt, RenderOrder2DRaycaster, SpriteRenderer color utilities.",
     "name": "com.riseon.core.renderer",
-    "version": "2.0.2"
+    "version": "2.1.0"
    }
   },
   {
