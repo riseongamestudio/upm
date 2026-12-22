@@ -299,6 +299,9 @@ class PublisherTests(TemporaryFixture):
         manifest = json.loads(files["package.json"])
         manifest["dependencies"] = {"com.vendor.module": "2.0.0"}
         files["package.json"] = release.dump(manifest)
+        marker = b"<!-- /riseon:self-install -->"
+        self.assertIn(marker, files["README.md"])
+        files["README.md"] = files["README.md"].replace(marker, b'"scopedRegistries": [{"scopes": ["com.vendor"]}]\n' + marker)
         settings = json.loads(files["riseon-pack.json"])
         settings["registries"] = {"com.vendor": "https://registry.invalid"}
         files["riseon-pack.json"] = release.dump(settings)
