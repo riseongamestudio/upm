@@ -54,6 +54,16 @@ class AndroidLibraryTests(unittest.TestCase):
         files[root + "/src/Native.meta"] = files["README.md.meta"]
         self.assertEqual(meta_errors(files), [])
 
+    def test_compile_sdk_follows_the_game(self):
+        follow = b"compileSdkVersion rootProject.project(':unityLibrary').android.compileSdkVersion"
+        for text, bad in ((b"    compileSdkVersion 35", True), (b"compileSdk = 34", True), (b"compileSdkVersion 'android-36'", True),
+                          (b"    " + follow, False), (b"// compileSdkVersion 35", False)):
+            with self.subTest(text=text):
+                files, root = plugin()
+                files[root + "/build.gradle"] = b"android {\n" + text + b"\n}"
+                report = validate_files(files, repository="riseongamestudio/Fixture", source_kind="worktree")
+                self.assertEqual([d.path for d in report.diagnostics if d.code == "E_COMPILE_SDK"], [root + "/build.gradle"] if bad else [])
+
     def test_unity_neighbors_still_require_meta(self):
         files, root = plugin()
         files["Runtime/Neighbor.txt"] = b"asset"

@@ -330,6 +330,16 @@ def _androidlib_content(path):
     return any(parent.name.endswith(".androidlib") for parent in PurePosixPath(path).parents)
 
 
+def _gradle(files, prefix, report):
+    for path in sorted(files):
+        if not path.startswith(prefix) or not _androidlib_content(path) or not path.endswith((".gradle", ".gradle.kts")):
+            continue
+        text = files[path].decode("utf-8-sig", "replace")
+        if re.search(r"^\s*compileSdk(?:Version)?[\s=(]+[\"']?(?:android-)?\d", text, re.M):
+            report.add("E_COMPILE_SDK", path, "Hard-coded compileSdkVersion fails when Unity's SDK lacks that platform; "
+                       "use rootProject.project(':unityLibrary').android.compileSdkVersion")
+
+
 def _tooling_path(path):
     return path in ("riseon-pack.json", "riseon-tooling.json", "CONTRIBUTING.md", "tools") or path.startswith("tools/")
 
@@ -759,6 +769,7 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
                     if match:
                         report.add(code, path, message, "review", text[:match.start()].count("\n") + 1)
             _meta(files, prefix, report, source_kind)
+            _gradle(files, prefix, report)
             _changelog(files, prefix + "CHANGELOG.md", version, release, report)
             safe_manifest = dict(manifest, name=name, dependencies=deps)
             _docs(files, prefix, safe_manifest, repository, folder, report)

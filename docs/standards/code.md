@@ -71,3 +71,5 @@ Validator kiểm kiểu các trường asmdef đã hỗ trợ: mảng string, c�
 Validator chặn JSON/schema, bytes, gate/Requirements, namespace, identity/URL, changelog, dependency, meta và archive chắc chắn sai. Các phép tìm public/attribute/timeout/#else/define là `review`: comment/string, symbol semantics, call graph và inheritance cần compiler/người duyệt. Reviewer phải kiểm cả phần máy không chứng minh; JSON `ok: true` chỉ xác nhận các kiểm tĩnh đã chạy không có error.
 
 Người bảo trì kiểm `.meta` và GUID của thư mục plugin `.androidlib` như một asset Unity; validator không yêu cầu `.meta` cho nội dung native bên trong. Bộ đọc vẫn kiểm đường dẫn, symlink, giới hạn kích thước và giữ đầy đủ bytes nội dung plugin.
+
+Tác giả pack để thư viện `.androidlib` biên dịch theo SDK của game: `compileSdkVersion rootProject.project(':unityLibrary').android.compileSdkVersion`. Ghi cứng số làm hỏng bản build trên máy không có đúng nền tảng Android đó; validator báo `E_COMPILE_SDK`.
