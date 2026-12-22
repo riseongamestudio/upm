@@ -10007,6 +10007,14 @@
   "size": 82692,
   "url": "https://github.com/riseongamestudio/Audio/releases/download/com.riseon.audio/6.0.0/com.riseon.audio-6.0.0.tgz"
  },
+ "com.riseon.audio@6.0.1": {
+  "assetId": 924530045,
+  "integrity": "sha512-emYss3t5WMjwH3YJsGWUpzBXxlqb5jV/plCL3S9DrIhtPODIVaapLJHVJhpzBGLcN/QmV7Iye3qy3m9TGL4bqA==",
+  "sha256": "a12876afefb06d4517ca12c602557fab33fac5a025267f2bede065e8a6ad057f",
+  "shasum": "1efab8c1dd89c4c7eb64a974a81cd2005af38d9c",
+  "size": 82728,
+  "url": "https://github.com/riseongamestudio/Audio/releases/download/com.riseon.audio/6.0.1/com.riseon.audio-6.0.1.tgz"
+ },
  "com.riseon.auth@1.0.0": {
   "assetId": 833319694,
   "integrity": "sha512-UZcruWw6Xmu0MWCUnVM+8//lQ4VGZFHxUWhtfFaNqK78po6IUHRCx4xH0UEureFY1AFb+yW/BRYm3oehpDO2+Q==",
@@ -10927,6 +10935,14 @@
   "size": 122919,
   "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data/6.0.0/com.riseon.data-6.0.0.tgz"
  },
+ "com.riseon.data@6.0.1": {
+  "assetId": 924530001,
+  "integrity": "sha512-sRtBQ1Z1Hv+6dhk1gmhYRHAI07kxezif/yTYUv/EnYYLf6G3Tnkb321SGrDmyp0+qtujKYwPdbpLa93rWYdQJg==",
+  "sha256": "e7ac7072c346856951761cf5e0fa0923c4bd92338b6d6a089dcb02c6b35e636d",
+  "shasum": "38c580e15d16b3a9ef9381b56bfaeedc52311373",
+  "size": 122953,
+  "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data/6.0.1/com.riseon.data-6.0.1.tgz"
+ },
  "com.riseon.debug@1.0.0": {
   "assetId": 831239714,
   "integrity": "sha512-BmHvEU/OnA59AgIRSMC6d55Z4MGwg3SuoGx1m4s1RitzxiPJvOaueAkizAfBHvkpKAGq3javDIByqUUtRXU9yQ==",
@@ -11126,6 +11142,14 @@
   "shasum": "578950cc19f0adb6cd27e2f3faba74edec2ba11d",
   "size": 176880,
   "url": "https://github.com/riseongamestudio/Debug/releases/download/v5.1.0/com.riseon.debug-5.1.0.tgz"
+ },
+ "com.riseon.debug@5.2.0": {
+  "assetId": 924530244,
+  "integrity": "sha512-EC3PZ3sn+Zft0a9dpnBHxmRK+3uiDXKXEpqRQCEMonjBYQkJb68Y1hZT7wRYgxmF3/dkc/s8o8hrVhrOlKhgwQ==",
+  "sha256": "f49daed4053b714f46b2607c5a04aefafbcb82e76f14cb53e03afa61270aa5c5",
+  "shasum": "29080f37b1884429a8bc66d35cb68748e726ed78",
+  "size": 177806,
+  "url": "https://github.com/riseongamestudio/Debug/releases/download/v5.2.0/com.riseon.debug-5.2.0.tgz"
  },
  "com.riseon.firebase.remoteconfig@1.0.0": {
   "assetId": 799504418,
