@@ -109,10 +109,10 @@
   "version": "14.3.0"
  },
  "com.riseon.achievement": {
-  "date": "2026-12-20T05:21:22+00:00",
+  "date": "2026-12-22T23:34:06+00:00",
   "description": "Typed local achievements committed through RiseOn Data.",
   "name": "com.riseon.achievement",
-  "version": "3.0.5"
+  "version": "4.0.0"
  },
  "com.riseon.achievement.cloud": {
   "date": "2026-12-20T05:36:35+00:00",
@@ -121,10 +121,10 @@
   "version": "4.0.6"
  },
  "com.riseon.ads": {
-  "date": "2026-12-21T10:38:27+00:00",
+  "date": "2026-12-22T23:34:06+00:00",
   "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains.",
   "name": "com.riseon.ads",
-  "version": "10.0.16"
+  "version": "11.0.0"
  },
  "com.riseon.ads.admob": {
   "date": "2026-12-19T05:34:09+00:00",
@@ -151,10 +151,10 @@
   "version": "3.0.29"
  },
  "com.riseon.analytics": {
-  "date": "2026-12-20T04:50:21+00:00",
+  "date": "2026-12-22T23:34:06+00:00",
   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each started through its BootStep after declared prerequisites and taking only the events the project settings send it",
   "name": "com.riseon.analytics",
-  "version": "6.0.2"
+  "version": "7.0.0"
  },
  "com.riseon.analytics.appsflyer": {
   "date": "2026-12-19T04:27:43+00:00",
@@ -175,10 +175,10 @@
   "version": "6.0.1"
  },
  "com.riseon.auth": {
-  "date": "2026-12-20T02:50:35+00:00",
+  "date": "2026-12-22T23:34:06+00:00",
   "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
   "name": "com.riseon.auth",
-  "version": "5.0.11"
+  "version": "6.0.0"
  },
  "com.riseon.bootstrap": {
   "date": "2026-12-22T23:04:44+00:00",
@@ -277,10 +277,10 @@
   "version": "4.0.7"
  },
  "com.riseon.localization": {
-  "date": "2026-12-20T05:44:38+00:00",
+  "date": "2026-12-22T23:34:07+00:00",
   "description": "Typed local text and assets backed by Unity Localization",
   "name": "com.riseon.localization",
-  "version": "4.0.8"
+  "version": "5.0.0"
  },
  "com.riseon.nativeadmob": {
   "date": "2026-12-22T23:01:35+00:00",
@@ -289,10 +289,10 @@
   "version": "3.0.0"
  },
  "com.riseon.notification": {
-  "date": "2026-12-20T04:52:53+00:00",
+  "date": "2026-12-22T23:34:07+00:00",
   "description": "Persistent local notification reminders for Unity",
   "name": "com.riseon.notification",
-  "version": "5.0.10"
+  "version": "6.0.0"
  },
  "com.riseon.notification.cloud": {
   "date": "2026-12-20T06:31:44+00:00",
@@ -319,16 +319,16 @@
   "version": "4.0.5"
  },
  "com.riseon.remoteconfig": {
-  "date": "2026-12-20T04:50:22+00:00",
+  "date": "2026-12-22T23:34:07+00:00",
   "description": "Typed Remote Config values through RemoteConfigSdk.Boot, live updates and explicit key generation",
   "name": "com.riseon.remoteconfig",
-  "version": "4.0.16"
+  "version": "5.0.0"
  },
  "com.riseon.scene": {
-  "date": "2026-12-21T05:01:31+00:00",
+  "date": "2026-12-22T23:34:08+00:00",
   "description": "Typed scene loading and coordinated transitions for Unity",
   "name": "com.riseon.scene",
-  "version": "4.0.8"
+  "version": "5.0.0"
  },
  "com.riseon.serialization": {
   "date": "2026-12-22T23:04:44+00:00",
@@ -349,10 +349,10 @@
   "version": "2.1.0"
  },
  "com.riseon.ui": {
-  "date": "2026-12-20T04:59:43+00:00",
+  "date": "2026-12-22T23:34:08+00:00",
   "description": "Screen stack, HUD, overlays and widgets for Unity uGUI",
   "name": "com.riseon.ui",
-  "version": "3.0.1"
+  "version": "4.0.0"
  },
  "com.riseon.vibration": {
   "date": "2026-12-22T23:01:35+00:00",

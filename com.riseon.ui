@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "3.0.1"
+  "latest": "4.0.0"
  },
  "name": "com.riseon.ui",
  "time": {
@@ -17,7 +17,8 @@
   "2.0.9": "2026-12-18T17:18:43+00:00",
   "3.0.0": "2026-12-20T04:28:38+00:00",
   "3.0.1": "2026-12-20T04:59:43+00:00",
-  "modified": "2026-12-20T04:59:43+00:00"
+  "4.0.0": "2026-12-22T23:34:08+00:00",
+  "modified": "2026-12-22T23:34:08+00:00"
  },
  "versions": {
   "2.0.0": {
@@ -1404,6 +1405,51 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "3.0.1"
+  },
+  "4.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.core.ui": "3.0.5",
+    "com.riseon.serialization": "5.1.0",
+    "com.riseon.texteffect": "1.0.14",
+    "com.riseon.transition": "2.1.0",
+    "com.unity.addressables": "4.2.0",
+    "com.unity.inputsystem": "6.7.0",
+    "com.unity.ugui": "2.7.0"
+   },
+   "description": "Screen stack, HUD, overlays and widgets for Unity uGUI",
+   "displayName": "RiseOn UI",
+   "dist": {
+    "integrity": "sha512-2ug/g+ETxvWEcI7J9OCjRLjQLD/ifOF6VuZvVguPPF6oSOWGEExJM/7H+J6mK5pYdfjLDiJHWNBPRSKZO7R/wA==",
+    "shasum": "9e7f78e2806d202be62c1b9fb64095bd30df4d22",
+    "tarball": "https://github.com/riseongamestudio/UI/releases/download/v4.0.0/com.riseon.ui-4.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/UI/blob/v4.0.0/README.md",
+   "keywords": [
+    "ui",
+    "ugui",
+    "screens"
+   ],
+   "name": "com.riseon.ui",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/UI.git"
+   },
+   "samples": [
+    {
+     "description": "Prefab variants, a Wallet-driven Widget and an automated UI demo with optional Scene integration.",
+     "displayName": "Getting Started",
+     "path": "Samples~/GettingStarted"
+    }
+   ],
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.0.0"
   }
  }
 }

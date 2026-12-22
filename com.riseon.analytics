@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "6.0.2"
+  "latest": "7.0.0"
  },
  "name": "com.riseon.analytics",
  "time": {
@@ -20,7 +20,8 @@
   "6.0.0": "2026-12-17T22:11:46+00:00",
   "6.0.1": "2026-12-19T04:16:24+00:00",
   "6.0.2": "2026-12-20T04:50:21+00:00",
-  "modified": "2026-12-20T04:50:21+00:00"
+  "7.0.0": "2026-12-22T23:34:06+00:00",
+  "modified": "2026-12-22T23:34:06+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -430,6 +431,38 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "6.0.2"
+  },
+  "7.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.bootstrap": "7.0.0",
+    "com.riseon.consent": "8.0.0",
+    "com.riseon.core": "8.1.0"
+   },
+   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each started through its BootStep after declared prerequisites and taking only the events the project settings send it",
+   "displayName": "RiseOn Analytics",
+   "dist": {
+    "integrity": "sha512-n/ivEmVOvAXcBxLQFVfSZCgc2LN94eIhGdDs9S1UDPITzRRdWpmmnP4V2fw1g6fzXoyfCwuAhgl2UdJEHd0S7w==",
+    "shasum": "a1f5de352e3ef46ad993c83c0a5ca0e10817c9c2",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics/7.0.0/com.riseon.analytics-7.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics/7.0.0/Core/README.md",
+   "keywords": [
+    "analytics",
+    "events"
+   ],
+   "name": "com.riseon.analytics",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Analytics.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "7.0.0"
   }
  }
 }
