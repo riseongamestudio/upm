@@ -65,6 +65,9 @@ def prepare_batch(unity, project, log, timeout, *, launcher=None):
             invoke(unity, arguments, path, timeout, **({} if launcher else {"updater_profile": False})))
 
 
+TEST_FIXTURES = "Tests/Fixtures~/"
+
+
 def create(args):
     output = args.output.resolve()
     unity = args.unity.resolve()
@@ -169,6 +172,14 @@ def create(args):
     deps.update(dependencies)
     deps.update(local_dependencies)
     if args.profile == "odin":
+        # Unity skips folders whose name ends with "~". A pack keeps the test
+        # types that must live under Assets there, so its tests need the copy.
+        for _, name, snapshot, _ in packages:
+            for rel, data in snapshot.items():
+                if rel.startswith(TEST_FIXTURES):
+                    dest = output / "Assets/TestFixtures" / name / rel[len(TEST_FIXTURES):]
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(data)
         deps.setdefault("com.unity.test-framework", config.UNITY_BUILTIN_PACKAGES["com.unity.test-framework"]["version"])
         manifest["testables"] = sorted(set(manifest.get("testables", [])) | set(local_dependencies))
     _write(manifest_path, manifest)

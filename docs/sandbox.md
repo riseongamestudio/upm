@@ -4,7 +4,7 @@ Tác giả pack dùng recipe này khi chỉ có clone GitHub và Unity Hub; khô
 
 ## Tạo và kiểm
 
-Người dùng Windows chọn thư mục mới trong D:/Temp. CLI từ chối output đã tồn tại, nằm trong source package hoặc thiếu Odin source khi profile yêu cầu. CLI gọi Unity batchmode tạo project trống, giữ các dependency mặc định của Editor, thêm local package đã chép vào LocalPackages và scoped registries. Dependency gián tiếp được Unity cài theo package.json từ registry. Pack chưa clone cần được clone rõ ràng trước hoặc dùng dependency version đã served; không tự chọn latest.
+Người dùng Windows chọn thư mục mới trong D:/Temp. CLI từ chối output đã tồn tại, nằm trong source package hoặc thiếu Odin source khi profile yêu cầu. CLI gọi Unity batchmode tạo project trống, giữ các dependency mặc định của Editor, thêm local package đã chép vào LocalPackages và scoped registries. Dependency gián tiếp được Unity cài theo package.json từ registry. Pack chưa clone cần được clone rõ ràng trước hoặc dùng dependency version đã served; không tự chọn latest. Profile odin chép `Tests/Fixtures~` của mỗi pack vào `Assets/TestFixtures/<tên package>` để test biên dịch được. Nếu thư mục Sirenix đã bung module Addressables, Localization hoặc Mathematics thì truyền thêm `--dependency <package>=<version>` cho từng module.
 
 ```text
 python <clone-upm>/tools/riseon/cli.py sandbox create --output D:/Temp/PackCheck/no-odin --source D:/clones/Pack/Core --profile no-odin --unity "C:/Program Files/Unity/Hub/Editor/6000.7.0f1/Editor/Unity.exe" --timeout 900

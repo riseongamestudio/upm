@@ -137,14 +137,16 @@ class UnityBaselineTests(unittest.TestCase):
                 return 0
             args = SimpleNamespace(output=output, unity=unity, profile="odin", odin_source=odin,
                                    source=[source], dependency=[], recipe=None, local_root=None, timeout=10)
+            snapshot = {**good(), "Tests/Fixtures~/Host.cs": b"fixture"}
             sdk = {"Sirenix.OdinInspector.Attributes.dll": b"fixture", "Sirenix.OdinInspector.Editor.dll": b"fixture"}
-            with patch.object(sandbox, "read_worktree", return_value=good()), \
+            with patch.object(sandbox, "read_worktree", return_value=snapshot), \
                  patch.object(sandbox, "read_directory", return_value=sdk), \
                  patch.object(sandbox, "run_git", return_value=SimpleNamespace(returncode=1)), \
                  patch.object(sandbox, "run_unity", side_effect=launch):
                 self.assertEqual(sandbox.create(args), 0)
             manifest = json.loads((output / "Packages/manifest.json").read_bytes())
             self.assertEqual(manifest["dependencies"]["com.unity.test-framework"], "1.9.0")
+            self.assertEqual((output / "Assets/TestFixtures/com.riseon.fixture/Host.cs").read_bytes(), b"fixture")
 
     def test_existing_consumer_rejects_old_editor_without_launch(self):
         import test_existing_consumer
