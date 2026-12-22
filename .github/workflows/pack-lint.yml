@@ -8,7 +8,7 @@ on:
         required: true
 permissions:
   contents: read
-# workflow/tooling content digest: 75d48ad131fb564d9b8502f1d54a18e82709ce3c50a9dbfbb6893378d16cf9b0
+# workflow/tooling content digest: 22de11e5d612568b8aa416f170c31b50955683bffcee8e3e4416e1beb62486db
 env:
   GIT_TERMINAL_PROMPT: '0'
   GCM_INTERACTIVE: Never
@@ -38,7 +38,7 @@ jobs:
       - name: Verify pinned workflow and tooling
         env:
           TOOLING_SHA: ${{ inputs.tooling-sha }}
-          TOOLING_CONTENT_SHA: 75d48ad131fb564d9b8502f1d54a18e82709ce3c50a9dbfbb6893378d16cf9b0
+          TOOLING_CONTENT_SHA: 22de11e5d612568b8aa416f170c31b50955683bffcee8e3e4416e1beb62486db
         run: |
           python - <<'PY'
           import hashlib, os, pathlib, re, subprocess
