@@ -110,6 +110,9 @@ class BytesTests(unittest.TestCase):
             with self.subTest(data=data):
                 self.assertTrue(bytes_format.inspect(data))
         self.assertEqual(bytes_format.canonical(b"hello\nworld\n"), b"\xef\xbb\xbfhello\r\nworld")
+        doubled = b"\xef\xbb\xbf\xef\xbb\xbfhello"
+        self.assertEqual([issue.message for issue in bytes_format.inspect(doubled)], ["Unexpected second UTF-8 BOM"])
+        self.assertEqual(bytes_format.canonical(doubled), b"\xef\xbb\xbfhello")
         invalid = [issue for issue in bytes_format.inspect(b"\xef\xbb\xbf\xff") if issue.message == "Invalid UTF-8"]
         self.assertEqual(invalid[0].offset, 3)
 

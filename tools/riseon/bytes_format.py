@@ -12,6 +12,9 @@ def inspect(data):
     issues = []
     if not data.startswith(b"\xef\xbb\xbf"):
         issues.append(ByteIssue(0, "Expected UTF-8 BOM"))
+    extra = data.find(b"\xef\xbb\xbf", 1)
+    if extra >= 0:
+        issues.append(ByteIssue(extra, "Unexpected second UTF-8 BOM"))
     try:
         data.decode("utf-8", errors="strict")
     except UnicodeDecodeError as error:
@@ -29,6 +32,6 @@ def inspect(data):
 
 
 def canonical(data):
-    text = data.decode("utf-8-sig", errors="strict")
+    text = data.decode("utf-8", errors="strict").replace("\ufeff", "")
     text = text.replace("\r\n", "\n").replace("\r", "\n").rstrip("\n")
     return b"\xef\xbb\xbf" + text.replace("\n", "\r\n").encode("utf-8")
