@@ -778,7 +778,7 @@ def _release_command(args):
             raise ReleaseError("E_BRANCH_POLICY", "Branch policy changed; prepare/review a PR before tagging")
     from . import prepush
     # Rebuild evidence on every resume; a journal flag is not proof of a green SHA.
-    state["prepush"] = prepush.verify(root, tag=tag, expected_sha=state["commit"])
+    state["prepush"] = prepush.verify(root, tag=tag, expected_sha=state["commit"], hosted=True)
     if (state["prepush"].get("ok") is not True or state["prepush"].get("sha") != state["commit"]
             or state["prepush"].get("state") != "PREPUSH_VERIFIED"):
         raise ReleaseError("E_PREPUSH_SHA", "Missing green prepush evidence for the commit to push", 4)

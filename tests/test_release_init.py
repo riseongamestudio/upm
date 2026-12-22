@@ -718,7 +718,7 @@ class ReleaseFlowTests(TemporaryFixture):
     def test_release_only_metadata_one_tag_two_pushes_and_hash_journal(self):
         result = release.release_command(self.args())
         self.assertEqual(result["servedState"], "SERVED_VERIFIED")
-        self.prepush_mock.assert_called_once_with(self.root, tag="v1.0.1", expected_sha=release.current(self.root))
+        self.prepush_mock.assert_called_once_with(self.root, tag="v1.0.1", expected_sha=release.current(self.root), hosted=True)
         diff = self.real_git(self.root, "diff", "--name-only", self.base, "HEAD").stdout.decode().splitlines()
         self.assertEqual(set(diff), {"package.json", "README.md", "CHANGELOG.md"})
         self.assertEqual([c[0] for c in self.commands].count("tag"), 1)
