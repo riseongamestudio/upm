@@ -77,7 +77,7 @@ internal sealed class UnityLifetime : IDisposable {
     long rootCreated;
     bool disposed,publish;
     Stopwatch cleanupTimer;
-    long nextDiscovery;
+    long nextDiscovery, snapshotFailedSince;
     internal readonly string arguments;
     readonly string logPath,upmLogPath;
     internal IntPtr OutputHandle { get { return pipeWrite; } }
@@ -266,8 +266,13 @@ internal sealed class UnityLifetime : IDisposable {
         if(Stopwatch.GetTimestamp()>=nextDiscovery) {
             nextDiscovery=Stopwatch.GetTimestamp()+Stopwatch.Frequency/20;
             IntPtr snapshot=CreateToolhelp32Snapshot(2,0);
-            if(snapshot==new IntPtr(-1)) throw Error("CreateToolhelp32Snapshot");
-            try {
+            if(snapshot==new IntPtr(-1)) {
+                // A busy PC can refuse one snapshot. Keep Unity running and try again; stop only when it keeps failing.
+                var failure=Error("CreateToolhelp32Snapshot");
+                if(snapshotFailedSince==0) { snapshotFailedSince=nextDiscovery; write(new {kind="snapshotFailed",error=failure.ToString()}); }
+                else if(nextDiscovery-snapshotFailedSince>Stopwatch.Frequency*10) throw failure;
+            } else try {
+                snapshotFailedSince=0;
                 var entry=new ProcessEntry {size=(uint)Marshal.SizeOf(typeof(ProcessEntry))};
                 var pending=new List<ProcessEntry>();
                 bool more=Process32First(snapshot,ref entry);
