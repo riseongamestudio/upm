@@ -181,10 +181,10 @@
   "version": "5.0.11"
  },
  "com.riseon.bootstrap": {
-  "date": "2026-12-20T03:34:39+00:00",
+  "date": "2026-12-22T23:04:44+00:00",
   "description": "Typed application boot steps, recovery, and loading progress for Unity.",
   "name": "com.riseon.bootstrap",
-  "version": "6.0.12"
+  "version": "7.0.0"
  },
  "com.riseon.consent": {
   "date": "2026-12-20T04:50:22+00:00",
@@ -199,10 +199,10 @@
   "version": "8.1.0"
  },
  "com.riseon.core.litmotion": {
-  "date": "2026-12-18T21:26:24+00:00",
+  "date": "2026-12-22T23:04:44+00:00",
   "description": "LitMotion utilities: EaseExt, an ease or a hand-drawn curve, drawn on one row in the Inspector.",
   "name": "com.riseon.core.litmotion",
-  "version": "4.0.4"
+  "version": "4.1.0"
  },
  "com.riseon.core.network": {
   "date": "2026-12-18T20:58:57+00:00",
@@ -331,10 +331,10 @@
   "version": "4.0.8"
  },
  "com.riseon.serialization": {
-  "date": "2026-12-19T02:52:52+00:00",
+  "date": "2026-12-22T23:04:44+00:00",
   "description": "Odin drawers for serializable Unity object references, managed references, type identities, timestamps, and nullable inherited overrides.",
   "name": "com.riseon.serialization",
-  "version": "5.0.13"
+  "version": "5.1.0"
  },
  "com.riseon.texteffect": {
   "date": "2026-12-19T03:09:45+00:00",

@@ -1,13 +1,14 @@
 {
  "dist-tags": {
-  "latest": "5.0.13"
+  "latest": "5.1.0"
  },
  "name": "com.riseon.serialization",
  "time": {
   "4.0.0": "2026-12-16T15:59:10+00:00",
   "5.0.0": "2026-12-17T16:49:46+00:00",
   "5.0.13": "2026-12-19T02:52:52+00:00",
-  "modified": "2026-12-19T02:52:52+00:00"
+  "5.1.0": "2026-12-22T23:04:44+00:00",
+  "modified": "2026-12-22T23:04:44+00:00"
  },
  "versions": {
   "4.0.0": {
@@ -98,6 +99,36 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "5.0.13"
+  },
+  "5.1.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.riseon.core": "8.1.0"
+   },
+   "description": "Odin drawers for serializable Unity object references, managed references, type identities, timestamps, and nullable inherited overrides.",
+   "displayName": "RiseOn Serialization",
+   "dist": {
+    "integrity": "sha512-i/Dh+URqCQwdYW3bd/J2EOOnFeXcBXSCHqK+kA+VZNixMShAYvwgnR9/Rcuvw9RpWQ3nunCKfdTWtWG42R3/fw==",
+    "shasum": "324f635913954c9b291371d1bc8584c411f59cd1",
+    "tarball": "https://github.com/riseongamestudio/Serialization/releases/download/v5.1.0/com.riseon.serialization-5.1.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Serialization/blob/v5.1.0/README.md",
+   "keywords": [
+    "serialization",
+    "inspector",
+    "unity-editor",
+    "odin-inspector"
+   ],
+   "name": "com.riseon.serialization",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Serialization.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "5.1.0"
   }
  }
 }
