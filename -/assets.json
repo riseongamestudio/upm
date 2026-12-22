@@ -11919,6 +11919,14 @@
   "size": 299863,
   "url": "https://github.com/riseongamestudio/NativeAdMob/releases/download/v2.1.7/com.riseon.nativeadmob-2.1.7.tgz"
  },
+ "com.riseon.nativeadmob@3.0.0": {
+  "assetId": 924413209,
+  "integrity": "sha512-zap/WMyUnPBGF050h9c6avdRxtfvQprGPtRG6MxhuqAB8/65ox9H00B9DjJHJL5nBD6lXXoU4HmUv6F9UZaPbQ==",
+  "sha256": "0f479a6602f327db90146f04d8e8a125134cf6ae5710a23d0bed694f1db5c1b9",
+  "shasum": "d73a8c8375a0663e49f93106d1411d0b735077aa",
+  "size": 300474,
+  "url": "https://github.com/riseongamestudio/NativeAdMob/releases/download/v3.0.0/com.riseon.nativeadmob-3.0.0.tgz"
+ },
  "com.riseon.notification.cloud@3.0.0": {
   "assetId": 905662869,
   "integrity": "sha512-m8TzYSpndNK6x+siGwvKO2bfiCf/pOmywUgv75on8wqcw2h6F/50l/DjSxmKt+xlbzTLJeZGucpO2KsTFZvj5Q==",
@@ -13830,6 +13838,14 @@
   "shasum": "7fbc1143a7613a73271c269239d81262df75caa5",
   "size": 13850,
   "url": "https://github.com/riseongamestudio/Vibration/releases/download/v4.0.1/com.riseon.vibration-4.0.1.tgz"
+ },
+ "com.riseon.vibration@4.1.0": {
+  "assetId": 924413163,
+  "integrity": "sha512-RaD5tpsThtK3SPDTENIG/PNDhd2zt5IqXTP/kv1p5pSpVx7Bvnqeh1AaY5AE9VtCXknfQfYnRX0Gg5yJOdYEFw==",
+  "sha256": "bdfd391a29703e6add96601d31da5c192bbc8c8b4483c5322a78f5bda25c5a7c",
+  "shasum": "f51f0cee178c9a450a00f06c2dac9aa6b79de217",
+  "size": 15287,
+  "url": "https://github.com/riseongamestudio/Vibration/releases/download/v4.1.0/com.riseon.vibration-4.1.0.tgz"
  },
  "com.riseon.wipe2d@1.0.0": {
   "assetId": 799528313,
