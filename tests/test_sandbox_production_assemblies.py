@@ -15,6 +15,8 @@ class ProductionAssemblyTests(unittest.TestCase):
             {"name": "RiseOn.Fixture.Editor.Tests", "includePlatforms": ["Editor"],
              "optionalUnityReferences": ["TestAssemblies"],
              "defineConstraints": ["ODIN_INSPECTOR_4_1", "UNITY_INCLUDE_TESTS"]},
+            {"name": "RiseOn.Fixture.ConstrainedTests",
+             "defineConstraints": ["ODIN_INSPECTOR_4_1", "UNITY_INCLUDE_TESTS"]},
             {"name": "RiseOn.Fixture.OptionalProduction", "autoReferenced": False,
              "defineConstraints": ["ODIN_INSPECTOR_4_1", "FEATURE"]},
         ]}]

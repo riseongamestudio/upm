@@ -52,8 +52,8 @@ namespace UnityEditor.Build {
 }
 namespace UnityEditor.Build.Player {
     public enum ScriptCompilationOptions { None }
-    public struct ScriptCompilationSettings { public UnityEditor.BuildTarget target; public UnityEditor.BuildTargetGroup group; public ScriptCompilationOptions options; }
-    public struct ScriptCompilationResult { public string[] assemblies; }
+    public struct ScriptCompilationSettings { public UnityEditor.BuildTarget target; public UnityEditor.BuildTargetGroup group; public ScriptCompilationOptions options; public string[] extraScriptingDefines; }
+    public struct ScriptCompilationResult { public System.Collections.ObjectModel.ReadOnlyCollection<string> assemblies; }
     public static class PlayerBuildInterface {
         public static ScriptCompilationResult CompilePlayerScripts(ScriptCompilationSettings settings, string output) => default;
     }

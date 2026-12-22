@@ -242,8 +242,7 @@ def resolved_inventory(project, state):
                 if not isinstance(asm.get(key, []), list) or any(not isinstance(x, str) for x in asm.get(key, [])):
                     raise ValueError(f"Invalid {key}: {path}")
             relative_parts = {part.casefold() for part in path.relative_to(root).parts}
-            is_test_assembly = ("TestAssemblies" in asm.get("optionalUnityReferences", []) or
-                                "tests" in relative_parts)
+            is_test_assembly = built_only_for_tests(asm) or "tests" in relative_parts
             if assembly.endswith(".Requirements"):
                 namespace = assembly.removesuffix(".Requirements")
                 source = path.parent / "OdinInspector.cs"
@@ -274,6 +273,12 @@ def test_packages(inventory, names):
             for package in inventory if package["name"] in names]
 
 
+def built_only_for_tests(asm):
+    # Unity builds these only for packages in the project's testables.
+    return ("TestAssemblies" in asm.get("optionalUnityReferences", []) or
+            "UNITY_INCLUDE_TESTS" in asm.get("defineConstraints", []))
+
+
 def editor_target():
     return {"win32": "win64", "darwin": "osxuniversal", "linux": "linux64"}[sys.platform]
 
@@ -301,7 +306,7 @@ def required_assemblies(inventory, target):
         return False
 
     return sorted({asm["name"] for package in inventory for asm in package["assemblies"]
-                   if "TestAssemblies" not in asm.get("optionalUnityReferences", [])
+                   if not built_only_for_tests(asm)
                    and (not asm.get("includePlatforms") or target in asm["includePlatforms"])
                    and target not in asm.get("excludePlatforms", [])
                    and all(possible(clause) for clause in asm.get("defineConstraints", []))})

@@ -21,9 +21,11 @@ class BatchHarnessTests(unittest.TestCase):
             stubs = stubs.replace("enum BuildTarget { Android }", "enum BuildTarget { Android, iOS }")
             stubs = stubs.replace("scriptCompilationFailed = true", "scriptCompilationFailed = false")
             stubs = stubs.replace("=> default;", """{
-                var names = new[] { "RiseOn.Runtime", "RiseOn." + settings.target };
+                var tester = Array.IndexOf(settings.extraScriptingDefines, "DEBUG_TOOLS") >= 0;
+                if (Environment.GetEnvironmentVariable("PROBE_BROKEN") == (tester ? "Tester" : "Release")) return default;
+                var names = tester ? new[] { "RiseOn.Runtime", "RiseOn." + settings.target, "RiseOn.Debug" } : new[] { "RiseOn.Runtime", "RiseOn." + settings.target };
                 foreach (var name in names) System.IO.File.WriteAllText(System.IO.Path.Combine(output, name + ".dll"), "");
-                return new ScriptCompilationResult { assemblies = System.Array.ConvertAll(names, name => name + ".dll") };
+                return new ScriptCompilationResult { assemblies = System.Array.AsReadOnly(System.Array.ConvertAll(names, name => name + ".dll")) };
             }""")
             stubs = stubs.replace("=> Array.Empty<Assembly>();", """=> new[] {
                 new Assembly { name="RiseOn.Runtime", outputPath="Runtime.dll", defines=new[]{"ODIN_INSPECTOR_4_1"} },
@@ -59,6 +61,12 @@ internal static class Program {
                 Check(target, union, false);
                 Check(target, null, false);
             }
+            Check("Android", new[] { "RiseOn.Runtime", "RiseOn.Debug" }, true);
+            foreach (var build in new[] { "Release", "Tester" }) {
+                Environment.SetEnvironmentVariable("PROBE_BROKEN", build);
+                Check("Android", new[] { "RiseOn.Runtime" }, false);
+            }
+            Environment.SetEnvironmentVariable("PROBE_BROKEN", null);
             PackageCoverage("OnlyExplicit", false);
             PackageCoverage("Other", true);
             Console.WriteLine("BATCH_TARGETS_PASS");

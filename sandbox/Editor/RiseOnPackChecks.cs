@@ -297,14 +297,21 @@ namespace RiseOn.Sandbox {
                     var target = (BuildTarget)Enum.Parse(typeof(BuildTarget), targetName);
                     var group = BuildPipeline.GetBuildTargetGroup(target);
                     if (!BuildPipeline.IsBuildTargetSupported(group, target)) throw new InvalidOperationException("Required target module is unavailable: " + targetName);
-                    var settings = new ScriptCompilationSettings { target = target, group = group, options = ScriptCompilationOptions.None };
-                    var output = Path.Combine("Library", "RiseOnCompile", targetName);
-                    Directory.CreateDirectory(output);
-                    var compiled = PlayerBuildInterface.CompilePlayerScripts(settings, output);
-                    report.assemblies = compiled.assemblies?.ToArray() ?? Array.Empty<string>();
+                    var release = CompilePlayer("Release");
+                    // The symbols a Tester build of com.riseon.debug adds; the packs' Debug assemblies exist only there.
+                    var tester = CompilePlayer("Tester", "DEBUG_BUILD_TESTER", "DEBUG_TOOLS", "DEBUG_REQUEST_ADAPTER");
+                    report.assemblies = release.Union(tester).ToArray();
                     foreach (var name in expected)
-                        if (!report.assemblies.Any(path => Path.GetFileNameWithoutExtension(path) == name && File.Exists(Path.Combine(output, Path.GetFileName(path)))))
-                            throw new InvalidOperationException("Required player pack assembly is unavailable: " + name);
+                        if (!report.assemblies.Contains(name)) throw new InvalidOperationException("Required player pack assembly is unavailable: " + name);
+
+                    string[] CompilePlayer(string build, params string[] symbols) {
+                        var settings = new ScriptCompilationSettings { target = target, group = group, options = ScriptCompilationOptions.None, extraScriptingDefines = symbols };
+                        var output = Path.Combine("Library", "RiseOnCompile", targetName + "-" + build);
+                        Directory.CreateDirectory(output);
+                        var compiled = PlayerBuildInterface.CompilePlayerScripts(settings, output).assemblies;
+                        if (compiled == null || compiled.Count == 0) throw new InvalidOperationException(targetName + " " + build + " scripts do not compile; see the compiler errors in the log.");
+                        return compiled.Where(path => File.Exists(Path.Combine(output, Path.GetFileName(path)))).Select(Path.GetFileNameWithoutExtension).ToArray();
+                    }
                 }
                 report.ok = true;
             } catch (Exception error) {
