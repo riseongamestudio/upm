@@ -427,6 +427,28 @@ def _changelog(files, path, version, release, report):
         report.add("E_CHANGELOG", path, "Version must match first release or have a pending section")
 
 
+def _readme_dependencies(text, manifest, path, report):
+    """package.json owns dependency versions; the install block owns the registries a game needs for them."""
+    start, end = "<!-- riseon:self-install -->", "<!-- /riseon:self-install -->"
+    dependencies = manifest.get("dependencies", {})
+    if not isinstance(dependencies, dict):
+        return
+    blocks = re.findall(re.escape(start) + "(.*?)" + re.escape(end), text, re.S)
+    scopes = [scope for block in blocks for array in re.findall(r'"scopes"\s*:\s*\[([^\]]*)\]', block)
+              for scope in re.findall(r'"([^"]+)"', array)]
+    missing = [name for name in dependencies if not name.startswith("com.unity.")
+               and not any(name == scope or name.startswith(scope + ".") for scope in scopes)]
+    if missing:
+        report.add("E_SELF_INSTALL", path, "Self-install block needs scopedRegistries covering " + ", ".join(sorted(missing)))
+    names = "|".join([re.escape(name) for name in sorted(dependencies, key=len, reverse=True)] + [r"com\.riseon(?:\.[a-z0-9]+)+"])
+    versioned = re.compile(r"(?<![\w.-])(" + names + r")(?![\w-]|\.\w)(?:`?\]\([^)\s]*\))?"
+                           r"(?:[\s`'\"\[\]|:,@=<>~^()*-]|\b(?:versions?|in|at|from)\b)*v?\d+\.(?:\d+|x\b)")
+    outside = re.sub(re.escape(start) + ".*?" + re.escape(end), lambda match: "\n" * match[0].count("\n"), text, flags=re.S)
+    for number, line in enumerate(outside.split("\n"), 1):
+        for match in versioned.finditer(line):
+            report.add("E_DEP_VERSION", path, f"README must not state the version of {match[1]}; package.json has it", line=number)
+
+
 def _docs(files, prefix, manifest, repository, folder, report):
     path = prefix + "README.md"
     text = _text(files, path, report)
@@ -447,6 +469,7 @@ def _docs(files, prefix, manifest, repository, folder, report):
         entries = re.findall(r'"(' + re.escape(manifest.get("name", "")) + r')"\s*:\s*"([^"\r\n]+)"', block)
         if len(entries) != 1 or entries[0][1] != manifest.get("version"):
             report.add("E_SELF_INSTALL", path, "Self-install ID/version must match package.json")
+    _readme_dependencies(text, manifest, path, report)
     for name, version in manifest.get("dependencies", {}).items():
         if name not in text:
             report.add("R_DEP_DOCS", path, f"Review dependency table/install instructions for {name}", "review")
