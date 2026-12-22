@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "8.0.20"
+  "latest": "9.0.0"
  },
  "name": "com.riseon.iap",
  "time": {
@@ -26,7 +26,8 @@
   "8.0.18": "2026-12-19T04:13:02+00:00",
   "8.0.19": "2026-12-20T03:08:05+00:00",
   "8.0.20": "2026-12-20T04:50:22+00:00",
-  "modified": "2026-12-20T04:50:22+00:00"
+  "9.0.0": "2026-12-22T23:16:19+00:00",
+  "modified": "2026-12-22T23:16:19+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -634,6 +635,39 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "8.0.20"
+  },
+  "9.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.bootstrap": "7.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.purchasing": "5.4.3"
+   },
+   "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants.",
+   "displayName": "RiseOn IAP",
+   "dist": {
+    "integrity": "sha512-XgRuF9p68gY9W3TmScbhlzDAGXvmNzBJoZl4b6lB/tzCVdQvzVTv2yBP8v5p6BT43t2UlR6ubAjaxd86Vq74jg==",
+    "shasum": "6b3b690c6a367d2f47e888ada473e21b63950052",
+    "tarball": "https://github.com/riseongamestudio/IAP/releases/download/v9.0.0/com.riseon.iap-9.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/IAP/blob/v9.0.0/README.md",
+   "keywords": [
+    "in-app-purchases",
+    "unity-iap",
+    "receipts"
+   ],
+   "name": "com.riseon.iap",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/IAP.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "9.0.0"
   }
  }
 }

@@ -169,10 +169,10 @@
   "version": "6.0.1"
  },
  "com.riseon.audio": {
-  "date": "2026-12-20T04:40:13+00:00",
+  "date": "2026-12-22T23:16:18+00:00",
   "description": "Pooled 2D sound effects and lifetime-owned music for Unity.",
   "name": "com.riseon.audio",
-  "version": "5.0.13"
+  "version": "6.0.0"
  },
  "com.riseon.auth": {
   "date": "2026-12-20T02:50:35+00:00",
@@ -187,10 +187,10 @@
   "version": "7.0.0"
  },
  "com.riseon.consent": {
-  "date": "2026-12-20T04:50:22+00:00",
+  "date": "2026-12-22T23:16:18+00:00",
   "description": "Consent through ConsentSdk.Boot: UMP, privacy notice and iOS tracking decisions.",
   "name": "com.riseon.consent",
-  "version": "7.0.22"
+  "version": "8.0.0"
  },
  "com.riseon.core": {
   "date": "2026-12-22T22:58:18+00:00",
@@ -253,10 +253,10 @@
   "version": "5.1.0"
  },
  "com.riseon.firebase": {
-  "date": "2026-12-20T04:50:22+00:00",
+  "date": "2026-12-22T23:16:19+00:00",
   "description": "Firebase initialization through FirebaseSdk.Boot with explicit retry and Editor simulation",
   "name": "com.riseon.firebase",
-  "version": "8.0.10"
+  "version": "9.0.0"
  },
  "com.riseon.friend": {
   "date": "2026-12-20T05:32:11+00:00",
@@ -265,10 +265,10 @@
   "version": "4.0.7"
  },
  "com.riseon.iap": {
-  "date": "2026-12-20T04:50:22+00:00",
+  "date": "2026-12-22T23:16:19+00:00",
   "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants.",
   "name": "com.riseon.iap",
-  "version": "8.0.20"
+  "version": "9.0.0"
  },
  "com.riseon.leaderboard": {
   "date": "2026-12-20T05:32:11+00:00",
@@ -343,10 +343,10 @@
   "version": "1.0.14"
  },
  "com.riseon.transition": {
-  "date": "2026-12-20T05:52:03+00:00",
+  "date": "2026-12-22T23:16:19+00:00",
   "description": "Inspector and runtime transitions with composable sources, modifiers, independent clocks, lifetime links, and exact target repair.",
   "name": "com.riseon.transition",
-  "version": "2.0.4"
+  "version": "2.1.0"
  },
  "com.riseon.ui": {
   "date": "2026-12-20T04:59:43+00:00",
