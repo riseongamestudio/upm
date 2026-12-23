@@ -330,10 +330,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T06:51:58+00:00",
+    "date": "2026-12-23T09:27:26+00:00",
     "description": "Whole-snapshot cloud reconciliation for RiseOn Data using Play Games Saved Games and GameKit.",
     "name": "com.riseon.data.cloud",
-    "version": "6.0.1"
+    "version": "7.0.0"
    }
   },
   {
@@ -370,10 +370,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T01:05:42+00:00",
+    "date": "2026-12-23T09:27:26+00:00",
     "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
     "name": "com.riseon.leaderboard",
-    "version": "5.0.0"
+    "version": "6.0.0"
    }
   },
   {
