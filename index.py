@@ -240,9 +240,9 @@ def api_pages(http, repo, resource):
             raise IndexFailure("E_RESPONSE", f"Invalid {resource} JSON") from error
         if not isinstance(values, list):
             raise IndexFailure("E_RESPONSE", f"{resource} must be an array")
-        if not values:
-            return
         yield from values
+        if len(values) < 100:
+            return  # A short page is the last one.
     raise IndexFailure("E_BUDGET", f"{resource} pagination budget exceeded")
 
 
@@ -259,9 +259,10 @@ def release_assets(release):
 
 
 def releases(http, repo, source, documents, retired=(), delisted=()):
-    listed = set()
+    listed, by_tag = set(), {}
     for release in api_pages(http, repo, "releases"):
         assets = list(release_assets(release))
+        by_tag[release.get("tag_name")] = release
         yield from assets
         listed.update(a["name"] for a in assets)
     if source["kind"] != "riseon":
@@ -295,7 +296,8 @@ def releases(http, repo, source, documents, retired=(), delisted=()):
             continue
         endpoint = f"https://api.github.com/repos/{repo}/releases/tags/" + urllib.parse.quote(tag, safe="")
         try:
-            release = http.object(endpoint, api=True)
+            # One request per old tag would spend the hourly API quota within two or three runs.
+            release = by_tag.get(tag) or http.object(endpoint, api=True)
         except IndexFailure as error:
             if error.code == "HTTP_404":
                 continue  # A Git tag alone is not a published release.

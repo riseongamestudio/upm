@@ -13,6 +13,10 @@ namespace UnityEngine {
         public static string ToJson(object value, bool pretty) => System.Text.Json.JsonSerializer.Serialize(value, value.GetType(), new System.Text.Json.JsonSerializerOptions { IncludeFields = true });
     }
 }
+namespace Unity.Scripting.LifecycleManagement { public sealed class NoAutoStaticsCleanupAttribute : Attribute { } }
+namespace UnityEngine.Assemblies {
+    public static class CurrentAssemblies { public static IEnumerable<System.Reflection.Assembly> GetLoadedAssemblies() => AppDomain.CurrentDomain.GetAssemblies(); }
+}
 namespace UnityEditor {
     public sealed class InitializeOnLoadAttribute : Attribute { }
     public enum BuildTarget { Android }

@@ -30,6 +30,17 @@ def primary_assemblies(inventory):
     return sorted(namespaces | set(required_assemblies(editor, "Editor")))
 
 
+def cached_manifest(actual, root, digest):
+    """The manifest Unity cached for the archive with this digest, or None when it came from another archive.
+    Older Editors write the digest into the manifest; Unity 6000.7 keeps only its first characters in the folder name."""
+    value = config.json_object(actual)
+    fingerprint = value.pop("_fingerprint", None)
+    if fingerprint is None:
+        prefix = root.name.rpartition("@")[2]
+        return value if len(prefix) >= 8 and digest.startswith(prefix) else None
+    return value if fingerprint == digest else None
+
+
 def registry_bytes(project, lock, output):
     registry, matched = Registry(), {}
     for name, item in lock.items():
@@ -55,8 +66,7 @@ def registry_bytes(project, lock, output):
         for relative, expected in files.items():
             actual = (roots[0] / relative).read_bytes()
             if relative == "package.json":
-                value = json.loads(actual)
-                if value.pop("_fingerprint", None) != dist["shasum"] or value != json.loads(expected):
+                if cached_manifest(actual, roots[0], dist["shasum"]) != config.json_object(expected):
                     raise ValueError("Cached manifest mismatch: " + name)
             elif actual != expected:
                 raise ValueError("Cached asset bytes mismatch: " + name + "/" + relative)
@@ -109,9 +119,7 @@ def archive_bytes(project, lock, inventory, archives):
         for relative, expected in archive["files"].items():
             actual = (root / relative).read_bytes()
             if relative == "package.json":
-                value = config.json_object(actual)
-                fingerprint = value.pop("_fingerprint", None)
-                if fingerprint != archive["fingerprint"] or value != config.json_object(expected):
+                if cached_manifest(actual, root, archive["fingerprint"]) != config.json_object(expected):
                     raise ValueError("Cached archive manifest mismatch: " + name)
             elif actual != expected:
                 raise ValueError("Cached archive asset bytes mismatch: " + name + "/" + relative)

@@ -103,6 +103,16 @@ class ArchiveConsumerTests(unittest.TestCase):
                     consumer.check(args)
                 run.assert_not_called()
 
+    def test_cached_manifest_is_tied_to_its_archive_by_fingerprint_or_folder(self):
+        digest = "9451494ba58094f54cc22950be50fbbc8a653f12"
+        plain, marked = b'{"name":"a"}', json.dumps({"name": "a", "_fingerprint": digest}).encode()
+        other = marked.replace(digest.encode(), b"0" * 40)
+        for actual, folder, accepted in ((marked, "a@fixture", True), (plain, "a@9451494ba580", True),
+                                         (other, "a@9451494ba580", False), (plain, "a@000000000000", False),
+                                         (plain, "a@", False), (plain, "a", False)):
+            with self.subTest(actual=actual, folder=folder):
+                self.assertEqual(consumer.cached_manifest(actual, Path(folder), digest), {"name": "a"} if accepted else None)
+
     def test_changed_cache_input_and_lock_do_not_pass(self):
         for case in ("cache", "archive", "source", "path", "fingerprint"):
             with self.subTest(case=case), tempfile.TemporaryDirectory() as temp:

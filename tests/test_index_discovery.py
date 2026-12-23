@@ -51,6 +51,20 @@ class DiscoveryTests(FixtureBase, unittest.TestCase):
                 self.assertNotIn(endpoint, http.calls)
                 self.assertNotIn(new["browser_download_url"], http.calls)
 
+    def test_listed_release_spends_no_request_of_its_own(self):
+        http, stage, endpoint, release, new = self.lagging()
+        original = http.get
+        def get(url, **kwargs):
+            if "/releases?" in url and url.endswith("&page=1"):
+                http.calls.append(url)
+                return index.encoded([release])
+            return original(url, **kwargs)
+        http.get = get
+        release["assets"] = [dict(new, name="com.riseon.retired-3.0.0.tgz")]
+        list(index.releases(http, REPO, {"kind": "riseon", "packages": {NAME: "."}}, {}, retired=("com.riseon.retired",)))
+        self.assertNotIn(endpoint, http.calls)
+        self.assertFalse([url for url in http.calls if url.endswith("&page=2")])
+
     def test_upload_visible_on_bounded_retry(self):
         http, stage, endpoint, release, new = self.lagging()
         original = http.object

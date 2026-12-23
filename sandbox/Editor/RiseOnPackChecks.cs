@@ -2,14 +2,17 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using Unity.Scripting.LifecycleManagement;
 using UnityEditor;
 using UnityEditor.Build.Player;
 using UnityEditor.Build;
 using UnityEditor.Compilation;
 using UnityEngine;
+using UnityEngine.Assemblies;
 
 namespace RiseOn.Sandbox {
-    [InitializeOnLoad]
+    // The static constructor reads the batch state back from SessionState after every code reload.
+    [InitializeOnLoad, NoAutoStaticsCleanup]
     internal static class RiseOnPackChecks {
         private const string SessionKey = "RiseOn.Batch.State";
         private static BatchState state;
@@ -185,7 +188,7 @@ namespace RiseOn.Sandbox {
                         var methodName = String.IsNullOrEmpty(operation.method) ? "RiseOn.Sandbox.RiseOnAssetChecks.Check" : operation.method;
                         var split = methodName.LastIndexOf('.');
                         if (split <= 0) throw new ArgumentException("Invalid pack probe method");
-                        var type = AppDomain.CurrentDomain.GetAssemblies().Select(assembly => assembly.GetType(methodName.Substring(0, split))).FirstOrDefault(value => value != null);
+                        var type = CurrentAssemblies.GetLoadedAssemblies().Select(assembly => assembly.GetType(methodName.Substring(0, split))).FirstOrDefault(value => value != null);
                         var method = type?.GetMethod(methodName.Substring(split + 1), System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic,
                                                      null, new[] { typeof(string) }, null);
                         if (method == null || method.ReturnType != typeof(bool)) throw new ArgumentException("Pack probe must be a static bool method(string resultPath): " + methodName);
