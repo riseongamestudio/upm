@@ -242,10 +242,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:11:59+00:00",
+    "date": "2026-12-23T10:54:23+00:00",
     "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
     "name": "com.riseon.auth",
-    "version": "7.0.0"
+    "version": "7.0.1"
    }
   },
   {
@@ -258,10 +258,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:22:28+00:00",
+    "date": "2026-12-23T10:54:24+00:00",
     "description": "Consent through ConsentSdk.Boot: UMP, privacy notice and iOS tracking decisions.",
     "name": "com.riseon.consent",
-    "version": "9.0.0"
+    "version": "9.0.1"
    }
   },
   {
@@ -354,10 +354,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:25:18+00:00",
+    "date": "2026-12-23T10:54:24+00:00",
     "description": "Platform friends, explicit consent, and native friend request UI",
     "name": "com.riseon.friend",
-    "version": "6.0.0"
+    "version": "6.0.1"
    }
   },
   {

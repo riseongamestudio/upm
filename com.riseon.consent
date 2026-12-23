@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "9.0.0"
+  "latest": "9.0.1"
  },
  "name": "com.riseon.consent",
  "time": {
@@ -27,7 +27,8 @@
   "7.0.22": "2026-12-20T04:50:22+00:00",
   "8.0.0": "2026-12-22T23:16:18+00:00",
   "9.0.0": "2026-12-23T09:22:28+00:00",
-  "modified": "2026-12-23T09:22:28+00:00"
+  "9.0.1": "2026-12-23T10:54:24+00:00",
+  "modified": "2026-12-23T10:54:24+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -693,6 +694,42 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "9.0.0"
+  },
+  "9.0.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.external-dependency-manager": "1.2.189",
+    "com.riseon.bootstrap": "9.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.core.pause": "3.1.0",
+    "com.riseon.core.platformkit": "4.1.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+   },
+   "description": "Consent through ConsentSdk.Boot: UMP, privacy notice and iOS tracking decisions.",
+   "displayName": "RiseOn Consent",
+   "dist": {
+    "integrity": "sha512-/7izeQelB4Nwn/sqdfrG5jLmc4LpYY1jI4UYkdFG0ntVeXpVrerFeyhQLUPgtFDzpHucFqa5WC+pkisBCo7JtA==",
+    "shasum": "7a3969ae23a2c08a02f64b304427fdd37a4e00c6",
+    "tarball": "https://github.com/riseongamestudio/Consent/releases/download/v9.0.1/com.riseon.consent-9.0.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Consent/blob/v9.0.1/README.md",
+   "keywords": [
+    "consent",
+    "privacy",
+    "ump"
+   ],
+   "name": "com.riseon.consent",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Consent.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "9.0.1"
   }
  }
 }

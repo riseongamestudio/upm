@@ -10375,6 +10375,14 @@
   "size": 95980,
   "url": "https://github.com/riseongamestudio/Auth/releases/download/v7.0.0/com.riseon.auth-7.0.0.tgz"
  },
+ "com.riseon.auth@7.0.1": {
+  "assetId": 927455735,
+  "integrity": "sha512-kPQh31R5nku/WM5iKII7BoifVaKvR3rbLfCqvVbzEytseySoJ3kSHaU4wpkvzQzTuzIvQHIoWaDq9pLiCjm7sw==",
+  "sha256": "99e05a82eaa4c0dd4f2d896f2890e4d3d6dea5e60501bc8ca7e6cf6a57559fd9",
+  "shasum": "645212a54f8cf56150df9e4fa3475b4b998f3380",
+  "size": 96162,
+  "url": "https://github.com/riseongamestudio/Auth/releases/download/v7.0.1/com.riseon.auth-7.0.1.tgz"
+ },
  "com.riseon.bootstrap@5.0.0": {
   "assetId": 891889006,
   "integrity": "sha512-8hbVonrgt9nKqtxIYgVI1qLm1KiQE1jNP+hwtxOqTvD7Mfbml1vNU5v8Kapj/gkkOJXJ16pM2rFLchUhF9jPmQ==",
@@ -10726,6 +10734,14 @@
   "shasum": "8aee0d9dfe4624463e21de0e9305c7ded8cc1de5",
   "size": 60316,
   "url": "https://github.com/riseongamestudio/Consent/releases/download/v9.0.0/com.riseon.consent-9.0.0.tgz"
+ },
+ "com.riseon.consent@9.0.1": {
+  "assetId": 927455774,
+  "integrity": "sha512-/7izeQelB4Nwn/sqdfrG5jLmc4LpYY1jI4UYkdFG0ntVeXpVrerFeyhQLUPgtFDzpHucFqa5WC+pkisBCo7JtA==",
+  "sha256": "b349da64cab94455e2af86abe3dc7e2227958cdfc24582131124ef6e4a882252",
+  "shasum": "7a3969ae23a2c08a02f64b304427fdd37a4e00c6",
+  "size": 61264,
+  "url": "https://github.com/riseongamestudio/Consent/releases/download/v9.0.1/com.riseon.consent-9.0.1.tgz"
  },
  "com.riseon.core.litmotion@3.0.0": {
   "assetId": 890974800,
@@ -11886,6 +11902,14 @@
   "shasum": "d8b3066a74ffe0eecad4115727ed5d3b60224937",
   "size": 67925,
   "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.0/com.riseon.friend-6.0.0.tgz"
+ },
+ "com.riseon.friend@6.0.1": {
+  "assetId": 927455683,
+  "integrity": "sha512-fYrCQM+PsdnwwTQeLVQfcUwu7ZgY720CwBB6OtACd9wjxrfiTXNLLSNiacJC6n+8ut+6+XFzJSY7RcoGIDfm+Q==",
+  "sha256": "d011f08d77a9368373f9aff508774e03096730a3ff6dcfa6ae3008d42478f356",
+  "shasum": "1f8a93189688a4804bfd99f8b33c5dd8d7aaeda5",
+  "size": 68156,
+  "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.1/com.riseon.friend-6.0.1.tgz"
  },
  "com.riseon.friends@1.0.0": {
   "assetId": 836845340,
