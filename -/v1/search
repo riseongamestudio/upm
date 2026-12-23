@@ -178,10 +178,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T04:17:09+00:00",
+    "date": "2026-12-23T10:11:11+00:00",
     "description": "AdMob native ads for Unity in full-screen, half-screen (collapsible) and in-feed layouts.",
     "name": "com.riseon.ads.admob.native",
-    "version": "7.0.1"
+    "version": "8.0.0"
    }
   },
   {
