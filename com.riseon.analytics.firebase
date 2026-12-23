@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "6.0.1"
+  "latest": "7.0.0"
  },
  "name": "com.riseon.analytics.firebase",
  "time": {
@@ -16,7 +16,8 @@
   "5.0.1": "2026-12-12T02:09:13+00:00",
   "6.0.0": "2026-12-17T22:14:36+00:00",
   "6.0.1": "2026-12-19T04:21:19+00:00",
-  "modified": "2026-12-19T04:21:19+00:00"
+  "7.0.0": "2026-12-23T01:05:42+00:00",
+  "modified": "2026-12-23T01:05:42+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -343,6 +344,40 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "6.0.1"
+  },
+  "7.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.analytics": "13.17.0",
+    "com.riseon.analytics": "7.0.0",
+    "com.riseon.bootstrap": "7.0.0",
+    "com.riseon.consent": "8.0.0",
+    "com.riseon.firebase": "9.0.0"
+   },
+   "description": "Firebase Analytics, which Google calls Google Analytics, as a com.riseon.analytics service: events checked against Firebase's rules in the Editor, ad revenue as ad_impression, App Store purchases logged the way StoreKit 2 needs",
+   "displayName": "RiseOn Analytics Firebase",
+   "dist": {
+    "integrity": "sha512-98Ee+8hTACW1PzSJ4obqSodAMSXuBLiiGGeerZOIUtf6+p/qR7yb8NiVGOjd04GtKRUc03vm7Df/rh2yTafXBQ==",
+    "shasum": "7b23d06c9fc65e25927a9ed9c17bdb8884e7f8de",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.firebase/7.0.0/com.riseon.analytics.firebase-7.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics.firebase/7.0.0/Firebase/README.md",
+   "keywords": [
+    "analytics",
+    "firebase"
+   ],
+   "name": "com.riseon.analytics.firebase",
+   "repository": {
+    "directory": "Firebase",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Analytics.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "7.0.0"
   }
  }
 }

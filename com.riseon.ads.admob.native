@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "6.0.30"
+  "latest": "7.0.0"
  },
  "name": "com.riseon.ads.admob.native",
  "time": {
@@ -26,7 +26,8 @@
   "6.0.30": "2026-12-20T07:27:48+00:00",
   "6.0.4": "2026-12-17T19:34:16+00:00",
   "6.0.6": "2026-12-18T17:18:37+00:00",
-  "modified": "2026-12-20T07:27:48+00:00"
+  "7.0.0": "2026-12-23T01:05:41+00:00",
+  "modified": "2026-12-23T01:05:41+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -617,6 +618,40 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "6.0.6"
+  },
+  "7.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.google.ads.mobile": "11.5.0",
+    "com.riseon.ads": "11.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+   },
+   "description": "AdMob native ads for Unity in full-screen, half-screen (collapsible) and in-feed layouts.",
+   "displayName": "RiseOn Ads AdMob Native",
+   "dist": {
+    "integrity": "sha512-4goy87A8hXZkgfy5nI8n4BGGDUn/CEyXQ5XLk5RfBKVZK0KlH8IWeIjevGBWUnpK9kRG9utJBkWUumh/cPO6pw==",
+    "shasum": "e5fa46a0c882fc027a088c607c0b70da0b2afa70",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.admob.native/7.0.0/com.riseon.ads.admob.native-7.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.admob.native/7.0.0/AdMob.Native/README.md",
+   "keywords": [
+    "advertising",
+    "admob",
+    "native-ads"
+   ],
+   "name": "com.riseon.ads.admob.native",
+   "repository": {
+    "directory": "AdMob.Native",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Ads.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "7.0.0"
   }
  }
 }
