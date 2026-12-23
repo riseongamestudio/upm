@@ -223,10 +223,10 @@
   "version": "3.1.0"
  },
  "com.riseon.core.platformkit": {
-  "date": "2026-12-22T23:10:50+00:00",
+  "date": "2026-12-23T07:24:28+00:00",
   "description": "Platform-faithful UI stand-ins and system feedback for RiseOn packs.",
   "name": "com.riseon.core.platformkit",
-  "version": "4.0.0"
+  "version": "4.1.0"
  },
  "com.riseon.core.renderer": {
   "date": "2026-12-22T23:10:50+00:00",
