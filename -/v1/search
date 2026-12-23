@@ -226,10 +226,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T04:28:48+00:00",
+    "date": "2026-12-23T09:18:09+00:00",
     "description": "Asks players to update the game: checks Google Play and the App Store for a new version and blocks versions that are too old.",
     "name": "com.riseon.appupdate",
-    "version": "1.0.0"
+    "version": "2.0.0"
    }
   },
   {
@@ -378,10 +378,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T03:58:23+00:00",
+    "date": "2026-12-23T09:18:10+00:00",
     "description": "Typed local text and assets backed by Unity Localization",
     "name": "com.riseon.localization",
-    "version": "5.0.1"
+    "version": "6.0.0"
    }
   },
   {
@@ -442,10 +442,10 @@
   },
   {
    "package": {
-    "date": "2026-12-22T23:34:08+00:00",
+    "date": "2026-12-23T09:18:10+00:00",
     "description": "Typed scene loading and coordinated transitions for Unity",
     "name": "com.riseon.scene",
-    "version": "5.0.0"
+    "version": "6.0.0"
    }
   },
   {

@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "1.0.0"
+  "latest": "2.0.0"
  },
  "name": "com.riseon.appupdate",
  "time": {
   "1.0.0": "2026-12-23T04:28:48+00:00",
-  "modified": "2026-12-23T04:28:48+00:00"
+  "2.0.0": "2026-12-23T09:18:09+00:00",
+  "modified": "2026-12-23T09:18:09+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -48,6 +49,47 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "1.0.0"
+  },
+  "2.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.external-dependency-manager": "1.2.189",
+    "com.riseon.bootstrap": "9.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.core.platformkit": "4.1.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Asks players to update the game: checks Google Play and the App Store for a new version and blocks versions that are too old.",
+   "displayName": "RiseOn App Update",
+   "dist": {
+    "integrity": "sha512-qsb99q+JcSMFHXw0r5Iv+blQDRaQEZk8OxnnsOQ3BMlood7hEX6aAoDOFQ0cxpXG7ZkCZW+IWwJTih0yRLsOZA==",
+    "shasum": "2aae3d628bd140497839f01f9230e9a3d4002901",
+    "tarball": "https://github.com/riseongamestudio/AppUpdate/releases/download/v2.0.0/com.riseon.appupdate-2.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/AppUpdate/blob/v2.0.0/README.md",
+   "keywords": [
+    "app-update",
+    "force-update",
+    "version-check",
+    "in-app-updates",
+    "google-play",
+    "app-store",
+    "boot"
+   ],
+   "name": "com.riseon.appupdate",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/AppUpdate.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "2.0.0"
   }
  }
 }
