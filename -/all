@@ -115,10 +115,10 @@
   "version": "5.0.0"
  },
  "com.riseon.achievement.cloud": {
-  "date": "2026-12-23T01:05:41+00:00",
+  "date": "2026-12-23T09:40:19+00:00",
   "description": "Committed local achievements synchronized to Play Games and Game Center.",
   "name": "com.riseon.achievement.cloud",
-  "version": "5.0.0"
+  "version": "6.0.0"
  },
  "com.riseon.ads": {
   "date": "2026-12-23T09:38:32+00:00",
