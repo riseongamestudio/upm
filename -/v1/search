@@ -242,10 +242,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T04:15:20+00:00",
+    "date": "2026-12-23T09:11:59+00:00",
     "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
     "name": "com.riseon.auth",
-    "version": "6.0.2"
+    "version": "7.0.0"
    }
   },
   {
@@ -322,10 +322,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T06:47:55+00:00",
+    "date": "2026-12-23T09:11:59+00:00",
     "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
     "name": "com.riseon.data",
-    "version": "6.0.2"
+    "version": "7.0.0"
    }
   },
   {
@@ -346,10 +346,10 @@
   },
   {
    "package": {
-    "date": "2026-12-22T23:16:19+00:00",
+    "date": "2026-12-23T09:12:00+00:00",
     "description": "Firebase initialization through FirebaseSdk.Boot with explicit retry and Editor simulation",
     "name": "com.riseon.firebase",
-    "version": "9.0.0"
+    "version": "10.0.0"
    }
   },
   {

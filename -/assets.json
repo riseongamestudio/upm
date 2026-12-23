@@ -10263,6 +10263,14 @@
   "size": 95774,
   "url": "https://github.com/riseongamestudio/Auth/releases/download/v6.0.2/com.riseon.auth-6.0.2.tgz"
  },
+ "com.riseon.auth@7.0.0": {
+  "assetId": 926961261,
+  "integrity": "sha512-dQqa9wGZAjlRxeHd3Wu7jaUuGXJd6O/9HTnWG3p+h7HEqIrBPlbuYLhgyT6cmKaRbwf+GWZ3AyrVLSdKYhnYcQ==",
+  "sha256": "e430edbbfb5913133ff66bb0f5f4ec631692416b12ec1af51a9efbb4648c847a",
+  "shasum": "183b542b2c3c943eaf52f5692486daf7583dd35b",
+  "size": 95980,
+  "url": "https://github.com/riseongamestudio/Auth/releases/download/v7.0.0/com.riseon.auth-7.0.0.tgz"
+ },
  "com.riseon.bootstrap@5.0.0": {
   "assetId": 891889006,
   "integrity": "sha512-8hbVonrgt9nKqtxIYgVI1qLm1KiQE1jNP+hwtxOqTvD7Mfbml1vNU5v8Kapj/gkkOJXJ16pM2rFLchUhF9jPmQ==",
@@ -11167,6 +11175,14 @@
   "size": 123105,
   "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data/6.0.2/com.riseon.data-6.0.2.tgz"
  },
+ "com.riseon.data@7.0.0": {
+  "assetId": 926961540,
+  "integrity": "sha512-GzzRQChNOeqSi8wyoIVii8ey9BoMtnGcP6DfFNZ88mJT6w6XmAUjvMqkm8SfiS+a45OLNCrri3PIGRn/sWb3QA==",
+  "sha256": "ee6c725cbc9494a5884b99b86c953e215b3fc6300163c72b9b9f600008ac56e5",
+  "shasum": "7336fdc0fe6dfcb3204a4fd7c58c7c7584959f80",
+  "size": 123311,
+  "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data/7.0.0/com.riseon.data-7.0.0.tgz"
+ },
  "com.riseon.debug@1.0.0": {
   "assetId": 831239714,
   "integrity": "sha512-BmHvEU/OnA59AgIRSMC6d55Z4MGwg3SuoGx1m4s1RitzxiPJvOaueAkizAfBHvkpKAGq3javDIByqUUtRXU9yQ==",
@@ -11534,6 +11550,14 @@
   "shasum": "bd75c73369bfed53ada3b79eb94e6b5548839d5e",
   "size": 26826,
   "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/1.0.4/com.riseon.firebase-1.0.4.tgz"
+ },
+ "com.riseon.firebase@10.0.0": {
+  "assetId": 926962615,
+  "integrity": "sha512-QwdFPcueoE+ShmnETw5IgDB/gzxVSCsDkMIAD0SOViXKGadpufWKb7BZcINMt1nvRJmgPUtQwyj3Nhi90d6kyQ==",
+  "sha256": "f899b96cd9f57f3fe2a305b921c05503b8c4425bc81fa9362fc57181a707f88c",
+  "shasum": "7781f836caaeb066d22d595fc8559a7f2c03d045",
+  "size": 46379,
+  "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase/10.0.0/com.riseon.firebase-10.0.0.tgz"
  },
  "com.riseon.firebase@2.0.0": {
   "assetId": 804239672,
