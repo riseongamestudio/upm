@@ -162,10 +162,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T04:05:14+00:00",
+    "date": "2026-12-23T09:38:32+00:00",
     "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains.",
     "name": "com.riseon.ads",
-    "version": "11.0.1"
+    "version": "12.0.0"
    }
   },
   {
@@ -202,10 +202,10 @@
   },
   {
    "package": {
-    "date": "2026-12-22T23:34:06+00:00",
+    "date": "2026-12-23T09:38:32+00:00",
     "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each started through its BootStep after declared prerequisites and taking only the events the project settings send it",
     "name": "com.riseon.analytics",
-    "version": "7.0.0"
+    "version": "8.0.0"
    }
   },
   {

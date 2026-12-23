@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "11.0.1"
+  "latest": "12.0.0"
  },
  "name": "com.riseon.ads",
  "time": {
@@ -16,6 +16,7 @@
   "10.0.8": "2026-12-18T01:33:22+00:00",
   "11.0.0": "2026-12-22T23:34:06+00:00",
   "11.0.1": "2026-12-23T04:05:14+00:00",
+  "12.0.0": "2026-12-23T09:38:32+00:00",
   "2.0.0": "2026-11-20T14:39:33.000Z",
   "3.0.0": "2026-11-26T17:14:53.000Z",
   "4.0.0": "2026-11-27T13:48:49.000Z",
@@ -30,7 +31,7 @@
   "8.0.1": "2026-12-08T17:27:33+00:00",
   "8.0.2": "2026-12-09T11:11:36+00:00",
   "8.0.3": "2026-12-14T15:24:48+00:00",
-  "modified": "2026-12-23T04:05:14+00:00"
+  "modified": "2026-12-23T09:38:32+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -480,6 +481,48 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "11.0.1"
+  },
+  "12.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.bootstrap": "9.0.0",
+    "com.riseon.consent": "9.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.core.pause": "3.1.0",
+    "com.riseon.serialization": "5.1.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.screencapture": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.ugui": "2.7.0"
+   },
+   "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains.",
+   "displayName": "RiseOn Ads",
+   "dist": {
+    "integrity": "sha512-tWWQF3oTz8kNr7LvS3dmxEUzbrsYmSetfdql33armEI/1fIkIo/FqHkZTzDIBAmoHjWk5T68QIlI/AYDVUyIRA==",
+    "shasum": "d01d16d96666193a2ef8e0daceabeacddc235405",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads/12.0.0/com.riseon.ads-12.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads/12.0.0/Core/README.md",
+   "keywords": [
+    "advertising",
+    "mediation"
+   ],
+   "name": "com.riseon.ads",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Ads.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "12.0.0"
   },
   "2.0.0": {
    "author": {
