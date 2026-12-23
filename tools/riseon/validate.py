@@ -324,6 +324,32 @@ def _gate(files, prefix, namespace, report):
                                    "Optional module uses versionDefines/defineConstraints; remove " + define["name"] + " from package dependencies")
     if not asmdefs:
         report.add("E_ASMDEF", prefix + "Runtime", "No assemblies found")
+    _module_ranges(files, prefix, asmdefs, report)
+
+
+def _module_ranges(files, prefix, asmdefs, report):
+    """The optional-pack range written in editor code must be the one that switches the module's assembly on."""
+    gates = {}
+    for path in asmdefs:
+        asm = _json(files, path, report) or {}
+        for define in asm.get("versionDefines") or [] if isinstance(asm.get("versionDefines"), list) else []:
+            if isinstance(define, dict) and define.get("define") in (asm.get("defineConstraints") or []):
+                match = re.fullmatch(r"\[([0-9.]+),([0-9.]+)\)", str(define.get("expression")).replace(" ", ""))
+                if match:
+                    gates.setdefault(define.get("name"), match.groups())
+    for path in sorted(files):
+        if not path.startswith(prefix) or not path.endswith(".cs") or "/Tests/" in "/" + path:
+            continue
+        text = files[path].decode("utf-8-sig", "replace")
+        named = {name for name in re.findall(r'"(com\.riseon\.[a-z0-9.]+)"', text) if name in gates}
+        if len(named) != 1:
+            continue
+        name = named.pop()
+        low, high = gates[name]
+        wrong = [f">={a} <{b}" for a, b in re.findall(r">=\s*([0-9]+\.[0-9.]+)\s*<\s*([0-9]+\.[0-9.]+[0-9])", text) if (a, b) != (low, high)]
+        wrong += [major + ".x" for major in re.findall(r"(?:\^|\\A)\(?([0-9]+)\)?\\\.", text) if major != low.split(".")[0]]
+        if wrong:
+            report.add("E_MODULE_RANGE", path, f"{name} is accepted as {', '.join(wrong)} here, but the module's asmdef needs >={low} <{high}")
 
 
 def _androidlib_content(path):
