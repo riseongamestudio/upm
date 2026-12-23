@@ -65,6 +65,17 @@ class DiscoveryTests(FixtureBase, unittest.TestCase):
         self.assertNotIn(endpoint, http.calls)
         self.assertFalse([url for url in http.calls if url.endswith("&page=2")])
 
+    def test_only_tags_newer_than_the_served_versions_are_asked_about(self):
+        for version, asked in (("2.0.9", False), ("2.1.1", True), ("10.0.0", True)):
+            with self.subTest(version=version):
+                http = FakeHttp()
+                original = http.get
+                endpoint = f"https://api.github.com/repos/{REPO}/releases/tags/v{version}"
+                http.errors[endpoint] = index.IndexFailure("HTTP_404", "No release")
+                http.get = lambda url, **kwargs: index.encoded([{"name": "v" + version}]) if "/tags?" in url else original(url, **kwargs)
+                list(index.releases(http, REPO, {"kind": "riseon", "packages": {NAME: "."}}, {NAME: {"versions": {"2.1.0": {}}}}))
+                self.assertEqual(endpoint in http.calls, asked)
+
     def test_upload_visible_on_bounded_retry(self):
         http, stage, endpoint, release, new = self.lagging()
         original = http.object

@@ -295,8 +295,13 @@ def releases(http, repo, source, documents, retired=(), delisted=()):
                 version in documents.get(name, {}).get("versions", {}) for name, _ in candidates):
             continue
         endpoint = f"https://api.github.com/repos/{repo}/releases/tags/" + urllib.parse.quote(tag, safe="")
+        # The collection lags only right after publication. Asking about every older tag
+        # without a release would spend the hourly API quota within two or three runs.
+        served = [documents.get(name, {}).get("versions") for name, _ in candidates]
+        if tag not in by_tag and all(served) and all(
+                semver.version_order(version) < max(map(semver.version_order, versions)) for versions in served):
+            continue
         try:
-            # One request per old tag would spend the hourly API quota within two or three runs.
             release = by_tag.get(tag) or http.object(endpoint, api=True)
         except IndexFailure as error:
             if error.code == "HTTP_404":
