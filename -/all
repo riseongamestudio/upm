@@ -301,10 +301,10 @@
   "version": "7.0.0"
  },
  "com.riseon.notification.cloud": {
-  "date": "2026-12-23T01:05:43+00:00",
+  "date": "2026-12-23T09:29:28+00:00",
   "description": "Firebase Cloud Messaging for RiseOn games",
   "name": "com.riseon.notification.cloud",
-  "version": "4.0.0"
+  "version": "5.0.0"
  },
  "com.riseon.outline": {
   "date": "2026-12-22T00:10:22+00:00",
