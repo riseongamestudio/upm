@@ -325,6 +325,7 @@ def _gate(files, prefix, namespace, report):
     if not asmdefs:
         report.add("E_ASMDEF", prefix + "Runtime", "No assemblies found")
     _module_ranges(files, prefix, asmdefs, report)
+    _undeclared_packages(files, prefix, asmdefs, report)
 
 
 def _module_ranges(files, prefix, asmdefs, report):
@@ -350,6 +351,42 @@ def _module_ranges(files, prefix, asmdefs, report):
         wrong += [major + ".x" for major in re.findall(r"(?:\^|\\A)\(?([0-9]+)\)?\\\.", text) if major != low.split(".")[0]]
         if wrong:
             report.add("E_MODULE_RANGE", path, f"{name} is accepted as {', '.join(wrong)} here, but the module's asmdef needs >={low} <{high}")
+
+
+# Unity's templates install these packages, so a missing declaration only shows up in a project that does not have them.
+DIRECT_REFERENCES = {
+    "UnityEngine.UI": "com.unity.ugui", "GUID:2bafac87e7f4b9b418d9448d219b01ab": "com.unity.ugui",
+    "Unity.TextMeshPro": "com.unity.ugui", "GUID:6055be8ebefd69e48b49212b09b47b2f": "com.unity.ugui",
+}
+
+
+def _undeclared_packages(files, prefix, asmdefs, report):
+    """Every package that non-test code compiles against is a dependency, unless versionDefines makes it optional."""
+    manifest = _json(files, prefix + "package.json", report) or {}
+    declared = manifest.get("dependencies") if isinstance(manifest.get("dependencies"), dict) else {}
+    assemblies = {str(PurePosixPath(path).parent): (path, _json(files, path, report) or {}) for path in asmdefs}
+
+    def needed(path, asm, package, reason):
+        optional = asm.get("versionDefines") if isinstance(asm.get("versionDefines"), list) else []
+        if package not in declared and not any(isinstance(x, dict) and x.get("name") == package for x in optional):
+            report.add("E_DEP_UNDECLARED", path, f"{reason} needs {package} in package.json dependencies")
+
+    for path, asm in assemblies.values():
+        if "/Tests/" in "/" + path:
+            continue
+        references = asm.get("references") if isinstance(asm.get("references"), list) else []
+        for package in sorted({DIRECT_REFERENCES[x] for x in references if isinstance(x, str) and x in DIRECT_REFERENCES}):
+            needed(path, asm, package, "This assembly's reference")
+    json_users = {}
+    for path in sorted(files):
+        if not path.startswith(prefix) or not path.endswith(".cs") or "/Tests/" in "/" + path or "~/" in path:
+            continue
+        if re.search(rb"^\s*using\s+(?:static\s+|\w+\s*=\s*)?(?:global::)?Newtonsoft\.Json\b", files[path], re.M):
+            owner = next((str(x) for x in PurePosixPath(path).parents if str(x) in assemblies), None)
+            if owner is not None:
+                json_users.setdefault(owner, path)
+    for owner, path in json_users.items():
+        needed(path, assemblies[owner][1], "com.unity.nuget.newtonsoft-json", "using Newtonsoft.Json")
 
 
 def _androidlib_content(path):

@@ -12,6 +12,8 @@ Tác giả đặt phần mở rộng thành module trong pack chính khi đủ c
 
 Tác giả tạo asmdef riêng trong pack chính, tham chiếu assembly của pack kia. Asmdef dùng `versionDefines` theo package ID, dải major được hỗ trợ và `defineConstraints` tương ứng. Tác giả không khai pack kia trong `package.json` của pack chính. Validator báo `E_OPTIONAL_DEPENDENCY` khi một dependency RiseOn cũng là điều kiện bật module qua `versionDefines` và `defineConstraints`.
 
+Tác giả khai trong `package.json` mọi package mà code ngoài test biên dịch vào, kể cả package có sẵn trong template của Unity như `com.unity.ugui` và `com.unity.nuget.newtonsoft-json`. Validator báo `E_DEP_UNDECLARED` khi thiếu; package tùy chọn thì khai qua `versionDefines` của asmdef.
+
 Tác giả cho module cắm vào điểm mở rộng của pack chính; lõi không rải `#if` để biết từng module. Field cấu hình module nằm trong settings asset của pack chính và dùng kiểu do pack chính sở hữu, để gỡ hoặc cài lại pack kia không mất cấu hình.
 
 Người dùng luôn thấy mục cấu hình module trên trang settings của pack chính, cạnh các setting liên quan; module không có trang riêng. Khi thiếu pack kia, mục này mờ, ghi rõ package và version cần có, kèm nút Install theo mẫu `PackAdapters` của Utils, như Ads với mediation. Khi pack kia sai major, trang báo cảnh báo trong Issues; module không tắt lặng lẽ. Tác giả chạy CI compile và test cả khi có lẫn khi không có pack kia.

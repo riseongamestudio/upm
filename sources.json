@@ -163,6 +163,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/AppUpdate",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.appupdate": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/RemoteConfig",
       "kind": "riseon",
       "packages": {
