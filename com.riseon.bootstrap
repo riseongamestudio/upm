@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "8.0.1"
+  "latest": "9.0.0"
  },
  "name": "com.riseon.bootstrap",
  "time": {
@@ -13,7 +13,8 @@
   "7.0.0": "2026-12-22T23:04:44+00:00",
   "8.0.0": "2026-12-23T03:25:40+00:00",
   "8.0.1": "2026-12-23T04:37:15+00:00",
-  "modified": "2026-12-23T04:37:15+00:00"
+  "9.0.0": "2026-12-23T07:39:20+00:00",
+  "modified": "2026-12-23T07:39:20+00:00"
  },
  "versions": {
   "5.0.0": {
@@ -319,6 +320,41 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "8.0.1"
+  },
+  "9.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.annulusgames.lit-motion": "2.0.2",
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.core.platformkit": "4.1.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.ugui": "2.7.0"
+   },
+   "description": "Typed application boot steps, recovery, and loading progress for Unity.",
+   "displayName": "RiseOn Bootstrap",
+   "dist": {
+    "integrity": "sha512-nXzE5sNfsqdRPwBSstSGNgwOZb5CZVEKwu1AvNwhydYgQ/miErlX/2XxrSmViQyMdESbwuABj8OfbKes75DH4A==",
+    "shasum": "7ea31916cb4894f85f1c8bcc93973990d51ae54f",
+    "tarball": "https://github.com/riseongamestudio/Bootstrap/releases/download/v9.0.0/com.riseon.bootstrap-9.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Bootstrap/blob/v9.0.0/README.md",
+   "keywords": [
+    "bootstrap",
+    "initialization",
+    "recovery"
+   ],
+   "name": "com.riseon.bootstrap",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Bootstrap.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "9.0.0"
   }
  }
 }
