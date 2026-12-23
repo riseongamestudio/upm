@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "6.0.1"
+  "latest": "6.0.2"
  },
  "name": "com.riseon.data",
  "time": {
@@ -20,7 +20,8 @@
   "5.2.1": "2026-12-21T17:30:07+00:00",
   "6.0.0": "2026-12-22T23:21:40+00:00",
   "6.0.1": "2026-12-22T23:28:35+00:00",
-  "modified": "2026-12-22T23:28:35+00:00"
+  "6.0.2": "2026-12-23T06:47:55+00:00",
+  "modified": "2026-12-23T06:47:55+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -514,6 +515,40 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "6.0.1"
+  },
+  "6.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.bootstrap": "7.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.serialization": "5.1.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Typed local snapshots with versioned commits, recovery and opaque metadata.",
+   "displayName": "RiseOn Data",
+   "dist": {
+    "integrity": "sha512-vm2ZyOouPYNxY7gmAGZ+NuId3sZExOVIj2mWujQ7tMel6Wa+pS1+M8ysB4lUULB2tDE0Yd7y3IyA2AnZoN+lhA==",
+    "shasum": "4deaf634c1231210617827d50223fbe990c10eba",
+    "tarball": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data/6.0.2/com.riseon.data-6.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Data/blob/com.riseon.data/6.0.2/Core/README.md",
+   "keywords": [
+    "data",
+    "persistence",
+    "snapshots"
+   ],
+   "name": "com.riseon.data",
+   "repository": {
+    "directory": "Core",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Data.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "6.0.2"
   }
  }
 }
