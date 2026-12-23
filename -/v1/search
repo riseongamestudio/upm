@@ -378,10 +378,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:18:10+00:00",
+    "date": "2026-12-23T09:48:54+00:00",
     "description": "Typed local text and assets backed by Unity Localization",
     "name": "com.riseon.localization",
-    "version": "6.0.0"
+    "version": "6.0.1"
    }
   },
   {
@@ -394,10 +394,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:15:05+00:00",
+    "date": "2026-12-23T09:48:54+00:00",
     "description": "Persistent local notification reminders for Unity",
     "name": "com.riseon.notification",
-    "version": "7.0.0"
+    "version": "7.0.1"
    }
   },
   {
@@ -442,10 +442,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:18:10+00:00",
+    "date": "2026-12-23T09:48:54+00:00",
     "description": "Typed scene loading and coordinated transitions for Unity",
     "name": "com.riseon.scene",
-    "version": "6.0.0"
+    "version": "6.0.1"
    }
   },
   {

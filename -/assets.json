@@ -12327,6 +12327,14 @@
   "size": 8898343,
   "url": "https://github.com/riseongamestudio/Localization/releases/download/v6.0.0/com.riseon.localization-6.0.0.tgz"
  },
+ "com.riseon.localization@6.0.1": {
+  "assetId": 927134317,
+  "integrity": "sha512-N+EK7mlJJi20+8ArtSc5vpgzn6ygA775vaevvmIOyJgsEsZt5kBwSonrZMdYWnMq5qJpMSoQkQD+3YTjN4hBIg==",
+  "sha256": "38dbef9376e4afb6ee9f5dcf8c31e81ac22f176f413bea86d24ac6d2e5d0e021",
+  "shasum": "07b439a768314d8b12e666cb886bc8a27fa4f4cf",
+  "size": 8898299,
+  "url": "https://github.com/riseongamestudio/Localization/releases/download/v6.0.1/com.riseon.localization-6.0.1.tgz"
+ },
  "com.riseon.nativeadmob@1.0.0": {
   "assetId": 799506053,
   "integrity": "sha512-Fncnml7HGzPO1OZi9nUXIzecBcJSzVh/9dvz9v0PERYBTfHBsnLmbibD3WXFfK9t6RSPi2/HGlJVaHodnEEdrQ==",
@@ -12534,6 +12542,14 @@
   "shasum": "7b6d774d0e0086d18c94b017529bed96623c45ce",
   "size": 99208,
   "url": "https://github.com/riseongamestudio/Notification/releases/download/com.riseon.notification/7.0.0/com.riseon.notification-7.0.0.tgz"
+ },
+ "com.riseon.notification@7.0.1": {
+  "assetId": 927133175,
+  "integrity": "sha512-08sEkXkIfEGO79vMvEBrNWFf5HQOPyiyp1L54Lqjt6Lt0C12hgbSMczx18psM6QVfxNlhhwDn+3QnbzOKodp0Q==",
+  "sha256": "261fe87ae45424e14a15d3780f63a7d9a2de8223c058c9f73ae341744049bf01",
+  "shasum": "b5e3c92d21f817498b2d62ffbd9eb8dc65ad89c6",
+  "size": 99355,
+  "url": "https://github.com/riseongamestudio/Notification/releases/download/com.riseon.notification/7.0.1/com.riseon.notification-7.0.1.tgz"
  },
  "com.riseon.notifications.cloud@1.0.1": {
   "assetId": 868213517,
@@ -13310,6 +13326,14 @@
   "shasum": "972902f6136a20c1cb86b83de052dfef02571539",
   "size": 149507,
   "url": "https://github.com/riseongamestudio/Scene/releases/download/v6.0.0/com.riseon.scene-6.0.0.tgz"
+ },
+ "com.riseon.scene@6.0.1": {
+  "assetId": 927134860,
+  "integrity": "sha512-wVAl+kdslBUsbfXx05s49armpz+NxdpqWAM7D98thRTX9GutmnRZf7LS+3fyB8QV1UyKtkMDByJqLwYYvV6kSw==",
+  "sha256": "ae85a3d6dc61c3aef8aa5b9a0db96b0fa60a31d62b8433423a5f2d5bdaf9cc63",
+  "shasum": "8b3fdb47d584a7dc1d8da5433dcb601c4c2f1edd",
+  "size": 149585,
+  "url": "https://github.com/riseongamestudio/Scene/releases/download/v6.0.1/com.riseon.scene-6.0.1.tgz"
  },
  "com.riseon.serializables@1.0.0": {
   "assetId": 799511060,
