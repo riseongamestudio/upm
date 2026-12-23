@@ -226,6 +226,14 @@
   },
   {
    "package": {
+    "date": "2026-12-23T04:28:48+00:00",
+    "description": "Asks players to update the game: checks Google Play and the App Store for a new version and blocks versions that are too old.",
+    "name": "com.riseon.appupdate",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-23T02:27:49+00:00",
     "description": "Pooled 2D sound effects and lifetime-owned music for Unity.",
     "name": "com.riseon.audio",
@@ -481,5 +489,5 @@
    }
   }
  ],
- "total": 60
+ "total": 61
 }
