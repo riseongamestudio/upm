@@ -16,6 +16,7 @@ Màn của hệ điều hành mở **đè lên game**, đóng lại là thấy g
 2. **Biết khi màn không hiện.** Có màn tự đóng ngay hoặc không mở mà không báo lỗi, ví dụ khi máy chưa đăng nhập. Pack phát hiện được và chuyển sang đường dự phòng, để người chơi bấm nút là luôn thấy gì đó.
 3. **Thử bằng app mang package của một game đã phát hành.** Store đối xử khác với app nó không biết, nên kết quả của app thử không có trên store chưa đủ để kết luận.
 4. **Tính năng phải bật trong Console thì README dẫn link mở thẳng tới chỗ bật**, và nói người chơi thấy gì khi chưa bật.
+5. **Việc rất nên làm trong Console, quên thì không ai biết và không API nào kiểm được, thì pack nhắc.** Mọi build của nền tảng đó ghi cảnh báo kèm link, trang settings hiện cùng lời nhắc, tới khi dev tick xác nhận đã làm. Không chặn build. Xác nhận lưu trong project theo package name, để project sao chép cho game khác được nhắc lại; lệnh CLI cũng xác nhận được. Mẫu: ô Inline install của `com.riseon.platform`. Bước mà quên là thử thấy lỗi ngay, hoặc API kiểm được, thì không dùng ô xác nhận.
 
 ## Người chơi rời game và quay lại
 
