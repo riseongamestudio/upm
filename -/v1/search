@@ -426,10 +426,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T11:52:38+00:00",
+    "date": "2026-12-24T12:32:26+00:00",
     "description": "What RiseOn packs share of iOS and Android: dialogs, web and store pages over the game, and when the player leaves and returns.",
     "name": "com.riseon.platform",
-    "version": "1.1.1"
+    "version": "1.2.0"
    }
   },
   {
