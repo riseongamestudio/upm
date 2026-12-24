@@ -1,12 +1,13 @@
 {
  "dist-tags": {
-  "latest": "9.0.1"
+  "latest": "10.0.0"
  },
  "name": "com.riseon.consent",
  "time": {
   "1.0.0": "2026-11-20T12:25:48.000Z",
   "1.0.1": "2026-11-20T13:00:34.000Z",
   "1.0.2": "2026-11-20T14:39:44.000Z",
+  "10.0.0": "2026-12-24T09:22:48+00:00",
   "2.0.0": "2026-11-26T16:31:59.000Z",
   "2.1.0": "2026-11-28T10:57:26.000Z",
   "3.0.0": "2026-12-02T17:40:56+00:00",
@@ -28,7 +29,7 @@
   "8.0.0": "2026-12-22T23:16:18+00:00",
   "9.0.0": "2026-12-23T09:22:28+00:00",
   "9.0.1": "2026-12-23T10:54:24+00:00",
-  "modified": "2026-12-23T10:54:24+00:00"
+  "modified": "2026-12-24T09:22:48+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -96,6 +97,43 @@
    "name": "com.riseon.consent",
    "unity": "6000.3",
    "version": "1.0.2"
+  },
+  "10.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.external-dependency-manager": "1.2.189",
+    "com.riseon.bootstrap": "9.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.core.pause": "3.1.0",
+    "com.riseon.platform": "1.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Consent through ConsentSdk.Boot: UMP, privacy notice and iOS tracking decisions.",
+   "displayName": "RiseOn Consent",
+   "dist": {
+    "integrity": "sha512-UskbM1x0fln+L9AkQOf4QxfEEu6NsieFKTIBTk0aFykWfIVypmxsBqCLL2ZeIxzJwG1JFG9LXNdDPOXUpZCK5g==",
+    "shasum": "8d048a5683bfe1d217eaf347c7b455bf0230afae",
+    "tarball": "https://github.com/riseongamestudio/Consent/releases/download/v10.0.0/com.riseon.consent-10.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Consent/blob/v10.0.0/README.md",
+   "keywords": [
+    "consent",
+    "privacy",
+    "ump"
+   ],
+   "name": "com.riseon.consent",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Consent.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "10.0.0"
   },
   "2.0.0": {
    "author": {
