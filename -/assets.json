@@ -10095,6 +10095,14 @@
   "size": 31391,
   "url": "https://github.com/riseongamestudio/AppUpdate/releases/download/v2.0.0/com.riseon.appupdate-2.0.0.tgz"
  },
+ "com.riseon.appupdate@2.0.1": {
+  "assetId": 932927213,
+  "integrity": "sha512-p/j7KCntpg3CyY6+KgUvhBzFHFEqkivwcYCd0BAI/z/e/mloCxaMX/YTvLfYAwerPs9ziy1foZAIDljOoEFhyw==",
+  "sha256": "b9849648f713fa42abb9ae6cf26b10f5a183150e21e58f5bfc065de25c20b577",
+  "shasum": "cac7a5f0612b4b18ad94f912292abf698611bdfa",
+  "size": 31523,
+  "url": "https://github.com/riseongamestudio/AppUpdate/releases/download/v2.0.1/com.riseon.appupdate-2.0.1.tgz"
+ },
  "com.riseon.audio.scene@1.0.0": {
   "assetId": 834421211,
   "integrity": "sha512-S7QxwvpZERYPNzpL/BKkB7uu8/VGf4Zw8AOry9vDl7F9wv3/aXuRwKA+FPppK6rIUTp5sAnXnMJB4uGotmwHlQ==",
@@ -13574,6 +13582,14 @@
   "shasum": "324f635913954c9b291371d1bc8584c411f59cd1",
   "size": 88404,
   "url": "https://github.com/riseongamestudio/Serialization/releases/download/v5.1.0/com.riseon.serialization-5.1.0.tgz"
+ },
+ "com.riseon.storereview@1.0.0": {
+  "assetId": 932927706,
+  "integrity": "sha512-WuekMJqvEq9qsD3rUZZGs+8vuJBlw1WSerSuGpwzdi6qVMsApMVI1Zrwfdbv1rezt6YkEt0PJCy3d7Bfd/ge1g==",
+  "sha256": "2ca1948ff4022761e22e9ce3d3e22837d1d8004425590a98eb3b1eea0d7e154d",
+  "shasum": "0b545b993596a3de91badc711747f7a191a6c9d2",
+  "size": 9729,
+  "url": "https://github.com/riseongamestudio/StoreReview/releases/download/v1.0.0/com.riseon.storereview-1.0.0.tgz"
  },
  "com.riseon.texteffect@1.0.0": {
   "assetId": 897134163,

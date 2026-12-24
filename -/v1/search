@@ -226,10 +226,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:18:09+00:00",
+    "date": "2026-12-24T07:04:11+00:00",
     "description": "Asks players to update the game: checks Google Play and the App Store for a new version and blocks versions that are too old.",
     "name": "com.riseon.appupdate",
-    "version": "2.0.0"
+    "version": "2.0.1"
    }
   },
   {
@@ -458,6 +458,14 @@
   },
   {
    "package": {
+    "date": "2026-12-24T07:04:11+00:00",
+    "description": "Asks players to rate the game with the App Store's and Google Play's own rating card.",
+    "name": "com.riseon.storereview",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-19T03:09:45+00:00",
     "description": "Whole-label transitions, motion and composable glyph effects for TextMesh Pro.",
     "name": "com.riseon.texteffect",
@@ -489,5 +497,5 @@
    }
   }
  ],
- "total": 61
+ "total": 62
 }

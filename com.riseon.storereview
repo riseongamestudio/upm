@@ -1,0 +1,50 @@
+{
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
+ "name": "com.riseon.storereview",
+ "time": {
+  "1.0.0": "2026-12-24T07:04:11+00:00",
+  "modified": "2026-12-24T07:04:11+00:00"
+ },
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.external-dependency-manager": "1.2.189",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.core.platformkit": "4.1.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+   },
+   "description": "Asks players to rate the game with the App Store's and Google Play's own rating card.",
+   "displayName": "RiseOn Store Review",
+   "dist": {
+    "integrity": "sha512-WuekMJqvEq9qsD3rUZZGs+8vuJBlw1WSerSuGpwzdi6qVMsApMVI1Zrwfdbv1rezt6YkEt0PJCy3d7Bfd/ge1g==",
+    "shasum": "0b545b993596a3de91badc711747f7a191a6c9d2",
+    "tarball": "https://github.com/riseongamestudio/StoreReview/releases/download/v1.0.0/com.riseon.storereview-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/StoreReview/blob/v1.0.0/README.md",
+   "keywords": [
+    "store-review",
+    "app-review",
+    "in-app-review",
+    "rating",
+    "google-play",
+    "app-store"
+   ],
+   "name": "com.riseon.storereview",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/StoreReview.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.0.0"
+  }
+ }
+}
