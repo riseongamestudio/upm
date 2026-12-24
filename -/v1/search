@@ -154,10 +154,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T09:29:07+00:00",
+    "date": "2026-12-24T10:01:20+00:00",
     "description": "Committed local achievements synchronized to Play Games and Game Center.",
     "name": "com.riseon.achievement.cloud",
-    "version": "6.0.1"
+    "version": "6.0.2"
    }
   },
   {
@@ -330,10 +330,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T09:25:42+00:00",
+    "date": "2026-12-24T10:01:20+00:00",
     "description": "Whole-snapshot cloud reconciliation for RiseOn Data using Play Games Saved Games and GameKit.",
     "name": "com.riseon.data.cloud",
-    "version": "7.1.0"
+    "version": "7.1.1"
    }
   },
   {
@@ -354,10 +354,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T09:29:07+00:00",
+    "date": "2026-12-24T10:01:21+00:00",
     "description": "Platform friends, explicit consent, and native friend request UI",
     "name": "com.riseon.friend",
-    "version": "6.0.2"
+    "version": "6.0.3"
    }
   },
   {

@@ -8663,6 +8663,14 @@
   "size": 56731,
   "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/6.0.1/com.riseon.achievement.cloud-6.0.1.tgz"
  },
+ "com.riseon.achievement.cloud@6.0.2": {
+  "assetId": 933713250,
+  "integrity": "sha512-RhkRBePKuciKXvSroCgqEc8z1rQUDONzI7JFLO1vyyyueoTVLanE64GMsR+RfoFfDCLmsdyA4hoU7AXHSI9noQ==",
+  "sha256": "9b056368ea207f283a7e7d151ee8e9d58a2b0f908c91437b82a38ae8b4c5958f",
+  "shasum": "37e08c3ebb74cbe693f704cce25df607d01541b5",
+  "size": 56780,
+  "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/6.0.2/com.riseon.achievement.cloud-6.0.2.tgz"
+ },
  "com.riseon.achievement@1.0.0": {
   "assetId": 835131869,
   "integrity": "sha512-HGek+Vlj68m3Xb8exVPRe1ILaVMQ7kv04TX7Rx6uQXXMd3qQFlScxZvJ15E19FZz1dEq8OAPFpWFe80tMocqEg==",
@@ -11255,6 +11263,14 @@
   "size": 60383,
   "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data.cloud/7.1.0/com.riseon.data.cloud-7.1.0.tgz"
  },
+ "com.riseon.data.cloud@7.1.1": {
+  "assetId": 933713253,
+  "integrity": "sha512-z2ggV9gw0Tozef9CYRbMSrc9tcEMsGGt7KnKHOFZJ75ZziUKkAKdUnn3aVAefA/bxiBzSzm0a6F5KUaicB9g/w==",
+  "sha256": "f483dde6a284d4b0fce387fb266e5cb1d548fd93e607e0367c0d95f99afb098f",
+  "shasum": "8e73051c4cbb5d08e6b867a399064a2c484b8927",
+  "size": 60434,
+  "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data.cloud/7.1.1/com.riseon.data.cloud-7.1.1.tgz"
+ },
  "com.riseon.data@1.0.0": {
   "assetId": 834241297,
   "integrity": "sha512-lJ9blysXIGKV9NJBps/InlNZ2RoZoixI18Be52cJBFp14zyfQjNNTY5eVrq/2v8+AMNqJLAD+/bKZZJkptjFeg==",
@@ -11990,6 +12006,14 @@
   "shasum": "ca4c8c941fd9aa26dad11c3a592130433f1762a6",
   "size": 68283,
   "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.2/com.riseon.friend-6.0.2.tgz"
+ },
+ "com.riseon.friend@6.0.3": {
+  "assetId": 933713331,
+  "integrity": "sha512-wr7iy5gnFXLBNUpXI06SLq1SrOVQ3J90VtEmiliDsYXwXw/PkwNY/nt0LcbwHKO+V7cQQ2iV7NfMn/vl6jkwrg==",
+  "sha256": "f6e024ac8968ed600e9ce1136eef3823737168baa4a71a9673965f5530e96b71",
+  "shasum": "0e341db4bfc70cd7bdfd662d28fe590706b1fc7b",
+  "size": 68337,
+  "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.3/com.riseon.friend-6.0.3.tgz"
  },
  "com.riseon.friends@1.0.0": {
   "assetId": 836845340,
