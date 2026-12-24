@@ -10111,6 +10111,14 @@
   "size": 31523,
   "url": "https://github.com/riseongamestudio/AppUpdate/releases/download/v2.0.1/com.riseon.appupdate-2.0.1.tgz"
  },
+ "com.riseon.appupdate@2.1.0": {
+  "assetId": 933547584,
+  "integrity": "sha512-3Qk+zqlHFad9xP7PsyifZAz/y+Y8W9RZKtQciYbNDuhfTwjBadl1y6A99+4xWIHgbH4eVG3bBw0dcduw0w9VIA==",
+  "sha256": "fb48e1ffb0bcbe44cc2b6e763e49e857d4194e4ae2864752afb959465d4e6852",
+  "shasum": "cd8cb93d65783813c4b4143ee8154fc5c479034c",
+  "size": 32529,
+  "url": "https://github.com/riseongamestudio/AppUpdate/releases/download/v2.1.0/com.riseon.appupdate-2.1.0.tgz"
+ },
  "com.riseon.audio.scene@1.0.0": {
   "assetId": 834421211,
   "integrity": "sha512-S7QxwvpZERYPNzpL/BKkB7uu8/VGf4Zw8AOry9vDl7F9wv3/aXuRwKA+FPppK6rIUTp5sAnXnMJB4uGotmwHlQ==",
@@ -11231,6 +11239,14 @@
   "size": 60320,
   "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data.cloud/7.0.0/com.riseon.data.cloud-7.0.0.tgz"
  },
+ "com.riseon.data.cloud@7.1.0": {
+  "assetId": 933548936,
+  "integrity": "sha512-G9AQPdrLIKJtQQVOUYBG/m1pA1UQDw+tIa8a1R4S8uhEXzxbOe0t+wJdvc0eEa9eN/7Twh7ADwnoquJNLJydsA==",
+  "sha256": "162d7f15da0b4ec7e7632da2ee98b43fcf3c98f16d408ed5ba0a677d508ae30c",
+  "shasum": "5a78390f99fa8d4e387a9e239f3f197f4abad803",
+  "size": 60383,
+  "url": "https://github.com/riseongamestudio/Data/releases/download/com.riseon.data.cloud/7.1.0/com.riseon.data.cloud-7.1.0.tgz"
+ },
  "com.riseon.data@1.0.0": {
   "assetId": 834241297,
   "integrity": "sha512-lJ9blysXIGKV9NJBps/InlNZ2RoZoixI18Be52cJBFp14zyfQjNNTY5eVrq/2v8+AMNqJLAD+/bKZZJkptjFeg==",
@@ -12030,6 +12046,14 @@
   "shasum": "8fdc7f8672b58be5656420f310e81079fcdb9553",
   "size": 88480,
   "url": "https://github.com/riseongamestudio/IAP/releases/download/v10.0.0/com.riseon.iap-10.0.0.tgz"
+ },
+ "com.riseon.iap@10.1.0": {
+  "assetId": 933548245,
+  "integrity": "sha512-R8JBkOzW3pOjJd7kD5MPycuu2duTDfJpnsPFDuvIjWMUoIFwbOBgZyhRKuc+LUeIm+aJjGNivfFShArKmbtDEQ==",
+  "sha256": "20a3706cef10a04b37f12d17ca71469fdcf5cfbcb6a05ad2a3b9d401d7c88571",
+  "shasum": "37e14983735fee22460f4d063f54bbdbb5f60666",
+  "size": 90596,
+  "url": "https://github.com/riseongamestudio/IAP/releases/download/v10.1.0/com.riseon.iap-10.1.0.tgz"
  },
  "com.riseon.iap@2.0.0": {
   "assetId": 799505652,

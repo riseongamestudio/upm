@@ -226,10 +226,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T07:04:11+00:00",
+    "date": "2026-12-24T09:25:42+00:00",
     "description": "Asks players to update the game: checks Google Play and the App Store for a new version and blocks versions that are too old.",
     "name": "com.riseon.appupdate",
-    "version": "2.0.1"
+    "version": "2.1.0"
    }
   },
   {
@@ -330,10 +330,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:27:26+00:00",
+    "date": "2026-12-24T09:25:42+00:00",
     "description": "Whole-snapshot cloud reconciliation for RiseOn Data using Play Games Saved Games and GameKit.",
     "name": "com.riseon.data.cloud",
-    "version": "7.0.0"
+    "version": "7.1.0"
    }
   },
   {
@@ -362,10 +362,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:15:05+00:00",
+    "date": "2026-12-24T09:25:42+00:00",
     "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants.",
     "name": "com.riseon.iap",
-    "version": "10.0.0"
+    "version": "10.1.0"
    }
   },
   {
