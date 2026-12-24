@@ -1,0 +1,47 @@
+# Làm việc với hệ điều hành và store
+
+Tác giả và reviewer dùng quy ước này khi một pack gọi chức năng của iOS, Android, App Store hay Google Play: hộp thoại, quyền, đăng nhập, thanh toán, đánh giá, cập nhật, trang web, trang store, rung.
+
+## Gọi thẳng hàm của hãng
+
+1. Pack gọi hàm mới nhất của Apple và Google theo tài liệu của hãng. Trước khi dùng hàm có sẵn của Unity, tác giả kiểm nó chạy trên cả hai nền tảng và không gọi hàm hãng đã bỏ.
+2. Pack chỉ nối với hệ điều hành và cho game một API ngắn. Lúc nào gọi, điều kiện gì là việc của game; README nói luật của store và gợi ý thời điểm.
+3. Tác giả thử trên máy thật có dịch vụ thật (máy có Google Play, iPhone), không chỉ máy ảo. Một số lỗi chỉ hiện ở máy thật, như điện thoại có hai chợ ứng dụng hỏi người chơi chọn app.
+
+## Mở đè lên game
+
+Màn của hệ điều hành mở **đè lên game**, đóng lại là thấy game ngay. Pack chỉ đẩy người chơi sang app khác khi hệ điều hành không có màn trong game làm được việc đó.
+
+## Người chơi rời game và quay lại
+
+1. **Pack mở màn ngoài thì đánh dấu trước khi mở**, bằng `using var leave = PlannedLeave.Begin();`, và giữ dấu tới khi người chơi về. Nhờ dấu này pack Ads không coi lần quay lại là một lượt vào game mới. Đánh dấu sau khi đã gọi hàm mở là sai thứ tự.
+2. **Màn không báo lúc đóng thì mở qua pack Platform**: `OpenWebPageAsync`, `OpenStorePageAsync`, hoặc `LeaveAsync` cho màn do code khác mở. Platform tự đánh dấu và tự biết lúc người chơi về.
+3. **Cần biết người chơi có thật sự rời game không thì nghe `PlatformSdk.ObservePlayer`.** Pause và focus của Unity không phân biệt được rời game với một màn mở đè lên, và focus còn mất khi người chơi kéo thanh thông báo. Pack vẫn dùng pause được cho việc làm thừa một lần không sao, như lưu dữ liệu.
+
+## Bản giả lập trong Editor
+
+Pack có bản giả lập (stand-in) cho mọi màn của hệ điều hành hay store mà nó mở, để người làm game thấy đúng thứ người chơi sẽ thấy khi bấm Play. Ghi log hoặc hiện một hộp chữ mô tả là chưa đạt.
+
+1. **Đúng nền tảng đang target**: Active Build Target là iOS thì vẽ kiểu iOS, Android thì vẽ kiểu Android.
+2. **Đúng sáng/tối của Editor.** Đổi target hoặc theme lúc màn đang mở thì màn vẽ lại theo.
+3. **Vẽ theo mẫu thật.** Tác giả chụp màn thật đủ từng trạng thái (chưa chọn, đã chọn, đã gửi), cả sáng lẫn tối, rồi mới vẽ. Chỉ dùng ảnh trong tài liệu của hãng khi không chụp được, và ghi rõ trong PR.
+4. **Bấm được như thật** và trả về đúng kết quả máy thật trả về; mở đóng mượt, vừa cả màn dọc lẫn ngang.
+
+### Editor đóng vai nền tảng
+
+Nhiều việc xảy ra ở phía nền tảng, ngoài game: người chơi huỷ gói đăng ký trong store, được hoàn tiền, tắt thông báo hay quyền theo dõi trong Cài đặt máy, đăng xuất Game Center, store có bản mới. Trong Editor không có những chỗ đó, nên **trang settings của pack có nút làm thay**.
+
+1. Tác giả liệt kê mọi thay đổi mà nền tảng có thể gây ra cho pack, mỗi thay đổi một nút hoặc một lựa chọn trong mục giả lập của trang settings.
+2. Bấm nút thì pack phản ứng qua **đúng đường của máy thật** (cùng callback, cùng lúc quay lại game), không sửa thẳng kết quả.
+3. Trạng thái giả lập lưu cho riêng người dùng máy đó, không vào project, và không ảnh hưởng bản build.
+4. Lệnh CLI làm được mọi thứ nút làm được.
+
+Reviewer xem ảnh chụp đủ iOS/Android và sáng/tối, đặt cạnh ảnh mẫu.
+
+## Phần nào thuộc pack Platform
+
+`com.riseon.platform` giữ những gì các pack cùng cần ở hệ điều hành, có giao diện hay không: hộp thoại, trang web và trang store mở trong game, lúc người chơi rời game và quay lại, sáng/tối, khung chứa stand-in. Một việc vào Platform khi đủ hai điều kiện: là chức năng của hệ điều hành, không dính nghiệp vụ của pack; và có từ hai pack cần. Pack giữ nghiệp vụ của nó: mở cái gì, lúc nào, và nội dung riêng như thẻ chấm sao hay màn thanh toán.
+
+`PlannedLeave` nằm ở Core vì nhiều pack cần đánh dấu mà không cần Platform. Nó chỉ giữ dấu, không tự đoán người chơi đi hay về.
+
+Trước khi viết phần native mới, tác giả tìm trong Platform và các pack khác xem đã có chưa.

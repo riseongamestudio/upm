@@ -170,6 +170,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Platform",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.platform": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/StoreReview",
       "kind": "riseon",
       "packages": {

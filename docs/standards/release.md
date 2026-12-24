@@ -47,6 +47,8 @@ Người bảo trì harness chỉ suppress `RODA001` cục bộ quanh File IO d�
 
 Tác giả chọn module/pack mở rộng theo [quy ước module](modules.md), gồm compile/test có và không có pack tùy chọn.
 
+Pack gọi chức năng của hệ điều hành hay store làm theo [quy ước nền tảng](platform.md), gồm bản giả lập trong Editor.
+
 Một pack ở gốc dùng `v<version>`; monorepo một cấp dùng `<package-name>/<version>`. Asset là `<package-name>-<version>.tgz`, regular files dưới `package/`, manifest name/version trùng tag/asset. `documentationUrl` single là `https://github.com/<owner>/<repo>/blob/v<version>/README.md`; mono là `https://github.com/<owner>/<repo>/blob/<name>/<version>/<folder>/README.md`. Repository metadata là object `type: git`, URL HTTPS `.git`, thêm `directory` đúng folder cho mono. Registry tĩnh không có endpoint publish; không thêm publishConfig trỏ registry này.
 
 Module `tools/riseon/semver.py` là contract parser/comparator cho validator, publisher và index. Nó nhận ba số ASCII không leading zero; prerelease gồm identifier không rỗng, identifier số không leading zero, so theo số; stable lớn hơn prerelease cùng core. `+build` chưa thuộc subset UPM của contract này. Gọi `parse`, `version_order`, `asset_identity`; không giữ regex hoặc comparator thứ hai trong tầng gọi.

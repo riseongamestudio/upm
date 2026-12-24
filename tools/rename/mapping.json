@@ -139,6 +139,7 @@
     "nativeadmob": "NativeAdMob",
     "outline2d": "Outline2D",
     "remoteconfig": "RemoteConfig",
+    "platform": "Platform",
     "storereview": "StoreReview",
     "texteffect": "TextEffect",
     "ui": "UI",
