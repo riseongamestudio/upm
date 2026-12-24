@@ -19,6 +19,11 @@ Màn của hệ điều hành mở **đè lên game**, đóng lại là thấy g
 5. **Tính năng phải bật trong Console thì README dẫn link mở thẳng tới chỗ bật**, và nói người chơi thấy gì khi chưa bật.
 6. **Việc rất nên làm trong Console, quên thì không ai biết và không API nào kiểm được, thì pack nhắc.** Dev bấm Build thì hiện popup có nút mở link (popup vẫn mở), nút bỏ qua lần này và nút xác nhận đã làm, bằng với ô tick trong trang settings. Build từ code, CLI hay CI chỉ ghi cảnh báo kèm link, vì không có ai để bấm popup. Nhắc ở mọi build tới khi dev xác nhận, và không chặn build. Xác nhận lưu trong project theo package name; lệnh CLI cũng xác nhận được. Bước mà quên là thử thấy lỗi ngay, hoặc API kiểm được, thì không dùng cách này.
 7. **Chỉ nhắc, và chỉ viết README rằng một ô trong Console có tác dụng, sau khi đã đọc điều kiện được dùng của nhà cung cấp và thấy nó chạy với game của mình.** Ô tick được chưa có nghĩa là game đủ điều kiện. Ví dụ: Inline install của Google Play tick được cho mọi game nhưng chỉ có tác dụng với game rất lớn, nên `com.riseon.platform` không nhắc.
+8. **Trước khi nói "không làm được", đọc bài gốc và thử đủ dạng.** Tác giả tìm xem app khác làm thế nào (mã công khai trên GitHub, bản đang có trên store), đọc bài gốc chứ không đọc bản tóm tắt tìm kiếm, và thử mọi dạng viết của lệnh trên máy thật. Báo rủi ro thì kèm nguồn, năm, và đúng trường hợp nguồn nói tới. Ví dụ: `App-prefs:root=GAMECENTER` không mở đúng trang, nhưng `App-prefs:GAMECENTER` mở thẳng trên iOS 17.
+9. **Link hoặc lệnh hãng không ghi trong tài liệu chỉ dùng khi không còn đường chính thức**, và chủ dự án đã biết rủi ro. README ghi nó đã chạy ở bản nào, chưa thử ở bản nào, và rủi ro khi duyệt app. Màn vẫn phải dùng được khi link hỏng: nút ghi rõ đường đi bằng đúng chữ trên máy người chơi.
+10. **Một cách làm cho mọi bản hệ điều hành**, không rẽ nhánh cho bản mới, trừ khi hãng bắt buộc.
+11. **Không đưa người chơi tới trang mà họ phải lùi ra mới tìm được chỗ cần.**
+12. **Không làm nút chỉ giống như có tác dụng.** Ví dụ: game không đăng xuất được Game Center, nên pack không có nút "Đăng xuất" chỉ quên tài khoản trong game; máy vẫn chào người chơi bằng tài khoản cũ.
 
 ## Người chơi rời game và quay lại
 
