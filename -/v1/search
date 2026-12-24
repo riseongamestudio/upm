@@ -266,10 +266,10 @@
   },
   {
    "package": {
-    "date": "2026-12-22T22:58:18+00:00",
+    "date": "2026-12-24T09:15:51+00:00",
     "description": "Extensions and utilities shared by RiseOn packages: Singleton, Bounds2D, DirectionExt, undo and math utils, EnumLabel, ForwardAttributesTo, AllowGenerics, editor tools and search windows.",
     "name": "com.riseon.core",
-    "version": "8.1.0"
+    "version": "9.0.0"
    }
   },
   {
@@ -426,6 +426,14 @@
   },
   {
    "package": {
+    "date": "2026-12-24T09:15:52+00:00",
+    "description": "What RiseOn packs share of iOS and Android: dialogs, web and store pages over the game, and when the player leaves and returns.",
+    "name": "com.riseon.platform",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-18T20:30:44+00:00",
     "description": "Logic propositions composed in the Inspector: formulas with And/Or/AtLeast/AtMost, negation, constants and external sources.",
     "name": "com.riseon.proposition",
@@ -497,5 +505,5 @@
    }
   }
  ],
- "total": 62
+ "total": 63
 }
