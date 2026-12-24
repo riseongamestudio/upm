@@ -12,6 +12,11 @@ Tác giả và reviewer dùng quy ước này khi một pack gọi chức năng 
 
 Màn của hệ điều hành mở **đè lên game**, đóng lại là thấy game ngay. Pack chỉ đẩy người chơi sang app khác khi hệ điều hành không có màn trong game làm được việc đó.
 
+1. **Mở đúng màn làm được việc, không mở trang hướng dẫn.** Trước khi kết luận "hãng không cho mở", tác giả tìm trong tài liệu, thử các màn hãng cho mở trên máy thật (Android thử cả `startActivityForResult`, vì có màn tự đóng nếu mở kiểu thường), và bấm hết menu trong màn đó: chỗ cần đến có thể nằm sau một menu. Trang hướng dẫn chỉ là đường dự phòng.
+2. **Biết khi màn không hiện.** Có màn tự đóng ngay hoặc không mở mà không báo lỗi, ví dụ khi máy chưa đăng nhập. Pack phát hiện được và chuyển sang đường dự phòng, để người chơi bấm nút là luôn thấy gì đó.
+3. **Thử bằng app mang package của một game đã phát hành.** Store đối xử khác với app nó không biết, nên kết quả của app thử không có trên store chưa đủ để kết luận.
+4. **Tính năng phải bật trong Console thì README dẫn link mở thẳng tới chỗ bật**, và nói người chơi thấy gì khi chưa bật.
+
 ## Người chơi rời game và quay lại
 
 1. **Pack mở màn ngoài thì đánh dấu trước khi mở**, bằng `using var leave = PlannedLeave.Begin();`, và giữ dấu tới khi người chơi về. Nhờ dấu này pack Ads không coi lần quay lại là một lượt vào game mới. Đánh dấu sau khi đã gọi hàm mở là sai thứ tự.
@@ -35,6 +40,7 @@ Nhiều việc xảy ra ở phía nền tảng, ngoài game: người chơi hu�
 2. Bấm nút thì pack phản ứng qua **đúng đường của máy thật** (cùng callback, cùng lúc quay lại game), không sửa thẳng kết quả.
 3. Trạng thái giả lập lưu cho riêng người dùng máy đó, không vào project, và không ảnh hưởng bản build.
 4. Lệnh CLI làm được mọi thứ nút làm được.
+5. Cả project chỉ có **một máy giả lập**: nền tảng của nó là Active Build Target, tài khoản của nó nằm ở pack Auth. Pack khác đọc theo, không có lựa chọn riêng. Stand-in và trang settings sửa cùng một dữ liệu.
 
 Reviewer xem ảnh chụp đủ iOS/Android và sáng/tối, đặt cạnh ảnh mẫu.
 
