@@ -22,7 +22,7 @@ Màn của hệ điều hành mở **đè lên game**, đóng lại là thấy g
 8. **Trước khi nói "không làm được", đọc bài gốc và thử đủ dạng.** Tác giả tìm xem app khác làm thế nào (mã công khai trên GitHub, bản đang có trên store), đọc bài gốc chứ không đọc bản tóm tắt tìm kiếm, và thử mọi dạng viết của lệnh trên máy thật. Báo rủi ro thì kèm nguồn, năm, và đúng trường hợp nguồn nói tới. Ví dụ: `App-prefs:root=GAMECENTER` không mở đúng trang, nhưng `App-prefs:GAMECENTER` mở thẳng trên iOS 17.
 9. **Link hoặc lệnh hãng không ghi trong tài liệu chỉ dùng khi không còn đường chính thức**, và chủ dự án đã biết rủi ro. README ghi nó đã chạy ở bản nào, chưa thử ở bản nào, và rủi ro khi duyệt app. Link không mở được thì pack trả lỗi ngay để game báo người chơi.
 10. **Một cách làm cho mọi bản hệ điều hành**, không rẽ nhánh cho bản mới, trừ khi hãng bắt buộc.
-11. **Bấm một lần là tới đúng chỗ.** Pack không chen cửa sổ của mình vào trước màn của hãng khi cửa sổ đó chỉ lặp lại thứ màn kia đã có, và không đưa người chơi tới trang mà họ phải lùi ra mới tìm được chỗ cần.
+11. **Bấm một lần là tới đúng chỗ.** Pack không chen cửa sổ của mình vào trước màn của hãng khi cửa sổ đó chỉ lặp lại thứ màn kia đã có, và không đưa người chơi tới trang mà họ phải lùi ra mới tìm được chỗ cần. Ngoại lệ: việc mà người chơi phải tự làm trong cài đặt của máy, như đăng xuất, thì pack hiện hộp thoại của máy chỉ đường trước, bằng đúng chữ của hãng, giống nhau trên mọi nền tảng. Game không phải viết thêm hướng dẫn.
 12. **Không làm nút chỉ giống như có tác dụng.** Ví dụ: game không đăng xuất được Game Center, nên pack không có nút "Đăng xuất" chỉ quên tài khoản trong game; máy vẫn chào người chơi bằng tài khoản cũ.
 
 ## Người chơi rời game và quay lại
