@@ -277,10 +277,10 @@
   "version": "10.1.0"
  },
  "com.riseon.leaderboard": {
-  "date": "2026-12-24T09:29:08+00:00",
+  "date": "2026-12-24T10:05:45+00:00",
   "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
   "name": "com.riseon.leaderboard",
-  "version": "6.0.1"
+  "version": "6.0.2"
  },
  "com.riseon.localization": {
   "date": "2026-12-23T09:48:54+00:00",
@@ -301,10 +301,10 @@
   "version": "7.1.0"
  },
  "com.riseon.notification.cloud": {
-  "date": "2026-12-23T09:29:28+00:00",
+  "date": "2026-12-24T10:05:45+00:00",
   "description": "Firebase Cloud Messaging for RiseOn games",
   "name": "com.riseon.notification.cloud",
-  "version": "5.0.0"
+  "version": "5.0.1"
  },
  "com.riseon.outline": {
   "date": "2026-12-22T00:10:22+00:00",

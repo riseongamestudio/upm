@@ -370,10 +370,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T09:29:08+00:00",
+    "date": "2026-12-24T10:05:45+00:00",
     "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
     "name": "com.riseon.leaderboard",
-    "version": "6.0.1"
+    "version": "6.0.2"
    }
   },
   {
@@ -402,10 +402,10 @@
   },
   {
    "package": {
-    "date": "2026-12-23T09:29:28+00:00",
+    "date": "2026-12-24T10:05:45+00:00",
     "description": "Firebase Cloud Messaging for RiseOn games",
     "name": "com.riseon.notification.cloud",
-    "version": "5.0.0"
+    "version": "5.0.1"
    }
   },
   {

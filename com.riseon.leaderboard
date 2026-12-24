@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "6.0.1"
+  "latest": "6.0.2"
  },
  "name": "com.riseon.leaderboard",
  "time": {
@@ -18,7 +18,8 @@
   "5.0.0": "2026-12-23T01:05:42+00:00",
   "6.0.0": "2026-12-23T09:27:26+00:00",
   "6.0.1": "2026-12-24T09:29:08+00:00",
-  "modified": "2026-12-24T09:29:08+00:00"
+  "6.0.2": "2026-12-24T10:05:45+00:00",
+  "modified": "2026-12-24T10:05:45+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -526,6 +527,47 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "6.0.1"
+  },
+  "6.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.play.games": "2.3.0",
+    "com.riseon.auth": "8.0.0",
+    "com.riseon.bootstrap": "9.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.debug": "5.2.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0"
+   },
+   "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
+   "displayName": "RiseOn Leaderboard",
+   "dist": {
+    "integrity": "sha512-j/3qY0Qv2vaHBj4RaLAb849zPpAbjJZ+hO1UIhfZDqKP0syUTIHyecHDpIIPLWbnpI5T5zhnzywR5bXZlWuURw==",
+    "shasum": "2f50c2f0672edbb6d9370fea997e60b2ff5c9790",
+    "tarball": "https://github.com/riseongamestudio/Leaderboard/releases/download/v6.0.2/com.riseon.leaderboard-6.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Leaderboard/blob/v6.0.2/README.md",
+   "keywords": [
+    "leaderboards",
+    "scores",
+    "pagination",
+    "play-games",
+    "leaderboard",
+    "game-center"
+   ],
+   "name": "com.riseon.leaderboard",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Leaderboard.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "6.0.2"
   }
  }
 }
