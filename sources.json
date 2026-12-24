@@ -170,6 +170,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/StoreReview",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.storereview": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/RemoteConfig",
       "kind": "riseon",
       "packages": {
