@@ -242,18 +242,18 @@
   },
   {
    "package": {
-    "date": "2026-12-23T10:54:23+00:00",
+    "date": "2026-12-24T09:19:55+00:00",
     "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
     "name": "com.riseon.auth",
-    "version": "7.0.1"
+    "version": "8.0.0"
    }
   },
   {
    "package": {
-    "date": "2026-12-23T09:53:14+00:00",
+    "date": "2026-12-24T09:19:55+00:00",
     "description": "Typed application boot steps, recovery, and loading progress for Unity.",
     "name": "com.riseon.bootstrap",
-    "version": "9.1.1"
+    "version": "9.2.0"
    }
   },
   {
@@ -466,10 +466,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T07:04:11+00:00",
+    "date": "2026-12-24T09:19:55+00:00",
     "description": "Asks players to rate the game with the App Store's and Google Play's own rating card.",
     "name": "com.riseon.storereview",
-    "version": "1.0.0"
+    "version": "1.1.0"
    }
   },
   {

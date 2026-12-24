@@ -10391,6 +10391,14 @@
   "size": 96162,
   "url": "https://github.com/riseongamestudio/Auth/releases/download/v7.0.1/com.riseon.auth-7.0.1.tgz"
  },
+ "com.riseon.auth@8.0.0": {
+  "assetId": 933520359,
+  "integrity": "sha512-L6apRmZWl/1ldB5L2DB7LrzqgvJ4OFd6DXAX9MY3T71LcJ6aRtuF2fiQnS0Z6KhrKeialy7VHPRi+ZqC31+tGA==",
+  "sha256": "d18cc1514147373706b69dd8f19c3733ad4001d20278185e0b7f718024bbe0d8",
+  "shasum": "5929fb669b365cd9e46092e83ab4612690998c5c",
+  "size": 86660,
+  "url": "https://github.com/riseongamestudio/Auth/releases/download/v8.0.0/com.riseon.auth-8.0.0.tgz"
+ },
  "com.riseon.bootstrap@5.0.0": {
   "assetId": 891889006,
   "integrity": "sha512-8hbVonrgt9nKqtxIYgVI1qLm1KiQE1jNP+hwtxOqTvD7Mfbml1vNU5v8Kapj/gkkOJXJ16pM2rFLchUhF9jPmQ==",
@@ -10486,6 +10494,14 @@
   "shasum": "12ab6e98e6830086188f1fc31e25ed2afd3ae1bf",
   "size": 83023,
   "url": "https://github.com/riseongamestudio/Bootstrap/releases/download/v9.1.1/com.riseon.bootstrap-9.1.1.tgz"
+ },
+ "com.riseon.bootstrap@9.2.0": {
+  "assetId": 933522424,
+  "integrity": "sha512-Ruww00YeKPdE6xSvz/ZF2Qz2gF3IdbRQj1gxXJRDOZO9rUN5O6uXd08ZTKSAEqt3L/x6OHoERllzxv7WDwVLBw==",
+  "sha256": "11e38da40310835b1d64fd596447d4283b20b75bdfaa7b7700425f92a82a88d0",
+  "shasum": "9bc5f29874185f1ad63c05eafbdb6b1646438e3b",
+  "size": 83176,
+  "url": "https://github.com/riseongamestudio/Bootstrap/releases/download/v9.2.0/com.riseon.bootstrap-9.2.0.tgz"
  },
  "com.riseon.bootstrapper@1.0.0": {
   "assetId": 831327031,
@@ -13606,6 +13622,14 @@
   "shasum": "0b545b993596a3de91badc711747f7a191a6c9d2",
   "size": 9729,
   "url": "https://github.com/riseongamestudio/StoreReview/releases/download/v1.0.0/com.riseon.storereview-1.0.0.tgz"
+ },
+ "com.riseon.storereview@1.1.0": {
+  "assetId": 933520011,
+  "integrity": "sha512-u4pJgNbnx3F4D0pZrxxPuFDDLfj0jGyTCj683LMwvsfSgtvtlPqqG0MoP50iQ80P1rEQ5a5APLD/hTXkOdjW2A==",
+  "sha256": "915ddd54fc27328189a523016fa316ee8612d478d93130f2a780aeab2f9f470a",
+  "shasum": "a2e22ffff8c236d991afa700a89de240bb05b566",
+  "size": 10303,
+  "url": "https://github.com/riseongamestudio/StoreReview/releases/download/v1.1.0/com.riseon.storereview-1.1.0.tgz"
  },
  "com.riseon.texteffect@1.0.0": {
   "assetId": 897134163,
