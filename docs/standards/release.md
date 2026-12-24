@@ -53,6 +53,8 @@ Một pack ở gốc dùng `v<version>`; monorepo một cấp dùng `<package-na
 
 Module `tools/riseon/semver.py` là contract parser/comparator cho validator, publisher và index. Nó nhận ba số ASCII không leading zero; prerelease gồm identifier không rỗng, identifier số không leading zero, so theo số; stable lớn hơn prerelease cùng core. `+build` chưa thuộc subset UPM của contract này. Gọi `parse`, `version_order`, `asset_identity`; không giữ regex hoặc comparator thứ hai trong tầng gọi.
 
+Khi một pack bỏ hoặc đổi API (lên major), người phát hành tìm mọi phiên bản cũ còn gọi API đó, rồi nâng mức tối thiểu trong `package.json` của mọi pack đang kéo theo một trong các phiên bản ấy và phát hành cùng đợt. UPM chọn mức tối thiểu cao nhất trong các pack được khai, không tự lấy bản mới nhất: project có sẵn mọi pack mới nhất không thấy lỗi này, nên thử ở project chỉ cài pack vừa đổi API và từng pack phụ thuộc.
+
 Reviewer chọn major khi bỏ/đổi public API hoặc serialized contract không tương thích, kể cả pack 0.x theo luật studio; minor cho API thêm tương thích; patch cho bug/metadata/docs/bytes. Package lấy mức cao nhất của cả nhóm việc. Tooling UPM/template không có UPM package version. Người triển khai ghi đề xuất và `[Unreleased]`, không bump manifest hoặc đổi URL sang tag chưa tồn tại; người phát hành thực hiện cập nhật đồng bộ.
 
 ## Lệnh bắt buộc trước upload
