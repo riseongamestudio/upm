@@ -8655,6 +8655,14 @@
   "size": 56592,
   "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/6.0.0/com.riseon.achievement.cloud-6.0.0.tgz"
  },
+ "com.riseon.achievement.cloud@6.0.1": {
+  "assetId": 933562994,
+  "integrity": "sha512-F48Equ9XDHVnfclB9ZL8FIoA19TqUciH04O+SNFkGLxq93o0knEhIRiHtpAjXlq4raKVKz4RiTmqUog6HlZcuQ==",
+  "sha256": "b33ec2a820b6bd375f6cd5a9865dbf2d02a5fd38125ca6472cd9acf9bb02b575",
+  "shasum": "d794ab2a198ce6ae7270cc74166b3fc81b0b1679",
+  "size": 56731,
+  "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/6.0.1/com.riseon.achievement.cloud-6.0.1.tgz"
+ },
  "com.riseon.achievement@1.0.0": {
   "assetId": 835131869,
   "integrity": "sha512-HGek+Vlj68m3Xb8exVPRe1ILaVMQ7kv04TX7Rx6uQXXMd3qQFlScxZvJ15E19FZz1dEq8OAPFpWFe80tMocqEg==",
@@ -11975,6 +11983,14 @@
   "size": 68156,
   "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.1/com.riseon.friend-6.0.1.tgz"
  },
+ "com.riseon.friend@6.0.2": {
+  "assetId": 933562610,
+  "integrity": "sha512-VoK+aA/uePLB+Ct5X/W3YjC1HHc0N1zlKbmfk5Hlp/DJ9hTK0Ac52DSfw/Z8iySx+LKQzXKM8oI+fOOLMj0hBA==",
+  "sha256": "23c772df2f72039da5d92ff55b326bff46c8110464f96a3a041ab4e71e4fd35a",
+  "shasum": "ca4c8c941fd9aa26dad11c3a592130433f1762a6",
+  "size": 68283,
+  "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.2/com.riseon.friend-6.0.2.tgz"
+ },
  "com.riseon.friends@1.0.0": {
   "assetId": 836845340,
   "integrity": "sha512-Eit6H8rTx/zSwg/OLGZLaXHYwEdoqA0IirWkZmlnoHUtEMqbB4vL0ESEapZZjeeBlFUKNMo0vexNKIYlZ8DENA==",
@@ -12334,6 +12350,14 @@
   "shasum": "ca7e2426231316d8b765b24cafa48cde4b034009",
   "size": 85065,
   "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v6.0.0/com.riseon.leaderboard-6.0.0.tgz"
+ },
+ "com.riseon.leaderboard@6.0.1": {
+  "assetId": 933563763,
+  "integrity": "sha512-zBz+s+gNZiNOlOZoFB+dh5SXQKuKpydisPYyz0RKOb8QJ7wMxwnA3w4xzX1aNOI1wy+s0xOpNY8Z13gAz9XPkg==",
+  "sha256": "9d8d7827e884fc8650105e228e87fb8c4ef57db5ec06eb4225695f566799753c",
+  "shasum": "bb22813cdc597987533942303cef01da14f95c19",
+  "size": 85199,
+  "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v6.0.1/com.riseon.leaderboard-6.0.1.tgz"
  },
  "com.riseon.localization@1.0.0": {
   "assetId": 832889769,
