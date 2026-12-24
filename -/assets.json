@@ -13183,6 +13183,14 @@
   "size": 38678,
   "url": "https://github.com/riseongamestudio/Platform/releases/download/v1.0.0/com.riseon.platform-1.0.0.tgz"
  },
+ "com.riseon.platform@1.1.0": {
+  "assetId": 934059540,
+  "integrity": "sha512-FgicW3clXdgKTkS7joz49/xJDJD1xE+aYA6EYQxyA43HGntzDHJt7U9CciICe9+Z16ghK2/4u79l6otTCNadwA==",
+  "sha256": "af17f812cfd2bbd2ba0108d9f41c3f57ec3e29273a6b4df0b518293e272d0db6",
+  "shasum": "4f9fb2dfc3a3367e1c2e12a4afe6178f914f650a",
+  "size": 39329,
+  "url": "https://github.com/riseongamestudio/Platform/releases/download/v1.1.0/com.riseon.platform-1.1.0.tgz"
+ },
  "com.riseon.proposition@3.0.0": {
   "assetId": 891413637,
   "integrity": "sha512-FUsXWxCi89sj7ME2Iv70ww0O8CMSLWLCAR66mEib69NnUeS9ZN3QTC/ZMFSNH0GfAYeuLelFAk6sEIZXZHohNQ==",

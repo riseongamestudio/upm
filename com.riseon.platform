@@ -1,11 +1,12 @@
 {
  "dist-tags": {
-  "latest": "1.0.0"
+  "latest": "1.1.0"
  },
  "name": "com.riseon.platform",
  "time": {
   "1.0.0": "2026-12-24T09:15:52+00:00",
-  "modified": "2026-12-24T09:15:52+00:00"
+  "1.1.0": "2026-12-24T11:16:17+00:00",
+  "modified": "2026-12-24T11:16:17+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -44,6 +45,43 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "1.0.0"
+  },
+  "1.1.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.core": "8.1.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+   },
+   "description": "What RiseOn packs share of iOS and Android: dialogs, web and store pages over the game, and when the player leaves and returns.",
+   "displayName": "RiseOn Platform",
+   "dist": {
+    "integrity": "sha512-FgicW3clXdgKTkS7joz49/xJDJD1xE+aYA6EYQxyA43HGntzDHJt7U9CciICe9+Z16ghK2/4u79l6otTCNadwA==",
+    "shasum": "4f9fb2dfc3a3367e1c2e12a4afe6178f914f650a",
+    "tarball": "https://github.com/riseongamestudio/Platform/releases/download/v1.1.0/com.riseon.platform-1.1.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Platform/blob/v1.1.0/README.md",
+   "keywords": [
+    "platform",
+    "native-dialog",
+    "custom-tabs",
+    "safari",
+    "store-page",
+    "app-visibility"
+   ],
+   "name": "com.riseon.platform",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Platform.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.1.0"
   }
  }
 }
