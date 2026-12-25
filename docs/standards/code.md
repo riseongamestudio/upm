@@ -75,3 +75,5 @@ Validator chặn JSON/schema, bytes, gate/Requirements, namespace, identity/URL,
 Người bảo trì kiểm `.meta` và GUID của thư mục plugin `.androidlib` như một asset Unity; validator không yêu cầu `.meta` cho nội dung native bên trong. Bộ đọc vẫn kiểm đường dẫn, symlink, giới hạn kích thước và giữ đầy đủ bytes nội dung plugin.
 
 Tác giả pack để thư viện `.androidlib` biên dịch theo SDK của game: `compileSdkVersion rootProject.project(':unityLibrary').android.compileSdkVersion`. Ghi cứng số làm hỏng bản build trên máy không có đúng nền tảng Android đó; validator báo `E_COMPILE_SDK`.
+
+Tác giả pack luôn khai `defaultConfig { minSdkVersion 24; targetSdkVersion 34 }` trong `build.gradle` của `.androidlib`, kể cả khi thư viện chỉ có manifest. Thiếu hai dòng này, bước gộp manifest coi thư viện như bản Android rất cũ và tự thêm quyền `READ_PHONE_STATE`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` vào game.
