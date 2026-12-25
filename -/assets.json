@@ -10295,6 +10295,14 @@
   "size": 82866,
   "url": "https://github.com/riseongamestudio/Audio/releases/download/com.riseon.audio/7.0.0/com.riseon.audio-7.0.0.tgz"
  },
+ "com.riseon.audio@7.0.1": {
+  "assetId": 938438949,
+  "integrity": "sha512-F4OCLlIagFmHxWAtUsQBrO8ODYky7m/Q1xMXwtbu0930q3ZWjVkvcgCGWW2SrhhYaUHoZTBLLiYCzMN5HWByUA==",
+  "sha256": "affaf8d8df108ca48d2c925ea7c9d2228fe8015d3c00a3838de1ecd3a7537995",
+  "shasum": "0a85d92b323500a3f31e80a7758965b94e976bb4",
+  "size": 82971,
+  "url": "https://github.com/riseongamestudio/Audio/releases/download/com.riseon.audio/7.0.1/com.riseon.audio-7.0.1.tgz"
+ },
  "com.riseon.auth@1.0.0": {
   "assetId": 833319694,
   "integrity": "sha512-UZcruWw6Xmu0MWCUnVM+8//lQ4VGZFHxUWhtfFaNqK78po6IUHRCx4xH0UEureFY1AFb+yW/BRYm3oehpDO2+Q==",
