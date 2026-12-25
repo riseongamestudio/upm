@@ -362,10 +362,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T11:54:04+00:00",
+    "date": "2026-12-25T04:43:59+00:00",
     "description": "Platform friends, explicit consent, and native friend request UI",
     "name": "com.riseon.friend",
-    "version": "6.0.4"
+    "version": "6.0.5"
    }
   },
   {
@@ -378,10 +378,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T10:05:45+00:00",
+    "date": "2026-12-25T04:43:59+00:00",
     "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
     "name": "com.riseon.leaderboard",
-    "version": "6.0.2"
+    "version": "6.0.3"
    }
   },
   {

@@ -12151,6 +12151,14 @@
   "size": 68221,
   "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.4/com.riseon.friend-6.0.4.tgz"
  },
+ "com.riseon.friend@6.0.5": {
+  "assetId": 938568966,
+  "integrity": "sha512-3lw9whSe+BMHE28Tpl191oEBO08/YyTaCFCDytpf6p6jtL02DiTTUwAQugvhpUJEN9anesphs4pY3wlA/TYvWw==",
+  "sha256": "993644e2f1f092dca7f4389645d15a90270c973ba30f2e230fff581e76686199",
+  "shasum": "0308104ce54b7a50b12f7d4f717c32505ddfcf5c",
+  "size": 68374,
+  "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.5/com.riseon.friend-6.0.5.tgz"
+ },
  "com.riseon.friends@1.0.0": {
   "assetId": 836845340,
   "integrity": "sha512-Eit6H8rTx/zSwg/OLGZLaXHYwEdoqA0IirWkZmlnoHUtEMqbB4vL0ESEapZZjeeBlFUKNMo0vexNKIYlZ8DENA==",
@@ -12534,6 +12542,14 @@
   "shasum": "2f50c2f0672edbb6d9370fea997e60b2ff5c9790",
   "size": 85248,
   "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v6.0.2/com.riseon.leaderboard-6.0.2.tgz"
+ },
+ "com.riseon.leaderboard@6.0.3": {
+  "assetId": 938569391,
+  "integrity": "sha512-iO3koTzuiu5eG+xePaTjmKDR6sKx9MTNyIRvZ6M6l2+eNxXbUQ62wCVqD3r3Tghuw0GXD0oeGvHivAKYqqXvhQ==",
+  "sha256": "6cfcdb8b11d32226b33a1e9da6677be15f69d1f93999f1e2ca1dc756111ced17",
+  "shasum": "fb293acf98d17e8c1eb2fd23ba50cccd289fd2e8",
+  "size": 85635,
+  "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v6.0.3/com.riseon.leaderboard-6.0.3.tgz"
  },
  "com.riseon.localization@1.0.0": {
   "assetId": 832889769,
