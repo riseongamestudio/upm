@@ -157,10 +157,10 @@
   "version": "5.0.0"
  },
  "com.riseon.analytics": {
-  "date": "2026-12-23T09:38:32+00:00",
+  "date": "2026-12-25T04:15:15+00:00",
   "description": "One static API for the game's analytics: events, ad revenue, purchases and user properties go to every installed service, each started through its BootStep after declared prerequisites and taking only the events the project settings send it",
   "name": "com.riseon.analytics",
-  "version": "8.0.0"
+  "version": "8.0.1"
  },
  "com.riseon.analytics.appsflyer": {
   "date": "2026-12-23T09:42:33+00:00",
@@ -265,10 +265,10 @@
   "version": "5.2.0"
  },
  "com.riseon.firebase": {
-  "date": "2026-12-23T09:12:00+00:00",
+  "date": "2026-12-25T04:15:15+00:00",
   "description": "Firebase initialization through FirebaseSdk.Boot with explicit retry and Editor simulation",
   "name": "com.riseon.firebase",
-  "version": "10.0.0"
+  "version": "10.0.1"
  },
  "com.riseon.friend": {
   "date": "2026-12-24T11:54:04+00:00",
