@@ -301,10 +301,10 @@
   "version": "3.0.0"
  },
  "com.riseon.notification": {
-  "date": "2026-12-25T04:13:40+00:00",
+  "date": "2026-12-25T10:05:23+00:00",
   "description": "Persistent local notification reminders for Unity",
   "name": "com.riseon.notification",
-  "version": "7.1.1"
+  "version": "7.1.2"
  },
  "com.riseon.notification.cloud": {
   "date": "2026-12-25T07:33:28+00:00",
