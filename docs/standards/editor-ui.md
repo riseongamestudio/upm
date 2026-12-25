@@ -15,6 +15,15 @@ Tác giả và reviewer trang Project Settings, Inspector và tool Editor áp ch
 
 Reviewer lưu ảnh gốc, DPI/theme/Unity version, đo cột/padding và open-close. Thử dark/light, DPI hỗ trợ, empty list, +/-/drag/Undo, popup open/close/outside click, gõ và trạng thái lỗi. Nếu chưa chụp/thao tác thì báo chỉ soát tĩnh. Lint và CompilePlayerScripts không xác nhận UX.
 
+## Nhắc dev lúc nào
+
+Người viết pack chọn chỗ nhắc theo việc dev làm được gì ngay lúc đó:
+
+- Lời nhắc có thể để sau, như pack có bản mới: một cửa sổ không chặn, mỗi lần mở Editor hiện một lần, có nút làm ngay, để sau và bỏ qua phiên bản đó. Lúc build chỉ ghi một dòng cảnh báo vào Console, vì lúc đó dev cần bản build và sẽ bấm bỏ qua theo phản xạ.
+- Việc không làm thì bản build hỏng: chặn build bằng lỗi có đường dẫn tới chỗ sửa.
+- Việc phải làm trong Console của nền tảng mà không API nào kiểm được: theo mục 6 của [platform.md](platform.md).
+- Lời nhắc nào cũng tắt được trên trang settings và bằng CLI, mặc định bật, lưu trong project để cả team dùng chung.
+
 ## Kiểm UI Editor tự động
 
 Người chạy test/tool nền không để bất kỳ cửa sổ nào xuất hiện trên desktop người dùng, kể cả Unity có đồ họa, EditorWindow, picker native và Prefab Stage. Đặt cửa sổ ra ngoài màn hình bằng tọa độ lớn/âm không đạt: khi mở vẫn có thể kích hoạt, giành focus chuột/bàn phím; Windows có thể kéo picker native về màn hình.
