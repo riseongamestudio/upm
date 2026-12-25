@@ -370,10 +370,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T09:25:42+00:00",
+    "date": "2026-12-25T04:13:40+00:00",
     "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants.",
     "name": "com.riseon.iap",
-    "version": "10.1.0"
+    "version": "10.1.1"
    }
   },
   {
@@ -402,10 +402,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T09:22:48+00:00",
+    "date": "2026-12-25T04:13:40+00:00",
     "description": "Persistent local notification reminders for Unity",
     "name": "com.riseon.notification",
-    "version": "7.1.0"
+    "version": "7.1.1"
    }
   },
   {
