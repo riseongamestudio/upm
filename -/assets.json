@@ -12655,6 +12655,14 @@
   "size": 85635,
   "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v6.0.3/com.riseon.leaderboard-6.0.3.tgz"
  },
+ "com.riseon.leaderboard@6.0.4": {
+  "assetId": 939909744,
+  "integrity": "sha512-eG+pgjCb1uIhQ7KAhJg3TwUE8N+37/iCKT0sji4vYA0xePYMIxYzClxR0rb7hWJhatTHyUipr/2gFMtzeiUxCQ==",
+  "sha256": "f56c8f1bcb467448a608e024f28d065b6feca8109e57893d4a843012edd7d0ec",
+  "shasum": "2e69eadcaf87265f44a1e02df50890094115e7f9",
+  "size": 85697,
+  "url": "https://github.com/riseongamestudio/Leaderboard/releases/download/v6.0.4/com.riseon.leaderboard-6.0.4.tgz"
+ },
  "com.riseon.localization@1.0.0": {
   "assetId": 832889769,
   "integrity": "sha512-Ysg8sbUidpnNY5H+Q6X7uzSC5EvqBqfKMDPuQTXljQ0IkKTcsf1HGzROf8d2wGyreLTLWUcwWoS/ysTOi6OS0Q==",
