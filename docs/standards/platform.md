@@ -61,9 +61,10 @@ Có thay đổi mà game đang chạy không thể tự theo, chủ yếu là ng
 | Popup một nút, không bấm thì không chơi tiếp | Khởi động lại | Đóng game, vì iOS không cho app tự mở lại |
 
 1. Chỉ hiện khi khởi động lại chắc chắn có tác dụng. Chưa đọc được dữ liệu của tài khoản mới thì chưa hiện.
-2. Lưu xong dữ liệu đang chơi rồi mới hiện popup.
+2. Lưu dữ liệu đang chơi sau khi người chơi bấm nút, rồi mới đóng game. Lúc popup còn hiện, game phía sau vẫn có thể lưu thêm.
 3. Đăng xuất, hay đăng nhập lại đúng tài khoản cũ, không làm game khởi động lại.
 4. Người làm game tắt được trong settings của pack để tự xử lý trong game.
+5. iOS: đóng xong thì hiện một thông báo, chạm vào là game mở lại. Chỉ người chơi đã cho phép thông báo mới thấy, và không xin quyền ở bước này. Vì vậy popup vẫn phải tự nói đủ: đóng game rồi mở lại.
 
 ## Phần nào thuộc pack Platform
 
