@@ -52,6 +52,19 @@ Nhiều việc xảy ra ở phía nền tảng, ngoài game: người chơi hu�
 
 Reviewer xem ảnh chụp đủ iOS/Android và sáng/tối, đặt cạnh ảnh mẫu.
 
+## Khi game đang chạy không theo kịp thay đổi
+
+Có thay đổi mà game đang chạy không thể tự theo, chủ yếu là người chơi đổi sang tài khoản khác nên phải dùng dữ liệu khác. Pack không cố dựng lại game từ bên trong: biến static, scene, SDK của hãng đều còn giữ dữ liệu cũ. Pack gọi `PlatformSdk.RestartAppAsync`:
+
+| | Android | iOS |
+|---|---|---|
+| Popup một nút, không bấm thì không chơi tiếp | Khởi động lại | Đóng game, vì iOS không cho app tự mở lại |
+
+1. Chỉ hiện khi khởi động lại chắc chắn có tác dụng. Chưa đọc được dữ liệu của tài khoản mới thì chưa hiện.
+2. Lưu xong dữ liệu đang chơi rồi mới hiện popup.
+3. Đăng xuất, hay đăng nhập lại đúng tài khoản cũ, không làm game khởi động lại.
+4. Người làm game tắt được trong settings của pack để tự xử lý trong game.
+
 ## Phần nào thuộc pack Platform
 
 `com.riseon.platform` giữ những gì các pack cùng cần ở hệ điều hành, có giao diện hay không: hộp thoại, trang web và trang store mở trong game, lúc người chơi rời game và quay lại, sáng/tối, khung chứa stand-in. Một việc vào Platform khi đủ hai điều kiện: là chức năng của hệ điều hành, không dính nghiệp vụ của pack; và có từ hai pack cần. Pack giữ nghiệp vụ của nó: mở cái gì, lúc nào, và nội dung riêng như thẻ chấm sao hay màn thanh toán.
