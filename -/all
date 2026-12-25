@@ -373,10 +373,10 @@
   "version": "2.1.0"
  },
  "com.riseon.ui": {
-  "date": "2026-12-25T04:00:32+00:00",
+  "date": "2026-12-25T11:49:30+00:00",
   "description": "Screen stack, HUD, overlays and widgets for Unity uGUI",
   "name": "com.riseon.ui",
-  "version": "4.1.0"
+  "version": "4.1.1"
  },
  "com.riseon.vibration": {
   "date": "2026-12-25T10:42:55+00:00",
