@@ -73,7 +73,7 @@ The `com.apple.unityplugin` scope routes optional Apple packages to RiseOn. Addi
 
 ## Upgrade a game dependency
 
-Run `upgrade-game` to create a read-only plan from the game manifest, lock file, and scoped registries. The plan lists versions, dependency closure, and review points; `--all-riseon` creates independent plans. After reviewing CHANGELOG/API/data changes, `--apply` updates one root, migrates approved files, lets Unity resolve and compile, runs smoke tests, and leaves a local commit for review. Read [the workflow and JSON review contract](docs/upgrade-game.md) before applying.
+Run `upgrade-game` to create a read-only plan from the game manifest, lock file, and scoped registries. The plan lists versions, dependency closure, and review points; `--all-riseon` creates independent plans. After reviewing CHANGELOG/API/data changes, `--apply` updates one root, migrates approved files, lets Unity resolve and compile, runs smoke tests, and leaves a local commit for review. Read [the workflow and JSON review contract](docs/upgrade-game.md) before applying. For the ad networks, use the [set that builds together](docs/ad-networks.md).
 
 ```text
 python <clone-upm>/tools/riseon/cli.py upgrade-game --project <game> --all-riseon --plan --json-output <outside-game>/plan.json

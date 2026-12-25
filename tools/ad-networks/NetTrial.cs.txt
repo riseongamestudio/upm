@@ -1,0 +1,33 @@
+using System; using System.Linq; using System.Reflection; using UnityEditor; using UnityEditor.Build; using UnityEditor.SceneManagement; using UnityEngine;
+public static class NetTrial {
+    static Action back;
+    static void Prepare(NamedBuildTarget t) {
+        Consent();
+        PlayerSettings.SetApplicationIdentifier(t, "com.riseon.nettrial");
+        var g = AssetDatabase.LoadAssetAtPath<ScriptableObject>("Assets/GoogleMobileAds/Resources/GoogleMobileAdsSettings.asset"); var so = new SerializedObject(g); var p = so.GetIterator(); while (p.NextVisible(true)) { if (p.name.ToLower().Contains("androidappid")) p.stringValue = "ca-app-pub-3940256099942544~3347511713"; if (p.name.ToLower().Contains("iosappid")) p.stringValue = "ca-app-pub-3940256099942544~1458002511"; } so.ApplyModifiedPropertiesWithoutUndo();
+        foreach (var a in AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name.StartsWith("Google.") || a.GetName().Name.Contains("ExternalDependency"))) Debug.Log("NETTRIAL asm " + a.GetName().Name + " " + a.GetName().Version + " " + a.Location);
+        AssetDatabase.SaveAssets();
+    }
+    static void Consent() {
+        var type = AppDomain.CurrentDomain.GetAssemblies().Select(x => x.GetType("RiseOn.Consent.ConsentSettings")).First(x => x != null);
+        System.IO.Directory.CreateDirectory("Assets/_NetTrial/Resources"); const string path = "Assets/_NetTrial/Resources/RiseOnConsentSettings.asset";
+        if (AssetDatabase.LoadAssetAtPath<ScriptableObject>(path) == null) { var o = ScriptableObject.CreateInstance(type); AssetDatabase.CreateAsset(o, path); }
+        var so = new SerializedObject(AssetDatabase.LoadAssetAtPath<ScriptableObject>(path)); so.FindProperty("adMobAppIdAndroidTest").boolValue = true; so.FindProperty("adMobAppIdIOSTest").boolValue = true; so.ApplyModifiedPropertiesWithoutUndo();
+    }
+    static void Build(BuildTarget t, string path) {
+        var r = BuildPipeline.BuildPlayer(new[] { "Assets/_NetTrial/Trial.unity" }, path, t, BuildOptions.None);
+        Debug.Log("NETTRIAL " + t + " " + r.summary.result + " errors " + r.summary.totalErrors + " size " + r.summary.totalSize);
+        foreach (var m in r.steps.SelectMany(x => x.messages).Where(m => m.type is LogType.Error or LogType.Exception).Take(12)) Debug.Log("NETTRIAL error " + m.content.Substring(0, Math.Min(1500, m.content.Length)));
+        back?.Invoke(); EditorApplication.Exit(r.summary.result == UnityEditor.Build.Reporting.BuildResult.Succeeded ? 0 : 1);
+    }
+    public static void Android() {
+        var sdk = UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath; Debug.Log("NETTRIAL sdk was " + sdk);
+        back = () => UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath = sdk;
+        UnityEditor.Android.AndroidExternalToolsSettings.sdkRootPath = System.IO.Path.Combine(BuildPipeline.GetPlaybackEngineDirectory(BuildTarget.Android, BuildOptions.None), "SDK");
+        try { Prepare(NamedBuildTarget.Android); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            var type = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("GooglePlayServices.PlayServicesResolver")).FirstOrDefault(x => x != null);
+            var m = type?.GetMethod("ResolveSync", BindingFlags.Public | BindingFlags.Static); Debug.Log("NETTRIAL resolve " + type?.Assembly.Location + " " + m?.Invoke(null, new object[] { true }));
+            Build(BuildTarget.Android, "Builds/trial.apk"); } catch (Exception e) { back(); Debug.LogException(e); EditorApplication.Exit(1); }
+    }
+    public static void IOS() { try { Prepare(NamedBuildTarget.iOS); Build(BuildTarget.iOS, "Builds/ios"); } catch (Exception e) { Debug.LogException(e); EditorApplication.Exit(1); } }
+}
