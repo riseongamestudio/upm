@@ -9,3 +9,19 @@ Tác giả đọc trang này trước khi vẽ bất kỳ popup hay màn nào c�
 5. **Giao diện riêng của game** chọn trong trang setting, đáp ứng mọi lựa chọn như giao diện có sẵn, và nhận class nền tảng, sáng/tối để tự đổi theo.
 6. Màn hiện ra và mất đi có chuyển động ngắn. Vùng bấm từ 44 point. Nội dung tránh tai thỏ. Chữ dài thì xuống dòng, không bị cắt.
 7. Trước khi phát hành, tác giả xem ảnh đủ bốn kiểu: iOS sáng, iOS tối, Android sáng, Android tối, cả dọc lẫn ngang.
+
+8. **Mở link cho người chơi** (trang chính sách, trang của quảng cáo, trang store) bằng `PlatformSdk.OpenWebPageAsync` hoặc `OpenStorePageAsync`, không gọi `Application.OpenURL`: trang hiện đè lên game, cả trong Editor. `Application.OpenURL` chỉ dành cho nút của dev trong trang setting và cho việc mở app khác.
+
+## Thứ tự lớp
+
+Lớp dưới không bao giờ được đặt số lấn lên lớp trên. Trang setting cho đổi số thì chặn đúng khoảng của lớp đó.
+
+| Lớp | Sorting order |
+|---|---|
+| Game | dưới 10000 |
+| Màn tải lúc khởi động | 10000 |
+| Popup ad break | 19000 |
+| Bảng debug quảng cáo | 20000–29999 |
+| Quảng cáo giả trong Editor | 30000–30999 |
+| Hộp thoại Consent | 31000 |
+| Màn hình của hệ điều hành: hộp thoại, trang web, trang store | 32000 |
