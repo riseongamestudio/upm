@@ -337,10 +337,10 @@
   "version": "4.0.5"
  },
  "com.riseon.remoteconfig": {
-  "date": "2026-12-23T09:25:18+00:00",
+  "date": "2026-12-25T10:01:46+00:00",
   "description": "Typed Remote Config values through RemoteConfigSdk.Boot, live updates and explicit key generation",
   "name": "com.riseon.remoteconfig",
-  "version": "6.0.0"
+  "version": "6.0.1"
  },
  "com.riseon.scene": {
   "date": "2026-12-25T09:52:11+00:00",
