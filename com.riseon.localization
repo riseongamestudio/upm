@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "6.1.0"
+  "latest": "6.1.1"
  },
  "name": "com.riseon.localization",
  "time": {
@@ -23,7 +23,8 @@
   "6.0.0": "2026-12-23T09:18:10+00:00",
   "6.0.1": "2026-12-23T09:48:54+00:00",
   "6.1.0": "2026-12-25T03:54:57+00:00",
-  "modified": "2026-12-25T03:54:57+00:00"
+  "6.1.1": "2026-12-25T10:33:25+00:00",
+  "modified": "2026-12-25T10:33:25+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -696,6 +697,45 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "6.1.0"
+  },
+  "6.1.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.addressable": "1.0.0",
+    "com.riseon.bootstrap": "10.0.0",
+    "com.riseon.core": "9.2.0",
+    "com.riseon.debug": "5.2.0",
+    "com.unity.localization": "2.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2",
+    "com.unity.ugui": "2.7.0"
+   },
+   "description": "Typed local text and assets backed by Unity Localization",
+   "displayName": "RiseOn Localization",
+   "dist": {
+    "integrity": "sha512-wKJewK8UTOdkVJ4ERq/t7VUU4HdDxr0elUf8omlWqjPJMJuBUhKNQzkNFPengxdKGcLWUD3WgJTpBHANtQVFdg==",
+    "shasum": "ac90c7f9c26b1bf1d1a32c097018093f5bf83227",
+    "tarball": "https://github.com/riseongamestudio/Localization/releases/download/v6.1.1/com.riseon.localization-6.1.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Localization/blob/v6.1.1/README.md",
+   "keywords": [
+    "localization",
+    "text",
+    "translation"
+   ],
+   "name": "com.riseon.localization",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Localization.git"
+   },
+   "testables": [
+    "com.riseon.bootstrap"
+   ],
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "6.1.1"
   }
  }
 }
