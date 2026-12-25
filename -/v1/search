@@ -410,10 +410,10 @@
   },
   {
    "package": {
-    "date": "2026-12-25T04:24:54+00:00",
+    "date": "2026-12-25T07:33:28+00:00",
     "description": "Firebase Cloud Messaging for RiseOn games",
     "name": "com.riseon.notification.cloud",
-    "version": "5.0.2"
+    "version": "5.1.0"
    }
   },
   {
