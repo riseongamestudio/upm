@@ -16,6 +16,7 @@ RiseOn's static Unity Package Manager registry. This repository builds the index
 | [Localization](https://github.com/riseongamestudio/Localization) | `com.riseon.localization` | `v<version>` |
 | [RemoteConfig](https://github.com/riseongamestudio/RemoteConfig) | `com.riseon.remoteconfig` | `v<version>` |
 | [AppUpdate](https://github.com/riseongamestudio/AppUpdate) | `com.riseon.appupdate` | `v<version>` |
+| [Addressable](https://github.com/riseongamestudio/Addressable) | `com.riseon.addressable` | `v<version>` |
 | [Platform](https://github.com/riseongamestudio/Platform) | `com.riseon.platform` | `v<version>` |
 | [StoreReview](https://github.com/riseongamestudio/StoreReview) | `com.riseon.storereview` | `v<version>` |
 | [Outline](https://github.com/riseongamestudio/Outline) | `com.riseon.outline` | `v<version>` |

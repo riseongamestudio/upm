@@ -31,7 +31,18 @@ Reviewer kiểm cả manifest, assembly, code, settings và README của package
 
 ## Bọc SDK bên thứ ba có thể lỗi lúc boot
 
-Tác giả tạo một pack riêng để bọc khi có pack RiseOn dùng một SDK bên ngoài mà SDK đó phải khởi động lúc boot và có thể lỗi. Pack bọc giữ bước boot, xử lý lỗi bằng câu chữ của chính nó, và các pack dùng SDK đó phụ thuộc vào nó. Ví dụ: `com.riseon.firebase`.
+Tác giả tạo một pack riêng để bọc khi có pack RiseOn dùng một SDK bên ngoài mà SDK đó phải khởi động lúc boot và có thể lỗi. Pack bọc giữ bước boot, xử lý lỗi bằng câu chữ của chính nó, và các pack dùng SDK đó phụ thuộc vào nó. Ví dụ: `com.riseon.firebase`, `com.riseon.addressable`.
+
+Quy tắc này áp dụng cho mọi SDK hay gói bên ngoài mà một pack RiseOn đã bọc, kể cả bọc sau này: pack khác cần nó thì `package.json` chỉ khai pack bọc, không khai SDK gốc hay các gói SDK gốc tự kéo theo. Khi bọc một SDK mới, tác giả tìm mọi pack đang khai thẳng SDK đó và đổi sang pack bọc trong cùng đợt. Phiên bản SDK nhờ vậy chỉ ghi ở một chỗ.
+
+| SDK gốc | Pack bọc |
+|---|---|
+| `com.google.firebase.app` | `com.riseon.firebase` |
+| `com.google.play.games` | `com.riseon.auth` |
+| `com.unity.addressables` | `com.riseon.addressable` |
+| `com.unity.mobile.notifications` | `com.riseon.notification` |
+
+Code và asmdef vẫn dùng kiểu dữ liệu của SDK gốc. Pack chỉ bật thêm chức năng khi game có SDK thì không khai phụ thuộc, và `versionDefines` dò tên SDK gốc để đúng với cả game không cài pack bọc. Thư viện dùng chung mà không pack nào bọc, như UniTask, thì khai trực tiếp.
 
 Tác giả không đặt bước như vậy trong Bootstrap. Bootstrap chỉ là khung chạy các bước; ở đó không ai chịu trách nhiệm cho lỗi, nên người chơi chỉ thấy một câu chung chung.
 

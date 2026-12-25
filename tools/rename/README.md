@@ -127,10 +127,7 @@ The package entry that exposes `Boot` is the concatenation of package segments,
 with canonical brand/initialism casing: `NotificationCloudSdk`, `RemoteConfigSdk`,
 `AnalyticsFirebaseSdk`, `AnalyticsAppsFlyerSdk`, `IapSdk`, `AdsAdMobNativeSdk`.
 Lint checks every public static class, including partial classes, independently;
-neither a correct sibling nor a non-Sdk suffix hides a wrong entry. Bootstrap's
-`AddressablesSdk` and `ShaderSdk` are the two explicit subsystem step factories,
-not independently installable pack entries. They keep their existing names and
-Boot properties; changing their structure would be a separate API redesign.
+neither a correct sibling nor a non-Sdk suffix hides a wrong entry.
 
 The registry must retain old packuments. At the locked joint release, rename
 GitHub repos and metadata using the restored `repo-meta` command, register new

@@ -164,6 +164,7 @@ class RenameTests(unittest.TestCase):
         self.assertEqual(migration.sdk_classes('// public static class WrongSdk { public static object Boot; }'), [])
         self.assertEqual(migration.sdk_name('com.riseon.remoteconfig'), 'RemoteConfigSdk')
         self.assertEqual(migration.sdk_name('com.riseon.appupdate'), 'AppUpdateSdk')
+        self.assertEqual(migration.sdk_name('com.riseon.addressable'), 'AddressableSdk')
         self.assertEqual(migration.sdk_name('com.riseon.platform'), 'PlatformSdk')
         self.assertEqual(migration.sdk_name('com.riseon.storereview'), 'StoreReviewSdk')
         self.assertEqual(migration.sdk_name('com.riseon.analytics.appsflyer'), 'AnalyticsAppsFlyerSdk')

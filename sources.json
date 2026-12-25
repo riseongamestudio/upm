@@ -170,6 +170,13 @@
       }
     },
     {
+      "repository": "riseongamestudio/Addressable",
+      "kind": "riseon",
+      "packages": {
+        "com.riseon.addressable": "."
+      }
+    },
+    {
       "repository": "riseongamestudio/Platform",
       "kind": "riseon",
       "packages": {

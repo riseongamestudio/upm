@@ -139,6 +139,7 @@
     "nativeadmob": "NativeAdMob",
     "outline2d": "Outline2D",
     "remoteconfig": "RemoteConfig",
+    "addressable": "Addressable",
     "platform": "Platform",
     "storereview": "StoreReview",
     "texteffect": "TextEffect",
@@ -154,12 +155,7 @@
   "generatedNotificationType": {
     "Notifications": "Notification"
   },
-  "subsystemBootFactories": {
-    "com.riseon.bootstrap": [
-      "AddressablesSdk",
-      "ShaderSdk"
-    ]
-  },
+  "subsystemBootFactories": {},
   "generators": [
     {
       "repo": "audio",
