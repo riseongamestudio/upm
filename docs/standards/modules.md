@@ -28,3 +28,13 @@ Tác giả tạo pack riêng nếu phần mở rộng thiếu bất kỳ điều
 - Pack chính hoạt động đầy đủ một mình, như Data với Data.Cloud hoặc Achievement với Achievement.Cloud: pack chính không chứa tên, gợi ý cài hay tham chiếu đến pack mở rộng. Pack mở rộng có trang settings riêng.
 
 Reviewer kiểm cả manifest, assembly, code, settings và README của package lõi. README gốc monorepo vẫn liệt kê các package có trong repo. Lint chỉ kiểm được một phần ranh giới này; review và compile/test hai cấu hình vẫn bắt buộc.
+
+## Bọc SDK bên thứ ba có thể lỗi lúc boot
+
+Tác giả tạo một pack riêng để bọc khi có pack RiseOn dùng một SDK bên ngoài mà SDK đó phải khởi động lúc boot và có thể lỗi. Pack bọc giữ bước boot, xử lý lỗi bằng câu chữ của chính nó, và các pack dùng SDK đó phụ thuộc vào nó. Ví dụ: `com.riseon.firebase`.
+
+Tác giả không đặt bước như vậy trong Bootstrap. Bootstrap chỉ là khung chạy các bước; ở đó không ai chịu trách nhiệm cho lỗi, nên người chơi chỉ thấy một câu chung chung.
+
+## Tên pack
+
+Tác giả đặt tên pack ở số ít, như `com.riseon.notification`. Hai ngoại lệ là `ads` và `analytics`, vì đó là cách gọi quen thuộc.
