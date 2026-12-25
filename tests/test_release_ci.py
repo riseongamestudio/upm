@@ -20,11 +20,26 @@ def run(ref, id=1, **changes):
 
 
 class ReleaseCITests(unittest.TestCase):
-    def verify(self, runs, **kwargs):
-        with patch.object(release, "api", return_value={"total_count": len(runs), "workflow_runs": runs}) as api:
-            value = ci.verify("org/pack", SHA, "v1.0.0", FILES, **kwargs)
-        self.assertTrue(all(c.args[1].startswith("actions/runs?event=push&head_sha=" + SHA) for c in api.call_args_list))
-        return value
+    def verify(self, runs, checked=(), **kwargs):
+        def answer(repository, endpoint):
+            if endpoint.startswith("actions/runs?event=push&head_sha=" + SHA):
+                return {"total_count": len(runs), "workflow_runs": runs}
+            if endpoint.startswith(f"commits/{SHA}/check-runs?"):
+                return {"check_runs": [{"details_url": r["html_url"] + "/job/9"} for r in checked]}
+            return next(r for r in checked if endpoint == f"actions/runs/{r['id']}")
+        with patch.object(release, "api", side_effect=answer):
+            return ci.verify("org/pack", SHA, "v1.0.0", FILES, **kwargs)
+
+    def test_runs_missing_from_a_late_list_are_read_from_the_commits_checks(self):
+        green = [run("main"), run("v1.0.0", 2)]
+        self.assertEqual(self.verify([], green)["ciState"], "CI_VERIFIED")
+        self.assertEqual(self.verify(green[:1], green)["ciState"], "CI_VERIFIED")
+        for checked, code in (([run("main"), run("v1.0.0", 2, conclusion="failure")], "E_CI_FAILED"),
+                              ([run("main"), run("v1.0.0", 2, status="queued", conclusion=None)], "E_CI_PENDING"),
+                              ([run("main"), run("v1.0.0", 2, head_sha="b" * 40)], "E_CI_PENDING"),
+                              ([run("main"), run("v1.0.0", 2, event="pull_request")], "E_CI_PENDING")):
+            with self.subTest(code=code), self.assertRaisesRegex(release.ReleaseError, code):
+                self.verify([], checked)
 
     def test_all_green_and_completed_skipped_pass(self):
         for conclusion in ("success", "skipped"):

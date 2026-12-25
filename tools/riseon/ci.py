@@ -1,7 +1,33 @@
 """Read-only, SHA-bound Actions completion gate for a published package."""
+import re
 import urllib.parse
 
 from . import workflows
+
+
+def _check_run(run, ReleaseError):
+    if not isinstance(run, dict) or any(key not in run for key in
+            ("id", "name", "path", "head_sha", "head_branch", "event", "status", "conclusion", "html_url")):
+        raise ReleaseError("E_GITHUB_API", "Malformed workflow run", 5)
+    if (not isinstance(run["id"], int) or run["id"] <= 0 or
+            any(not isinstance(run[key], str) or not run[key] for key in
+                ("name", "path", "head_sha", "head_branch", "event", "status", "html_url"))):
+        raise ReleaseError("E_GITHUB_API", "Malformed workflow run", 5)
+
+
+def _runs_from_checks(repository, commit):
+    """Runs named by the commit's own checks. GitHub's filtered run list can lag these by half an hour."""
+    from .release import ReleaseError, api
+    result = api(repository, f"commits/{commit}/check-runs?filter=all&per_page=100")
+    checks = result.get("check_runs")
+    if not isinstance(checks, list) or any(not isinstance(check, dict) for check in checks):
+        raise ReleaseError("E_GITHUB_API", "Malformed check run inventory", 5)
+    ids = {int(match.group(1)) for check in checks
+           if (match := re.search(r"/actions/runs/(\d+)/", str(check.get("details_url") or "")))}
+    runs = [api(repository, f"actions/runs/{run_id}") for run_id in sorted(ids)]
+    for run in runs:
+        _check_run(run, ReleaseError)
+    return runs
 
 
 def verify(repository, commit, tag, files, *, branch="main", refs=None, changed=None, excluded=()):
@@ -14,6 +40,11 @@ def verify(repository, commit, tag, files, *, branch="main", refs=None, changed=
         ref_names = {ref for ref, _ in selected_refs}
     except workflows.WorkflowError as error:
         raise ReleaseError("E_CI_INVENTORY", str(error), 3) from error
+
+    def counts(run):
+        return (run["event"] == "push" and run["head_sha"] == commit and run["head_branch"] in ref_names and
+                run["path"].split("@")[0] not in excluded)
+
     runs, page, total_expected, seen = [], 1, None, set()
     while True:
         query = urllib.parse.urlencode({"event": "push", "head_sha": commit, "per_page": 100, "page": page})
@@ -28,15 +59,11 @@ def verify(repository, commit, tag, files, *, branch="main", refs=None, changed=
         if len(batch) != min(100, max(total - (page - 1) * 100, 0)):
             raise ReleaseError("E_GITHUB_API", "Truncated Actions inventory", 5)
         for run in batch:
-            if not isinstance(run, dict) or any(key not in run for key in
-                    ("id", "name", "path", "head_sha", "head_branch", "event", "status", "conclusion", "html_url")):
-                raise ReleaseError("E_GITHUB_API", "Malformed workflow run", 5)
-            if (not isinstance(run["id"], int) or run["id"] <= 0 or run["id"] in seen or
-                    any(not isinstance(run[key], str) or not run[key] for key in
-                        ("name", "path", "head_sha", "head_branch", "event", "status", "html_url"))):
-                raise ReleaseError("E_GITHUB_API", "Malformed or duplicate workflow run", 5)
+            _check_run(run, ReleaseError)
+            if run["id"] in seen:
+                raise ReleaseError("E_GITHUB_API", "Duplicate workflow run", 5)
             seen.add(run["id"])
-            if run["event"] == "push" and run["head_sha"] == commit and run["head_branch"] in ref_names and run["path"].split("@")[0] not in excluded:
+            if counts(run):
                 runs.append(run)
         if page * 100 >= total:
             break
@@ -44,6 +71,9 @@ def verify(repository, commit, tag, files, *, branch="main", refs=None, changed=
             raise ReleaseError("E_GITHUB_API", "Truncated Actions inventory", 5)
         page += 1
     actual = {(r["path"].split("@")[0], r["head_branch"]) for r in runs}
+    if expected - actual:
+        runs += [run for run in _runs_from_checks(repository, commit) if run["id"] not in seen and counts(run)]
+        actual = {(r["path"].split("@")[0], r["head_branch"]) for r in runs}
     missing = sorted(expected - actual)
     if not expected and not runs:
         raise ReleaseError("E_CI_INVENTORY", "No push workflow evidence at the release SHA", 3)

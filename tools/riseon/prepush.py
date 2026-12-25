@@ -408,7 +408,7 @@ def _hosted_runs(repository, sha, branch, files, *, timeout=1200, poll=10, chang
             return {"state": "HOSTED_VERIFIED", "sha": sha, "branch": branch,
                     "runs": result["ciRuns"]}
         except ReleaseError as error:
-            if error.code != "E_CI_PENDING" or time.monotonic() - started >= timeout:
+            if (error.code != "E_CI_PENDING" and "Truncated Actions" not in str(error)) or time.monotonic() - started >= timeout:
                 raise
             print(str(error), file=sys.stderr, flush=True)
         time.sleep(min(30, max(0, poll)))
