@@ -10207,6 +10207,14 @@
   "size": 32529,
   "url": "https://github.com/riseongamestudio/AppUpdate/releases/download/v2.1.0/com.riseon.appupdate-2.1.0.tgz"
  },
+ "com.riseon.appupdate@2.1.1": {
+  "assetId": 939552708,
+  "integrity": "sha512-pNGS5qDJhHvgEO2iRya7aN8/BywWzvIv/7WZghbCSVeOmyaRbA8TTWYu54xAce22CkPnOlS3CUqpDVAiwAj/QA==",
+  "sha256": "ed4e9a11e0aae76cec9629fe56d0f2fe7fc47c86a43a6c60fa03e0331580b4a9",
+  "shasum": "c310fecbbb23a661b925e2be38d58e68054e9493",
+  "size": 32785,
+  "url": "https://github.com/riseongamestudio/AppUpdate/releases/download/v2.1.1/com.riseon.appupdate-2.1.1.tgz"
+ },
  "com.riseon.audio.scene@1.0.0": {
   "assetId": 834421211,
   "integrity": "sha512-S7QxwvpZERYPNzpL/BKkB7uu8/VGf4Zw8AOry9vDl7F9wv3/aXuRwKA+FPppK6rIUTp5sAnXnMJB4uGotmwHlQ==",
