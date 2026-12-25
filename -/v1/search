@@ -170,10 +170,10 @@
   },
   {
    "package": {
-    "date": "2026-12-24T09:22:48+00:00",
+    "date": "2026-12-25T07:47:04+00:00",
     "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains.",
     "name": "com.riseon.ads",
-    "version": "13.1.0"
+    "version": "13.2.0"
    }
   },
   {
