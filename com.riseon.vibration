@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "4.1.0"
+  "latest": "4.1.1"
  },
  "name": "com.riseon.vibration",
  "time": {
@@ -15,7 +15,8 @@
   "4.0.0": "2026-12-17T08:18:00+00:00",
   "4.0.1": "2026-12-18T20:37:29+00:00",
   "4.1.0": "2026-12-22T23:01:35+00:00",
-  "modified": "2026-12-22T23:01:35+00:00"
+  "4.1.1": "2026-12-25T10:42:55+00:00",
+  "modified": "2026-12-25T10:42:55+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -278,6 +279,36 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "4.1.0"
+  },
+  "4.1.1": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.unity.modules.androidjni": "1.0.0"
+   },
+   "description": "Short vibrations for Android and iOS through one static call: light, medium and heavy levels, or your own pulses and patterns.",
+   "displayName": "RiseOn Vibration",
+   "dist": {
+    "integrity": "sha512-E4oPJZvYNYZ8OJ0bkD0bwFMbnz+XnQDAYtwMg0zcs03Dmneahj6eF1tMG3On/X6wJZtuCXX4oUkQarSqD0RhTw==",
+    "shasum": "8921abb0dff2d0d1177c91ba89b39ee5cf43a0a4",
+    "tarball": "https://github.com/riseongamestudio/Vibration/releases/download/v4.1.1/com.riseon.vibration-4.1.1.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Vibration/blob/v4.1.1/README.md",
+   "keywords": [
+    "vibration",
+    "haptics",
+    "android",
+    "ios"
+   ],
+   "name": "com.riseon.vibration",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Vibration.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "4.1.1"
   }
  }
 }
