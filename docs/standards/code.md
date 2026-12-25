@@ -77,3 +77,5 @@ Người bảo trì kiểm `.meta` và GUID của thư mục plugin `.androidlib
 Tác giả pack để thư viện `.androidlib` biên dịch theo SDK của game: `compileSdkVersion rootProject.project(':unityLibrary').android.compileSdkVersion`. Ghi cứng số làm hỏng bản build trên máy không có đúng nền tảng Android đó; validator báo `E_COMPILE_SDK`.
 
 Tác giả pack luôn khai `defaultConfig { minSdkVersion 24; targetSdkVersion 34 }` trong `build.gradle` của `.androidlib`, kể cả khi thư viện chỉ có manifest. Thiếu hai dòng này, bước gộp manifest coi thư viện như bản Android rất cũ và tự thêm quyền `READ_PHONE_STATE`, `READ_EXTERNAL_STORAGE`, `WRITE_EXTERNAL_STORAGE` vào game.
+
+Tác giả pack đặt manifest của `.androidlib` ở `src/main/AndroidManifest.xml`, không đặt ở thư mục gốc của thư viện. Gradle chỉ đọc `src/main`; manifest ở gốc bị bỏ qua mà không báo gì, nên activity, provider hay quyền khai trong đó không có trong game. Khi pack mở một activity của mình, kiểm tên activity đó trong manifest đã gộp của APK.
