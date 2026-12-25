@@ -9,6 +9,8 @@ Tác giả và reviewer áp luật này cho source do RiseOn sở hữu. Ngườ
 - Mỗi pack có `Editor/Requirements/RiseOn.<Pack>.Requirements.asmdef`: name/rootNamespace trùng file, chỉ Editor, `noEngineReferences: true`, `autoReferenced: false`, không reference/DLL reference/constraint/versionDefine/overrideReferences. Thư mục chỉ chứa source `OdinInspector.cs`, có ba directive `#if !ODIN_INSPECTOR_4_1`, `#error RiseOn.<Pack> needs Odin Inspector...`, `#endif`; comment ngắn được phép. Không miễn gate chỉ vì tên file kết thúc Requirements.
 - Tác giả dùng name/rootNamespace cùng namespace đã cấu hình; runtime/editor/platform assemblies thêm hậu tố trong namespace đó. Feature define tự tạo có dạng `<PACK>_SUPPORT_<DEP>`; giữ symbol do Unity/SDK sở hữu như `ODIN_INSPECTOR_4_1`, `DOTWEEN`.
 
+Tác giả pack có file chữ do pack sinh ra và game commit (`*.g.cs`, `*.additionalfile`, `.asmdef`, `.json`, `.xml`): khi so file với nội dung sẽ ghi, dùng `GeneratedText` của `com.riseon.core`, không so từng byte. Git đổi CRLF/LF mỗi lần checkout tùy `core.autocrlf` và `.gitattributes`; so từng byte sẽ báo file bị sửa tay và chặn build trên máy khác. Mã băm lưu trong settings tính trên một kiểu xuống dòng cố định. File trong `Library` và file nhị phân vẫn so từng byte.
+
 ## Bố cục và điểm mở rộng
 
 Tác giả gom mỗi khái niệm vào một thư mục trong `Runtime/`; interface và base abstract nằm ở gốc thư mục khái niệm, các concrete nằm trong `Concretes/`. Hậu tố tên phân loại biến thể, không thêm tiền tố lặp tên pack. Việc chọn đối tượng tác động tách qua provider/selector khi có vai trò riêng; input như drag nằm trong script gọi API component.
