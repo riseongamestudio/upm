@@ -283,10 +283,10 @@
   "version": "10.1.2"
  },
  "com.riseon.leaderboard": {
-  "date": "2026-12-25T10:09:08+00:00",
+  "date": "2026-12-25T13:20:01+00:00",
   "description": "Typed platform leaderboards with checked score packing, session-bound pagination, and native UI.",
   "name": "com.riseon.leaderboard",
-  "version": "6.0.4"
+  "version": "6.0.5"
  },
  "com.riseon.localization": {
   "date": "2026-12-25T10:33:25+00:00",
