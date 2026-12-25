@@ -13887,6 +13887,14 @@
   "size": 149585,
   "url": "https://github.com/riseongamestudio/Scene/releases/download/v6.0.1/com.riseon.scene-6.0.1.tgz"
  },
+ "com.riseon.scene@6.0.2": {
+  "assetId": 939836450,
+  "integrity": "sha512-T6SVu90cG3cQDxlHnl6oL85llsQ7Ii9S9Mx8899tvfIaYQhx63lx7qCWrbE0OQtyI/M5+Q0dAkko/fyJ1GQy0Q==",
+  "sha256": "ba27189743fbec48a72a6fe64405a05a81478de927a72ba2b55def2215dad1c1",
+  "shasum": "e3f68b2b739786dd6c0f3bdbc6bab46689ba0c31",
+  "size": 149625,
+  "url": "https://github.com/riseongamestudio/Scene/releases/download/v6.0.2/com.riseon.scene-6.0.2.tgz"
+ },
  "com.riseon.serializables@1.0.0": {
   "assetId": 799511060,
   "integrity": "sha512-lI4uHpsoloU1IFDlrgtErz7n1fckyKcLeuetabOIZGUH4RXQivEJ4KVRkbR6qTVYwQtZqF9abyl3TB8QQjzPjg==",
