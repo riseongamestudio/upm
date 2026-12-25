@@ -162,6 +162,14 @@
   },
   {
    "package": {
+    "date": "2026-12-25T03:49:05+00:00",
+    "description": "Unity Addressables startup for RiseOn games, with its own failure message.",
+    "name": "com.riseon.addressable",
+    "version": "1.0.0"
+   }
+  },
+  {
+   "package": {
     "date": "2026-12-24T09:22:48+00:00",
     "description": "Ad manager for Unity: providers behind priority lists, started after the consent flow, full-screen chains under a native cover, collapsible chains.",
     "name": "com.riseon.ads",
@@ -505,5 +513,5 @@
    }
   }
  ],
- "total": 63
+ "total": 64
 }
