@@ -90,6 +90,8 @@ Người phát hành không dời tag, ghi đè/xóa asset hoặc sửa metadata
 
 Người bảo trì pin launcher/tooling/reusable workflow cùng immutable SHA/digest. Lint PR/push chỉ read, không secret; remote release/deploy và secret access thuộc [vai trò được cấp](../access.md). Publisher trong `pack_release.py` gọi validator raw tag và archive trước create/upload, kiểm remote tag đúng SHA và xác minh asset tải lại. Người bảo trì index dùng parser chung và kiểm consumer/deploy riêng; người triển khai mỗi repo cập nhật caller pin bằng diff được review. Người phát hành dùng init/release/status theo [README](../../README.md#phát-hành-pack-của-riseon); journal release trong Git directory chỉ lưu hash metadata và trạng thái, resume dựng lại kế hoạch từ base commit.
 
+Ai sửa `tools/riseon`, `tools/analyzers`, `tools/rename`, `tools/hiddendesk`, `tools/unity.py` hoặc `sandbox` phải cập nhật mã băm mà hai workflow dùng chung đang lưu: commit phần sửa, chạy `python tools/refresh_digests.py HEAD --write`, commit tiếp rồi mới push. Bỏ bước này thì `Tooling fixtures` đỏ trên cả ba hệ điều hành.
+
 Nguồn để reviewer đối chiếu: [SemVer 2.0.0](https://semver.org/), [CompilePlayerScripts](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/Build.Player.PlayerBuildInterface.CompilePlayerScripts.html).
 
 Người bảo trì công cụ dùng Roslyn từ `$(MSBuildSDKsPath)` đặt `global.json` ở gốc repo: SDK cùng netX.Y với TargetFramework, `allowPrerelease: false`, rollForward tối đa latestFeature. Nếu chỉ setup-dotnet cài SDK mà thiếu pin này, `dotnet run` vẫn có thể chọn SDK mới hơn của runner và gây CS1705. Validator nguồn báo E_DOTNET_SDK; archive package không chứa công cụ được miễn kiểm này.
