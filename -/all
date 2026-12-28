@@ -277,10 +277,10 @@
   "version": "6.0.5"
  },
  "com.riseon.iap": {
-  "date": "2026-12-25T09:58:38+00:00",
+  "date": "2026-12-28T10:45:54+00:00",
   "description": "Unity IAP connected through IapSdk.Boot, with background catalog loading, receipt validation and consumable grants.",
   "name": "com.riseon.iap",
-  "version": "10.1.2"
+  "version": "10.1.3"
  },
  "com.riseon.leaderboard": {
   "date": "2026-12-25T13:20:01+00:00",
