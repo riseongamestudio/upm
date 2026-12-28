@@ -46,9 +46,10 @@ Nhiều việc xảy ra ở phía nền tảng, ngoài game: người chơi hu�
 
 1. Tác giả liệt kê mọi thay đổi mà nền tảng có thể gây ra cho pack, mỗi thay đổi một nút hoặc một lựa chọn trong mục giả lập của trang settings.
 2. Bấm nút thì pack phản ứng qua **đúng đường của máy thật** (cùng callback, cùng lúc quay lại game), không sửa thẳng kết quả.
-3. Trạng thái giả lập lưu cho riêng người dùng máy đó, không vào project, và không ảnh hưởng bản build.
-4. Lệnh CLI làm được mọi thứ nút làm được.
-5. Cả project chỉ có **một máy giả lập**: nền tảng của nó là Active Build Target, tài khoản của nó nằm ở pack Auth. Pack khác đọc theo, không có lựa chọn riêng. Stand-in và trang settings sửa cùng một dữ liệu.
+3. Mọi dữ liệu giả lập, từ quyền đã cấp, đồ đã mua, tài khoản đến lựa chọn thử như "giả lỗi", nằm trong `UserSettings/RiseOn/` của project: riêng cho từng người, riêng cho từng project, không lên Git, không vào bản build. Vài giá trị lẻ thì dùng `EditorDevice` của Core; cả một bảng dữ liệu thì dùng `ScriptableSingleton` với `[FilePath("UserSettings/RiseOn/…", FilePathAttribute.Location.ProjectFolder)]`. Không dùng `PlayerPrefs` (đi theo tên game, và mất khi xoá dữ liệu game), `EditorPrefs` (chung cho mọi project trên máy) hay `Library` (dev hay xoá).
+4. Máy chỉ hỏi quyền một lần thì Editor cũng chỉ hỏi một lần. Hỏi quyền bằng `PermissionStandIn` của pack Platform, không tự vẽ.
+5. Lệnh CLI làm được mọi thứ nút làm được.
+6. Cả project chỉ có **một máy giả lập**: nền tảng của nó là Active Build Target, tài khoản của nó nằm ở pack Auth. Pack khác đọc theo, không có lựa chọn riêng. Stand-in và trang settings sửa cùng một dữ liệu.
 
 Reviewer xem ảnh chụp đủ iOS/Android và sáng/tối, đặt cạnh ảnh mẫu.
 
