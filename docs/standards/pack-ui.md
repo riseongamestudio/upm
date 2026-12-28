@@ -2,7 +2,7 @@
 
 Tác giả đọc trang này trước khi vẽ bất kỳ popup hay màn nào của pack mà người chơi nhìn thấy. Reviewer đối chiếu từng mục trước khi phát hành.
 
-1. **Đúng nền tảng.** Giao diện có sẵn giống hộp thoại của iOS trên iOS và của Android trên Android: góc bo, cỡ chữ, vị trí và kiểu nút. Dùng được hộp thoại thật của hệ điều hành thì dùng.
+1. **Đúng nền tảng.** Giao diện có sẵn giống hộp thoại của iOS trên iOS và của Android trên Android: góc bo, cỡ chữ, vị trí và kiểu nút. Dùng được hộp thoại thật của hệ điều hành thì dùng. Trên Android, hộp thoại thật vẫn phải được chỉnh theme: nhiều hãng để nguyên góc vuông và nút viết hoa của Android cũ. `PlatformSdk.ShowAlertAsync` đã làm sẵn việc này, nên pack gọi nó, không tự tạo `AlertDialog`. Xem ảnh trên một máy ngoài Pixel trước khi phát hành.
 2. **Đúng sáng/tối của máy.** Máy đổi lúc màn đang mở thì màn đổi theo. Pack đọc `PlatformSdk.IsIOS` và `PlatformSdk.IsDark`, không tự hỏi hệ điều hành.
 3. **Trong Editor** theo build target đang chọn và theme của Editor.
 4. **Màn có nút dùng UI Toolkit**, kể cả prefab riêng của game, để không phụ thuộc EventSystem của game.
