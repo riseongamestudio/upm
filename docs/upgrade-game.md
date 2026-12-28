@@ -22,6 +22,8 @@ Plan giữ nguyên yêu cầu manifest và version đã resolve của các direc
 
 Đọc toàn bộ CHANGELOG của đoạn version thực tế cũ → mới cho từng `changedPackages`, kể cả dependency bắc cầu. `removedPackages` liệt kê dependency thuộc closure cũ không còn reachable từ bất kỳ direct root nào; các mục này có `to: null` trong `changedPackages`. Với mỗi removal, reviewer xác nhận ảnh hưởng API/dữ liệu và việc không còn consumer. Dependency còn được root khác dùng phải giữ identity/version/source/dependencies; Unity có thể cập nhật depth trong closure bị ảnh hưởng. Kiểm lời gọi API, type/assembly/GUID, serialized field và prefab override. Không thêm shim, `FormerlySerializedAs` hoặc `MovedFrom` vào pack. Chuẩn bị bản nội dung file sau sửa ngoài game; CLI kiểm hash trước/sau thay vì thay text toàn project.
 
+Người nâng pack chịu trách nhiệm gán lại những gì CHANGELOG ghi là đã đổi tên hoặc phải gán lại. Unity bỏ giá trị của trường không còn tồn tại mà không báo lỗi, pack chạy bằng mặc định. Sau khi import, xem `git diff` của các asset cấu hình RiseOn: dòng asset đã gán mà biến mất là phải gán lại.
+
 Tạo `review.json` ngoài game, gắn `planSha256` của plan chính xác:
 
 ```json
