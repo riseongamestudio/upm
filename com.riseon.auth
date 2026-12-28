@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "11.0.1"
+  "latest": "11.0.2"
  },
  "name": "com.riseon.auth",
  "time": {
@@ -8,6 +8,7 @@
   "10.0.0": "2026-12-25T03:18:22+00:00",
   "11.0.0": "2026-12-25T04:37:04+00:00",
   "11.0.1": "2026-12-25T13:16:43+00:00",
+  "11.0.2": "2026-12-28T10:51:26+00:00",
   "2.0.0": "2026-12-06T09:50:25+00:00",
   "2.0.1": "2026-12-07T03:33:34+00:00",
   "3.0.0": "2026-12-08T15:03:22+00:00",
@@ -29,7 +30,7 @@
   "9.0.1": "2026-12-24T14:24:52+00:00",
   "9.1.0": "2026-12-24T15:53:32+00:00",
   "9.2.0": "2026-12-24T16:17:16+00:00",
-  "modified": "2026-12-25T13:16:43+00:00"
+  "modified": "2026-12-28T10:51:26+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -181,6 +182,46 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "11.0.1"
+  },
+  "11.0.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.play.games": "2.3.0",
+    "com.riseon.bootstrap": "9.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.riseon.debug": "5.2.0",
+    "com.riseon.platform": "1.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequesttexture": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Platform authentication, session state, and managed players for Play Games v2 and Game Center.",
+   "displayName": "RiseOn Auth",
+   "dist": {
+    "integrity": "sha512-7qLVMsVQ0dsdKJQQQsbgQ6M4bXUrDS8HjJvVMkZoI8qFXXrtow1EkxSHdRpUINiZ1m2RULVdeO8uprNzEG0WXw==",
+    "shasum": "ec23422b6976794f8dd73d957fe878072d5b53ba",
+    "tarball": "https://github.com/riseongamestudio/Auth/releases/download/v11.0.2/com.riseon.auth-11.0.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Auth/blob/v11.0.2/README.md",
+   "keywords": [
+    "authentication",
+    "play-games",
+    "game-center",
+    "players"
+   ],
+   "name": "com.riseon.auth",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Auth.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "11.0.2"
   },
   "2.0.0": {
    "author": {
