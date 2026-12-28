@@ -12383,6 +12383,14 @@
   "size": 68374,
   "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.5/com.riseon.friend-6.0.5.tgz"
  },
+ "com.riseon.friend@6.0.6": {
+  "assetId": 957899756,
+  "integrity": "sha512-ZxWnb9zsVc/XKaLQBn8X64UtK4QngltoxWDY8VQXYDbaMr5nrMxO9upzhEYT4Psh7bbEoJFy80qo/PtdtQjtlg==",
+  "sha256": "7a498be3e9245e2688b6fad6f8e3fabe4fc0742ca4fedc00868ee61fa1e65cb9",
+  "shasum": "fe927cf5b71500bdcad2425d084fa9bd82810ecd",
+  "size": 68456,
+  "url": "https://github.com/riseongamestudio/Friend/releases/download/v6.0.6/com.riseon.friend-6.0.6.tgz"
+ },
  "com.riseon.friends@1.0.0": {
   "assetId": 836845340,
   "integrity": "sha512-Eit6H8rTx/zSwg/OLGZLaXHYwEdoqA0IirWkZmlnoHUtEMqbB4vL0ESEapZZjeeBlFUKNMo0vexNKIYlZ8DENA==",
