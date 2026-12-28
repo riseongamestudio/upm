@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "2.1.1"
+  "latest": "2.1.2"
  },
  "name": "com.riseon.appupdate",
  "time": {
@@ -9,7 +9,8 @@
   "2.0.1": "2026-12-24T07:04:11+00:00",
   "2.1.0": "2026-12-24T09:25:42+00:00",
   "2.1.1": "2026-12-25T08:46:15+00:00",
-  "modified": "2026-12-25T08:46:15+00:00"
+  "2.1.2": "2026-12-28T10:29:01+00:00",
+  "modified": "2026-12-28T10:29:01+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -218,6 +219,48 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "2.1.1"
+  },
+  "2.1.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.external-dependency-manager": "1.2.189",
+    "com.riseon.bootstrap": "9.0.0",
+    "com.riseon.core": "9.4.0",
+    "com.riseon.platform": "1.0.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Asks players to update the game: checks Google Play and the App Store for a new version and blocks versions that are too old.",
+   "displayName": "RiseOn App Update",
+   "dist": {
+    "integrity": "sha512-vudxACi1/a1kCCDF8joZSKZxUNxNzHW+Z1T8x+3S9fxau/53qSnK+NCPdE9JqCKLudxbLhy47uy52lwjBjX+xQ==",
+    "shasum": "6fb6bb939adcda4df0c0e7bf6fa3eda13066513f",
+    "tarball": "https://github.com/riseongamestudio/AppUpdate/releases/download/v2.1.2/com.riseon.appupdate-2.1.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/AppUpdate/blob/v2.1.2/README.md",
+   "keywords": [
+    "app-update",
+    "force-update",
+    "version-check",
+    "in-app-updates",
+    "google-play",
+    "app-store",
+    "boot"
+   ],
+   "name": "com.riseon.appupdate",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/AppUpdate.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "2.1.2"
   }
  }
 }
