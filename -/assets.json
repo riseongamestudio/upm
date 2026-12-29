@@ -14591,6 +14591,14 @@
   "size": 353571,
   "url": "https://github.com/riseongamestudio/UI/releases/download/v4.1.1/com.riseon.ui-4.1.1.tgz"
  },
+ "com.riseon.ui@4.1.2": {
+  "assetId": 964269465,
+  "integrity": "sha512-jfs75df4i3oVATM/QpCEaVwVw8F94ZlcKCwzEcRz+uXBJ2GGwFMbQOWRDwfxXuHzc8BcJR4gmiCA6/06cdv4yQ==",
+  "sha256": "8fd7ad2816f95141b18f331ef4718891e7460a410a8757e955820acf9e48f4f4",
+  "shasum": "995c9169214a49408489e583ca23e7a6c502b5bc",
+  "size": 356564,
+  "url": "https://github.com/riseongamestudio/UI/releases/download/v4.1.2/com.riseon.ui-4.1.2.tgz"
+ },
  "com.riseon.utils.litmotion@1.0.0": {
   "assetId": 799520068,
   "integrity": "sha512-zEnkWELAL3ibvmjxv+wvfpe0sOEYcwchcheOaXnIdjo40c23phCuG7KTB01yDRSgVHB+fzrb8gWl08PAH85jAg==",
