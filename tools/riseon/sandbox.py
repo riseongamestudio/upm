@@ -151,7 +151,7 @@ def create(args):
         local_dependencies[name] = "file:../LocalPackages/" + name
     manifest["scopedRegistries"] = [
         {"name": "RiseOn", "url": "https://upm.riseongamestudio.com", "scopes": ["com.riseon", "com.google.firebase", "appsflyer-unity-plugin", "com.apple.unityplugin"]},
-        {"name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.google", "com.cysharp", "com.annulusgames"]},
+        {"name": "OpenUPM", "url": "https://package.openupm.com", "scopes": ["com.adjust", "com.google", "com.cysharp", "com.annulusgames"]},
         {"name": "AppLovin MAX", "url": "https://unity.packages.applovin.com", "scopes": ["com.applovin"]},
     ]
     _write(manifest_path, manifest)
