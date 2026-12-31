@@ -8703,6 +8703,14 @@
   "size": 57336,
   "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/6.0.6/com.riseon.achievement.cloud-6.0.6.tgz"
  },
+ "com.riseon.achievement.cloud@6.1.0": {
+  "assetId": 979829116,
+  "integrity": "sha512-6MzP+DKhSrml1rLGmq6YaE/oZUfYhSzWvzp4xpjxiAKb5NkDLYZRwiT0btAlshlLvYl/bef3n3Hl0PITze/8pg==",
+  "sha256": "ca5a767bb3f2254de5d3e19966864dfa2fb5af16d16ad60cfbe08ed6b40c5463",
+  "shasum": "7e1c5794d2fbbffbffb737273980dab8c8f1616c",
+  "size": 68320,
+  "url": "https://github.com/riseongamestudio/Achievement/releases/download/com.riseon.achievement.cloud/6.1.0/com.riseon.achievement.cloud-6.1.0.tgz"
+ },
  "com.riseon.achievement@1.0.0": {
   "assetId": 835131869,
   "integrity": "sha512-HGek+Vlj68m3Xb8exVPRe1ILaVMQ7kv04TX7Rx6uQXXMd3qQFlScxZvJ15E19FZz1dEq8OAPFpWFe80tMocqEg==",
@@ -13430,6 +13438,14 @@
   "shasum": "33eeefe5e9f8a632a1c5fa995968a053af31b2d6",
   "size": 98072,
   "url": "https://github.com/riseongamestudio/Notification/releases/download/com.riseon.notification/7.2.0/com.riseon.notification-7.2.0.tgz"
+ },
+ "com.riseon.notification@7.2.1": {
+  "assetId": 979815954,
+  "integrity": "sha512-swIW4qmbxVbk/7/2jaY6e/MKMLV/WhGrcEYDYCRoJVBpZmzK4BX1U6RSlUJC4A4cqUGLxYto9F8gcpXI4HT2Fg==",
+  "sha256": "b006f22345fa38b3680a95cc5382c58d9f44219f69cd3b64d8705631ff971795",
+  "shasum": "fd4dbfdb26ebc94a23047a84fa4ee9b48ba04a6a",
+  "size": 108675,
+  "url": "https://github.com/riseongamestudio/Notification/releases/download/com.riseon.notification/7.2.1/com.riseon.notification-7.2.1.tgz"
  },
  "com.riseon.notifications.cloud@1.0.1": {
   "assetId": 868213517,

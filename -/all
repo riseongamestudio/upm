@@ -115,10 +115,10 @@
   "version": "5.0.2"
  },
  "com.riseon.achievement.cloud": {
-  "date": "2026-12-28T11:10:49+00:00",
+  "date": "2026-12-31T19:28:25+00:00",
   "description": "Committed local achievements synchronized to Play Games and Game Center.",
   "name": "com.riseon.achievement.cloud",
-  "version": "6.0.6"
+  "version": "6.1.0"
  },
  "com.riseon.addressable": {
   "date": "2026-12-25T03:49:05+00:00",
@@ -313,10 +313,10 @@
   "version": "3.0.0"
  },
  "com.riseon.notification": {
-  "date": "2026-12-28T10:07:35+00:00",
+  "date": "2026-12-31T19:28:25+00:00",
   "description": "Persistent local notification reminders for Unity",
   "name": "com.riseon.notification",
-  "version": "7.2.0"
+  "version": "7.2.1"
  },
  "com.riseon.notification.cloud": {
   "date": "2026-12-25T07:33:28+00:00",
