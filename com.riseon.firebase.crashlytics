@@ -1,0 +1,49 @@
+{
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
+ "name": "com.riseon.firebase.crashlytics",
+ "time": {
+  "1.0.0": "2026-12-31T17:20:14+00:00",
+  "modified": "2026-12-31T17:20:14+00:00"
+ },
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.firebase.crashlytics": "13.17.0",
+    "com.riseon.bootstrap": "10.1.2",
+    "com.riseon.consent": "10.2.0",
+    "com.riseon.core": "9.4.0",
+    "com.riseon.firebase": "10.0.3",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Consent-controlled Crashlytics startup and automatic Android release native symbols.",
+   "displayName": "RiseOn Firebase Crashlytics",
+   "dist": {
+    "integrity": "sha512-FQYA5m3P4quvtjl3IIg/E2wO8pfGgW4d6iqJIZ+bE9NqMUDcVy//K2vDn7JztvOCCBk3YouLIB47omP8JyEXFQ==",
+    "shasum": "396a7d4d1c3631ad69e5bd2f3d2a8636e775ef9b",
+    "tarball": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase.crashlytics/1.0.0/com.riseon.firebase.crashlytics-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Firebase/blob/com.riseon.firebase.crashlytics/1.0.0/Crashlytics/README.md",
+   "keywords": [
+    "firebase",
+    "crashlytics",
+    "crash",
+    "symbols"
+   ],
+   "name": "com.riseon.firebase.crashlytics",
+   "repository": {
+    "directory": "Crashlytics",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Firebase.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.0.0"
+  }
+ }
+}
