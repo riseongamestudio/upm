@@ -15,6 +15,18 @@ Tác giả và reviewer trang Project Settings, Inspector và tool Editor áp ch
 
 Reviewer lưu ảnh gốc, DPI/theme/Unity version, đo cột/padding và open-close. Thử dark/light, DPI hỗ trợ, empty list, +/-/drag/Undo, popup open/close/outside click, gõ và trạng thái lỗi. Nếu chưa chụp/thao tác thì báo chỉ soát tĩnh. Lint và CompilePlayerScripts không xác nhận UX.
 
+## Dòng trạng thái hay ô bật tắt
+
+Pack tự làm việc gì thì trang settings có một dòng nói việc đó đang được làm, để dev biết mà không phải tự làm lại. Ô bật tắt là chuyện khác: chỉ thêm khi nêu được một trường hợp thật mà game cần tắt, và ghi trường hợp đó trong tooltip.
+
+| Việc pack tự làm | Trang settings | Vì sao |
+|---|---|---|
+| Gửi symbol Android của Crashlytics | Ô bật tắt, mặc định bật, kèm kết quả lần gửi gần nhất | Máy build có thể không có mạng, hoặc pipeline đã tự gửi |
+| Crashlytics theo Consent | Dòng trạng thái | Tắt đi là trái điều khoản của Google |
+| Gửi symbol iOS | Dòng trạng thái | Plugin của Google làm trong Xcode, pack không can thiệp |
+
+Dòng của một tính năng chỉ chạy khi có pack khác thì chỉ hiện khi pack đó đã cài.
+
 ## Nhắc dev lúc nào
 
 Người viết pack chọn chỗ nhắc theo việc dev làm được gì ngay lúc đó:

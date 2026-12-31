@@ -74,7 +74,8 @@
       "packages": {
         "com.riseon.analytics": "Core",
         "com.riseon.analytics.firebase": "Firebase",
-        "com.riseon.analytics.appsflyer": "AppsFlyer"
+        "com.riseon.analytics.appsflyer": "AppsFlyer",
+        "com.riseon.analytics.adjust": "Adjust"
       }
     },
     {
@@ -110,7 +111,8 @@
       "repository": "riseongamestudio/Firebase",
       "kind": "riseon",
       "packages": {
-        "com.riseon.firebase": "Core"
+        "com.riseon.firebase": "Core",
+        "com.riseon.firebase.crashlytics": "Crashlytics"
       }
     },
     {

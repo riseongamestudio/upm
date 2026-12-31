@@ -35,11 +35,20 @@ Tác giả tạo một pack riêng để bọc khi có pack RiseOn dùng một S
 
 Quy tắc này áp dụng cho mọi SDK hay gói bên ngoài mà một pack RiseOn đã bọc, kể cả bọc sau này: pack khác cần nó thì `package.json` chỉ khai pack bọc, không khai SDK gốc hay các gói SDK gốc tự kéo theo. Khi bọc một SDK mới, tác giả tìm mọi pack đang khai thẳng SDK đó và đổi sang pack bọc trong cùng đợt. Phiên bản SDK nhờ vậy chỉ ghi ở một chỗ.
 
-Trước khi viết pack bọc, tác giả ghi một hai câu: SDK gốc thiếu việc gì mà game nào cũng phải tự làm, ví dụ tự động hoá lúc build, thứ tự khởi động, bản giả trong Editor, hay đổi nhà cung cấp. API công khai của pack chỉ phục vụ những việc đó. Hàm chỉ gọi lại đúng hàm của SDK gốc dưới tên khác thì không thêm; README chỉ sang tài liệu của hãng. Ví dụ: pack Crashlytics lo gửi symbol Android, còn ghi log và gắn khoá thì game gọi thẳng API của Google. Pack cũng không tự thêm điều kiện mà hãng không yêu cầu, ví dụ lấy consent quảng cáo để chặn báo cáo crash.
+Trước khi viết pack bọc, tác giả ghi một hai câu: SDK gốc thiếu việc gì mà game nào cũng phải tự làm, ví dụ tự động hoá lúc build, thứ tự khởi động, bản giả trong Editor, hay đổi nhà cung cấp. API công khai của pack chỉ phục vụ những việc đó. Hàm chỉ gọi lại đúng hàm của SDK gốc dưới tên khác thì không thêm; README chỉ sang tài liệu của hãng. Ví dụ: pack Crashlytics lo gửi symbol Android, còn ghi log và gắn khoá thì game gọi thẳng API của Google. Trước khi thêm một điều kiện hay một ngoại lệ, tác giả đọc điều khoản của hãng và xem các pack cùng nhóm đang làm thế nào.
+
+SDK thu thập dữ liệu người chơi theo Consent theo cùng một cách, dù là quảng cáo, analytics hay báo cáo crash:
+
+1. UMP hỏi và ghi câu trả lời theo chuẩn TCF, pack Consent đọc và công bố, pack của từng SDK tự lấy và tự quyết. Consent không biết ai đọc nó. Pack không tự hỏi và không ghi TCF: chỉ công cụ đã đăng ký với IAB được làm việc đó.
+2. SDK tự đọc được TCF thì để nó tự đọc. SDK không đọc được thì pack truyền giá trị vào, sau khi Consent có kết quả và mỗi khi kết quả đổi.
+3. SDK tự thu thập từ lúc mở app thì pack ghi cờ tắt vào Android và iOS lúc build, để lần mở đầu tiên không gửi gì trước khi người chơi trả lời. Lúc chạy không đặt lại về tắt, vì SDK nhớ giá trị của lần trước và cần nó để làm việc trước cả Consent.
+
+Ví dụ cho cả ba: Firebase Analytics và Crashlytics.
 
 | SDK gốc | Pack bọc |
 |---|---|
 | `com.google.firebase.app` | `com.riseon.firebase` |
+| `com.google.firebase.crashlytics` | `com.riseon.firebase.crashlytics` |
 | `com.google.play.games` | `com.riseon.auth` |
 | `com.unity.addressables` | `com.riseon.addressable` |
 | `com.unity.mobile.notifications` | `com.riseon.notification` |

@@ -4,6 +4,8 @@ Tác giả chuẩn bị thay đổi; reviewer duyệt API/data/semver và bằng
 
 Người phát hành chỉ nhận `SERVED_VERIFIED` khi asset/registry đúng bytes và mọi workflow run của repo pack do push tag hoặc push `main` tại chính SHA của tag đều `completed` với conclusion `success` hoặc `skipped`. Run ở SHA khác không thay bằng chứng của tag. CLI đọc toàn bộ trang Actions qua GitHub API GET; lỗi mạng/API, response thiếu hoặc chưa thấy run bắt buộc đều không thành pass. Run còn chạy/chưa xuất hiện trả exit 6 với danh sách để người chạy kiểm lại rồi `--resume`; run đỏ trả exit 4 kèm tên workflow, run ID và URL. Cổng này dùng chung cho `release`, `release --resume` và `release-status`.
 
+Pack phát hành lần đầu phải có tên trong [sources.json](../../sources.json) trên `main` của upm trước khi chạy release. Thiếu thì asset vẫn lên GitHub nhưng Index dừng với `E_OWNERSHIP` và pack không vào registry.
+
 ## Prepush bắt buộc
 
 Tác giả chạy console contract bằng `dotnet run --project <literal.csproj>` để thực thi assertion trong `Main`. `dotnet test <literal.csproj>` chỉ cấp coverage cho project VSTest không khai OutputType hoặc khai Library, có `Sdk="Microsoft.NET.Sdk"`, `Microsoft.NET.Test.Sdk` và cặp framework/adapter NUnit + NUnit3TestAdapter, xunit + xunit.runner.visualstudio hoặc MSTest.TestFramework + MSTest.TestAdapter khai trực tiếp, vô điều kiện. `IsTestProject=true` riêng lẻ hay exit 0 không chứng minh test đã chạy. Project dùng imported props/targets, custom SDK, điều kiện MSBuild, asset exclusion hay cấu hình MTP chưa có adapter bị từ chối coverage; tác giả dùng command thực thi được hỗ trợ thay vì suy từ tên thư mục. Cùng quy tắc áp dụng cho command trực tiếp, script shell và subprocess Python.
