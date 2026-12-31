@@ -24,6 +24,10 @@ This repository contains the shared validator, Unity gate harness, reusable work
 
 Budgets are less than 30 minutes wall for PATCH and less than two hours per pack for MINOR/MAJOR. Device or native checks are conditional on the package acceptance contract. Reviewers read code and receipts first and replay only a suspected defect.
 
+## When a standard gets a new rule
+
+Whoever writes the rule into `docs/standards` checks every released pack against it in the same round, not only the pack at hand. They give the owner a list: which packs already follow it, which do not, and what is missing. The packs that do not are fixed in that round, or the owner decides to leave them.
+
 ## Tooling tests
 
 Use Python 3.11+ and run:
