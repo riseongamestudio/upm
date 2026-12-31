@@ -242,10 +242,10 @@
   },
   {
    "package": {
-    "date": "2026-12-28T10:29:01+00:00",
+    "date": "2026-12-31T19:18:00+00:00",
     "description": "Asks players to update the game: checks Google Play and the App Store for a new version and blocks versions that are too old.",
     "name": "com.riseon.appupdate",
-    "version": "2.1.2"
+    "version": "2.1.3"
    }
   },
   {
