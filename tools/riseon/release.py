@@ -269,7 +269,8 @@ def sign_release_plan(plan, cli, organization):
         if not actual.pop(ATTESTATION, None):
             raise ReleaseError("E_SIGN", "The archive has no Unity signature", 6)
         if actual != expected:
-            raise ReleaseError("E_SIGN", "Signing changed the package contents", 3)
+            changed = sorted(name for name in actual.keys() | expected.keys() if actual.get(name) != expected.get(name))
+            raise ReleaseError("E_SIGN", "Signing changed " + ", ".join(changed[:20]), 3)
         data = signed.read_bytes()
     atomic(archive, data)
     value.update(archiveSha256=sha(data), archiveBytes=len(data), signed=True)

@@ -43,8 +43,14 @@ class LeanGateTests(unittest.TestCase):
             "> ```text\n> Thêm\n> ```\n\n    Đổi\n\n"
             "[English](https://example.com/Đổi)\n"
         ).encode()
+        safe["package.json"] = (json.dumps(json.loads(safe["package.json"]), indent=2) + "\n").encode()
         report = validate.lint_repository(safe, safe, repository="riseongamestudio/Fixture")
         self.assertEqual(report["exitCode"], 0, report["diagnostics"])
+        # A checkout may hold CRLF; a commit may not, because signing rewrites package.json.
+        crlf = {**safe, "package.json": safe["package.json"].replace(b"\n", b"\r\n")}
+        for committed, expected in ((safe, 0), (crlf, 1)):
+            errors = validate.lint_repository(committed, crlf, repository="riseongamestudio/Fixture")["diagnostics"]
+            self.assertEqual(sum(d["code"] == "E_PACKAGE_JSON_FORM" for d in errors), expected)
 
     def test_search_startup_preserves_native_unity_sjson_and_json(self):
         with tempfile.TemporaryDirectory() as temporary:

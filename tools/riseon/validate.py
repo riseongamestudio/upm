@@ -930,6 +930,17 @@ def validate_files(files, *, source="memory", repository=None, release=False, pa
     return report
 
 
+def _package_json_form(files, report):
+    """Unity's packer rewrites package.json while signing, so any other committed form stops the release."""
+    for path, data in files.items():
+        if PurePosixPath(path).name != "package.json" or path.count("/") > 1:
+            continue
+        manifest = _json(files, path, Report("form"))
+        if manifest is not None and data != (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode():
+            report.add("E_PACKAGE_JSON_FORM", path,
+                       "Commit it as Unity writes it: LF line endings, two-space indent, one final newline, no BOM")
+
+
 def lint_repository(raw_files, worktree_files, *, source="lint", repository=None,
                     pack=None, profile="riseon", network=False, tag=None):
     """Evaluate the two source snapshots through one consolidated lint report.
@@ -947,6 +958,8 @@ def lint_repository(raw_files, worktree_files, *, source="lint", repository=None
         report = validate_files(files, source=name, source_kind=kind,
                                 include_workflow=False, include_analyzers=False,
                                 network=network and kind == "ref", **{k: v for k, v in common.items() if k != "network"})
+        if kind == "ref" and profile == "riseon":
+            _package_json_form(files, report)
         value = report.to_dict()
         sections[name] = value
         diagnostics.extend(value["diagnostics"])
