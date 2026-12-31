@@ -39,7 +39,7 @@ Pack có bản giả lập (stand-in) cho mọi màn của hệ điều hành ha
 2. **Đúng sáng/tối của Editor.** Đổi target hoặc theme lúc màn đang mở thì màn vẽ lại theo.
 3. **Vẽ theo mẫu thật.** Tác giả chụp màn thật đủ từng trạng thái (chưa chọn, đã chọn, đã gửi), cả sáng lẫn tối, rồi mới vẽ. Chỉ dùng ảnh trong tài liệu của hãng khi không chụp được, và ghi rõ trong PR.
 4. **Bấm được như thật** và trả về đúng kết quả máy thật trả về; mở đóng mượt, vừa cả màn dọc lẫn ngang.
-5. **Trong màn game chỉ có thứ người chơi thấy.** Pack không tự mở bảng nút cho dev đè lên game. Nút của dev nằm ở trang settings và trong pack Debug.
+5. **Nút của dev đặt ở đâu thì phân tích từng nút**: ai bấm, bấm lúc nào, có cần nhìn màn game lúc bấm không, trang settings hay pack Debug đã có chỗ hợp hơn chưa. Bảng riêng trong màn game vẫn dùng được khi hai chỗ kia không đáp ứng; tác giả ghi lý do trong PR. Ví dụ: bảng của Auth, Friends và Leaderboard được bỏ vì mọi nút của nó hợp với trang settings hoặc pack Debug hơn, còn bảng thì che màn game.
 
 ### Editor đóng vai nền tảng
 
