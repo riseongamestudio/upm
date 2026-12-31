@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "10.3.1"
+  "latest": "10.3.2"
  },
  "name": "com.riseon.consent",
  "time": {
@@ -12,6 +12,7 @@
   "10.2.0": "2026-12-28T10:24:53+00:00",
   "10.3.0": "2026-12-31T12:56:24+00:00",
   "10.3.1": "2026-12-31T15:20:28+00:00",
+  "10.3.2": "2026-12-31T19:14:34+00:00",
   "2.0.0": "2026-11-26T16:31:59.000Z",
   "2.1.0": "2026-11-28T10:57:26.000Z",
   "3.0.0": "2026-12-02T17:40:56+00:00",
@@ -33,7 +34,7 @@
   "8.0.0": "2026-12-22T23:16:18+00:00",
   "9.0.0": "2026-12-23T09:22:28+00:00",
   "9.0.1": "2026-12-23T10:54:24+00:00",
-  "modified": "2026-12-31T15:20:28+00:00"
+  "modified": "2026-12-31T19:14:34+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -283,6 +284,42 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "10.3.1"
+  },
+  "10.3.2": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.external-dependency-manager": "1.2.189",
+    "com.riseon.bootstrap": "10.1.0",
+    "com.riseon.core": "9.4.0",
+    "com.riseon.platform": "1.8.0",
+    "com.unity.modules.androidjni": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0",
+    "com.unity.nuget.newtonsoft-json": "3.2.2"
+   },
+   "description": "Consent through ConsentSdk.Boot: UMP, privacy notice and iOS tracking decisions.",
+   "displayName": "RiseOn Consent",
+   "dist": {
+    "integrity": "sha512-1xMgPUGuXuw44r6h/52L4n2MWbRMWTr5/Uwr1eoOtQyIJObqm134RHxhUUXeB3EDw6AtXIPyIt60WKJfN/FsOQ==",
+    "shasum": "92b42f457cd28a6c2858851af00ff9966dd64f87",
+    "tarball": "https://github.com/riseongamestudio/Consent/releases/download/v10.3.2/com.riseon.consent-10.3.2.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Consent/blob/v10.3.2/README.md",
+   "keywords": [
+    "consent",
+    "privacy",
+    "ump"
+   ],
+   "name": "com.riseon.consent",
+   "repository": {
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Consent.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "10.3.2"
   },
   "2.0.0": {
    "author": {
