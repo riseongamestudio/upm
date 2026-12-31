@@ -35,6 +35,8 @@ Màn của hệ điều hành mở **đè lên game**, đóng lại là thấy g
 
 Pack có bản giả lập (stand-in) cho mọi màn của hệ điều hành hay store mà nó mở, để người làm game thấy đúng thứ người chơi sẽ thấy khi bấm Play. Ghi log hoặc hiện một hộp chữ mô tả là chưa đạt.
 
+Mọi màn hệ thống giả lập vẽ theo cùng một đời máy: iOS 26 trở lên, và Android đang phổ biến nhất trên máy thật mà mình có. Hộp thoại xin quyền và hộp thoại của app trên iOS là cùng một thẻ nên dùng chung một chỗ vẽ. Ảnh chụp từ máy đời cũ chỉ dùng để lấy câu chữ và thứ tự nút, vì trộn hai đời máy thì người làm game không biết người chơi sẽ thấy cái nào.
+
 1. **Đúng nền tảng đang target**: Active Build Target là iOS thì vẽ kiểu iOS, Android thì vẽ kiểu Android.
 2. **Đúng sáng/tối của Editor.** Đổi target hoặc theme lúc màn đang mở thì màn vẽ lại theo.
 3. **Vẽ theo mẫu thật.** Tác giả chụp màn thật đủ từng trạng thái (chưa chọn, đã chọn, đã gửi), cả sáng lẫn tối, rồi mới vẽ. Chỉ dùng ảnh trong tài liệu của hãng khi không chụp được, và ghi rõ trong PR.
