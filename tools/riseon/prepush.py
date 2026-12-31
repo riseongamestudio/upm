@@ -146,6 +146,9 @@ def commands_for(workflow, job, context, *, native=True):
         # Only these host-owned paths may remain for the worker to bind later.
         if native and "${{" in run.replace("${{ runner.temp }}", "").replace("${{ github.workspace }}", ""):
             raise workflows.WorkflowError("Nested Actions expressions have no local equivalent")
+        # Signing needs the organization's credentials, which only the hosted release has.
+        if native and "--sign-with" in run:
+            continue
         # The publisher's checked dry-run is its local validation contract. It
         # validates immutable Git and archive bytes without release/API writes.
         if native and run == 'python .upm/pack_release.py "$GITHUB_REF_NAME" --plan-receipt "$RUNNER_TEMP/release-plan.json" --request-index --receipt "$RUNNER_TEMP/release-receipt.json"':
@@ -161,7 +164,8 @@ def commands_for(workflow, job, context, *, native=True):
             raise workflows.WorkflowError("Publishing step requires a read-only local equivalent")
         step_env = dict(env, **step.get("env", {}))
         # Local validation never injects GitHub credentials into commands.
-        step_env = {k: v for k, v in step_env.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "UPM_INDEX_TOKEN")}
+        step_env = {k: v for k, v in step_env.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN", "UPM_INDEX_TOKEN",
+                                                              "UPM_SERVICE_ACCOUNT_KEY_ID", "UPM_SERVICE_ACCOUNT_KEY_SECRET")}
         shell = step.get("shell", defaults.get("shell", "pwsh" if context["runner.os"] == "Windows" else "bash"))
         if native and shell not in ("pwsh", "bash", "python"):
             raise workflows.WorkflowError("No local equivalent for shell: " + shell)

@@ -202,6 +202,34 @@ class PublisherTests(TemporaryFixture):
                 self.publish()
         self.assertFalse(self.commands)
 
+    def sign(self, change=lambda files: None):
+        plan = self.root / "plan.json"
+        release.create_release_plan(self.root, REPO, "v1.0.0", plan)
+        def cli(command, **kwargs):
+            source, output = Path(command[2]), Path(command[6])
+            files = {p.relative_to(source).as_posix(): p.read_bytes() for p in source.rglob("*") if p.is_file()}
+            files[release.ATTESTATION] = b"signature"
+            change(files)
+            output.mkdir()
+            manifest = json.loads((source / "package.json").read_bytes())
+            (output / f"{manifest['name']}-{manifest['version']}.tgz").write_bytes(release.archive_bytes(files))
+            return completed()
+        keys = {"UPM_SERVICE_ACCOUNT_KEY_ID": "id", "UPM_SERVICE_ACCOUNT_KEY_SECRET": "secret"}
+        with patch.object(release, "run", side_effect=cli), patch.dict(os.environ, keys):
+            return plan, release.sign_release_plan(plan, "upm", "1")
+
+    def test_signed_archive_is_published_and_a_retry_accepts_another_signature(self):
+        plan, value = self.sign()
+        self.data = Path(value["archive"]).read_bytes()
+        self.asset.update(size=len(self.data), digest="sha256:" + release.sha(self.data))
+        self.assertTrue(self.publish(plan=plan)["signed"])
+        self.assertTrue(self.publish()["signed"])
+
+    def test_signing_that_changes_or_leaves_the_package_unsigned_stops(self):
+        for change in (lambda files: files.pop(release.ATTESTATION), lambda files: files.update({"README.md": b"other"})):
+            with self.assertRaisesRegex(release.ReleaseError, "E_SIGN"):
+                self.sign(change)
+
     def test_digest_size_content_and_draft_rejected(self):
         for key, value, code in [("digest", "sha256:bad", "E_INTEGRITY"), ("size", 2, "E_INTEGRITY")]:
             old = self.asset[key]; self.asset[key] = value

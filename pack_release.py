@@ -11,7 +11,7 @@ import subprocess
 import tarfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "tools"))
-from riseon.release import ReleaseError, create_release_plan, publish, redact
+from riseon.release import ReleaseError, create_release_plan, publish, redact, sign_release_plan
 
 
 def main(argv=None):
@@ -24,6 +24,8 @@ def main(argv=None):
     parser.add_argument("--plan-receipt", type=Path, help="Consume an immutable raw/archive release-plan receipt")
     parser.add_argument("--request-index", action="store_true")
     parser.add_argument("--create-plan", action="store_true", help="Write one immutable raw/archive release-plan receipt")
+    parser.add_argument("--sign-with", type=Path, metavar="UPM_CLI", help="Sign the archive of --plan-receipt with Unity's UPM CLI")
+    parser.add_argument("--organization", help="Unity organization ID the package is signed for")
     args = parser.parse_args(argv)
     if not args.repository:
         parser.error("--repository or GITHUB_REPOSITORY is required")
@@ -31,6 +33,11 @@ def main(argv=None):
         if args.create_plan:
             result = create_release_plan(args.root, args.repository, args.tag, args.receipt or Path("release-plan.json"))
             print(json.dumps(result, ensure_ascii=True, indent=2))
+            return 0
+        if args.sign_with:
+            if not args.plan_receipt or not args.organization:
+                parser.error("--sign-with needs --plan-receipt and --organization")
+            print(json.dumps(sign_release_plan(args.plan_receipt, args.sign_with, args.organization), ensure_ascii=True, indent=2))
             return 0
         plan = None
         if args.plan_receipt:

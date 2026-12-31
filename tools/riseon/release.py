@@ -20,6 +20,8 @@ from .git_process import non_interactive_env, run_git
 from . import config, semver
 from .validate import Registry, read_archive, read_ref, validate_files
 
+ATTESTATION = ".attestation.p7m"
+
 
 class ReleaseError(ValueError):
     def __init__(self, code, message, exit_code=4):
@@ -239,6 +241,42 @@ def create_release_plan(root, repository, tag, receipt, *, registry=None):
     return result
 
 
+def sign_release_plan(plan, cli, organization):
+    """Replace the planned archive with the one Unity signed for the organization.
+
+    Unity adds one file, the attestation. Any other difference stops the release.
+    """
+    plan = Path(plan)
+    value = json.loads(plan.read_text(encoding="utf-8"))
+    archive = Path(value["archive"])
+    if value.get("state") != "PLAN_VERIFIED" or sha(archive.read_bytes()) != value.get("archiveSha256"):
+        raise ReleaseError("E_PLAN", "Release archive differs from immutable plan", 4)
+    missing = [name for name in ("UPM_SERVICE_ACCOUNT_KEY_ID", "UPM_SERVICE_ACCOUNT_KEY_SECRET") if not os.environ.get(name)]
+    if missing:
+        raise ReleaseError("E_SIGN", "Missing " + ", ".join(missing), 6)
+    expected = read_archive(archive)
+    with tempfile.TemporaryDirectory(prefix="riseon-sign-") as temporary:
+        source, output = Path(temporary) / "package", Path(temporary) / "signed"
+        for name, data in expected.items():
+            path = source / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        run([str(cli), "pack", str(source), "--organization-id", organization, "--destination", str(output)])
+        signed = output / f"{value['package']}-{value['version']}.tgz"
+        if not signed.is_file():
+            raise ReleaseError("E_SIGN", "Unity did not write the signed archive", 6)
+        actual = read_archive(signed)
+        if not actual.pop(ATTESTATION, None):
+            raise ReleaseError("E_SIGN", "The archive has no Unity signature", 6)
+        if actual != expected:
+            raise ReleaseError("E_SIGN", "Signing changed the package contents", 3)
+        data = signed.read_bytes()
+    atomic(archive, data)
+    value.update(archiveSha256=sha(data), archiveBytes=len(data), signed=True)
+    atomic(plan, dump(value))
+    return value
+
+
 def inspect_asset(repository, asset, expected_files, identity, *, registry=None):
     if asset.get("state") != "uploaded" or not isinstance(asset.get("size"), int) or asset["size"] <= 0:
         raise ReleaseError("E_ASSET_PENDING", f"Asset ID {asset.get('id')} is pending; maintainer must inspect it. No replacement is automatic.", 6)
@@ -259,10 +297,12 @@ def inspect_asset(repository, asset, expected_files, identity, *, registry=None)
             actual = read_archive(path)
         except (ValueError, OSError, EOFError, tarfile.TarError) as error:
             raise ReleaseError("E_INTEGRITY", "Existing asset is not a valid bounded package archive", 3) from error
+    # Every signature is different, so a retry compares the package without it.
+    signed = actual.pop(ATTESTATION, None) is not None
     validate(actual, *identity, archive=True, registry=registry)
     if actual != expected_files:
         raise ReleaseError("E_INTEGRITY", "Existing asset contents differ from validated tagged tree; asset is immutable", 3)
-    return {"assetId": asset["id"], "sha256": digest, "url": asset.get("browser_download_url"), "size": len(data)}
+    return {"assetId": asset["id"], "sha256": digest, "url": asset.get("browser_download_url"), "size": len(data), "signed": signed}
 
 
 def asset_from(release, asset_name):
