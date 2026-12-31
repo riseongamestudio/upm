@@ -151,10 +151,10 @@
   "version": "5.0.0"
  },
  "com.riseon.ads.max": {
-  "date": "2026-12-23T10:14:29+00:00",
+  "date": "2026-12-31T15:41:13+00:00",
   "description": "AppLovin MAX provider for com.riseon.ads: banner, MRec, interstitial, rewarded and app open.",
   "name": "com.riseon.ads.max",
-  "version": "5.0.0"
+  "version": "6.0.0"
  },
  "com.riseon.analytics": {
   "date": "2026-12-31T13:05:21+00:00",

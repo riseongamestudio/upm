@@ -1,6 +1,6 @@
 {
  "dist-tags": {
-  "latest": "5.0.0"
+  "latest": "6.0.0"
  },
  "name": "com.riseon.ads.max",
  "time": {
@@ -23,7 +23,8 @@
   "3.0.6": "2026-12-18T17:18:38+00:00",
   "4.0.0": "2026-12-23T01:05:42+00:00",
   "5.0.0": "2026-12-23T10:14:29+00:00",
-  "modified": "2026-12-23T10:14:29+00:00"
+  "6.0.0": "2026-12-31T15:41:13+00:00",
+  "modified": "2026-12-31T15:41:13+00:00"
  },
  "versions": {
   "1.0.0": {
@@ -574,6 +575,42 @@
    "unity": "6000.7",
    "unityRelease": "0f1",
    "version": "5.0.0"
+  },
+  "6.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.applovin.mediation.ads": "8.6.5",
+    "com.cysharp.unitask": "2.5.11",
+    "com.riseon.ads": "14.0.0",
+    "com.riseon.consent": "9.0.0",
+    "com.riseon.core": "8.1.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+   },
+   "description": "AppLovin MAX provider for com.riseon.ads: banner, MRec, interstitial, rewarded and app open.",
+   "displayName": "RiseOn Ads MAX",
+   "dist": {
+    "integrity": "sha512-scYZj4WRuYgwnxjlD6HMBKSWzOLl11372S1e5k9vneuxN9pu9+fNSVjHPxqGoBZB9E/Y4lMfviW9WJUgLKqE/Q==",
+    "shasum": "dda99b45b0a3747a4a9c0fea96a22be023eea2fa",
+    "tarball": "https://github.com/riseongamestudio/Ads/releases/download/com.riseon.ads.max/6.0.0/com.riseon.ads.max-6.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Ads/blob/com.riseon.ads.max/6.0.0/Max/README.md",
+   "keywords": [
+    "advertising",
+    "applovin",
+    "mediation"
+   ],
+   "name": "com.riseon.ads.max",
+   "repository": {
+    "directory": "Max",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Ads.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "6.0.0"
   }
  }
 }
