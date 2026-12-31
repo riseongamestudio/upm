@@ -35,7 +35,7 @@ Tác giả tạo một pack riêng để bọc khi có pack RiseOn dùng một S
 
 Quy tắc này áp dụng cho mọi SDK hay gói bên ngoài mà một pack RiseOn đã bọc, kể cả bọc sau này: pack khác cần nó thì `package.json` chỉ khai pack bọc, không khai SDK gốc hay các gói SDK gốc tự kéo theo. Khi bọc một SDK mới, tác giả tìm mọi pack đang khai thẳng SDK đó và đổi sang pack bọc trong cùng đợt. Phiên bản SDK nhờ vậy chỉ ghi ở một chỗ.
 
-Trước khi viết pack bọc, tác giả ghi một hai câu: SDK gốc thiếu việc gì mà game nào cũng phải tự làm, ví dụ tự động hoá lúc build, chờ Consent, thứ tự khởi động, bản giả trong Editor, hay đổi nhà cung cấp. API công khai của pack chỉ phục vụ những việc đó. Hàm chỉ gọi lại đúng hàm của SDK gốc dưới tên khác thì không thêm; README chỉ sang tài liệu của hãng. Ví dụ: pack Crashlytics lo gửi symbol và chờ Consent, còn ghi log và gắn khoá thì game gọi thẳng API của Google.
+Trước khi viết pack bọc, tác giả ghi một hai câu: SDK gốc thiếu việc gì mà game nào cũng phải tự làm, ví dụ tự động hoá lúc build, thứ tự khởi động, bản giả trong Editor, hay đổi nhà cung cấp. API công khai của pack chỉ phục vụ những việc đó. Hàm chỉ gọi lại đúng hàm của SDK gốc dưới tên khác thì không thêm; README chỉ sang tài liệu của hãng. Ví dụ: pack Crashlytics lo gửi symbol Android, còn ghi log và gắn khoá thì game gọi thẳng API của Google. Pack cũng không tự thêm điều kiện mà hãng không yêu cầu, ví dụ lấy consent quảng cáo để chặn báo cáo crash.
 
 | SDK gốc | Pack bọc |
 |---|---|
