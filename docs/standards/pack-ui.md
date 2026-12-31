@@ -12,6 +12,17 @@ Tác giả đọc trang này trước khi vẽ bất kỳ popup hay màn nào c�
 
 8. **Mở link cho người chơi** (trang chính sách, trang của quảng cáo, trang store) bằng `PlatformSdk.OpenWebPageAsync` hoặc `OpenStorePageAsync`, không gọi `Application.OpenURL`: trang hiện đè lên game, cả trong Editor. `Application.OpenURL` chỉ dành cho nút của dev trong trang setting và cho việc mở app khác.
 
+## Kiểu riêng trên Android
+
+Mục này chỉ áp dụng cho hộp thoại và màn do pack RiseOn tự vẽ. Màn của hệ điều hành, Google Play, Play Games hay form UMP không theo kiểu này: bản giả trong Editor vẽ theo ảnh chụp màn thật, và tác giả đặt ảnh bản giả cạnh ảnh thật để so trước khi phát hành.
+
+Mọi máy Android dùng chung một kiểu Material 3 Expressive, không theo kiểu của từng hãng. Pack lấy màu từ `PlatformSdk.Colors` và dựng thẻ, chữ, nút bằng `PlatformDialogStyle`; không tự khai bảng màu.
+
+- **Thẻ:** giữa màn, rộng 280–560 dp, cách mép ít nhất 24 dp, góc 28 dp, đệm 24 dp.
+- **Chữ:** tiêu đề 24 sp, thân 14 sp, font sans-serif của máy. Nội dung dài thì cuộn, nút luôn đứng yên.
+- **Nút:** hình viên thuốc cao 40 dp trong vùng bấm 48 dp, giữ nguyên hoa thường. Nút chính dùng màu chính, nút phụ nền nhạt, nút xoá hoặc phá huỷ màu đỏ. Không đủ chỗ thì xếp dọc, nút chính trên cùng, huỷ dưới cùng.
+- iOS giữ nguyên kiểu của iOS.
+
 ## Thứ tự lớp
 
 Lớp dưới không bao giờ được đặt số lấn lên lớp trên. Trang setting cho đổi số thì chặn đúng khoảng của lớp đó.
