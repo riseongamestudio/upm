@@ -10,7 +10,7 @@ Maintainers write the GitHub About description in English, set `unity`, `upm`, a
 
 Each package has an English README with Contents, Requirements, Installation, Overview, Quick start, Components (a linked table), Change log, and License. The Requirements table records every dependency as `Dependency | How to provide it | Purpose`, distinguishing package.json dependencies, licensed manual installs, and optional adapters. Odin always has a row even when the pack does not use it directly. A README never states a dependency version outside the self-install block (`E_DEP_VERSION`), and that block lists `scopedRegistries` covering every non-Unity dependency (`E_SELF_INSTALL`). Each package has a Keep a Changelog CHANGELOG.md and an MIT LICENSE.md for RiseOn Game Studio.
 
-Người cài pack được cung cấp đủ registry, Git và local. Scope RiseOn là `com.riseon`, `com.google.firebase`, `appsflyer-unity-plugin`; OpenUPM dùng scope rộng phù hợp `com.cysharp`, `com.annulusgames`, `com.google`. Unity chọn scope dài nhất. Người ghi ví dụ không dùng scope hẹp cho từng module và không thêm com.riseon vào OpenUPM. Dependency closure ngoài các scope mặc định cần mapping rõ trong cấu hình tooling và manifest game.
+Người cài pack được cung cấp đủ registry, Git và local. Scope RiseOn là `com.riseon`, `com.google.firebase`, `appsflyer-unity-plugin`; OpenUPM dùng scope rộng phù hợp `com.cysharp`, `com.annulusgames`, `com.google`, `com.adjust`. Unity chọn scope dài nhất. Người ghi ví dụ không dùng scope hẹp cho từng module và không thêm com.riseon vào OpenUPM. Dependency closure ngoài các scope mặc định cần mapping rõ trong cấu hình tooling và manifest game.
 
 Tác giả đặt đúng một block self-install để validator/release CLI chỉ đổi version của chính package:
 
