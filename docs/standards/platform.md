@@ -54,7 +54,7 @@ Nhiều việc xảy ra ở phía nền tảng, ngoài game: người chơi hu�
 5. Lệnh CLI làm được mọi thứ nút làm được.
 6. Cả project chỉ có **một máy giả lập**: nền tảng của nó là Active Build Target, tài khoản của nó nằm ở pack Auth. Pack khác đọc theo, không có lựa chọn riêng. Stand-in và trang settings sửa cùng một dữ liệu.
 
-Reviewer xem ảnh chụp đủ iOS/Android và sáng/tối, đặt cạnh ảnh mẫu.
+Reviewer xem ảnh chụp đủ iOS/Android và sáng/tối, đặt cạnh ảnh mẫu. Ảnh chụp trên một game có hình phía sau, trong dự án URP không gian màu Linear, với cả Direct3D 11 và 12: nền trống che mất lỗi game bị đen hoặc lật ngược. Chụp ở lần Play thứ hai với domain reload tắt, và chụp thêm một ảnh sau khi màn giả lập đã đóng.
 
 ## Khi game đang chạy không theo kịp thay đổi
 
