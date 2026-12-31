@@ -1,0 +1,46 @@
+{
+ "dist-tags": {
+  "latest": "1.0.0"
+ },
+ "name": "com.riseon.analytics.adjust",
+ "time": {
+  "1.0.0": "2026-12-31T14:50:36+00:00",
+  "modified": "2026-12-31T14:50:36+00:00"
+ },
+ "versions": {
+  "1.0.0": {
+   "author": {
+    "name": "RiseOn"
+   },
+   "dependencies": {
+    "com.adjust.sdk": "5.9.0",
+    "com.cysharp.unitask": "2.5.11",
+    "com.google.external-dependency-manager": "1.2.187",
+    "com.riseon.analytics": "8.1.0",
+    "com.riseon.bootstrap": "9.0.0",
+    "com.riseon.consent": "10.3.0"
+   },
+   "description": "Adjust attribution, event tokens, purchases and impression ad revenue through RiseOn Analytics.",
+   "displayName": "RiseOn Analytics Adjust",
+   "dist": {
+    "integrity": "sha512-Bwc6NTtv0nTEzwSpj3MQuSOVjL6mcnOSR1CiSQVhdUliVJ2zpKsz+A0UPd4cfAClVb2OFI/xf2ROp4d+AXW0mQ==",
+    "shasum": "1b4baa2268d1cdd627efa58cb65cdf32c51119ea",
+    "tarball": "https://github.com/riseongamestudio/Analytics/releases/download/com.riseon.analytics.adjust/1.0.0/com.riseon.analytics.adjust-1.0.0.tgz"
+   },
+   "documentationUrl": "https://github.com/riseongamestudio/Analytics/blob/com.riseon.analytics.adjust/1.0.0/Adjust/README.md",
+   "keywords": [
+    "analytics",
+    "attribution"
+   ],
+   "name": "com.riseon.analytics.adjust",
+   "repository": {
+    "directory": "Adjust",
+    "type": "git",
+    "url": "https://github.com/riseongamestudio/Analytics.git"
+   },
+   "unity": "6000.7",
+   "unityRelease": "0f1",
+   "version": "1.0.0"
+  }
+ }
+}

@@ -162,6 +162,12 @@
   "name": "com.riseon.analytics",
   "version": "8.1.0"
  },
+ "com.riseon.analytics.adjust": {
+  "date": "2026-12-31T14:50:36+00:00",
+  "description": "Adjust attribution, event tokens, purchases and impression ad revenue through RiseOn Analytics.",
+  "name": "com.riseon.analytics.adjust",
+  "version": "1.0.0"
+ },
  "com.riseon.analytics.appsflyer": {
   "date": "2026-12-31T13:08:48+00:00",
   "description": "AppsFlyer as a com.riseon.analytics service: started after the consent flow with the TCF data the consent form wrote, the dev key and App Store id from the project settings, ad revenue and purchases in AppsFlyer's own shapes",
