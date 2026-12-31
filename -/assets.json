@@ -12127,6 +12127,14 @@
   "size": 33684,
   "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase.crashlytics/1.0.0/com.riseon.firebase.crashlytics-1.0.0.tgz"
  },
+ "com.riseon.firebase.crashlytics@1.0.1": {
+  "assetId": 980230156,
+  "integrity": "sha512-inGr+HoVcdxE9APUirgUZpxC8uedL1jsg+NdyBxV8MuJvjEXIunZUVdRmUzJOsOKDdOfGWopQ6G8ZuGY3cgxlQ==",
+  "sha256": "5e27b2fa93072fc85697aeda3d11ba60384164ee23d5a77f1e290d90f5958372",
+  "shasum": "eeb1fcb6979d3048a90c85dc96be44c457387375",
+  "size": 33834,
+  "url": "https://github.com/riseongamestudio/Firebase/releases/download/com.riseon.firebase.crashlytics/1.0.1/com.riseon.firebase.crashlytics-1.0.1.tgz"
+ },
  "com.riseon.firebase.remoteconfig@1.0.0": {
   "assetId": 799504418,
   "integrity": "sha512-SUZ+w4yOlWn4KzrPyc0L/cPacOxeOxC9+vlXcyhcJuJNwtc4Gqh5ZpRO6Gh4Tk6p9aDwQNBYO7SE5vkaDA3Xqg==",
