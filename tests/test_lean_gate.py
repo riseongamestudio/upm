@@ -43,7 +43,6 @@ class LeanGateTests(unittest.TestCase):
             "> ```text\n> Thêm\n> ```\n\n    Đổi\n\n"
             "[English](https://example.com/Đổi)\n"
         ).encode()
-        safe["package.json"] = (json.dumps(json.loads(safe["package.json"]), indent=2) + "\n").encode()
         report = validate.lint_repository(safe, safe, repository="riseongamestudio/Fixture")
         self.assertEqual(report["exitCode"], 0, report["diagnostics"])
         # A checkout may hold CRLF; a commit may not, because signing rewrites package.json.

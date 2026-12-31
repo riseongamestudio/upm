@@ -813,10 +813,6 @@ class ReleaseFlowTests(TemporaryFixture):
         self.assertFalse(any(c[0] in ("add", "commit", "tag", "push") for c in self.commands))
 
     def checkout_metadata(self, attributes=None, raw_crlf=False, filter_command=None):
-        manifest = self.root / "package.json"
-        manifest.write_bytes((json.dumps(json.loads(manifest.read_bytes()), indent=2) + "\n").encode())
-        self.real_git(self.root, "add", "--", "package.json")
-        self.real_git(self.root, "commit", "-m", "Formatted manifest")
         if raw_crlf:
             for name in ("package.json", "README.md", "CHANGELOG.md"):
                 path = self.root / name

@@ -42,7 +42,7 @@ def good(folder=".", name="com.riseon.fixture", namespace="RiseOn.Fixture"):
     readme += base + ".git" + ("?path=/" + urllib.parse.quote(folder) if folder != "." else "") + "\nfile:D:/path/to/Fixture\n[license](LICENSE.md)\n"
     files = {
         ".gitattributes": b"*.cs -text\n",
-        "package.json": encoded(manifest), "README.md": readme.encode(),
+        "package.json": (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode(), "README.md": readme.encode(),
         "LICENSE.md": b"MIT License\nCopyright RiseOn Game Studio", "CHANGELOG.md": b"## [Unreleased]\n\n## [1.0.0] - 2026-12-02\n\n- Initial fixture.\n",
         "Runtime/" + namespace + ".asmdef": encoded(asm),
         "Runtime/Fixture.cs": bytes_format.canonical(b"namespace " + namespace.encode() + b" { public sealed class Fixture {} }"),
