@@ -14487,6 +14487,14 @@
   "size": 10303,
   "url": "https://github.com/riseongamestudio/StoreReview/releases/download/v1.1.0/com.riseon.storereview-1.1.0.tgz"
  },
+ "com.riseon.storereview@1.1.1": {
+  "assetId": 979801068,
+  "integrity": "sha512-eOrp/EnFEKTA/68Oa1QiWIXPjoHp5jimJrNHSQdfIJs5Ks3lSKzF25XE9zKFyQufnodY9HLmWLAEPLZeBHI6TQ==",
+  "sha256": "1f42eb7a059b766466bad0619139fa37a6c339a4e5f9da9670510c4abced2916",
+  "shasum": "3afd05f29c5208f6cf3bb25ace0b04ec4c2a65c9",
+  "size": 19654,
+  "url": "https://github.com/riseongamestudio/StoreReview/releases/download/v1.1.1/com.riseon.storereview-1.1.1.tgz"
+ },
  "com.riseon.texteffect@1.0.0": {
   "assetId": 897134163,
   "integrity": "sha512-e9QpxtyJZm3VHalDVsEtbtyqVhSVeroW0ZOcxEajpk8ur1CWFu65MM0cJBDEbv7KYJrQk93itv3bnsA1wzu39A==",
