@@ -1,5 +1,7 @@
 # Hợp đồng nguồn mirror và allowlist
 
+Người viết pack cần một SDK của bên ngoài thì tìm nó trên OpenUPM trước (`https://package.openupm.com/<package>`): có đúng phiên bản và đúng nguồn của hãng thì dùng thẳng, thêm scope vào OpenUPM trong README của pack. Chỉ lập mirror khi SDK không có ở registry công khai nào, như Firebase, AppsFlyer và Apple.
+
 Tác giả mirror dùng [MirrorTemplate](https://github.com/riseongamestudio/MirrorTemplate) và gửi PR vào [sources.json](../sources.json) để registry maintainer duyệt repository, kind và mapping package → thư mục. `kind: mirror` dùng tag version; `kind: riseon` dùng `v<version>` ở gốc hoặc `<package>/<version>` cho monorepo một cấp. Một package chỉ có một owner; Index dừng khi nguồn khác quảng bá tên đó hoặc nhiều asset cùng package/version. Topic GitHub chỉ giúp người bảo trì tìm ứng viên, không tự thêm nguồn hoặc cấp quyền phát hành.
 
 ```json
