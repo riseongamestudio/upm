@@ -362,10 +362,10 @@
   },
   {
    "package": {
-    "date": "2026-12-25T04:15:15+00:00",
+    "date": "2026-12-31T17:16:14+00:00",
     "description": "Firebase initialization through FirebaseSdk.Boot with explicit retry and Editor simulation",
     "name": "com.riseon.firebase",
-    "version": "10.0.1"
+    "version": "10.0.3"
    }
   },
   {
